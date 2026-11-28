@@ -157,4 +157,41 @@ public static class KetudukeActions
         Effects = [Damage(), Resolve(push)],
         Timing = new() { DamageDelay = 0f },
     };
+
+    public static readonly EnemyAction CrystalSphereAppear = new(ActionId.SpringCrystalSphereAppear) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction SaturateSphere = new(ActionId.SaturateSphere)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "inside a spring crystal's burst",
+    };
+
+    public static readonly EnemyAction FlukeTyphoon = new(ActionId.FlukeTyphoon) { Cast = new() { FaceTarget = false } };
+
+    // The typhoon carries whatever floats 20 y along its facing (BossMod); see FlukeGaleSquare.
+    public static EnemyAction FlukeTyphoonHit(Action<EnemyActionContext> push) => new(ActionId.FlukeTyphoonHit)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Resolve(push)],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction Riptide = new(ActionId.Riptide) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction Burst = new(ActionId.Burst)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction BigBurst = new(ActionId.BigBurst)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "a tower went unsoaked",
+    };
 }

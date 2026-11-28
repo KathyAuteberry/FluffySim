@@ -3,6 +3,7 @@ using System.Linq;
 using AnoMech.Scenarios.Aloalo.KetudukeAngrySeas;
 using AnoMech.Scenarios.Aloalo.KetudukeBlowingBubbles;
 using AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
+using AnoMech.Scenarios.Aloalo.KetudukeFlukeTyphoon;
 using AnoMech.Scenarios.Aloalo.KetudukeRoar;
 using AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
@@ -156,5 +157,6 @@ public sealed class ScenarioCatalog
         new KetudukeStrewnBubblesScenario(),
         new KetudukeRoarScenario(),
         new KetudukeAngrySeasScenario(),
+        new KetudukeFlukeTyphoonScenario(),
     ]);
 }

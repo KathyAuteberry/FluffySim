@@ -132,6 +132,27 @@ In both runs everyone stood 6 y beside the centre line, was pushed to the edge a
 The bots do the same (tank and D2 north, healer and D1 south, west and east), then regroup in their
 halves for the stacks. UNVERIFIED: one Hydrofall target per half (both runs had that).
 
+## Fluke Typhoon towers
+
+Times from Tidal Roar's cast start; the scenario starts Spring Crystals' cast at 2 s (retail 203.21).
+Both runs had the same layout:
+
+| Retail | Event |
+| --- | --- |
+| 203.26 | Four sphere crystals (8 y bursts) at (−15, 15), (−15, −5), (−10, −15), (−10, 0) |
+| 213.81 | Bubble Net bubbles the crystals at (−10, −15) and (−10, 0) |
+| 214.08 | Eight airy bubbles at fixed spots; touching one pulls you in (Riptide) and you float |
+| 219.59 | Fluke Typhoon from (−20, 0): everything floating goes 20 y east at 224.58 |
+| 226.19 | The crystals burst where they are (hit 227.16) |
+| 229.52 | Four towers (4 y) at (10, 15), (14, 0), (10, −15), (−14, 0); an unsoaked one bursts across the arena |
+
+- In both runs one player rode the (−7.5, 12.5) bubble to the (10, 15) tower. The towers' visuals are
+  MapEffect slots 7, 9, 10 and 11, replayed as recorded.
+- UNVERIFIED: game8's mirrored layout (not built: its slots are unknown); when a rider is let go.
+
+The bots follow game8 (a DPS rides): D1 rides the bubble, the healer takes the west tower, the tank and
+D2 the east ones, each waiting clear of the bursts and the bubbles.
+
 ## Time of day
 
 Territory 1179's TerritoryType has FixedTime 1200: the duty is always at noon, whatever the Eorzea

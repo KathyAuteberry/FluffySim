@@ -29,7 +29,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Criterion dungeon | game8 |
 | --- | --- |
-| [Another Aloalo Island](#another-aloalo-island) | 🧪 5 / 14 |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 6 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -368,7 +368,7 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Strewn Bubbles and Twintides | 🧪 Alpha | Aloalo: Ketuduke › Strewn Bubbles and Twintides |
 |  | Roar and Hundred Lashings | 🧪 Alpha | Aloalo: Ketuduke › Roar and Hundred Lashings |
 |  | Angry Seas | 🧪 Alpha | Aloalo: Ketuduke › Angry Seas |
-|  | Fluke Typhoon towers | [⬜ Not implemented][aloalo-ketuduke-fluke-typhoon-towers-g] | |
+|  | Fluke Typhoon towers | 🧪 Alpha | Aloalo: Ketuduke › Fluke Typhoon towers |
 | **Lala** | Angular Addition and Arcane Blight | [⬜ Not implemented][aloalo-lala-angular-addition-and-arcane-blight-g] | |
 |  | Analysis and Targeted Light | [⬜ Not implemented][aloalo-lala-analysis-and-targeted-light-g] | |
 |  | Planar and Spatial Tactics | [⬜ Not implemented][aloalo-lala-planar-and-spatial-tactics-g] | |
@@ -378,7 +378,6 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
 |  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
 
-[aloalo-ketuduke-fluke-typhoon-towers-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Fluke%20Typhoon%20towers%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Fluke%20Typhoon%20towers&strategy=game8%3A%20
 [aloalo-lala-angular-addition-and-arcane-blight-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Angular%20Addition%20and%20Arcane%20Blight%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Angular%20Addition%20and%20Arcane%20Blight&strategy=game8%3A%20
 [aloalo-lala-analysis-and-targeted-light-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Analysis%20and%20Targeted%20Light%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Analysis%20and%20Targeted%20Light&strategy=game8%3A%20
 [aloalo-lala-planar-and-spatial-tactics-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Planar%20and%20Spatial%20Tactics%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Planar%20and%20Spatial%20Tactics&strategy=game8%3A%20

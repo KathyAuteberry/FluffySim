@@ -12,6 +12,7 @@ public static class AloaloConstants
         public const uint SpringCrystalSphere = 16541;
         public const uint SpringCrystalRect = 16542;
         public const uint AiryBubble = 16544;
+        public const uint TyphoonBubble = 16543;
         public const uint Zaratan = 16545;
         public const uint GaleMarker = 16562;
     }
@@ -22,6 +23,7 @@ public static class AloaloConstants
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
+        public const uint TyphoonBubble = 12608;
         public const uint Zaratan = 12539;
     }
 
@@ -30,7 +32,15 @@ public static class AloaloConstants
         public const uint TidalRoar = 35540;
         public const uint TidalRoarHit = 35541;
         public const uint SpringCrystals = 35496;
+        public const uint SpringCrystalSphereAppear = 35497;
         public const uint SpringCrystalRectAppear = 35498;
+        public const uint SaturateSphere = 35499;
+        public const uint FlukeTyphoon = 35503;
+        public const uint FlukeTyphoonHit = 35504;
+        public const uint Riptide = 35458;
+        public const uint TyphoonFetters = 35459;
+        public const uint Burst = 35522;
+        public const uint BigBurst = 35523;
         public const uint SaturateRect = 35500;
         public const uint BubbleNet = 35501;
         public const uint BubbleNetHit = 35502;
