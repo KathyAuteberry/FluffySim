@@ -19,6 +19,9 @@ public static class AloaloConstants
         public const uint ArcaneGlobe = 16448;
         public const uint ArcaneFont = 16447;
         public const uint AloaloGolem = 16449;
+        public const uint Statice = 16477;
+        public const uint Bomb = 16481;
+        public const uint ConeSlice = 16582;
     }
 
     public static class BNpcNameId
@@ -28,6 +31,9 @@ public static class AloaloConstants
         public const uint ArcaneGlobe = 12644;
         public const uint ArcaneFont = 12643;
         public const uint AloaloGolem = 12642;
+        public const uint Statice = 12506;
+        public const uint Bomb = 12520;
+        public const uint ConeSlice = 108;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -83,6 +89,23 @@ public static class AloaloConstants
         public const uint HydrobombPuddle = 35537;
     }
 
+    public static class StaticeActionId
+    {
+        public const uint AeroIV = 35145;
+        public const uint TrickReload = 35146;
+        public const uint LockedAndLoaded = 35109;
+        public const uint Misload = 35110;
+        public const uint TrapshootingFirst = 36122;
+        public const uint TrapshootingSecond = 35161;
+        public const uint TrapshootingStack = 35162;
+        public const uint TrapshootingSpread = 35163;
+        public const uint TriggerHappy = 35147;
+        public const uint TriggerHappyCone = 35148;
+        public const uint TriggerHappyFake = 35207;
+        public const uint RingARingOExplosions = 35164;
+        public const uint Burst = 35165;
+    }
+
     public static class LalaActionId
     {
         public const uint InfernoTheorem = 34990;
@@ -117,6 +140,11 @@ public static class AloaloConstants
         public const uint SymmetricSurgePair = 34974;
         public const uint TargetedLight = 36062;
         public const uint TargetedLightHit = 36063;
+    }
+
+    public static class TetherId
+    {
+        public const ushort BombsLink = 54;
     }
 
     public static class StatusId
@@ -163,6 +191,7 @@ public static class AloaloConstants
         public const uint PairStack = 62;
         public const uint ArcanePoint = 23;
         public const uint ExplosiveTheorem = 229;
+        public const uint SliceOrderFirst = 390;
     }
 
     public static class MapEffect
@@ -171,5 +200,6 @@ public static class AloaloConstants
         public const uint KetudukeArenaAngrySeas = 0x00200010;
         public const byte KetudukeArenaSlot = 12;
         public const byte LalaArenaSlot = 38;
+        public const byte StaticeArenaSlot = 42;
     }
 }

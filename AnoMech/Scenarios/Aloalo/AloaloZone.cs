@@ -12,23 +12,28 @@ namespace AnoMech.Scenarios.Aloalo;
 // so each room is a zone with its own origin and entrance barrier.
 public sealed class AloaloZone : IZone
 {
-    public static readonly AloaloZone Ketuduke = new("Ketuduke", Vector3.Zero, null);
+    public static readonly AloaloZone Ketuduke = new("Ketuduke", Vector3.Zero, null, round: false);
     public static readonly AloaloZone Lala = new("Lala", new Vector3(200f, -300f, 0f),
-        new EntranceBarrier(2002872, 0x99FD8E, 0x99FD97, new Vector3(200.28f, -300f, 25.77f), 0f));
+        new EntranceBarrier(2002872, 0x99FD8E, 0x99FD97, new Vector3(200.28f, -300f, 25.77f), 0f), round: false);
+    public static readonly AloaloZone Statice = new("Statice", new Vector3(-200f, -200f, 0f),
+        new EntranceBarrier(2002872, 0x9A0E26, 0x9A0E28, new Vector3(-200f, -200f, 25.5f), 0f), round: true);
 
     // UNVERIFIED: weather and BGM; the replays carry neither in a decoded form yet.
     public static readonly Phase KetudukePhase = new(Ketuduke, "Ketuduke", null, 0);
     public static readonly Phase LalaPhase = new(Lala, "Lala", null, 0);
+    public static readonly Phase StaticePhase = new(Statice, "Statice", null, 0);
 
     private readonly string room;
     // The export picks Ketuduke's room; the others name their own barrier.
     private readonly EntranceBarrier? barrier;
+    private readonly bool round;
 
-    private AloaloZone(string room, Vector3 origin, EntranceBarrier? barrier)
+    private AloaloZone(string room, Vector3 origin, EntranceBarrier? barrier, bool round)
     {
         this.room = room;
         Origin = origin;
         this.barrier = barrier;
+        this.round = round;
     }
 
     public EntranceBarrier EntranceBarrier => (barrier ?? DutyInitData.EntranceBarrier) with { Position = (barrier ?? DutyInitData.EntranceBarrier).Position - Origin };
@@ -46,6 +51,11 @@ public sealed class AloaloZone : IZone
     // game8 places no waymarks for these fights.
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } = [new("None", [])];
 
-    // UNVERIFIED: that leaving the square kills; no retail pull left it.
-    public void Run(SimWorld world) => world.EnforceSquareArenaBoundary(20f, "Fell off the island");
+    // Ketuduke and Lala fight on a 40 y square, Statice in a circle of radius 20.
+    // UNVERIFIED: that leaving either kills; no retail pull left it.
+    public void Run(SimWorld world)
+    {
+        if (round) world.EnforceArenaBoundary(20f, "Fell off the island");
+        else world.EnforceSquareArenaBoundary(20f, "Fell off the island");
+    }
 }
