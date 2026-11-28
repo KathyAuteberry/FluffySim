@@ -11,6 +11,7 @@ public static class AloaloConstants
         public const uint Ketuduke = 16540;
         public const uint SpringCrystalSphere = 16541;
         public const uint SpringCrystalRect = 16542;
+        public const uint AiryBubble = 16544;
         public const uint GaleMarker = 16562;
     }
 
@@ -19,6 +20,7 @@ public static class AloaloConstants
         public const uint Ketuduke = 12605;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
+        public const uint AiryBubble = 12609;
     }
 
     public static class ActionId
@@ -39,6 +41,10 @@ public static class AloaloConstants
         public const uint FlukeGale = 35505;
         public const uint FlukeGaleFirst = 35506;
         public const uint FlukeGaleSecond = 35507;
+        public const uint HydrofallSecond = 35509;
+        public const uint BlowingBubbles = 35517;
+        public const uint Hydrobomb = 35536;
+        public const uint HydrobombPuddle = 35537;
     }
 
     public static class StatusId

@@ -68,4 +68,18 @@ public static class KetudukeActions
         Timing = new() { DamageDelay = 0f },
         DeathExplanation = "in a spring crystal's line",
     };
+
+    public static readonly EnemyAction HydrofallSecond = new(ActionId.HydrofallSecond) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction BlowingBubbles = new(ActionId.BlowingBubbles) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction Hydrobomb = new(ActionId.Hydrobomb) { Cast = new() { FaceTarget = false } };
+
+    // UNVERIFIED: the damage and vulnerability; no retail player stood in one. Puddles land 2 s apart,
+    // so here a second one in a row kills.
+    public static readonly EnemyAction HydrobombPuddle = new(ActionId.HydrobombPuddle)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 2.96f)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "in a Hydrobomb puddle while still vulnerable",
+    };
 }

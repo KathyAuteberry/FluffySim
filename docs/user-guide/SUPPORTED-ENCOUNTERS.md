@@ -29,7 +29,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Criterion dungeon | game8 |
 | --- | --- |
-| [Another Aloalo Island](#another-aloalo-island) | 🧪 1 / 14 |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 2 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -359,12 +359,12 @@ Criterion dungeons are four-player duties: a tank, a healer, a melee and a range
 
 ### Another Aloalo Island
 
-Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's first mechanic is an alpha: its timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
+Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's mechanics are alphas: their timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
 
 | Boss | Mechanic | game8 | Menu entry |
 | --- | --- | --- | --- |
 | **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Aloalo: Ketuduke › Spring Crystals to Fluke Gale |
-|  | Blowing Bubbles and Hydrobomb | [⬜ Not implemented][aloalo-ketuduke-blowing-bubbles-and-hydrobomb-g] | |
+|  | Blowing Bubbles and Hydrobomb | 🧪 Alpha | Aloalo: Ketuduke › Blowing Bubbles and Hydrobomb |
 |  | Strewn Bubbles and Twintides | [⬜ Not implemented][aloalo-ketuduke-strewn-bubbles-and-twintides-g] | |
 |  | Roar and Hundred Lashings | [⬜ Not implemented][aloalo-ketuduke-roar-and-hundred-lashings-g] | |
 |  | Angry Seas | [⬜ Not implemented][aloalo-ketuduke-angry-seas-g] | |
@@ -378,7 +378,6 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
 |  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
 
-[aloalo-ketuduke-blowing-bubbles-and-hydrobomb-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Blowing%20Bubbles%20and%20Hydrobomb%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Blowing%20Bubbles%20and%20Hydrobomb&strategy=game8%3A%20
 [aloalo-ketuduke-strewn-bubbles-and-twintides-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Strewn%20Bubbles%20and%20Twintides%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Strewn%20Bubbles%20and%20Twintides&strategy=game8%3A%20
 [aloalo-ketuduke-roar-and-hundred-lashings-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Roar%20and%20Hundred%20Lashings%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Roar%20and%20Hundred%20Lashings&strategy=game8%3A%20
 [aloalo-ketuduke-angry-seas-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Angry%20Seas%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Angry%20Seas&strategy=game8%3A%20

@@ -49,3 +49,26 @@ Times from Tidal Roar's cast start (identical in both runs within 0.1 s); the sc
 
 The bots solve the spots from the rule above rather than copying game8's diagrams, which are images.
 They use game8's opening split; their exact tiles are not yet checked against the guide.
+
+## Blowing Bubbles and Hydrobomb
+
+Times from Tidal Roar's cast start; the scenario starts Hydrobullet's cast at 2 s (retail 60.09).
+
+| Retail | Event |
+| --- | --- |
+| 64.86 | Hydrobullet Target on everyone (spread, resolves 86.53) |
+| 67.97 | Hydrofall Target on two players (stack, resolves 92.60) |
+| 78.63 | Sixteen airy bubbles spawn, four per edge; they roll at 3.03 y/s from 81.62 |
+| 79.44, 87.60 | Hydrobomb: puddles (5 y, 3 s) drop under every player at 82.74, 84.75, 86.75 and 90.90, 92.91, 94.92 |
+
+- The bubbles were the same in both runs and cover every 5 y lane between the grid lines once;
+  the set looks the same after a quarter turn. UNVERIFIED: a mirrored set; what touching one does
+  (the scenario binds for 5 s, following BossMod's reading of its Fetters).
+- The two Hydrofall targets were in different halves in one run and in the same half in the other;
+  there the stacks re-paired across the halves.
+- No retail player stood in a puddle. UNVERIFIED: its damage; here two in a row kill.
+
+The bots spread to game8's cardinals (tank north, D2 east, healer south, D1 west), then stack in
+pairs at the corner between two neighbouring cardinals, each pair with one target, preferring game8's
+tank-and-D2 and healer-and-D1 pairs. Grid lines (multiples of 5 y) stay 2.5 y from every bubble
+rolling along them, so the routes run along them and cross a lane only after its bubble has passed.
