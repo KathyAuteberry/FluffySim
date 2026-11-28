@@ -366,7 +366,7 @@ These entries come from [AnoMech](https://github.com/anomek/AnoMech) and its con
 |  | P5 | Forsaken Null | Visual only: no bots, no damage |
 | Futures Rewritten | P2 | Light Rampant | NA conga |
 |  | P3 | Ultimate Relativity | NA |
-|  | P3 | Apocalypse | NA priority, static spreads, OT bait |
+|  | P3 | Apocalypse | NA priority, static spreads, ST bait |
 |  | P4 | Darklit Dragonsong | NA, optionally with you taking Somber Dance |
 | The Omega Protocol | P2 | Party Synergy | NA PF, LPDU |
 |  | P5 | Delta | Standard |

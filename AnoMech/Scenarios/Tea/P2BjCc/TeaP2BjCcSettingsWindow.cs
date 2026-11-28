@@ -14,7 +14,7 @@ public sealed class TeaP2BjCcSettingsWindow
     private static readonly string[] NisiGroupLabels = ["Random", "Supports", "DPS"];
     private static readonly string[] HealerLabels = ["Random", "H1", "H2"];
     private static readonly string[] AxisLabels = ["Random", "N/S", "NE/SW", "E/W", "SE/NW"];
-    private static readonly string[] TankLabels = ["Random", "MT", "OT"];
+    private static readonly string[] TankLabels = ["Random", "MT", "ST"];
     private static readonly string[] LetterLabels = ["Random", "α (blue)", "β (orange)", "γ (purple)", "δ (green)"];
     private static readonly string[] YesNoLabels = ["Random", "Yes", "No"];
 

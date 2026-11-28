@@ -92,7 +92,7 @@ public unsafe class MainWindow : Window, IDisposable
     // Labels are the canonical raid role abbreviations: MT/OT tanks, H1/H2 healers
     // (H1 = regen), M1/M2 melee DPS, R1/R2 ranged DPS (R1 = phys).
     private static readonly string[] RoleLabels =
-        ["Auto", "MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"];
+        ["Auto", "MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
 
 #if DEBUG
     private readonly DebugMenu debugMenu;

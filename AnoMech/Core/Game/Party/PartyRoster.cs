@@ -19,14 +19,29 @@ public sealed record PuppetSlot(PartyMemberPreset Preset) : PartySlot;
 // the full party's role ids and an 8-seat roster with four nulls.
 public sealed class PartyLayout
 {
-    public static readonly PartyLayout Full = new(Enum.GetValues<PartyRole>());
+    // Japanese Data Centre labels.
+    public static readonly PartyLayout Full = new(Enum.GetValues<PartyRole>(), ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"]);
 
-    // Criterion dungeons: one tank, one healer, a melee and a ranged DPS.
-    public static readonly PartyLayout LightParty = new([PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps]);
+    // Criterion dungeons: one tank, one healer and two DPS. A seat takes any job of its kind; the
+    // DPS seats take any two DPS jobs.
+    public static readonly PartyLayout LightParty = new([PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps], ["T", "H", "D1", "D2"]);
 
-    private PartyLayout(IReadOnlyList<PartyRole> seats) => Seats = seats;
+    private readonly IReadOnlyList<string> labels;
+
+    private PartyLayout(IReadOnlyList<PartyRole> seats, IReadOnlyList<string> labels)
+    {
+        Seats = seats;
+        this.labels = labels;
+    }
 
     public IReadOnlyList<PartyRole> Seats { get; }
+
+    // The seat's name in this duty; a seat outside it keeps the full party's name.
+    public string Label(PartyRole role)
+    {
+        var seat = ((List<PartyRole>)[.. Seats]).IndexOf(role);
+        return seat >= 0 ? labels[seat] : Full.Label(role);
+    }
 
     public bool IsFull => Seats.Count == Enum.GetValues<PartyRole>().Length;
 

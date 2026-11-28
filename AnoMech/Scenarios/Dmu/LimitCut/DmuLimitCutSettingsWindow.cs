@@ -139,11 +139,11 @@ public sealed class DmuLimitCutSettingsWindow
         ImGui.SameLine();
         DrawThunderIIIOption("MT invulns both##lcthunder", ThunderIIIAssignment.MtInvulnsBoth);
         ImGui.SameLine();
-        DrawThunderIIIOption("OT invulns both##lcthunder", ThunderIIIAssignment.OtInvulnsBoth);
+        DrawThunderIIIOption("ST invulns both##lcthunder", ThunderIIIAssignment.OtInvulnsBoth);
         ImGui.SameLine();
         DrawThunderIIIOption("Share, MT first##lcthunder", ThunderIIIAssignment.ShareMtFirst);
         ImGui.SameLine();
-        DrawThunderIIIOption("Share, OT first##lcthunder", ThunderIIIAssignment.ShareOtFirst);
+        DrawThunderIIIOption("Share, ST first##lcthunder", ThunderIIIAssignment.ShareOtFirst);
         ImGui.EndDisabled();
         if (mpGuest && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip("Only the host's plan is used in multiplayer.");

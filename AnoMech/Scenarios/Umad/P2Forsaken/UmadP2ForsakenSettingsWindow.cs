@@ -11,14 +11,14 @@ public sealed class UmadP2ForsakenSettingsWindow
 {
     private static readonly (string Label, PartyRole Role)[] SupportRoles =
     [
-        ("MT", PartyRole.MainTank), ("OT", PartyRole.OffTank),
+        ("MT", PartyRole.MainTank), ("ST", PartyRole.OffTank),
         ("H1", PartyRole.RegenHealer), ("H2", PartyRole.ShieldHealer),
     ];
 
     private static readonly (string Label, PartyRole Role)[] DpsRoles =
     [
-        ("M1", PartyRole.MeleeDpsA), ("M2", PartyRole.MeleeDpsB),
-        ("R1", PartyRole.PhysRangedDps), ("R2", PartyRole.CasterDps),
+        ("D1", PartyRole.MeleeDpsA), ("D2", PartyRole.MeleeDpsB),
+        ("D3", PartyRole.PhysRangedDps), ("D4", PartyRole.CasterDps),
     ];
 
     public UmadP2ForsakenStateOverrides Overrides { get; } = new();

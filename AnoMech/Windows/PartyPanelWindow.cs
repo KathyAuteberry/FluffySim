@@ -111,7 +111,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             ImGui.PushID(i);
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(SettingsGrid.RoleLabel(role));
+            ImGui.TextUnformatted(layout.Label(role));
 
             ImGui.TableNextColumn();
             if (!claimed) ImGui.TextColored(MutedColor, seatless ? "not in this duty" : "bot");
@@ -221,10 +221,12 @@ internal sealed unsafe class PartyPanelWindow : Window
         ImGui.BeginDisabled(mp.Session.Started);
         if (ImGui.BeginMenu("Move to seat"))
         {
+            var layout = mp.TryResolveScenario()?.Party ?? PartyLayout.Full;
             for (var i = 0; i < 8; i++)
             {
                 var role = (PartyRole)i;
-                var label = SettingsGrid.RoleLabel(role)
+                if (!layout.Has(role)) continue;
+                var label = layout.Label(role)
                             + (mp.Session.ClaimedBy.TryGetValue(role, out var holder) && holder != peerId ? $" ({mp.Session.NameOf(holder)})" : "");
                 if (ImGui.MenuItem(label, "", seat == role)) mp.AssignRole(peerId, role);
             }

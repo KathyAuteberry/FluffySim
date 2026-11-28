@@ -73,4 +73,17 @@ public class PartyRosterTests
         for (var i = 0; i < 7; i++)
             Assert.That(roster[i], Is.EqualTo(new BotSlot(PartyPresets.Standard[i])));
     }
+
+    [Test]
+    public void TheFullPartyUsesJapaneseSeatLabels()
+    {
+        Assert.That(Enum.GetValues<PartyRole>().Select(PartyLayout.Full.Label), Is.EqualTo(new[] { "MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4" }));
+    }
+
+    [Test]
+    public void TheLightPartyLabelsItsSeatsTankHealerAndTwoDps()
+    {
+        Assert.That(LightSeats.Select(PartyLayout.LightParty.Label), Is.EqualTo(new[] { "T", "H", "D1", "D2" }));
+        Assert.That(PartyLayout.LightParty.Label(PartyRole.CasterDps), Is.EqualTo("D4"));
+    }
 }
