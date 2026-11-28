@@ -132,7 +132,9 @@ public sealed class ScenarioSession
             if (!Enum.IsDefined(watched)) return "invalid POV role";
             if (!scenario.SupportsSpectator) return "this scenario has not been validated for JESUS TAKE THE WHEEL";
             if (run.SelectedAi is null) return "spectator mode needs a strat";
-            if (!layout.IsFull || roster.Any(slot => slot is not BotSlot)) return "spectator mode needs eight bots";
+            if (!layout.Has(watched)) return "the watched seat is not in this duty";
+            foreach (var seat in layout.Seats)
+                if (roster[(int)seat] is not BotSlot) return "spectator mode needs a bot in every seat";
             if (!Natives.SpectatorCamera.Available) return "native actor-follow camera is unavailable";
         }
         return null;
