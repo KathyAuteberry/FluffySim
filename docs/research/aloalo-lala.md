@@ -92,3 +92,30 @@ The bots stay in the middle row, which no pulse crosses, and step between column
 a 1-stack bot dodges every cross; a 2-stack bot stands in the outer column whose only font fires last;
 3- and 4-stack bots stand in the column with two fonts, and the 4-stack bot then steps into the opposite
 outer column for its font's cross.
+
+## Symmetric Surge and Arcane Plot
+
+Times from Symmetric Surge's cast start; the scenario starts it at 2 s. Two retail pulls, both cleared.
+
+| Retail | Event |
+| --- | --- |
+| 5.9 | Surge Vector (3723, 37 s) on two players |
+| 7.1 | Constructive Figure: three golems at x 22.5, rows 16, 0 and -16, facing across; Aero II (8 y wide lines) from 16.0, landing at 29.94 |
+| 12.2 | Arcane Plot: two pulse lines from 16.0, the first squares landing at 21.0, one step every 1.2 s, seven steps |
+| 24.3 | Arcane Point: headmarker 23 on everyone, Lala's cast landing at 29.4; Powerful Light (34982) on each occupied square at 30.2 lights it |
+| 33.5 | Explosive Theorem: 8 y spreads on everyone (34984) and headmarker 229, landing at 38.5 |
+| 39.1 | Telluric Theorem: 8 y puddles where the spreads landed, at 43.6 |
+| 42.97 | Symmetric Surge pair stacks (headmarker 62 at 37.9) |
+| 45.4 | Every lit square clears |
+
+- Map slots number the 5 × 5 squares row by row from the north-west: slot = 13 + 5 × row + column.
+- Arcane Plot pulses the west column north from its south end, and a line east along the south row
+  from its second square that turns north down the second column from the east. The other retail
+  layout is the same turned half a circle, golems on the west.
+- UNVERIFIED: that Aero II and the puddles kill, and that a lit square burns whoever stands on it
+  as the spreads land; in retail everyone stayed off them until they cleared.
+
+The bots copy the cleared retail pull: one Surge Vector player and a partner take the two unlit
+middle squares of the south row, the other pair the north row's. Each player then steps one square
+out (south pair into the middle row, north pair to the north edge) for the spreads, and the pairs
+stack between the puddles.

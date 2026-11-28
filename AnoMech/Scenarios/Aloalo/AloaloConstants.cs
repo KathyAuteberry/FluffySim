@@ -18,6 +18,7 @@ public static class AloaloConstants
         public const uint Lala = 16446;
         public const uint ArcaneGlobe = 16448;
         public const uint ArcaneFont = 16447;
+        public const uint AloaloGolem = 16449;
     }
 
     public static class BNpcNameId
@@ -26,6 +27,7 @@ public static class AloaloConstants
         public const uint Lala = 12639;
         public const uint ArcaneGlobe = 12644;
         public const uint ArcaneFont = 12643;
+        public const uint AloaloGolem = 12642;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -96,6 +98,15 @@ public static class AloaloConstants
         public const uint SpatialTactics = 34976;
         public const uint ArcaneArraySpatial = 34975;
         public const uint RadianceToAll = 36127;
+        public const uint SymmetricSurge = 34977;
+        public const uint ArcanePlot = 34978;
+        public const uint ConstructiveFigure = 34979;
+        public const uint AeroII = 34980;
+        public const uint ArcanePoint = 34981;
+        public const uint PowerfulLight = 34982;
+        public const uint ExplosiveTheorem = 34983;
+        public const uint ExplosiveTheoremHit = 34984;
+        public const uint TelluricTheorem = 34985;
         public const uint Analysis = 34965;
         public const uint PlanarTactics = 34968;
         public const uint ArcaneMine = 34969;
@@ -150,6 +161,8 @@ public static class AloaloConstants
         public const uint PlayerClockwise = 493;
         public const uint PlayerCounterClockwise = 494;
         public const uint PairStack = 62;
+        public const uint ArcanePoint = 23;
+        public const uint ExplosiveTheorem = 229;
     }
 
     public static class MapEffect

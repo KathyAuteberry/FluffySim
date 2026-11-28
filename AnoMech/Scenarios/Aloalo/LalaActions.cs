@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using AnoMech.Core.SimObjects;
 using AnoMech.Core.EnemyActions;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
 using static AnoMech.Core.EnemyActions.Severity;
@@ -8,6 +10,8 @@ namespace AnoMech.Scenarios.Aloalo;
 
 public static class LalaActions
 {
+    private static readonly VulnSpec MagicallyVulnerable = VulnerableTo(StatusId.MagicVulnerabilityUp);
+
     public static readonly EnemyAction InfernoTheorem = new(LalaActionId.InfernoTheorem)
     {
         Cast = new() { FaceTarget = false },
@@ -103,5 +107,53 @@ public static class LalaActions
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(hit)],
         Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction SymmetricSurge = new(LalaActionId.SymmetricSurge) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ConstructiveFigure = new(LalaActionId.ConstructiveFigure) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ArcanePlot = new(LalaActionId.ArcanePlot) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ArcanePoint = new(LalaActionId.ArcanePoint) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ExplosiveTheorem = new(LalaActionId.ExplosiveTheorem) { Cast = new() { FaceTarget = false } };
+
+    // UNVERIFIED: that a golem's line kills; nobody stood in one in retail.
+    public static readonly EnemyAction AeroII = new(LalaActionId.AeroII)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "in a golem's Aero II line",
+    };
+
+    public static EnemyAction PowerfulLight(Func<IReadOnlyList<SimCharacter>> onTheSquare) => new(LalaActionId.PowerfulLight)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { AdjustTargets = (_, _) => onTheSquare() },
+        Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 1f)],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction ExplosiveTheoremHit = new(LalaActionId.ExplosiveTheoremHit)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(split: Distribution.Exactly(1)), ApplyStatus(StatusId.MagicVulnerabilityUp, 1f)],
+        DeathExplanation = "an Explosive Theorem spread caught someone else",
+    };
+
+    // UNVERIFIED: that a puddle kills; everyone left them in retail.
+    public static readonly EnemyAction TelluricTheorem = new(LalaActionId.TelluricTheorem)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "in a Telluric Theorem puddle left by an Explosive Theorem spread",
+    };
+
+    // UNVERIFIED: that a lit square burns whoever stands on it as the spreads land; retail players always
+    // left them, and the squares only clear after the pair stacks.
+    public static EnemyAction LitSquare(Func<IReadOnlyList<SimCharacter>> onTheSquare) => new(LalaActionId.BrightPulse)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { AdjustTargets = (_, _) => onTheSquare() },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "on a square lit by Arcane Plot or Powerful Light",
     };
 }
