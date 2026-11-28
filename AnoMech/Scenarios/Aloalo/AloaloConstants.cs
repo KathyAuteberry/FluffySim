@@ -46,6 +46,8 @@ public static class AloaloConstants
         public const uint HydrofallSecond = 35509;
         public const uint BlowingBubbles = 35517;
         public const uint StrewnBubbles = 35515;
+        public const uint AngrySeas = 35520;
+        public const uint AngrySeasHit = 35521;
         public const uint Roar = 35524;
         public const uint BubbleNetSecond = 35525;
         public const uint BubbleNetSecondHit = 35526;
@@ -91,6 +93,7 @@ public static class AloaloConstants
     public static class MapEffect
     {
         public const uint KetudukeArena = 0x00020001;
+        public const uint KetudukeArenaAngrySeas = 0x00200010;
         public const byte KetudukeArenaSlot = 12;
     }
 }

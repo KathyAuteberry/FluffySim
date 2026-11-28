@@ -118,6 +118,20 @@ The bots follow game8: each debuff's players take its zaratans clockwise from no
 priority, spread on the safe tile one quadrant clockwise of their zaratan, and step out behind it
 once the crystals have fired.
 
+## Angry Seas
+
+Times from Tidal Roar's cast start; the scenario starts Hydrobullet's cast at 2 s (retail 185.91).
+
+| Retail | Event |
+| --- | --- |
+| 190.66 | Hydrobullet Target on everyone, resolving at 202.36 |
+| 193.77 | Hydrofall Target on one player of each half, resolving at 207.4 |
+| 196.09 | Angry Seas: a 46 × 50 y rect from (0, −23) lands at 201.07, pushing 12 y (row 171) to the side of the centre line |
+
+In both runs everyone stood 6 y beside the centre line, was pushed to the edge and spread there.
+The bots do the same (tank and D2 north, healer and D1 south, west and east), then regroup in their
+halves for the stacks. UNVERIFIED: one Hydrofall target per half (both runs had that).
+
 ## Time of day
 
 Territory 1179's TerritoryType has FixedTime 1200: the duty is always at noon, whatever the Eorzea

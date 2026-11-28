@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Scenarios.Aloalo.KetudukeAngrySeas;
 using AnoMech.Scenarios.Aloalo.KetudukeBlowingBubbles;
 using AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
 using AnoMech.Scenarios.Aloalo.KetudukeRoar;
@@ -154,5 +155,6 @@ public sealed class ScenarioCatalog
         new KetudukeBlowingBubblesScenario(),
         new KetudukeStrewnBubblesScenario(),
         new KetudukeRoarScenario(),
+        new KetudukeAngrySeasScenario(),
     ]);
 }

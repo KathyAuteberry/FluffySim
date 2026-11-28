@@ -146,4 +146,15 @@ public static class KetudukeActions
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
         DeathExplanation = "in a zaratan's Hundred Lashings meant for someone else",
     };
+
+    public static readonly EnemyAction AngrySeas = new(ActionId.AngrySeas) { Cast = new() { FaceTarget = false } };
+
+    // Row 171 pushes 12 y to the side of the caster's line, which a Knockback effect (away from the
+    // caster) would bend, so the scenario pushes sideways itself.
+    public static EnemyAction AngrySeasHit(Action<EnemyActionContext> push) => new(ActionId.AngrySeasHit)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(), Resolve(push)],
+        Timing = new() { DamageDelay = 0f },
+    };
 }
