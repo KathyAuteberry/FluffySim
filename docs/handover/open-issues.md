@@ -14,8 +14,24 @@ one silently.
 | C13 | **TOP P2 Optimized Bladedance cone width** | BossMod guesses 90° (`AOEShapeCone(100, 45.Degrees())`). Retail (2026-11-17, pull 44): a tank 31° off the clone-to-centre line missed the party standing in the middle, so the cone is at most ~62° wide | Native Limitless Synergy uses a 60° cone, UNVERIFIED; the bots hold tethers 56° clockwise so either width misses the party | RaidTrace visualisation of a Bladedance, or a retail pull where someone stands 31–45° off its axis |
 | C14 | **DMU P3: what clears a wind** | BossMod (awgil, `UMAD/P3BowelsOfAgony.cs`): only the crystal shots (Inferno, Tsunami) and Vacuum Wave clear a wind, by knocking back every wind carrier they catch except the shot's own target; a Cyclone follows per cleared wind. Yan Flash's 正攻法 agrees (the opposite element's holders take the crystal shot to clear their wind). Retail 2026-11-26 is mixed: in one pull single Stray Flames hits cleared nothing until a Cyclone landed, in another the players caught by two overlapping Stray Flames lost their wind about 0.65 s later | BossMod's model (owner's choice, 2026-11-27); `DmuElementsActions.WindExposure` only on the crystal shots | A clean retail pull, or one where a single holder's burst catches a wind carrier and the status loss is timed |
 
-The same audit found no retail log for DSR P3–P7, so Hot Wing/Tail running instant (sheet 6.5 s)
-and every other P3–P7 override are unchecked.
+The 2026-11-19/25 contributor Duty Recorder replays (build 14251429) are the first retail P3–P7
+evidence: P3 in 10 pulls, P4 in 9, P5 in 8, P6 in 7, P7 in 2 (one through Morn Afah's Edge). Every
+cast anchor checked in P3, P4, the rescue, P5 Wrath, P5 Death, P6 and P7 already matches the
+scenarios within about 0.2 s, except the two items resolved below. Hot Wing/Tail: retail Nidhogg bars are 5.2 s and the
+helper bars 6.2 s (sheet less 0.3 s), and the scenario's impact time matches. Statuses, positions
+and hit geometry from those replays are not yet compared.
+
+Resolved 2026-11-28 from the contributor Duty Recorder replays (owner: trust the logs). Times are from
+the cast named in each item:
+
+- **C15, DSR P4 rescue Shockwave cadence.** Retail (8 rescue pulls): Haurchefant's Shockwave 25368 lands
+  at Pure of Heart cast start + 11.25 s, then every 1.07 s, 27 times, the last at +39.05 s just before
+  Pierce (+40.11 s). The scenario cast it from +10.1 s every 1.1 s until +35 s. Now 27 casts from +11.25 s
+  every 1.07 s. Not checked in game.
+- **C16, DSR P5 Death eye.** Retail (8 pulls), in the eye's bearing slot, from the Death of the Heavens
+  cast: `0x00020001` at +10.84 s, `0x00100001` at +34.30 s, `0x00400020` at +35.23 s. The scenario sent
+  the first at +24.81 s; the other two already matched (+34.22 s with Dragon's Gaze, +35.16 s). The eye
+  now appears at +10.84 s. Not checked in game.
 
 Resolved 2026-11-22 from every FRU capture with a Crystallize Time (ACT logs 2026-10-24 to 2026-11-21: 66 CT
 starts inside territory 1238, 60 reaching Akh Morn, 51 reaching Morn Afah; 32 dragon tracks from the 11-11 to
@@ -47,8 +63,8 @@ Resolved 2026-11-16:
   Pure of Heart and hits at Pure of Heart + 9.44 s. Owner, 2026-11-17: fix it. P1 now starts the cast
   at 112.30 instead of at the hit time. The P4 rescue starts it at +19.46 and lands the impact at
   +29.44 (was +27.5). Haurchefant's appearance and the bot tank LB moved with it (+28.55, +28.84),
-  keeping P1's 0.89 s lead, and the first Spear follow-up tick at +29.0 was dropped. UNVERIFIED for
-  the rescue itself: no retail capture of that sequence exists; its times are carried over from P1.
+  keeping P1's 0.89 s lead, and the first Spear follow-up tick at +29.0 was dropped. The rescue's
+  times, carried over from P1, were confirmed by the 2026-11-19/25 replays (see C15).
 
 - **C10, FRU Fall of Faith cast length.** Retail: bar 8.70 s, hit 8.94–9.02 s after cast start (472
   casts, 27 logs). The scenario counted its bar down from 9.0 s, so the effect landed at reveal +

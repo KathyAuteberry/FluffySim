@@ -27,6 +27,9 @@ public sealed class DsrP4RescueSequence(SimWorld world)
     public bool Completed { get; private set; }
     public bool FriendSaved => protectedFriend && friendHealth > 0;
     private const float SpearImpactAt = 29.44f;
+    private const float FirstShockwaveAt = 31.25f;
+    private const float ShockwaveInterval = 1.07f;
+    private const int ShockwaveCount = 27;
     public static readonly float[] BrightwingTimes = [35.3f, 40.3f, 45.3f, 50.3f];
     private static readonly HashSet<uint> Heals = [120, 135, 140, 185, 190, 189, 3594, 3610, 3614, 3570, 7434, 16556, 24284, 24291, 24296, 24303];
 
@@ -45,8 +48,8 @@ public sealed class DsrP4RescueSequence(SimWorld world)
         world.Events.Add(at + 28.55f, SpawnFriend);
         world.Events.Add(at + 28.84f, BotLimitBreak);
         world.Events.Add(at + SpearImpactAt, SpearImpact);
-        for (var t = 30.1f; t < 55f; t += 1.1f)
-            world.Events.Add(at + t, () => spear.Cast(new EnemyAction(protectedFriend ? 25368u : 25315u) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }));
+        for (var i = 0; i < ShockwaveCount; i++)
+            world.Events.Add(at + FirstShockwaveAt + ShockwaveInterval * i, () => spear.Cast(new EnemyAction(protectedFriend ? 25368u : 25315u) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }));
         foreach (var t in BrightwingTimes) world.Events.Add(at + t, Brightwing);
         for (var t = 30f; t < 54f; t += 2.5f) world.Events.Add(at + t, BotHealing);
         world.Events.Add(at + 55.5f, PureOfHeart);

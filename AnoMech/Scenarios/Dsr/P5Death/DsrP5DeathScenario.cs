@@ -79,6 +79,7 @@ public sealed class DsrP5DeathScenario : IScenario
             world.Events.Add(.35f, () => boss.SetPosition(state.ThordanSpot));
         });
         world.Events.Add(11.60f, SpawnTrio);
+        world.Events.Add(13.84f, () => world.Map.AddEffect(0x00020001, state.EyeSlot));
         world.Events.Add(13.91f, Deathstorm);
         world.Events.Add(14.72f, () => { foreach (var role in state.Dooms) world.Party.Get(role)?.AddStatus(StatusId.Doom, 26f); });
         world.Events.Add(16.14f, () => warrior.Cast(ActionId.HeavyImpactWindup));
@@ -100,7 +101,6 @@ public sealed class DsrP5DeathScenario : IScenario
         world.Events.Add(25.68f, () => { foreach (var item in twisters) item.Obj?.EObjSetState(1, 0); });
         world.Events.Add(26.10f, () => twistersArmed = true);
         world.Events.Add(29.90f, ClearTwisters);
-        world.Events.Add(27.81f, () => world.Map.AddEffect(0x00020001, state.EyeSlot));
         world.Events.Add(30.50f, SpawnPlaystation);
         world.Events.Add(32.05f, MarkSymbols);
         world.Events.Add(32.14f, () => { mage.Cast(ActionId.Heavensflame); boss.Cast(ActionId.DragonsGaze); });
