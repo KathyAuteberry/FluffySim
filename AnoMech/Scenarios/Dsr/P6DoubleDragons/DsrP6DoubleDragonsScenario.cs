@@ -64,7 +64,9 @@ public sealed class DsrP6DoubleDragonsScenario : IScenario
     public const float SecondHotWingLands = 122.52f;
     public const float SecondTethersOut = 135.00f;
     public const float SecondBreathsLand = 142.17f;
-    public const float ElementsTurn = 154.17f;
+    public const float ElementsTurn = 153.17f;
+    // The element must still be present when TurnElements runs; an expiry on the same tick would skip Pyretic/Deep Freeze.
+    private const float ElementOutlastsTurn = 0.05f;
     public const float CauterizeCast = 149.70f;
     public const float CauterizeLands = 154.70f;
     public const float TouchdownLands = 161.69f;
@@ -254,7 +256,7 @@ public sealed class DsrP6DoubleDragonsScenario : IScenario
         foreach (var (member, hits) in counts)
         {
             if (hits[0] > 1 || hits[1] > 1 || index == 0 && hits[0] != hits[1]) member.Die(0x6D36, "Incorrect breath overlap");
-            if (index == 1 && hits[0] != hits[1]) member.AddStatus(hits[0] > hits[1] ? (ushort)0xB52 : (ushort)0xB53, 12.05f);
+            if (index == 1 && hits[0] != hits[1]) member.AddStatus(hits[0] > hits[1] ? (ushort)0xB52 : (ushort)0xB53, ElementsTurn - SecondBreathsLand + ElementOutlastsTurn);
             if (member.Position.Length() > 20) member.Die(0x6D38, "Outside Swirling Blizzard safe area");
         }
         var glow = state.GlowAt(index);
