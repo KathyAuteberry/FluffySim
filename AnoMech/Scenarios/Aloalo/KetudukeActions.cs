@@ -82,4 +82,47 @@ public static class KetudukeActions
         Timing = new() { DamageDelay = 0f },
         DeathExplanation = "in a Hydrobomb puddle while still vulnerable",
     };
+
+    public static readonly EnemyAction StrewnBubbles = new(ActionId.StrewnBubbles) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction SphereShatter = new(ActionId.SphereShatter)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "in a line of strewn bubbles",
+    };
+
+    private const float TideHole = 8f;
+
+    // UNVERIFIED: that the tides kill; nobody was caught by one in retail.
+    public static readonly EnemyAction RecedingTwintides = new(ActionId.RecedingTwintides)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "inside Receding Twintides",
+    };
+
+    public static readonly EnemyAction EncroachingTwintides = new(ActionId.EncroachingTwintides)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { Size = TideHole },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "outside Encroaching Twintides' safe centre",
+    };
+
+    public static readonly EnemyAction FarTide = new(ActionId.FarTide)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { Size = TideHole },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "outside Far Tide's safe centre",
+    };
+
+    public static readonly EnemyAction NearTide = new(ActionId.NearTide)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "inside Near Tide",
+    };
 }

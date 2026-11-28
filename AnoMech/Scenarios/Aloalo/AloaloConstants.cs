@@ -43,6 +43,12 @@ public static class AloaloConstants
         public const uint FlukeGaleSecond = 35507;
         public const uint HydrofallSecond = 35509;
         public const uint BlowingBubbles = 35517;
+        public const uint StrewnBubbles = 35515;
+        public const uint SphereShatter = 35516;
+        public const uint RecedingTwintides = 35532;
+        public const uint NearTide = 35533;
+        public const uint EncroachingTwintides = 35534;
+        public const uint FarTide = 35535;
         public const uint Hydrobomb = 35536;
         public const uint HydrobombPuddle = 35537;
     }
@@ -58,6 +64,12 @@ public static class AloaloConstants
         public const ushort HydrobulletTarget = 3748;
         public const ushort FoamyFetters = 3788;
         public const ushort Bind = 3789;
+    }
+
+    public static class EObjId
+    {
+        // UNVERIFIED: that this EObj shows the strewn bubbles where the scenario places it.
+        public const uint BubbleStrewer = 0x1EB936;
     }
 
     public static class LockonId

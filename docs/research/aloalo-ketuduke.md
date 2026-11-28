@@ -72,3 +72,26 @@ The bots spread to game8's cardinals (tank north, D2 east, healer south, D1 west
 pairs at the corner between two neighbouring cardinals, each pair with one target, preferring game8's
 tank-and-D2 and healer-and-D1 pairs. Grid lines (multiples of 5 y) stay 2.5 y from every bubble
 rolling along them, so the routes run along them and cross a lane only after its bubble has passed.
+
+## Strewn Bubbles and Twintides
+
+Times from Tidal Roar's cast start; the scenario starts Hydrofall's cast at 2 s (retail 99.78).
+
+| Retail | Event |
+| --- | --- |
+| 104.55 | Hydrofall Target on one player of each half (stacks resolve at 124.19) |
+| 106.92 | Strewn Bubbles |
+| 115.58 | Receding Twintides (14 y circle) or Encroaching Twintides (8 y safe centre), landing at 120.58 |
+| 121.11 | First Sphere Shatter: four 20 × 10 y half columns from the north and south edges |
+| 122.68 | Far Tide (donut) after Receding, Near Tide (circle) after Encroaching, landing at 123.65 |
+| 124.14 | Second Sphere Shatter on the columns the first spared |
+
+- Each wave fires two columns per half, one centre and one outer, and the halves take complementary
+  columns. The two runs were mirror images. game8 also shows the lines coming from east and west;
+  UNVERIFIED in retail.
+- UNVERIFIED: how retail shows the lines in advance (the scenario stands the bubble-strewer EObj at
+  the coming wave's origins); that the tides kill.
+
+The bots follow game8's order (away from Ketuduke for the circle, in for the donut, stacks together),
+each pair on its own side beside the centre line: in the column the first wave spares, then in the
+one it hit. For east-west lines they turn a quarter counter-clockwise, as game8 says.

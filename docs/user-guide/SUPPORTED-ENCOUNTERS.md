@@ -29,7 +29,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Criterion dungeon | game8 |
 | --- | --- |
-| [Another Aloalo Island](#another-aloalo-island) | 🧪 2 / 14 |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 3 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -365,7 +365,7 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 | --- | --- | --- | --- |
 | **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Aloalo: Ketuduke › Spring Crystals to Fluke Gale |
 |  | Blowing Bubbles and Hydrobomb | 🧪 Alpha | Aloalo: Ketuduke › Blowing Bubbles and Hydrobomb |
-|  | Strewn Bubbles and Twintides | [⬜ Not implemented][aloalo-ketuduke-strewn-bubbles-and-twintides-g] | |
+|  | Strewn Bubbles and Twintides | 🧪 Alpha | Aloalo: Ketuduke › Strewn Bubbles and Twintides |
 |  | Roar and Hundred Lashings | [⬜ Not implemented][aloalo-ketuduke-roar-and-hundred-lashings-g] | |
 |  | Angry Seas | [⬜ Not implemented][aloalo-ketuduke-angry-seas-g] | |
 |  | Fluke Typhoon towers | [⬜ Not implemented][aloalo-ketuduke-fluke-typhoon-towers-g] | |
@@ -378,7 +378,6 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
 |  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
 
-[aloalo-ketuduke-strewn-bubbles-and-twintides-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Strewn%20Bubbles%20and%20Twintides%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Strewn%20Bubbles%20and%20Twintides&strategy=game8%3A%20
 [aloalo-ketuduke-roar-and-hundred-lashings-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Roar%20and%20Hundred%20Lashings%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Roar%20and%20Hundred%20Lashings&strategy=game8%3A%20
 [aloalo-ketuduke-angry-seas-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Angry%20Seas%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Angry%20Seas&strategy=game8%3A%20
 [aloalo-ketuduke-fluke-typhoon-towers-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Fluke%20Typhoon%20towers%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Fluke%20Typhoon%20towers&strategy=game8%3A%20
