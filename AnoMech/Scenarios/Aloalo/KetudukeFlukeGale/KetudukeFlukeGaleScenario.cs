@@ -111,9 +111,9 @@ public sealed class KetudukeFlukeGaleScenario : IScenario
     private void MarkHydroTargets()
     {
         if (state.SpreadFirst)
-            foreach (var member in world.Party.ActiveMembers()) member.AddStatus(StatusId.HydrobulletTarget, 23.6f);
+            foreach (var member in world.Party.ActiveMembers()) member.AddStatus(StatusId.HydrobulletTarget, 24f);
         else
-            foreach (var role in state.StackTargets) world.Party.Get(role)?.AddStatus(StatusId.HydrofallTarget, 23.6f);
+            foreach (var role in state.StackTargets) world.Party.Get(role)?.AddStatus(StatusId.HydrofallTarget, 24f);
     }
 
     private void CastGales()

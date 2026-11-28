@@ -15,6 +15,7 @@ public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
     public string Group => "JP";
 
     private const float StackPartnerOffset = 1f;
+    private const float TowardsTheTileEdge = 4f;
 
     private KetudukeFlukeGaleState state = null!;
 
@@ -31,6 +32,14 @@ public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
         (RegenHealer, new(-2f, 9f)), (MeleeDpsA, new(2f, 7f)));
 
     private IAiMove CrystalSpots() => AiMove.ByRole([.. (state.SpreadFirst ? SpreadSpots() : StackSpots()).Select(kv => (kv.Key, kv.Value))]);
+
+    private Vector2 AwayFromTheOtherSafeLines(Vector2 tile)
+    {
+        var safe = state.SafeTiles;
+        return new Vector2(
+            tile.X <= safe.Min(t => t.X) ? -TowardsTheTileEdge : TowardsTheTileEdge,
+            tile.Y <= safe.Min(t => t.Y) ? -TowardsTheTileEdge : TowardsTheTileEdge);
+    }
 
     private static bool IsNorth(PartyRole role) => KetudukeFlukeGaleState.NorthPair.Contains(role);
     private static float HalfOf(Vector2 tile) => tile.Y < 0f ? -1f : 1f;
@@ -63,7 +72,13 @@ public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
                     else ok = false;
                 if (!ok) continue;
                 var cost = trial.Sum(kv => (HalfOf(kv.Value) == HalfOf(kv.Key) ? 0f : 15f) + Vector2.Distance(kv.Value, new Vector2(0f, HalfOf(kv.Key) * 8f)));
-                if (cost < best.Cost) best = (cost, trial);
+                if (cost >= best.Cost) continue;
+                for (var i = 0; i < 2; i++)
+                {
+                    trial[state.Fetters[i]] += AwayFromTheOtherSafeLines(fetterTiles[i]);
+                    trial[state.Bubbles[i]] += AwayFromTheOtherSafeLines(bubbleLandings[i]);
+                }
+                best = (cost, trial);
             }
         }
         return best.Spots;

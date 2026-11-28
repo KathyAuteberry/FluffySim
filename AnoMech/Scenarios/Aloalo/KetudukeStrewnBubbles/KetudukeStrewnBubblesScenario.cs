@@ -43,7 +43,7 @@ public sealed class KetudukeStrewnBubblesScenario : IScenario
 
         world.Events.Add(0f, Spawn);
         world.Events.Add(2.00f, () => ketuduke.Cast(KetudukeActions.Hydrofall));
-        world.Events.Add(6.77f, () => state.StackTargets.ToList().ForEach(r => world.Party.Get(r)?.AddStatus(StatusId.HydrofallTarget, 19.6f)));
+        world.Events.Add(6.77f, () => state.StackTargets.ToList().ForEach(r => world.Party.Get(r)?.AddStatus(StatusId.HydrofallTarget, 20f)));
         world.Events.Add(9.14f, () => ketuduke.Cast(KetudukeActions.StrewnBubbles));
         world.Events.Add(11.32f, () => ShowStrewers(0));
         world.Events.Add(17.80f, () => ketuduke.Cast(state.CircleFirst ? KetudukeActions.RecedingTwintides : KetudukeActions.EncroachingTwintides));

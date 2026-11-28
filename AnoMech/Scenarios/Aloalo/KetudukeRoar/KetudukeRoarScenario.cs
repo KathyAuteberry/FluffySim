@@ -48,7 +48,7 @@ public sealed class KetudukeRoarScenario : IScenario
 
         world.Events.Add(0f, Spawn);
         world.Events.Add(2.00f, () => ketuduke.Cast(KetudukeActions.Hydrobullet));
-        world.Events.Add(6.77f, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.HydrobulletTarget, 32.7f)));
+        world.Events.Add(6.77f, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.HydrobulletTarget, 33f)));
         world.Events.Add(9.12f, () => ketuduke.Cast(KetudukeActions.Roar));
         world.Events.Add(13.40f, SpawnZaratans);
         world.Events.Add(14.78f, () => ketuduke.Cast(KetudukeActions.SpringCrystals));

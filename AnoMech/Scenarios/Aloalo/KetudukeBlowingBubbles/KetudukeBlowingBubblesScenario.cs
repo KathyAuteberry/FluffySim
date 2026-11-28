@@ -48,9 +48,9 @@ public sealed class KetudukeBlowingBubblesScenario : IScenario
 
         world.Events.Add(0f, Spawn);
         world.Events.Add(2.00f, () => ketuduke.Cast(KetudukeActions.Hydrobullet));
-        world.Events.Add(6.77f, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.HydrobulletTarget, 21.6f)));
+        world.Events.Add(6.77f, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.HydrobulletTarget, 22f)));
         world.Events.Add(9.08f, () => ketuduke.Cast(KetudukeActions.HydrofallSecond));
-        world.Events.Add(9.88f, () => state.StackTargets.ToList().ForEach(r => world.Party.Get(r)?.AddStatus(StatusId.HydrofallTarget, 24.6f)));
+        world.Events.Add(9.88f, () => state.StackTargets.ToList().ForEach(r => world.Party.Get(r)?.AddStatus(StatusId.HydrofallTarget, 25f)));
         world.Events.Add(12.20f, () => ketuduke.Cast(KetudukeActions.BlowingBubbles));
         world.Events.Add(20.54f, SpawnBubbles);
         world.Events.Add(21.35f, () => ketuduke.Cast(KetudukeActions.Hydrobomb));

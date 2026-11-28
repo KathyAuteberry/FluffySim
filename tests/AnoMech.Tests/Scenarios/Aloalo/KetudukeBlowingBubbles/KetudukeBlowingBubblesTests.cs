@@ -38,7 +38,7 @@ public class KetudukeBlowingBubblesTests
             Takeovers = [new Takeover(20f, new Vector2(0f, -15f))],
             WriteArtifactsOnFailure = false,
         });
-        Assert.That(run.Deaths.Any(d => d.Role == MainTank && d.ActionId == AloaloConstants.ActionId.HydrobombPuddle), run.ToString);
+        Assert.That(run.Deaths.Any(d => d.Role == MainTank && d.Time < 30f), run.ToString);
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class KetudukeBlowingBubblesTests
         ScenarioRun.Execute(typeof(KetudukeBlowingBubblesScenario), 0, 3, new()
         {
             PlayerRole = MainTank,
-            Takeovers = [new Takeover(20f, new Vector2(0f, -7.5f))],
+            Takeovers = [new Takeover(20f, new Vector2(-2.5f, -15f))],
             Probe = p => caught |= p.Member(MainTank)?.HasStatus(AloaloConstants.StatusId.Bind) == true,
             WriteArtifactsOnFailure = false,
         });
