@@ -1,0 +1,68 @@
+namespace AnoMech.Scenarios.Aloalo;
+
+public static class AloaloConstants
+{
+    public const uint TerritoryId = 1179;
+    public const byte Level = 90;
+
+    public static class BNpcBaseId
+    {
+        public const uint Helper = 9020;
+        public const uint Ketuduke = 16540;
+        public const uint SpringCrystalSphere = 16541;
+        public const uint SpringCrystalRect = 16542;
+        public const uint GaleMarker = 16562;
+    }
+
+    public static class BNpcNameId
+    {
+        public const uint Ketuduke = 12605;
+        public const uint SpringCrystalSphere = 12606;
+        public const uint SpringCrystalRect = 12607;
+    }
+
+    public static class ActionId
+    {
+        public const uint TidalRoar = 35540;
+        public const uint TidalRoarHit = 35541;
+        public const uint SpringCrystals = 35496;
+        public const uint SpringCrystalRectAppear = 35498;
+        public const uint SaturateRect = 35500;
+        public const uint BubbleNet = 35501;
+        public const uint BubbleNetHit = 35502;
+        public const uint Hydrofall = 35508;
+        public const uint HydrofallApply = 35510;
+        public const uint HydrofallHit = 35511;
+        public const uint Hydrobullet = 35512;
+        public const uint HydrobulletApply = 35513;
+        public const uint HydrobulletHit = 35514;
+        public const uint FlukeGale = 35505;
+        public const uint FlukeGaleFirst = 35506;
+        public const uint FlukeGaleSecond = 35507;
+    }
+
+    public static class StatusId
+    {
+        public const ushort Dropsy = 2950;
+        public const ushort MagicVulnerabilityUp = 2941;
+        public const ushort BubbleWeave = 3743;
+        public const ushort BubbleNet = 3744;
+        public const ushort CrystalBubble = 3745;
+        public const ushort HydrofallTarget = 3747;
+        public const ushort HydrobulletTarget = 3748;
+        public const ushort FoamyFetters = 3788;
+        public const ushort Bind = 3789;
+    }
+
+    public static class LockonId
+    {
+        public const uint GaleFirst = 336;
+        public const uint GaleSecond = 337;
+    }
+
+    public static class MapEffect
+    {
+        public const uint KetudukeArena = 0x00020001;
+        public const byte KetudukeArenaSlot = 12;
+    }
+}

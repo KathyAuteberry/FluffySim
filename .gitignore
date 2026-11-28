@@ -23,6 +23,7 @@ dist/
 
 !/docs/research/
 /docs/research/*
+!/docs/research/aloalo-ketuduke.md
 !/docs/research/asumech-comparison.md
 !/docs/research/fru-crystallize-time.md
 !/docs/research/fru-native-capture-inventory.md

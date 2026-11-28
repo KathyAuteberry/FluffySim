@@ -2,7 +2,7 @@
 
 # Supported encounters
 
-Every Ultimate, every major mechanic, and what FluffySim can practise for each Japanese strategy it follows: **Elemental** and **Mana**. The native scenarios are listed by Ultimate, newest first. [Upstream practice](#upstream-practice), inherited from AnoMech with other regions' strategies, is listed at the end.
+Every Ultimate, every major mechanic, and what FluffySim can practise for each Japanese strategy it follows: **Elemental** and **Mana**. The native scenarios are listed by Ultimate, newest first, followed by the [criterion dungeons](#criterion-dungeons). [Upstream practice](#upstream-practice), inherited from AnoMech with other regions' strategies, is listed at the end.
 
 | Status | Meaning |
 | --- | --- |
@@ -26,6 +26,10 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | — 0 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
+
+| Criterion dungeon | game8 |
+| --- | --- |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 1 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -348,6 +352,45 @@ Nothing native yet. Upstream offers Golden Bahamut's Exaflares.
 [ucob-p4-twintania-and-nael-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Mana%3A%20
 [ucob-p5-exaflares-akh-morn-and-morn-afah-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Elemental%3A%20
 [ucob-p5-exaflares-akh-morn-and-morn-afah-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Mana%3A%20
+
+## Criterion dungeons
+
+Criterion dungeons are four-player duties: a tank, a healer, a melee and a ranged DPS. Their bots follow the Japanese guides on [game8](https://game8.jp/ff14/543317).
+
+### Another Aloalo Island
+
+Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's first mechanic is an alpha: its timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
+
+| Boss | Mechanic | game8 | Menu entry |
+| --- | --- | --- | --- |
+| **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Aloalo: Ketuduke › Spring Crystals to Fluke Gale |
+|  | Blowing Bubbles and Hydrobomb | [⬜ Not implemented][aloalo-ketuduke-blowing-bubbles-and-hydrobomb-g] | |
+|  | Strewn Bubbles and Twintides | [⬜ Not implemented][aloalo-ketuduke-strewn-bubbles-and-twintides-g] | |
+|  | Roar and Hundred Lashings | [⬜ Not implemented][aloalo-ketuduke-roar-and-hundred-lashings-g] | |
+|  | Angry Seas | [⬜ Not implemented][aloalo-ketuduke-angry-seas-g] | |
+|  | Fluke Typhoon towers | [⬜ Not implemented][aloalo-ketuduke-fluke-typhoon-towers-g] | |
+| **Lala** | Angular Addition and Arcane Blight | [⬜ Not implemented][aloalo-lala-angular-addition-and-arcane-blight-g] | |
+|  | Analysis and Targeted Light | [⬜ Not implemented][aloalo-lala-analysis-and-targeted-light-g] | |
+|  | Planar and Spatial Tactics | [⬜ Not implemented][aloalo-lala-planar-and-spatial-tactics-g] | |
+|  | Symmetric Surge and Arcane Array | [⬜ Not implemented][aloalo-lala-symmetric-surge-and-arcane-array-g] | |
+| **Statice** | Trick Reload and Trigger Happy | [⬜ Not implemented][aloalo-statice-trick-reload-and-trigger-happy-g] | |
+|  | Ring a Ring o' Explosions and Pinwheeling Dartboard | [⬜ Not implemented][aloalo-statice-ring-a-ring-o-explosions-and-pinwheeling-dartboard-g] | |
+|  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
+|  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
+
+[aloalo-ketuduke-blowing-bubbles-and-hydrobomb-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Blowing%20Bubbles%20and%20Hydrobomb%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Blowing%20Bubbles%20and%20Hydrobomb&strategy=game8%3A%20
+[aloalo-ketuduke-strewn-bubbles-and-twintides-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Strewn%20Bubbles%20and%20Twintides%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Strewn%20Bubbles%20and%20Twintides&strategy=game8%3A%20
+[aloalo-ketuduke-roar-and-hundred-lashings-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Roar%20and%20Hundred%20Lashings%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Roar%20and%20Hundred%20Lashings&strategy=game8%3A%20
+[aloalo-ketuduke-angry-seas-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Angry%20Seas%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Angry%20Seas&strategy=game8%3A%20
+[aloalo-ketuduke-fluke-typhoon-towers-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Ketuduke%3A%20Fluke%20Typhoon%20towers%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Ketuduke%20Fluke%20Typhoon%20towers&strategy=game8%3A%20
+[aloalo-lala-angular-addition-and-arcane-blight-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Angular%20Addition%20and%20Arcane%20Blight%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Angular%20Addition%20and%20Arcane%20Blight&strategy=game8%3A%20
+[aloalo-lala-analysis-and-targeted-light-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Analysis%20and%20Targeted%20Light%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Analysis%20and%20Targeted%20Light&strategy=game8%3A%20
+[aloalo-lala-planar-and-spatial-tactics-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Planar%20and%20Spatial%20Tactics%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Planar%20and%20Spatial%20Tactics&strategy=game8%3A%20
+[aloalo-lala-symmetric-surge-and-arcane-array-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Symmetric%20Surge%20and%20Arcane%20Array%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Symmetric%20Surge%20and%20Arcane%20Array&strategy=game8%3A%20
+[aloalo-statice-trick-reload-and-trigger-happy-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Trick%20Reload%20and%20Trigger%20Happy%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Trick%20Reload%20and%20Trigger%20Happy&strategy=game8%3A%20
+[aloalo-statice-ring-a-ring-o-explosions-and-pinwheeling-dartboard-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Ring%20a%20Ring%20o%27%20Explosions%20and%20Pinwheeling%20Dartboard%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Ring%20a%20Ring%20o%27%20Explosions%20and%20Pinwheeling%20Dartboard&strategy=game8%3A%20
+[aloalo-statice-fireworks-and-present-box-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Fireworks%20and%20Present%20Box%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Fireworks%20and%20Present%20Box&strategy=game8%3A%20
+[aloalo-statice-burning-chains-and-dartboard-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Burning%20Chains%20and%20Dartboard%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Burning%20Chains%20and%20Dartboard&strategy=game8%3A%20
 
 ## Upstream practice
 
