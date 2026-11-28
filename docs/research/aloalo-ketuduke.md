@@ -95,3 +95,32 @@ Times from Tidal Roar's cast start; the scenario starts Hydrofall's cast at 2 s 
 The bots follow game8's order (away from Ketuduke for the circle, in for the donut, stacks together),
 each pair on its own side beside the centre line: in the column the first wave spares, then in the
 one it hit. For east-west lines they turn a quarter counter-clockwise, as game8 says.
+
+## Roar and Hundred Lashings
+
+Times from Tidal Roar's cast start; the scenario starts Hydrobullet's cast at 2 s (retail 129.85).
+
+| Retail | Event |
+| --- | --- |
+| 135.2 | Hydrobullet Target on everyone, resolving at 167.26 |
+| 136.97 | Roar; four zaratans spawn at 141.25, 10 y north, east, south and west |
+| 142.63 | Spring Crystals; the crystals do not move in this block and fire at 166.95 (hit 167.95) |
+| 150.77 | Bubble Net: Bubble Weave and Foamy Fetters (14 s) at 156.24; two neighbouring zaratans get bubbles |
+| 168.99 | Updraft; floating and bound from 170.24 |
+| 172.54 | Hundred Lashings: each zaratan cleaves 180° (60 y) toward the player closest to it, landing at 175.74 |
+
+- Two layouts seen: rows ±5 with the outer or the inner columns. Each quadrant then holds exactly one
+  safe tile. UNVERIFIED: mirrored layouts; opposite bubbled zaratans.
+- In both runs every zaratan turned to a handler standing about 1 y outside it: floating players
+  took the plain zaratans, bound players the bubbled ones, as game8 says.
+
+The bots follow game8: each debuff's players take its zaratans clockwise from north in T, D1, D2, H
+priority, spread on the safe tile one quadrant clockwise of their zaratan, and step out behind it
+once the crystals have fired.
+
+## Time of day
+
+Territory 1179's TerritoryType has FixedTime 1200: the duty is always at noon, whatever the Eorzea
+clock says. A client-side load does not apply it, so the zone lit by the real clock (night on some
+zone-ins); `ZoneControl` now pins the clock to a territory's FixedTime on entry and restores any
+earlier override on revert. Not checked in game.

@@ -26,6 +26,7 @@ public sealed class AloaloZone : IZone
     }
 
     public PartyLayout Party => PartyLayout.LightParty;
+    public bool SupportsSpectator => true;
     public string Name => "Another Aloalo Island";
     public string DisplayName => $"Aloalo: {room}";
     public uint TerritoryId => AloaloConstants.TerritoryId;

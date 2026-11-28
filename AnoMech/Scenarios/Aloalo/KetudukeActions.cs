@@ -125,4 +125,25 @@ public static class KetudukeActions
         Effects = [Damage(Lethal)],
         DeathExplanation = "inside Near Tide",
     };
+
+    public static readonly EnemyAction Roar = new(ActionId.Roar) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction BubbleNetSecond = new(ActionId.BubbleNetSecond) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction BubbleNetSecondHit = new(ActionId.BubbleNetSecondHit)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage()],
+    };
+
+    public static readonly EnemyAction Updraft = new(ActionId.Updraft) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction UpdraftHit = new(ActionId.UpdraftHit) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction HundredLashingsLifted = new(ActionId.HundredLashingsLifted) { Cast = new() { FaceTarget = false } };
+
+    // Each zaratan cleaves the half in front of it, turned to the player closest to it.
+    public static EnemyAction HundredLashings(uint actionId) => new(actionId)
+    {
+        Cast = new() { FaceTarget = true },
+        Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
+        DeathExplanation = "in a zaratan's Hundred Lashings meant for someone else",
+    };
 }
