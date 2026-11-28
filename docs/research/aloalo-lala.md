@@ -18,3 +18,28 @@ Times from Inferno Theorem's cast start; the scenario adds 2 s.
 The cone faces the named side turned a quarter per multiplier step in the marker's direction. All
 eleven retail blights fit; ×3 clockwise ends a quarter counter-clockwise, ×5 clockwise a quarter
 clockwise, as game8 puts it. The bots stand 8 y out in the quarter the cone spares.
+
+## Analysis and Targeted Light
+
+Times from Inferno Theorem's cast start; the scenario starts Analysis' cast at 2 s (retail 25.8).
+
+| Retail | Event |
+| --- | --- |
+| 29.7 | Front, Back, Left and Right Unseen (3726–3729), one each |
+| 30.9 | Arcane Array: two arcane globes, and Bright Pulse squares (8 × 8 y) from 39.7, one tile every 1.2 s |
+| 36.1 | Angular Addition; Times Three or Five (3721/3790) on every player at 39.8, their turn markers (493 clockwise, 494 counter-clockwise) at 44.7 |
+| 41.2 | The second Arcane Blight, landing at 47.2 |
+| 41.0 and 49.5 / 50.7 | Each globe radiates 0.18 s after a pulse crosses its tile |
+| 50.4 | Targeted Light from Lala on every player, landing at 55.85; the unseen sides turn at 55.5 |
+
+- The pulses snake through the two outer rows from opposite corners, the same in both runs; the
+  middle row is never hit. Two globe layouts were seen (an early globe on one path's second tile, a
+  late one on the other path's eighth or ninth).
+- A light is harmless to whoever has its source in their unseen quarter; anyone else takes extra
+  damage and Damage Down (2911), and Targeted Light also knocks them back (Knockback row 1). The
+  unseen side turns like Arcane Blight: a quarter per multiplier step in the marker's direction (all
+  four retail turns fit).
+- UNVERIFIED: that a pulse kills; the knockback's distance (8 y here).
+
+The bots wait in the middle row, step 4.5 y into the blight's safe quarter, come back, and before each
+light turn so its source sits square in their unseen quarter.

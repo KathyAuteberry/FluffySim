@@ -16,12 +16,14 @@ public static class AloaloConstants
         public const uint Zaratan = 16545;
         public const uint GaleMarker = 16562;
         public const uint Lala = 16446;
+        public const uint ArcaneGlobe = 16448;
     }
 
     public static class BNpcNameId
     {
         public const uint Ketuduke = 12605;
         public const uint Lala = 12639;
+        public const uint ArcaneGlobe = 12644;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -84,12 +86,26 @@ public static class AloaloConstants
         public const uint AngularAdditionFive = 36142;
         public const uint ArcaneBlightFront = 34955;
         public const uint ArcaneBlightCone = 34959;
+        public const uint ArcaneArray = 34960;
+        public const uint BrightPulseFirst = 34961;
+        public const uint BrightPulse = 34962;
+        public const uint Radiance = 34964;
+        public const uint Analysis = 34965;
+        public const uint TargetedLight = 36062;
+        public const uint TargetedLightHit = 36063;
     }
 
     public static class StatusId
     {
         public const ushort LalaTimesThree = 3938;
         public const ushort LalaTimesFive = 3939;
+        public const ushort TimesThree = 3721;
+        public const ushort TimesFive = 3790;
+        public const ushort FrontUnseen = 3726;
+        public const ushort BackUnseen = 3727;
+        public const ushort RightUnseen = 3728;
+        public const ushort LeftUnseen = 3729;
+        public const ushort DamageDown = 2911;
         public const ushort Dropsy = 2950;
         public const ushort MagicVulnerabilityUp = 2941;
         public const ushort BubbleWeave = 3743;
@@ -113,6 +129,8 @@ public static class AloaloConstants
         public const uint GaleSecond = 337;
         public const uint LalaClockwise = 484;
         public const uint LalaCounterClockwise = 485;
+        public const uint PlayerClockwise = 493;
+        public const uint PlayerCounterClockwise = 494;
     }
 
     public static class MapEffect

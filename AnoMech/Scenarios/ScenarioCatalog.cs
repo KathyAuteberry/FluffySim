@@ -6,6 +6,7 @@ using AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
 using AnoMech.Scenarios.Aloalo.KetudukeFlukeTyphoon;
 using AnoMech.Scenarios.Aloalo.KetudukeRoar;
 using AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
+using AnoMech.Scenarios.Aloalo.LalaAnalysis;
 using AnoMech.Scenarios.Aloalo.LalaArcaneBlight;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
@@ -160,5 +161,6 @@ public sealed class ScenarioCatalog
         new KetudukeAngrySeasScenario(),
         new KetudukeFlukeTyphoonScenario(),
         new LalaArcaneBlightScenario(),
+        new LalaAnalysisScenario(),
     ]);
 }
