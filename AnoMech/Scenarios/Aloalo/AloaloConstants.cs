@@ -91,6 +91,13 @@ public static class AloaloConstants
         public const uint BrightPulse = 34962;
         public const uint Radiance = 34964;
         public const uint Analysis = 34965;
+        public const uint PlanarTactics = 34968;
+        public const uint ArcaneMine = 34969;
+        public const uint ArcaneMineTile = 34970;
+        public const uint ArcaneCombustion = 34971;
+        public const uint MassiveExplosion = 34972;
+        public const uint LeftoverExplosion = 34973;
+        public const uint SymmetricSurgePair = 34974;
         public const uint TargetedLight = 36062;
         public const uint TargetedLightHit = 36063;
     }
@@ -106,6 +113,10 @@ public static class AloaloConstants
         public const ushort RightUnseen = 3728;
         public const ushort LeftUnseen = 3729;
         public const ushort DamageDown = 2911;
+        public const ushort SurgeVector = 3723;
+        public const ushort SubtractiveSuppressorAlpha = 3724;
+        public const ushort ForwardMarch = 3715;
+        public const ushort ForcedMarch = 3719;
         public const ushort Dropsy = 2950;
         public const ushort MagicVulnerabilityUp = 2941;
         public const ushort BubbleWeave = 3743;
@@ -131,6 +142,7 @@ public static class AloaloConstants
         public const uint LalaCounterClockwise = 485;
         public const uint PlayerClockwise = 493;
         public const uint PlayerCounterClockwise = 494;
+        public const uint PairStack = 62;
     }
 
     public static class MapEffect

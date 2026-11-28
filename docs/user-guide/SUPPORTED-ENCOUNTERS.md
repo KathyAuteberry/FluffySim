@@ -29,7 +29,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Criterion dungeon | game8 |
 | --- | --- |
-| [Another Aloalo Island](#another-aloalo-island) | 🧪 8 / 14 |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 9 / 15 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -371,14 +371,15 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Fluke Typhoon towers | 🧪 Alpha | Aloalo: Ketuduke › Fluke Typhoon towers |
 | **Lala** | Angular Addition and Arcane Blight | 🧪 Alpha | Aloalo: Lala › Angular Addition and Arcane Blight |
 |  | Analysis and Targeted Light | 🧪 Alpha | Aloalo: Lala › Analysis and Targeted Light |
-|  | Planar and Spatial Tactics | [⬜ Not implemented][aloalo-lala-planar-and-spatial-tactics-g] | |
+|  | Planar Tactics | 🧪 Alpha | Aloalo: Lala › Planar Tactics |
+|  | Spatial Tactics | [⬜ Not implemented][aloalo-lala-spatial-tactics-g] | |
 |  | Symmetric Surge and Arcane Array | [⬜ Not implemented][aloalo-lala-symmetric-surge-and-arcane-array-g] | |
 | **Statice** | Trick Reload and Trigger Happy | [⬜ Not implemented][aloalo-statice-trick-reload-and-trigger-happy-g] | |
 |  | Ring a Ring o' Explosions and Pinwheeling Dartboard | [⬜ Not implemented][aloalo-statice-ring-a-ring-o-explosions-and-pinwheeling-dartboard-g] | |
 |  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
 |  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
 
-[aloalo-lala-planar-and-spatial-tactics-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Planar%20and%20Spatial%20Tactics%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Planar%20and%20Spatial%20Tactics&strategy=game8%3A%20
+[aloalo-lala-spatial-tactics-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Spatial%20Tactics%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Spatial%20Tactics&strategy=game8%3A%20
 [aloalo-lala-symmetric-surge-and-arcane-array-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Symmetric%20Surge%20and%20Arcane%20Array%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Symmetric%20Surge%20and%20Arcane%20Array&strategy=game8%3A%20
 [aloalo-statice-trick-reload-and-trigger-happy-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Trick%20Reload%20and%20Trigger%20Happy%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Trick%20Reload%20and%20Trigger%20Happy&strategy=game8%3A%20
 [aloalo-statice-ring-a-ring-o-explosions-and-pinwheeling-dartboard-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Ring%20a%20Ring%20o%27%20Explosions%20and%20Pinwheeling%20Dartboard%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Ring%20a%20Ring%20o%27%20Explosions%20and%20Pinwheeling%20Dartboard&strategy=game8%3A%20

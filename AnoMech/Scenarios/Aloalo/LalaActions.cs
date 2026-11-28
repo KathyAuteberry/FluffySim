@@ -49,4 +49,42 @@ public static class LalaActions
         Effects = [Damage(), Resolve(judge)],
         Timing = new() { DamageDelay = 0f },
     };
+
+    public static readonly EnemyAction PlanarTactics = new(LalaActionId.PlanarTactics) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ArcaneMine = new(LalaActionId.ArcaneMine) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ArcaneMineTile = new(LalaActionId.ArcaneMineTile) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction ArcaneCombustion = new(LalaActionId.ArcaneCombustion)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { AdjustTargets = (ctx, _) => ctx.Target is { } t ? [t] : [] },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction MassiveExplosion = new(LalaActionId.MassiveExplosion)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "stepped on a mine with no Subtractive Suppressor stacks left",
+    };
+
+    // UNVERIFIED: that 34973 is what punishes stacks left at the end, and that it kills; nobody kept any in retail.
+    public static readonly EnemyAction LeftoverExplosion = new(LalaActionId.LeftoverExplosion)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { AdjustTargets = (ctx, _) => ctx.Target is { } t ? [t] : [] },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "Subtractive Suppressor stacks were left over; each needs its own mine",
+    };
+
+    public static readonly EnemyAction SymmetricSurgePair = new(LalaActionId.SymmetricSurgePair)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(split: Distribution.Stack(2))],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "a Symmetric Surge pair stack was not shared by two",
+    };
 }

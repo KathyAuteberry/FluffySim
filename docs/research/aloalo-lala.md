@@ -43,3 +43,30 @@ Times from Inferno Theorem's cast start; the scenario starts Analysis' cast at 2
 
 The bots wait in the middle row, step 4.5 y into the blight's safe quarter, come back, and before each
 light turn so its source sits square in their unseen quarter.
+
+## Planar Tactics
+
+Times from Planar Tactics' cast start; the scenario starts it at 2 s. Four retail pulls, all cleared.
+
+| Retail | Event |
+| --- | --- |
+| 5.9 | Forward March (3715, 16 s), Times Three or Five (3721/3790), Subtractive Suppressor Alpha (3724, 22 s) with 1, 2, 2 and 3 stacks, Surge Vector (3723, 22 s) on two players |
+| 7.1 | Arcane Mine: Lala (34969) and eight helpers (34970), each casting an 8 × 8 y square from its tile's north edge |
+| 11.9 | Turn markers (493 clockwise, 494 counter-clockwise) |
+| 20.1 | The mines arm |
+| 21.9 | Forced March (3719, 6 s): 24 y at 4 y/s, along the facing turned a quarter per multiplier step in the marker's direction |
+| 22.9 | Headmarker 62 on the Surge Vector players |
+| 27.3 | Inferno Theorem |
+| 27.96 | Symmetric Surge (34974): a 6 y stack on each Surge Vector player, shared by two |
+
+- The mines fill a 3 × 3 block of 8 y tiles around Lala, minus one corner: south-west, north-west and
+  north-east each missing once or twice; the south-east corner was never missing.
+- The first player to enter a mine sets it off: Arcane Combustion (34971) on them about 0.45 s later,
+  taking one Subtractive stack. Stepping on a mine with none left is Massive Explosion (34972).
+- UNVERIFIED: that leftover stacks at 27.9 set off Massive Explosion 34973, and that both explosions kill.
+
+The bots follow the cleared retail lanes, turned to the missing corner (shown with north-west missing):
+3 stacks march south down the far column from its north edge; 1 stack east along the near row; one
+2-stack east along the middle row and the other along the far row. The middle row's 2-stack pairs with
+the 1-stack and the far row's with the 3-stack, chosen so each pair holds one Surge Vector. Each bot
+faces so the turned march runs down its lane.
