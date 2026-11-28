@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.SimObjects;
+using AnoMech.Core.UserActions;
 using AnoMech.Core.EnemyActions;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
 using static AnoMech.Core.EnemyActions.Severity;
@@ -60,5 +64,44 @@ public static class StaticeActions
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
         DeathExplanation = "in a bomb burst; the lit bomb sets off every bomb tethered with it",
+    };
+
+    public static readonly EnemyAction DartboardOfDancingExplosives = new(StaticeActionId.DartboardOfDancingExplosives) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction SurpriseBalloon = new(StaticeActionId.SurpriseBalloon) { Cast = new() { FaceTarget = false } };
+
+    public static readonly EnemyAction UncommonGround = new(StaticeActionId.UncommonGround)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { CastTypeOverride = CastType.Circle },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    // UNVERIFIED: that it kills; in the one retail failure it hit the three Bull's-eye players.
+    public static EnemyAction UncommonGroundFail(Func<IReadOnlyList<SimCharacter>> bullsEyes) => new(StaticeActionId.UncommonGroundFail)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => bullsEyes() },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "two Bull's-eye players stood on the same colour",
+    };
+
+    public static readonly EnemyAction Pop = new(StaticeActionId.Pop)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(), Knockback(185, (_, target) => !KnockbackImmunity.Has(target))],
+    };
+
+    public static readonly EnemyAction SurpriseNeedle = new(StaticeActionId.SurpriseNeedle)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage()],
+    };
+
+    public static readonly EnemyAction BeguilingGlitter = new(StaticeActionId.BeguilingGlitter)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [],
     };
 }

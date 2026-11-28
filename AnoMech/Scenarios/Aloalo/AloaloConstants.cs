@@ -22,6 +22,7 @@ public static class AloaloConstants
         public const uint Statice = 16477;
         public const uint Bomb = 16481;
         public const uint ConeSlice = 16582;
+        public const uint Needle = 16479;
     }
 
     public static class BNpcNameId
@@ -34,6 +35,7 @@ public static class AloaloConstants
         public const uint Statice = 12506;
         public const uint Bomb = 12520;
         public const uint ConeSlice = 108;
+        public const uint Needle = 12508;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -104,6 +106,13 @@ public static class AloaloConstants
         public const uint TriggerHappyFake = 35207;
         public const uint RingARingOExplosions = 35164;
         public const uint Burst = 35165;
+        public const uint DartboardOfDancingExplosives = 36029;
+        public const uint UncommonGround = 35156;
+        public const uint UncommonGroundFail = 36034;
+        public const uint SurpriseBalloon = 35149;
+        public const uint Pop = 35150;
+        public const uint SurpriseNeedle = 35151;
+        public const uint BeguilingGlitter = 35171;
     }
 
     public static class LalaActionId
@@ -161,6 +170,12 @@ public static class AloaloConstants
         public const ushort SurgeVector = 3723;
         public const ushort SubtractiveSuppressorAlpha = 3724;
         public const ushort SubtractiveSuppressorBeta = 3725;
+        public const ushort BullsEye = 3742;
+        public const ushort GlitterForwardMarch = 3538;
+        public const ushort GlitterAboutFace = 3539;
+        public const ushort GlitterLeftFace = 3540;
+        public const ushort GlitterRightFace = 3541;
+        public const ushort GlitterForcedMarch = 1257;
         public const ushort ForwardMarch = 3715;
         public const ushort ForcedMarch = 3719;
         public const ushort Dropsy = 2950;
@@ -201,5 +216,8 @@ public static class AloaloConstants
         public const byte KetudukeArenaSlot = 12;
         public const byte LalaArenaSlot = 38;
         public const byte StaticeArenaSlot = 42;
+        public const byte DartboardSlot = 39;
+        public const byte WestBalloonSlot = 40;
+        public const byte EastBalloonSlot = 41;
     }
 }

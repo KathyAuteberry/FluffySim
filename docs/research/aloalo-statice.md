@@ -29,3 +29,36 @@ Times from Aero IV's cast start; the scenario starts it at 2 s. Fifteen retail p
 
 The bots spread on the cardinals at 9 y or stack north of Statice, then stand 9 y into the safe slice,
 then take spots at least 13 y from every bursting bomb (one stack spot, or four at least 7.5 y apart).
+
+## Dartboard and Surprise Balloon
+
+The second Trick Reload. Times from its cast start; the scenario starts it at 2 s (retail 74.5 after
+the first Aero IV). Fifteen retail pulls.
+
+| Retail | Event |
+| --- | --- |
+| 0 | Trick Reload; loads as in the first, from 6.1 |
+| 14.7 | Ring a Ring o' Explosions; bombs at 18.4, unlit; the lit one gets animation state 0 = 1 (ActorControl 62) at 20.8 |
+| 19.8 | Dartboard of Dancing Explosives; map slot 39 → 0x00020001 and Bull's-eye (3742, 18 s) on three players at 23.4 |
+| 23.8 | The dance: 3 or 4 rounds 1.1 s apart; each moves every corner bomb one corner clockwise (MoveBomb 35434, Knockback row 62) |
+| 32.5 | Trapshooting, landing at 40.6; the bombs burst at 38.3 |
+| 41.7 | Uncommon Ground: a raidwide (35156) if the Bull's-eye players stand on three colours, else 36034 on them |
+| 50.1 | Surprise Balloon; balloons at (−10, 0) and (10, 0) (slots 40, 41) at 54.7; four needles from 55.0, 1.6 s apart |
+| 57.3 | Beguiling Glitter; Forward March / About Face / Left Face / Right Face (3538–3541, 16 s) at 61.8 |
+| 64.4 | Trigger Happy, landing at 69.4 |
+| 64.8 | The first balloon pops (Pop 35150, Knockback row 185: 13 y) at 67.1; the second at 71.9 |
+| 72.6 | Trapshooting, the other kind, at 80.7; the marches (Forced March 1257, 2 s, 12 y) at 77.7 |
+
+- Burst positions in every pull fit the dance: a corner bomb ends `rounds` corners clockwise of its spawn.
+  Fifteen MoveBomb hits mean three rounds and twenty mean four.
+- Dartboard colours (BossMod's reading): twelve 30° segments from south, counter-clockwise on the map,
+  red, blue, yellow outside 12 y; inside, one segment behind.
+- The needles fire in spawn order, west to east when the east balloon goes first and east to west
+  otherwise; the first and last needles' lines run through the balloons.
+- In every retail pull most players used Arm's Length or Surecast for the first Pop and took the second.
+- UNVERIFIED: that a failed Uncommon Ground kills (the one failure hit the three Bull's-eye players).
+
+The bots dodge the bursts near their colour spot, then stack around the middle with the Bull's-eye
+players in three inner segments, or spread 8 y out on three colours. They take the first Pop under
+knockback immunity while standing in the safe slice, take the second, walk to a point 12 y from their
+Trapshooting spot, and face so the march ends on it.
