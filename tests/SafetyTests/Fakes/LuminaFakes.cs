@@ -97,6 +97,7 @@ namespace Lumina.Excel.Sheets
     {
         public RowRef<TerritoryIntendedUse> TerritoryIntendedUse { get; init; }
         public RowRef<ContentFinderCondition> ContentFinderCondition { get; init; }
+        public int FixedTime { get; init; }
     }
 
     public struct Status { public byte ParamEffect { get; init; } }

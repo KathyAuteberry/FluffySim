@@ -170,7 +170,7 @@ public sealed class UmadP2ForsakenScenario : IMultiplayerReplayable
             EndAttackTargets = party.Find.ClosestN(kefka_40004FD3.Position, 4);
             if (EndAttackTargets.Count > 0) kefka_40004FD3.Cast(end.KefkaHit, EndAttackTargets[0]);
         });
-        world.Events.Add(start + 12.8f, () => kefka_40004FD3?.Face(party.Player));
+        world.Events.Add(start + 12.8f, () => kefka_40004FD3?.Face(party.Get(party.PlayerRole)));
         world.Events.Add(start + 12.9f, () => kefka_40004FD3?.Cast(end.AllThingsEnding));
         world.Events.Add(start + 18f, () => kefka_40004FD3?.Face(party.Get(PartyRole.OffTank)));
     }
@@ -284,7 +284,7 @@ public sealed class UmadP2ForsakenScenario : IMultiplayerReplayable
         {
             if (EndAttackTargets.Count > index + 1) enemy?.Cast(end.CloneHit, EndAttackTargets[index + 1]);
         });
-        world.Events.Add(start + 6f, () => enemy?.Face(party.Player));
+        world.Events.Add(start + 6f, () => enemy?.Face(party.Get(party.PlayerRole)));
         world.Events.Add(start + 6.1f, () => enemy?.Cast(end.AllThingsEnding));
         world.Events.Add(start + 14.1f, () => enemy?.PlayActionTimeline(ActionTimelineId.WarpStart));
     }

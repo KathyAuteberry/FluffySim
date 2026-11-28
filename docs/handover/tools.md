@@ -10,6 +10,7 @@ repository root (`python -B tools/<tool>.py …`). Nothing here writes to its in
 | `parser.py` | Upstream anomek ("vibe-coded"; leave as is) | `parser.py LOG` lists encounters; `parser.py LOG TERRITORY` lists pulls; `parser.py LOG TERRITORY PULL BEGIN END -x --x 100 --y 100` prints a relative timeline with arena-relative coordinates; `--raw` shows original records; `--code` emits a C# draft. Library: `iter_records`, `find_pulls(path, territory)`, `parse_timestamp` | ACT/IINACT network log → pulls, records. Output is **not sanitised** |
 | `filter.py` | Upstream | Imported by `parser.py` | — |
 | `replay_inspector.py` | Codex (2026-10-09) | `replay_inspector.py DAT [--expect-build N] [--from-seconds S --to-seconds S] [--opcode OP …] [--segments OUT.jsonl]`; library `Replay(path[, build])` with `.segments()` and `.payload(seg)` | Native format-5 Duty Recorder `.dat` → sanitised metadata (actors aliased, payloads opaque) |
+| `replay_decode.py` | Claude (2026-11-28) | `replay_decode.py DAT [--pulls] [--kind K …] [--pull N …] [--npc-only] [--names DIR] [--raw-ids]`; library `Decoder(path).events()` | Duty Recorder `.dat` → JSON-lines timeline: `cast` (action, bar, target, position, facing, omen byte), `head_marker`, `tether`, `status_loss`, other `actor_control`, `map_effect`, `npc_spawn` (BNpcBase/Name), `move`/`set_pos` (every player, the recorder included, and NPCs), `action_effect` (targets and effect slots), `status_gain` (EffectResult) and `status_list` (per-player snapshots: the only place mechanic debuffs such as Bubble Weave appear). `t` is seconds from the pull's chapter. Actors aliased unless `--raw-ids`; `--names` takes the datamining CSV folder (`tests/AnoMech.Tests/obj/datamining/<commit>/`). Opcode table only for build 14251429 so far |
 | `replay_export_duty_init.py` | Upstream (PR #61) | `replay_export_duty_init.py DAT [DAT…] [--rs DAT…] [--namespace NS] [--class NAME] OUT.cs` (`--namespace` is required when `OUT.cs` is outside `AnoMech/`) | Replays → zone `DutyInitData` C# (barrier EObj, resting MapEffects, RSV/RSF strings). Supersedes the older `replay_export_rsv_rsf.py` |
 | `fru_fall_of_faith_evidence.py`, `fru_darklit_evidence.py`, `fru_apocalypse_evidence.py` | Codex | `TOOL LOG --output OUT.json` | ACT log → sanitised mechanic timeline |
 | `fru_diamond_dust_evidence.py`, `fru_ultimate_relativity_evidence.py` | Codex | `TOOL LOG [LOG…] --output OUT.json` | Same, several logs |
@@ -80,6 +81,20 @@ the `rea` MCP server, which inspected `Lumina.dll` types twice for DSR P7.
   x/y/z/heading. Heading is in radians; the facing vector is `(sin h, cos h)` in (x, y).
 - **Native Duty Recorder `.dat`**: `FFXIVREPLAY` header with format, build, content and chapter
   table, then segments. Opcodes are build-specific.
+  Chapter type 1 starts a pull, 2 ends one (wipe), 4 brackets a cutscene; the table holds at most 64
+  chapters, so long sessions lose their later pull starts. Each segment carries the packet's actor
+  ID. Build 14251429 layouts (checked against the 2026-11-11 DMU IINACT log and RaidTrace):
+  - ActorCast 0x0160 (32 B): u32 action +4, f32 bar +8, target +12, u16 facing +16, packed u16
+    position +24. ActorControl 0x02DF (24 B): u16 category, params from +4; head marker 34 (icon in
+    p1), tether 35 (id p2, target p3), status loss 21.
+  - MapEffect 0x0097: director, u32 state, u8 slot. NpcSpawn 0x0176 (656 B): BNpcBase +64, BNpcName +68,
+    u16 facing +114, f32 position +512.
+  - ActorMove 0x00AE (packed position +6). ActorSetPos 0x03A6 (u16 facing, f32 position +8).
+  - ActionEffect 0x0190/0x0233/0x0119 (1/8/16 targets): action +8, count +33, effect slots
+    from +42 (8 × 8 B per target: type, five params, u16 value), targets at +112/+560/+1080.
+  - EffectResult 0x0293: target +8, count +25, 16 B entries from +28 (status +2, duration +8,
+    source +12). StatusEffectList 0x015D (384 B): 30 × 12 B entries from +20.
+  - Packed u16 positions use the same mapping as RaidTrace `actor_move`.
 - **BossMod Reborn replay**: `BLCB` (brotli binary), `BLOG` (raw binary) or BMR text (its own
   schema). None of them is ACT format, and `parser.py` silently returns nothing on them.
 - **RaidTrace `.rtrace`** (RaidtraceTracer 0.3.1 and 0.4.0.0, uploads to raidtrace.com when enabled):

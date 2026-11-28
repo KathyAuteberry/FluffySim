@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Party;
 using System.Collections.Generic;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
@@ -19,8 +20,10 @@ public interface IScenario
     // Its phase — usually `=> TopZone.P5`.
     IPhase Phase { get; }
 
+    // The seats bots and players fill; a seat outside it is never spawned.
+    PartyLayout Party => Phase.Zone.Party;
+
     bool SupportsSolo => false;
-    bool SupportsSpectator => Phase.Zone.SupportsSpectator;
 
     bool SupportsMultiplayer => false;
 

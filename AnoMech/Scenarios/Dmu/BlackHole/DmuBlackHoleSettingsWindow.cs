@@ -146,11 +146,11 @@ public sealed class DmuBlackHoleSettingsWindow
         ImGui.SameLine();
         DrawThunderIIIOption("MT invulns both" + idSuffix, ThunderIIIAssignment.MtInvulnsBoth, current, otherSet, set);
         ImGui.SameLine();
-        DrawThunderIIIOption("OT invulns both" + idSuffix, ThunderIIIAssignment.OtInvulnsBoth, current, otherSet, set);
+        DrawThunderIIIOption("ST invulns both" + idSuffix, ThunderIIIAssignment.OtInvulnsBoth, current, otherSet, set);
         ImGui.SameLine();
         DrawThunderIIIOption("Share, MT first" + idSuffix, ThunderIIIAssignment.ShareMtFirst, current, otherSet, set);
         ImGui.SameLine();
-        DrawThunderIIIOption("Share, OT first" + idSuffix, ThunderIIIAssignment.ShareOtFirst, current, otherSet, set);
+        DrawThunderIIIOption("Share, ST first" + idSuffix, ThunderIIIAssignment.ShareOtFirst, current, otherSet, set);
     }
 
     // Invuln and Share are separate pools: neither an invuln nor the big self-mit cooldowns

@@ -2,7 +2,7 @@
 
 # Supported encounters
 
-Every Ultimate, every major mechanic, and what FluffySim can practise for each Japanese strategy it follows: **Elemental** and **Mana**. The native scenarios are listed by Ultimate, newest first. [Upstream practice](#upstream-practice), inherited from AnoMech with other regions' strategies, is listed at the end.
+Every Ultimate, every major mechanic, and what FluffySim can practise for each Japanese strategy it follows: **Elemental** and **Mana**. The native scenarios are listed by Ultimate, newest first, followed by the [criterion dungeons](#criterion-dungeons). [Upstream practice](#upstream-practice), inherited from AnoMech with other regions' strategies, is listed at the end.
 
 | Status | Meaning |
 | --- | --- |
@@ -19,19 +19,23 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
-| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🧪 3 / 13 |
+| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🟢 2 · 🧪 1 / 13 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
-| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
+| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 23 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 9 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
+
+| Criterion dungeon | game8 |
+| --- | --- |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 15 / 16 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
 ## Dancing Mad (Ultimate)
 
-Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. P3 is an alpha: its scenarios are playable, but not yet checked against enough retail pulls. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
+Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. In P3, Elements and Limit Cut are playable; Black Hole is an alpha, not yet checked against enough retail pulls. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -40,8 +44,8 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 |  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine |
-| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🧪 Alpha | P3 › Elements |
-|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🧪 Alpha | P3 › Limit Cut |
+| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
+|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
 |  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🧪 Alpha | P3 › Black Hole |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | [⬜ Not implemented][dmu-p4-kefka-says-m] | — |
 | **P5** | Flood | [⬜ Not implemented][dmu-p5-flood-e] | [⬜ Not implemented][dmu-p5-flood-m] | — |
@@ -175,24 +179,24 @@ Elemental follows Tuufless's translation of the Elemental guide ("Easthogg" in P
 |  | Strength of the Ward, part 2 | ✅ Verified | [⬜ Not implemented][dsr-p2-strength-of-the-ward-part-2-m] | P2 › Strength of the Ward 2 |
 |  | Sanctity of the Ward, part 1: Sacred Severs | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-1-sacred-severs-m] | P2 › Sanctity of the Ward 1 |
 |  | Sanctity of the Ward, part 2: Meteors | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-2-meteors-m] | P2 › Sanctity of the Ward 2 |
-| **P3 Nidhogg** | Dive from Grace | 🟢 Playable | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace |
-|  | Geirskogul towers | 🟢 Playable | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace |
-| **P4 Eyes** | Eyes | 🟢 Playable | [⬜ Not implemented][dsr-p4-eyes-m] | P4 › Eyes |
-|  | Saving Haurchefant | 🟢 Playable | [⬜ Not implemented][dsr-p4-saving-haurchefant-m] | P4 › Eyes |
-| **P5 Alternate Thordan** | Wrath of the Heavens | 🟢 Playable | [⬜ Not implemented][dsr-p5-wrath-of-the-heavens-m] | P5 › Wrath of the Heavens |
-|  | Death of the Heavens | 🟢 Playable | [⬜ Not implemented][dsr-p5-death-of-the-heavens-m] | P5 › Death of the Heavens |
-| **P6 Double Dragons** | Wyrmsbreath 1 | 🟢 Playable | [⬜ Not implemented][dsr-p6-wyrmsbreath-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Akh Afah and Hallowed Wings 1 | 🟢 Playable | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Wroth Flames | 🟢 Playable | [⬜ Not implemented][dsr-p6-wroth-flames-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Akh Afah and Hallowed Wings 2 | 🟢 Playable | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
-|  | Wyrmsbreath 2 | 🟢 Playable | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
-|  | Cauterize | 🟢 Playable | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
-| **P7 Dragon-king Thordan** | Exaflare's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Akh Morn's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Gigaflare's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Morn Afah's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Dragon-king Thordan |
+| **P3 Nidhogg** | Dive from Grace | ✅ Verified | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace |
+|  | Geirskogul towers | ✅ Verified | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace |
+| **P4 Eyes** | Eyes | ✅ Verified | [⬜ Not implemented][dsr-p4-eyes-m] | P4 › Eyes |
+|  | Saving Haurchefant | ✅ Verified | [⬜ Not implemented][dsr-p4-saving-haurchefant-m] | P4 › Eyes |
+| **P5 Alternate Thordan** | Wrath of the Heavens | ✅ Verified | [⬜ Not implemented][dsr-p5-wrath-of-the-heavens-m] | P5 › Wrath of the Heavens |
+|  | Death of the Heavens | ✅ Verified | [⬜ Not implemented][dsr-p5-death-of-the-heavens-m] | P5 › Death of the Heavens |
+| **P6 Double Dragons** | Wyrmsbreath 1 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Akh Afah and Hallowed Wings 1 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Wroth Flames | ✅ Verified | [⬜ Not implemented][dsr-p6-wroth-flames-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Akh Afah and Hallowed Wings 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
+|  | Wyrmsbreath 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
+|  | Cauterize | ✅ Verified | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
+| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Morn Afah's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Dragon-king Thordan |
 
-- **P3–P7** are complete and playtested, but no recording of the real duty covers them yet.
+- **P3–P7** are checked against 18 retail pulls recorded with the Duty Recorder: boss timings, debuffs, where the bosses cast from and hit sizes. P7 is covered by two of them.
 - **P4 › Eyes** continues into the Haurchefant rescue.
 - **P5** uses the conventional MT → ST swap for Heavenly Heel and Ascalon's Might; a human ST must Provoke when prompted.
 
@@ -340,6 +344,35 @@ Nothing native yet. Upstream offers Golden Bahamut's Exaflares.
 [ucob-p5-exaflares-akh-morn-and-morn-afah-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Elemental%3A%20
 [ucob-p5-exaflares-akh-morn-and-morn-afah-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Mana%3A%20
 
+## Criterion dungeons
+
+Criterion dungeons are four-player duties: a tank, a healer, a melee and a ranged DPS. Their bots follow the Japanese guides on [game8](https://game8.jp/ff14/543317).
+
+### Another Aloalo Island
+
+Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's and Lala's mechanics are alphas: their timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
+
+| Boss | Mechanic | game8 | Menu entry |
+| --- | --- | --- | --- |
+| **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Ketuduke › Spring Crystals to Fluke Gale |
+|  | Blowing Bubbles and Hydrobomb | 🧪 Alpha | Ketuduke › Blowing Bubbles and Hydrobomb |
+|  | Strewn Bubbles and Twintides | 🧪 Alpha | Ketuduke › Strewn Bubbles and Twintides |
+|  | Roar and Hundred Lashings | 🧪 Alpha | Ketuduke › Roar and Hundred Lashings |
+|  | Angry Seas | 🧪 Alpha | Ketuduke › Angry Seas |
+|  | Fluke Typhoon towers | 🧪 Alpha | Ketuduke › Fluke Typhoon towers |
+| **Lala** | Angular Addition and Arcane Blight | 🧪 Alpha | Lala › Angular Addition and Arcane Blight |
+|  | Analysis and Targeted Light | 🧪 Alpha | Lala › Analysis and Targeted Light |
+|  | Planar Tactics | 🧪 Alpha | Lala › Planar Tactics |
+|  | Spatial Tactics | 🧪 Alpha | Lala › Spatial Tactics |
+|  | Symmetric Surge and Arcane Plot | 🧪 Alpha | Lala › Symmetric Surge and Arcane Plot |
+| **Statice** | Trick Reload and Trigger Happy | 🧪 Alpha | Statice › Trick Reload and Trigger Happy |
+|  | Dartboard and Surprise Balloon | 🧪 Alpha | Statice › Dartboard and Surprise Balloon |
+|  | Present Box and Fireworks | 🧪 Alpha | Statice › Present Box and Fireworks |
+|  | Pinwheeling Dartboard | 🧪 Alpha | Statice › Pinwheeling Dartboard |
+|  | Beguiling Glitter and the last Trick Reload | [⬜ Not implemented][aloalo-statice-beguiling-glitter-and-the-last-trick-reload-g] | |
+
+[aloalo-statice-beguiling-glitter-and-the-last-trick-reload-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload&strategy=game8%3A%20
+
 ## Upstream practice
 
 These entries come from [AnoMech](https://github.com/anomek/AnoMech) and its contributors. They appear under **Upstream** in the FluffySim window and mostly follow non-Japanese strategies. FluffySim keeps them working but doesn't check them against recordings of the real duty.
@@ -357,7 +390,7 @@ These entries come from [AnoMech](https://github.com/anomek/AnoMech) and its con
 |  | P5 | Forsaken Null | Visual only: no bots, no damage |
 | Futures Rewritten | P2 | Light Rampant | NA conga |
 |  | P3 | Ultimate Relativity | NA |
-|  | P3 | Apocalypse | NA priority, static spreads, OT bait |
+|  | P3 | Apocalypse | NA priority, static spreads, ST bait |
 |  | P4 | Darklit Dragonsong | NA, optionally with you taking Somber Dance |
 | The Omega Protocol | P2 | Party Synergy | NA PF, LPDU |
 |  | P5 | Delta | Standard |

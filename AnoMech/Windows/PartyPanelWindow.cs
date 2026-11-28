@@ -101,18 +101,20 @@ internal sealed unsafe class PartyPanelWindow : Window
         ImGui.TableSetupColumn("role");
         ImGui.TableSetupColumn("name", ImGuiTableColumnFlags.WidthStretch);
         ImGui.TableSetupColumn("action");
+        var layout = mp.TryResolveScenario()?.Party ?? PartyLayout.Full;
         for (var i = 0; i < 8; i++)
         {
             var role = (PartyRole)i;
             var claimed = mp.Session.ClaimedBy.TryGetValue(role, out var peerId);
+            var seatless = !layout.Has(role);
             var mine = claimed && peerId == mp.MyPeerId;
             ImGui.PushID(i);
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted(SettingsGrid.RoleLabel(role));
+            ImGui.TextUnformatted(layout.Label(role));
 
             ImGui.TableNextColumn();
-            if (!claimed) ImGui.TextColored(MutedColor, "bot");
+            if (!claimed) ImGui.TextColored(MutedColor, seatless ? "not in this duty" : "bot");
             else if (mine) ImGui.TextUnformatted($"{mp.Session.NameOf(peerId)} (you)");
             else DrawPeerName(peerId);
 
@@ -125,7 +127,7 @@ internal sealed unsafe class PartyPanelWindow : Window
             }
             else if (!claimed)
             {
-                ImGui.BeginDisabled(mp.Session.Started || myMismatchVsHost);
+                ImGui.BeginDisabled(mp.Session.Started || myMismatchVsHost || seatless);
                 if (SeatButton("Take")) mp.ClaimRole(role);
                 ImGui.EndDisabled();
             }
@@ -219,10 +221,12 @@ internal sealed unsafe class PartyPanelWindow : Window
         ImGui.BeginDisabled(mp.Session.Started);
         if (ImGui.BeginMenu("Move to seat"))
         {
+            var layout = mp.TryResolveScenario()?.Party ?? PartyLayout.Full;
             for (var i = 0; i < 8; i++)
             {
                 var role = (PartyRole)i;
-                var label = SettingsGrid.RoleLabel(role)
+                if (!layout.Has(role)) continue;
+                var label = layout.Label(role)
                             + (mp.Session.ClaimedBy.TryGetValue(role, out var holder) && holder != peerId ? $" ({mp.Session.NameOf(holder)})" : "");
                 if (ImGui.MenuItem(label, "", seat == role)) mp.AssignRole(peerId, role);
             }

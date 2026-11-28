@@ -214,7 +214,7 @@ public sealed class Game : IDisposable
         var player = Natives.BattleCharas.LocalPlayer;
         if (!player.Exists) return;
         World.Reseed(seed);
-        World.SeatParty(p.Party.Roster(player.ClassJob));
+        World.SeatParty(p.Party.Roster(player.ClassJob, p.Scenario.Party), p.Scenario.Party);
     }
 
     public void Restart()

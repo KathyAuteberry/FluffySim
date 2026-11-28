@@ -15,6 +15,8 @@ Usage:
 
 The class name comes from the output filename stem and the namespace from its path (the AnoMech
 project dir down to the file's folder); override with --class <Name> / --namespace <A.B.C>.
+A duty with several arenas opens one barrier per room; --barrier-near <x>,<z> picks the room's
+(the nearest opened EObj that has both layout instances) instead of the first.
 Several replays of the same duty are merged: RSV/RSF records are unioned, and the barrier and
 snapshot must agree. A --rs replay only adds RSV/RSF records: one recorded in another client
 language carries that language's strings, and need not reach the pull.
@@ -90,13 +92,13 @@ def segments_by_op(path):
     return by_op
 
 
-def parse_replay(path, rsv, rsf):
+def parse_replay(path, rsv, rsf, near=None):
     by_op = segments_by_op(path)
     add_rs(by_op, rsv, rsf)
     ac, spawn = actor_control_op(by_op), object_spawn_op(by_op)
     if ac is None or spawn is None:
         sys.exit(f"{path}: no {'ActorControl' if ac is None else 'ObjectSpawn'} packet found")
-    return barrier(path, by_op, ac, spawn), snapshot(by_op, ac)
+    return barrier(path, by_op, ac, spawn, near), snapshot(by_op, ac)
 
 
 def add_rs(by_op, rsv, rsf):
@@ -111,14 +113,30 @@ def add_rs(by_op, rsv, rsf):
             rsf[p[:RSF_LEN]] = None                  # dedup exact records
 
 
-def barrier(path, by_op, ac, spawn):
+def barrier(path, by_op, ac, spawn, near=None):
     opened = {a for _, a, b in by_op[ac] if u16(b, 0) == AC_DIRECTOR_EOBJ_MOD and u32(b, 4) == BARRIER_OPEN}
+    candidates, seen = [], set()
     for _, a, b in by_op[spawn]:
-        if a in opened:
+        if a in opened and a not in seen:
+            seen.add(a)
             x, y, z = struct.unpack_from("<fff", b, 0x34)
             rotation = u16(b, 0x22) / 65535 * 2 * math.pi - math.pi
-            return u32(b, 4), u32(b, 0xC), u32(b, 0x18), (x, y, z), rotation
-    sys.exit(f"{path}: no spawned EObj is opened with ActorControl 0x{AC_DIRECTOR_EOBJ_MOD:X} p1={BARRIER_OPEN}")
+            candidates.append((u32(b, 4), u32(b, 0xC), u32(b, 0x18), (x, y, z), rotation))
+    chosen = pick_barrier(candidates, near)
+    if chosen is None:
+        sys.exit(f"{path}: no spawned EObj is opened with ActorControl 0x{AC_DIRECTOR_EOBJ_MOD:X} p1={BARRIER_OPEN}"
+                 + (f" near {near}" if near else ""))
+    return chosen
+
+
+def pick_barrier(candidates, near=None):
+    """The duty's entrance barrier among the opened EObjs, in spawn order. A duty with several
+    arenas (a criterion dungeon) opens one per room: `near` (x, z) picks the closest real barrier,
+    one with both an EObj and a wall layout instance."""
+    if near is None:
+        return candidates[0] if candidates else None
+    walls = [c for c in candidates if c[1] and c[2]]
+    return min(walls, key=lambda c: math.hypot(c[3][0] - near[0], c[3][2] - near[1]), default=None)
 
 
 def snapshot(by_op, ac):
@@ -230,13 +248,14 @@ def derive_namespace(out_path):
 
 
 def main(argv):
-    paths, rs_paths, out_path, ns_override, cls_override = [], [], None, None, None
+    paths, rs_paths, out_path, ns_override, cls_override, near = [], [], None, None, None, None
     i = 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--out", "--namespace", "--class", "--rs"):
+        if a in ("--out", "--namespace", "--class", "--rs", "--barrier-near"):
             val = argv[i + 1]; i += 2
             if a == "--out": out_path = val
+            elif a == "--barrier-near": near = tuple(float(v) for v in val.split(","))
             elif a == "--rs": rs_paths.append(val)
             elif a == "--namespace": ns_override = val
             else: cls_override = val
@@ -255,7 +274,7 @@ def main(argv):
 
     rsv, rsf, found = {}, {}, []
     for p in paths:
-        found.append((p, *parse_replay(p, rsv, rsf)))
+        found.append((p, *parse_replay(p, rsv, rsf, near)))
     for p in rs_paths:
         add_rs(segments_by_op(p), rsv, rsf)
     _, barrier_, states = found[0]

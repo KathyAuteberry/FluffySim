@@ -11,7 +11,6 @@ public class TeaCatalogTests
         var entries = ScenarioCatalog.Create().Scenarios.Where(s => s.Phase.Zone == TeaZone.Instance).ToArray();
         Assert.That(entries, Has.Length.EqualTo(6));
         Assert.That(entries.SelectMany(s => s.AiStrats).Select(a => a.Group), Is.All.EqualTo("Mana"));
-        Assert.That(entries.All(s => s.SupportsSpectator), Is.True);
         Assert.That(entries.SelectMany(s => s.AiStrats).Any(a => a.Name.Contains("NAUR") || a.Name is "1256" || a.Name.Contains("APT")), Is.False);
     }
 

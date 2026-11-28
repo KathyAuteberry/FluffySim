@@ -9,7 +9,6 @@ namespace AnoMech.Scenarios.Fru;
 
 public sealed class FruZone : IZone
 {
-    public bool SupportsSpectator => true;
     public static readonly FruZone Instance = new();
     public static readonly Phase P1 = new(Instance, "P1", WeatherId.Fatebreaker, Bgm.Fatebreaker, clientSetup: HoldP1Layers);
     public static readonly Phase P2 = new(Instance, "P2", WeatherId.Usurper, Bgm.Usurper, clientSetup: HoldP2Layers,
@@ -20,6 +19,7 @@ public sealed class FruZone : IZone
         arenaMapEffectOverrides: OracleStage());
     public static readonly Phase P5 = new(Instance, "P5", WeatherId.Pandora, Bgm.Pandora, clientSetup: HoldLaterLayers,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.PandoraArena] = MapEffect.Shown });
+    public bool IsFluffySimNative => true;
     public string DisplayName => "Futures Rewritten";
     public string Name => "Futures Rewritten (Ultimate)";
     public Core.Map.EntranceBarrier EntranceBarrier => new(2007457, 0xA58C08, 0xA58C07, new(0f, 0f, 15f));

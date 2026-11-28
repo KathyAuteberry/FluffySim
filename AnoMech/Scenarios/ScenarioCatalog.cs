@@ -1,5 +1,20 @@
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Scenarios.Aloalo.KetudukeAngrySeas;
+using AnoMech.Scenarios.Aloalo.KetudukeBlowingBubbles;
+using AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
+using AnoMech.Scenarios.Aloalo.KetudukeFlukeTyphoon;
+using AnoMech.Scenarios.Aloalo.KetudukeRoar;
+using AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
+using AnoMech.Scenarios.Aloalo.LalaAnalysis;
+using AnoMech.Scenarios.Aloalo.LalaArcaneBlight;
+using AnoMech.Scenarios.Aloalo.LalaPlanarTactics;
+using AnoMech.Scenarios.Aloalo.LalaSpatialTactics;
+using AnoMech.Scenarios.Aloalo.LalaSymmetricSurge;
+using AnoMech.Scenarios.Aloalo.StaticeDartboard;
+using AnoMech.Scenarios.Aloalo.StaticePinwheel;
+using AnoMech.Scenarios.Aloalo.StaticePresentBox;
+using AnoMech.Scenarios.Aloalo.StaticeTrickReload;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
 using AnoMech.Scenarios.Fru.Upstream.P3UltimateRelativity;
@@ -155,5 +170,20 @@ public sealed class ScenarioCatalog
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
+        new KetudukeFlukeGaleScenario(),
+        new KetudukeBlowingBubblesScenario(),
+        new KetudukeStrewnBubblesScenario(),
+        new KetudukeRoarScenario(),
+        new KetudukeAngrySeasScenario(),
+        new KetudukeFlukeTyphoonScenario(),
+        new LalaArcaneBlightScenario(),
+        new LalaAnalysisScenario(),
+        new LalaPlanarTacticsScenario(),
+        new LalaSpatialTacticsScenario(),
+        new LalaSymmetricSurgeScenario(),
+        new StaticeTrickReloadScenario(),
+        new StaticeDartboardScenario(),
+        new StaticePresentBoxScenario(),
+        new StaticePinwheelScenario(),
     ]);
 }

@@ -16,9 +16,39 @@ one silently.
 | C15 | **UWU Mistral Song shape** (Garuda's and the sisters') | Tuufless: a 150° cone whose nearest target takes the tank hit. BossMod (`UWU/P1MistralSong.cs`, "TODO: verify width"): a 10 y wide wild charge. Retail 2026-11-28: the sisters' song hits all eight stacked players, which fits either | `UwuActions.MistralSongGaruda`/`MistralSongSister`: 150° cone (half-angle 75°), front target takes a tank buster | A pull where someone stands 30-70° off the line to the target, or a RaidTrace visualisation |
 | C16 | **UWU Crimson Cyclone #2: which Ifrit is real** | Tuufless's example has the blue (real) Ifrit dash fourth and says it can be any of the four. Retail 2026-11-28 (3 of 3 pulls reaching it): the real Ifrit always dashed first; the order always followed the nails' destruction order | `UwuCrimsonCyclone2Scenario`: real Ifrit first, the rest in nail order | Any retail pull where the real Ifrit dashes second or later |
 | C17 | **UWU Titan arena shrink** | BossMod (`UWU/P3Geocrush.cs`): after the jumping Geocrush the outer ring beyond 16 y, then beyond 12 y ("TODO: verify second radius"), is an AoE. Tuufless: "the arena shrinks again". Retail 2026-11-28 has every player inside 16 y after the first jump and inside 12 y after the second, and the arena ring EObj (layout 7372736) gets PlayBeat 1/2 at the first jump and 16/32 at the second; no log shows what standing outside does | Waking Titan and Woken Titan enforce 16 y and then 12 y as lethal boundaries and replay the ring's beats | A pull where someone stands outside the shrunken ring |
+| C18 | **Aloalo Statice Present Box: missile spots in the two "hard" patterns** (lit east with south-west, or south-east with west) | BossMod (`C033Statice/Fireworks.cs`): missile spots 150° apart on the rim (30° and −120°, mirrored −30° and 120°), only 36.7 y apart at 19 y. Retail 2026-11-27 (6 pulls with those patterns): the pulls whose missile players stood about 180° apart broke the chains, while one at 37 y and one at 32 y failed | `StaticePresentBoxState.Patterns`: 50° and −130° (mirrored −50° and 130°), 38 y apart, still outside every ring and burst; the other six patterns use BossMod's spots, which retail matches | The exact Burning Chains break distance (retail breaks came at 36–39 y; `ChainsBreakAt` = 37 y is UNVERIFIED) |
 
-The same audit found no retail log for DSR P3–P7, so Hot Wing/Tail running instant (sheet 6.5 s)
-and every other P3–P7 override are unchecked.
+The 2026-11-19/25 contributor Duty Recorder replays (build 14251429) are the first retail P3–P7
+evidence: P3 in 10 pulls, P4 in 9, P5 in 8, P6 in 7, P7 in 2 (one through Morn Afah's Edge). Every
+cast anchor checked in P3, P4, the rescue, P5 Wrath, P5 Death, P6 and P7 already matches the
+scenarios within about 0.2 s, except the two items resolved below. Hot Wing/Tail: retail Nidhogg bars are 5.2 s and the
+helper bars 6.2 s (sheet less 0.3 s), and the scenario's impact time matches.
+
+A second pass (2026-11-28) compared every boss action effect, the statuses the bosses apply and the
+cast positions. Hit times match within about 0.2 s in every phase (P7 Trinity, Gigaflare and the
+second Akh Morn hit land 0.05–0.15 s later in retail; left as is). Status durations agree once the
+EffectResult delay (0.2–0.8 s after the hit) is counted: P3 dive and tower Fire Resistance Down and
+vulnerability, the In Line removals at each dive, P4 orb and Mirage Dive debuffs, P5 Thunderstruck
+(ends 58.54), Doom (26 s), Trinity (37 s / 60 s). Positions agree: P3 four towers (±8, ±8), P5 knights
+and dragons on 23 y, P6 dragons at ±22 and Cauterize from 34 y on ±11 lanes, P7 Gigaflare 14 y and
+Exaflare 7 y steps from 8 y. Player positions at each hit put Gnashing Wheel between 6.7 and 8.2 y and the
+Lashing Wheel hole between 8.2 and 8.4 y (8 y, as the sheet says), and the 5 y towers. The one mismatch,
+P6 Boiling/Freezing turning one second early, is resolved below.
+
+Resolved 2026-11-28 from the contributor Duty Recorder replays (owner: trust the logs). Times are from
+the cast named in each item:
+
+- **C19, DSR P4 rescue Shockwave cadence.** Retail (8 rescue pulls): Haurchefant's Shockwave 25368 lands
+  at Pure of Heart cast start + 11.25 s, then every 1.07 s, 27 times, the last at +39.05 s just before
+  Pierce (+40.11 s). The scenario cast it from +10.1 s every 1.1 s until +35 s. Now 27 casts from +11.25 s
+  every 1.07 s. Not checked in game.
+- **C20, DSR P5 Death eye.** Retail (8 pulls), in the eye's bearing slot, from the Death of the Heavens
+  cast: `0x00020001` at +10.84 s, `0x00100001` at +34.30 s, `0x00400020` at +35.23 s. The scenario sent
+  the first at +24.81 s; the other two already matched (+34.22 s with Dragon's Gaze, +35.16 s). The eye
+  now appears at +10.84 s. Not checked in game.
+- **DSR P6 element turn.** Retail (3 pulls): Boiling and Freezing land 0.6 s after the second breaths and
+  drop, turning into Pyretic/Deep Freeze, 11.0 s after the breaths (scenario 153.17 s). The scenario used
+  the guide's 12 s and turned them at 154.17 s. Now 153.17 s. Not checked in game.
 
 Resolved 2026-11-22 from every FRU capture with a Crystallize Time (ACT logs 2026-10-24 to 2026-11-21: 66 CT
 starts inside territory 1238, 60 reaching Akh Morn, 51 reaching Morn Afah; 32 dragon tracks from the 11-11 to
@@ -50,8 +80,8 @@ Resolved 2026-11-16:
   Pure of Heart and hits at Pure of Heart + 9.44 s. Owner, 2026-11-17: fix it. P1 now starts the cast
   at 112.30 instead of at the hit time. The P4 rescue starts it at +19.46 and lands the impact at
   +29.44 (was +27.5). Haurchefant's appearance and the bot tank LB moved with it (+28.55, +28.84),
-  keeping P1's 0.89 s lead, and the first Spear follow-up tick at +29.0 was dropped. UNVERIFIED for
-  the rescue itself: no retail capture of that sequence exists; its times are carried over from P1.
+  keeping P1's 0.89 s lead, and the first Spear follow-up tick at +29.0 was dropped. The rescue's
+  times, carried over from P1, were confirmed by the 2026-11-19/25 replays (see C19).
 
 - **C10, FRU Fall of Faith cast length.** Retail: bar 8.70 s, hit 8.94–9.02 s after cast start (472
   casts, 27 logs). The scenario counted its bar down from 9.0 s, so the effect landed at reveal +
@@ -130,7 +160,7 @@ Resolved from the 2026-11-11/12/13 FRU captures (2026-11-13, `docs/research/fru-
 Resolved by the owner at handover: FRU Ultimate Relativity has nothing at true south. Everything is
 relative to the hourglasses and their tethers, so the guide macro's "South" for Bind 3 is wrong and
 the tether-relative code is correct. DSR P7 environment 45 vs 47 was already fixed (`5912cef5`).
-DSR Lash/Gnash uses BossMod's 8 y, not AsuMech's 6 y (not yet checked against a log).
+DSR Lash/Gnash uses BossMod's 8 y, not AsuMech's 6 y; retail hits confirm 8 y (2026-11-28 replays).
 
 ## 2. Known inaccuracies and unverified behaviour
 
@@ -172,9 +202,8 @@ presentation detail added since October still awaits an in-game check. The highe
   - P5: human ST Provoke from the physical hotbar is unconfirmed; the 20% minimum mitigation is a practice abstraction.
   - P6: puddle bleed timing is provisional.
   - P7:
-    - No retail P7 events in the local logs.
-    - Gigaflare reveal spacing is inferred from action durations.
-    - Exaflare cadence, the 18 y Gigaflare and Trinity thresholds are inherited.
+    - Retail P7 timing (two pulls, 2026-11-19 replays) matches, including Gigaflare spacing and
+      Exaflare cadence; the 18 y Gigaflare falloff and Trinity thresholds are still inherited.
     - Rotation lock and Exaflare presentation need a check.
 - **TEA**
   - Hand of Pain 35% threshold is unverified.

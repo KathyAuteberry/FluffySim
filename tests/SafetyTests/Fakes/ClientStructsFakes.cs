@@ -187,8 +187,8 @@ namespace FFXIVClientStructs.FFXIV.Client.Game.UI
     {
         private fixed int attributes[128];
 
-        [System.Diagnostics.CodeAnalysis.UnscopedRef]
-        public Span<int> Attributes => System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref attributes[0], 128);
+        [global::System.Diagnostics.CodeAnalysis.UnscopedRef]
+        public Span<int> Attributes => global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref attributes[0], 128);
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -256,6 +256,29 @@ namespace FFXIVClientStructs.FFXIV.Client.Graphics.Environment
         public EnvSimulator EnvSimulator;
 
         public static EnvManager* Instance() => (EnvManager*)VirtualGame.Current.EnvManagerMemory;
+    }
+}
+
+namespace FFXIVClientStructs.FFXIV.Client.System.Timer
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ClientTime
+    {
+        public long EorzeaTimeOverride;
+        public bool IsEorzeaTimeOverridden;
+    }
+}
+
+namespace FFXIVClientStructs.FFXIV.Client.System.Framework
+{
+    using FFXIVClientStructs.FFXIV.Client.System.Timer;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct Framework
+    {
+        public ClientTime ClientTime;
+
+        public static Framework* Instance() => VirtualGame.Current.FrameworkInstance();
     }
 }
 

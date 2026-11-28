@@ -9,7 +9,6 @@ namespace AnoMech.Scenarios.Fru.Upstream;
 
 public sealed class FruZone : IZone
 {
-    public bool SupportsSpectator => true;
     public static readonly FruZone Instance = new();
     public static readonly Phase P2 = new(Instance, "P2", WeatherId.Usurper, BgmId.Usurper,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.P2Platform] = 0x1 });
@@ -28,7 +27,7 @@ public sealed class FruZone : IZone
         });
     public static readonly Phase P5 = global::AnoMech.Scenarios.Fru.FruZone.P5;
 
-    public string DisplayName => "Futures Rewritten (Upstream)";
+    public string DisplayName => "Futures Rewritten (upstream)";
     public string Name => "Futures Rewritten (Upstream)";
     public uint TerritoryId => 1238;
     public Vector3 Origin => new(100f, 0f, 100f);

@@ -7,7 +7,6 @@ namespace AnoMech.Scenarios.Dsr;
 
 public sealed class DsrZone : IZone
 {
-    public bool SupportsSpectator => true;
     public static readonly DsrZone Instance = new();
     public static readonly Phase P2 = new(Instance, "P2 King Thordan", 45, PhaseMusic.Heroes, init: InitializeP2);
     public static readonly Phase P3 = new(Instance, "P3 Nidhogg", 3, 922, init: world =>
@@ -54,6 +53,7 @@ public sealed class DsrZone : IZone
         world.Map.DirectorUpdate(0x80000016, 0, 1);
         world.Map.DirectorUpdate(0x8000001F, 758);
     });
+    public bool IsFluffySimNative => true;
     public string DisplayName => "Dragonsong's Reprise";
     public string Name => "Dragonsong's Reprise (Ultimate)";
     public Core.Map.EntranceBarrier EntranceBarrier => new(2007457, 0x875BE2, 0x875BE0, new(0f, 0f, 18f));

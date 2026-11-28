@@ -34,6 +34,7 @@ public sealed class UmadZone : IZone
         });
 
     public string Name => "Dancing Mad";
+    public string DisplayName => "Dancing Mad (upstream)";
     public uint TerritoryId => 1363;
     public Vector3 Origin => new(100f, 0f, 100f);
 
