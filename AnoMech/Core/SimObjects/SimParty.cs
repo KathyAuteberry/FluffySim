@@ -11,7 +11,7 @@ using AnoMech.Scenarios;
 
 namespace AnoMech.Core.SimObjects;
 
-// Fixed-size 8-slot party indexed by PartyRole. Each slot holds either a
+// Fixed-size 8-slot party indexed by PartyRole; seats outside its Layout stay empty. Each slot holds either a
 // SimPartyNpc (spawned doppel) or the SimPlayer (the player's own role) — both
 // ISimPartyMember. Slots are stored/returned as SimCharacter so they thread
 // straight into the character-typed engine APIs (world.Tether, AddStatus, ...);
@@ -91,9 +91,10 @@ public sealed class SimParty : ISimObject
     private SimPlayer? player;
 
     // A kept bot goes back to its spawn-ring spot; puppets stay where their owners stand.
-    internal void Apply(IReadOnlyList<PartySlot?> roster, SimWorld world)
+    internal void Apply(IReadOnlyList<PartySlot?> roster, PartyLayout layout, SimWorld world)
     {
         this.world = world;
+        Layout = layout;
         spectating = false;
         if (player is not null && !roster.Any(slot => slot is PlayerSlot))
         {
@@ -104,7 +105,7 @@ public sealed class SimParty : ISimObject
         for (int i = 0; i < slots.Length; i++)
         {
             var role = (PartyRole)i;
-            var slot = roster[i];
+            var slot = layout.Has(role) ? roster[i] : null;
             var placement = PartyCreator.RingPlacement(role, slot, ring);
             if (Equals(slot, seated[i]) && slots[i] is { IsActive: true } kept)
             {
@@ -129,6 +130,9 @@ public sealed class SimParty : ISimObject
     }
 
     private SimWorld? world;
+
+    public PartyLayout Layout { get; private set; } = PartyLayout.Full;
+
     private readonly Dictionary<SimCharacter, EnemyActionHandler> actionHandlers = new();
 
     // A member using an action as an enemy does: its ActionEffect, area hits, damage and deaths.
@@ -291,6 +295,7 @@ public sealed class SimParty : ISimObject
             seated[i] = null;
         }
         player = null;
+        Layout = PartyLayout.Full;
         spectating = false;
         confusedChases.Clear();
         actionHandlers.Clear();
@@ -299,6 +304,6 @@ public sealed class SimParty : ISimObject
 
     public SimCharacter? GetRandom(Rng rng)
     {
-        return Get(rng.Next(8));
+        return Get(Layout.Seats[rng.Next(Layout.Seats.Count)]);
     }
 }

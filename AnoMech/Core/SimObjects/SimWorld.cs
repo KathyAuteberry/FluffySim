@@ -220,14 +220,14 @@ public sealed class SimWorld : ISimObject, IDisposable
 
     // Seats the run's roster, spawning only the seats that changed since the last run. Must be
     // called after ScenarioOrigin is set and the run reseeded: the spawn ring draws from it.
-    public void ApplyParty(IReadOnlyList<PartySlot?> roster)
+    public void ApplyParty(IReadOnlyList<PartySlot?> roster, PartyLayout layout)
     {
-        SeatParty(roster);
+        SeatParty(roster, layout);
         Party.SetInCombat(true);
     }
 
     // ApplyParty without entering combat: the party standing in the zone before a run starts.
-    public void SeatParty(IReadOnlyList<PartySlot?> roster) => Party.Apply(roster, this);
+    public void SeatParty(IReadOnlyList<PartySlot?> roster, PartyLayout layout) => Party.Apply(roster, layout, this);
 
     internal void RefreshPartyPresentation()
     {

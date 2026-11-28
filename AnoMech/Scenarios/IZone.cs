@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Party;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,6 +15,7 @@ namespace AnoMech.Scenarios;
 public interface IZone
 {
     bool SupportsSpectator => false;
+    PartyLayout Party => PartyLayout.Full;
     string DisplayName => Name;
     string Name { get; }                                    // canonical duty name
     uint TerritoryId { get; }

@@ -117,8 +117,11 @@ public sealed class ScenarioSession
         var player = Natives.BattleCharas.LocalPlayer;
         if (!player.Exists) return "no local player";
 
-        roster = run.Party.Roster(player.ClassJob);
-        if (instance.Mode != SessionMode.Peer && roster.Any(slot => slot is null))
+        var layout = scenario.Party;
+        if (run.Party.SeatingRefusal(layout) is { } seating) return seating;
+        var seated = run.Party.Roster(player.ClassJob, layout);
+        roster = seated;
+        if (instance.Mode != SessionMode.Peer && layout.Seats.Any(role => seated[(int)role] is null))
         {
             if (!scenario.SupportsSolo) return $"{scenario.Name} does not support Solo mode";
             if (run.SelectedAi is not null) return "a strat needs a full party";
@@ -129,7 +132,7 @@ public sealed class ScenarioSession
             if (!Enum.IsDefined(watched)) return "invalid POV role";
             if (!scenario.SupportsSpectator) return "this scenario has not been validated for JESUS TAKE THE WHEEL";
             if (run.SelectedAi is null) return "spectator mode needs a strat";
-            if (roster.Count != 8 || roster.Any(slot => slot is not BotSlot)) return "spectator mode needs eight bots";
+            if (!layout.IsFull || roster.Any(slot => slot is not BotSlot)) return "spectator mode needs eight bots";
             if (!Natives.SpectatorCamera.Available) return "native actor-follow camera is unavailable";
         }
         return null;
@@ -150,7 +153,7 @@ public sealed class ScenarioSession
         var seed = preparedSeed ?? run.Seed ?? Random.Shared.Next();
         world.Reseed(seed);
         Plugin.Log.Info($"Game: {Scenario.Name} seed {seed}");
-        world.ApplyParty(roster);
+        world.ApplyParty(roster, run.Scenario.Party);
         if (run.WatchedRole is { } watched)
         {
             Natives.UserActions.OnSpectatorStart();
