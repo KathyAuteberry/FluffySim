@@ -9,6 +9,7 @@ using AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
 using AnoMech.Scenarios.Aloalo.LalaAnalysis;
 using AnoMech.Scenarios.Aloalo.LalaArcaneBlight;
 using AnoMech.Scenarios.Aloalo.LalaPlanarTactics;
+using AnoMech.Scenarios.Aloalo.LalaSpatialTactics;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
 using AnoMech.Scenarios.Fru.Upstream.P3UltimateRelativity;
@@ -164,5 +165,6 @@ public sealed class ScenarioCatalog
         new LalaArcaneBlightScenario(),
         new LalaAnalysisScenario(),
         new LalaPlanarTacticsScenario(),
+        new LalaSpatialTacticsScenario(),
     ]);
 }

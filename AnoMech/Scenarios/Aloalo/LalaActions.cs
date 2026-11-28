@@ -87,4 +87,21 @@ public static class LalaActions
         Timing = new() { DamageDelay = 0f },
         DeathExplanation = "a Symmetric Surge pair stack was not shared by two",
     };
+
+    public static readonly EnemyAction SpatialTactics = new(LalaActionId.SpatialTactics) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction ArcaneArraySpatial = new(LalaActionId.ArcaneArraySpatial) { Cast = new() { FaceTarget = false } };
+
+    public static EnemyAction InfernoDivide(Action<EnemyActionContext> hit) => new(LalaActionId.InfernoDivide)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(), Resolve(hit)],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static EnemyAction RadianceToAll(Action<EnemyActionContext> hit) => new(LalaActionId.RadianceToAll)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(), Resolve(hit)],
+        Timing = new() { DamageDelay = 0f },
+    };
 }

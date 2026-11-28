@@ -70,3 +70,25 @@ The bots follow the cleared retail lanes, turned to the missing corner (shown wi
 2-stack east along the middle row and the other along the far row. The middle row's 2-stack pairs with
 the 1-stack and the far row's with the 3-stack, chosen so each pair holds one Surge Vector. Each bot
 faces so the turned march runs down its lane.
+
+## Spatial Tactics
+
+Times from Spatial Tactics' cast start; the scenario starts it at 2 s. Three retail pulls.
+
+| Retail | Event |
+| --- | --- |
+| 5.9 | Subtractive Suppressor Beta (3725, 23 s) with 1, 2, 3 and 4 stacks |
+| 7.1 | Arcane Array: the same two Bright Pulse snakes as Analysis, from 15.9, one tile every 1.21 s |
+| 11.1 | Six arcane fonts and one arcane globe on the pulse paths |
+| 17.3 | The globe's Radiance (36127) hits everyone 0.19 s after its tile's pulse |
+| 17.3 to 27.0 | Each font's Inferno Divide (34963): a cross 8 y wide over the whole arena, 0.19 s after its tile's pulse |
+| 21.3 | Angular Addition; the third Arcane Blight from 26.4, landing at 32.35 |
+
+- Every hit (Radiance or a cross) takes one Beta stack: the globe takes one from everyone, and the
+  crosses must take the rest. The two retail layouts are one layout turned half a circle.
+- UNVERIFIED: that a hit with no stacks left, or stacks left at 28.9, is a lethal Massive Explosion.
+
+The bots stay in the middle row, which no pulse crosses, and step between columns between crosses:
+a 1-stack bot dodges every cross; a 2-stack bot stands in the outer column whose only font fires last;
+3- and 4-stack bots stand in the column with two fonts, and the 4-stack bot then steps into the opposite
+outer column for its font's cross.

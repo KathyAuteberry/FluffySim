@@ -17,6 +17,7 @@ public static class AloaloConstants
         public const uint GaleMarker = 16562;
         public const uint Lala = 16446;
         public const uint ArcaneGlobe = 16448;
+        public const uint ArcaneFont = 16447;
     }
 
     public static class BNpcNameId
@@ -24,6 +25,7 @@ public static class AloaloConstants
         public const uint Ketuduke = 12605;
         public const uint Lala = 12639;
         public const uint ArcaneGlobe = 12644;
+        public const uint ArcaneFont = 12643;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -90,6 +92,10 @@ public static class AloaloConstants
         public const uint BrightPulseFirst = 34961;
         public const uint BrightPulse = 34962;
         public const uint Radiance = 34964;
+        public const uint InfernoDivide = 34963;
+        public const uint SpatialTactics = 34976;
+        public const uint ArcaneArraySpatial = 34975;
+        public const uint RadianceToAll = 36127;
         public const uint Analysis = 34965;
         public const uint PlanarTactics = 34968;
         public const uint ArcaneMine = 34969;
@@ -115,6 +121,7 @@ public static class AloaloConstants
         public const ushort DamageDown = 2911;
         public const ushort SurgeVector = 3723;
         public const ushort SubtractiveSuppressorAlpha = 3724;
+        public const ushort SubtractiveSuppressorBeta = 3725;
         public const ushort ForwardMarch = 3715;
         public const ushort ForcedMarch = 3719;
         public const ushort Dropsy = 2950;
