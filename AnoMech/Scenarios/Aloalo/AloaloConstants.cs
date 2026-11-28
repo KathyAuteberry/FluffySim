@@ -15,11 +15,13 @@ public static class AloaloConstants
         public const uint TyphoonBubble = 16543;
         public const uint Zaratan = 16545;
         public const uint GaleMarker = 16562;
+        public const uint Lala = 16446;
     }
 
     public static class BNpcNameId
     {
         public const uint Ketuduke = 12605;
+        public const uint Lala = 12639;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -75,8 +77,19 @@ public static class AloaloConstants
         public const uint HydrobombPuddle = 35537;
     }
 
+    public static class LalaActionId
+    {
+        public const uint InfernoTheorem = 34990;
+        public const uint AngularAdditionThree = 34953;
+        public const uint AngularAdditionFive = 36142;
+        public const uint ArcaneBlightFront = 34955;
+        public const uint ArcaneBlightCone = 34959;
+    }
+
     public static class StatusId
     {
+        public const ushort LalaTimesThree = 3938;
+        public const ushort LalaTimesFive = 3939;
         public const ushort Dropsy = 2950;
         public const ushort MagicVulnerabilityUp = 2941;
         public const ushort BubbleWeave = 3743;
@@ -98,6 +111,8 @@ public static class AloaloConstants
     {
         public const uint GaleFirst = 336;
         public const uint GaleSecond = 337;
+        public const uint LalaClockwise = 484;
+        public const uint LalaCounterClockwise = 485;
     }
 
     public static class MapEffect
@@ -105,5 +120,6 @@ public static class AloaloConstants
         public const uint KetudukeArena = 0x00020001;
         public const uint KetudukeArenaAngrySeas = 0x00200010;
         public const byte KetudukeArenaSlot = 12;
+        public const byte LalaArenaSlot = 38;
     }
 }

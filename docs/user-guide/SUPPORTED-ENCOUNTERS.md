@@ -29,7 +29,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Criterion dungeon | game8 |
 | --- | --- |
-| [Another Aloalo Island](#another-aloalo-island) | 🧪 6 / 14 |
+| [Another Aloalo Island](#another-aloalo-island) | 🧪 7 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
 
@@ -359,7 +359,7 @@ Criterion dungeons are four-player duties: a tank, a healer, a melee and a range
 
 ### Another Aloalo Island
 
-Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's mechanics are alphas: their timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
+Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's and Lala's mechanics are alphas: their timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
 
 | Boss | Mechanic | game8 | Menu entry |
 | --- | --- | --- | --- |
@@ -369,7 +369,7 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Roar and Hundred Lashings | 🧪 Alpha | Aloalo: Ketuduke › Roar and Hundred Lashings |
 |  | Angry Seas | 🧪 Alpha | Aloalo: Ketuduke › Angry Seas |
 |  | Fluke Typhoon towers | 🧪 Alpha | Aloalo: Ketuduke › Fluke Typhoon towers |
-| **Lala** | Angular Addition and Arcane Blight | [⬜ Not implemented][aloalo-lala-angular-addition-and-arcane-blight-g] | |
+| **Lala** | Angular Addition and Arcane Blight | 🧪 Alpha | Aloalo: Lala › Angular Addition and Arcane Blight |
 |  | Analysis and Targeted Light | [⬜ Not implemented][aloalo-lala-analysis-and-targeted-light-g] | |
 |  | Planar and Spatial Tactics | [⬜ Not implemented][aloalo-lala-planar-and-spatial-tactics-g] | |
 |  | Symmetric Surge and Arcane Array | [⬜ Not implemented][aloalo-lala-symmetric-surge-and-arcane-array-g] | |
@@ -378,7 +378,6 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 |  | Fireworks and Present Box | [⬜ Not implemented][aloalo-statice-fireworks-and-present-box-g] | |
 |  | Burning Chains and Dartboard | [⬜ Not implemented][aloalo-statice-burning-chains-and-dartboard-g] | |
 
-[aloalo-lala-angular-addition-and-arcane-blight-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Angular%20Addition%20and%20Arcane%20Blight%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Angular%20Addition%20and%20Arcane%20Blight&strategy=game8%3A%20
 [aloalo-lala-analysis-and-targeted-light-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Analysis%20and%20Targeted%20Light%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Analysis%20and%20Targeted%20Light&strategy=game8%3A%20
 [aloalo-lala-planar-and-spatial-tactics-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Planar%20and%20Spatial%20Tactics%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Planar%20and%20Spatial%20Tactics&strategy=game8%3A%20
 [aloalo-lala-symmetric-surge-and-arcane-array-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Lala%3A%20Symmetric%20Surge%20and%20Arcane%20Array%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Lala%20Symmetric%20Surge%20and%20Arcane%20Array&strategy=game8%3A%20
