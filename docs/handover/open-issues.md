@@ -18,8 +18,18 @@ The 2026-11-19/25 contributor Duty Recorder replays (build 14251429) are the fir
 evidence: P3 in 10 pulls, P4 in 9, P5 in 8, P6 in 7, P7 in 2 (one through Morn Afah's Edge). Every
 cast anchor checked in P3, P4, the rescue, P5 Wrath, P5 Death, P6 and P7 already matches the
 scenarios within about 0.2 s, except the two items resolved below. Hot Wing/Tail: retail Nidhogg bars are 5.2 s and the
-helper bars 6.2 s (sheet less 0.3 s), and the scenario's impact time matches. Statuses, positions
-and hit geometry from those replays are not yet compared.
+helper bars 6.2 s (sheet less 0.3 s), and the scenario's impact time matches.
+
+A second pass (2026-11-28) compared every boss action effect, the statuses the bosses apply and the
+cast positions. Hit times match within about 0.2 s in every phase (P7 Trinity, Gigaflare and the
+second Akh Morn hit land 0.05–0.15 s later in retail; left as is). Status durations agree once the
+EffectResult delay (0.2–0.8 s after the hit) is counted: P3 dive and tower Fire Resistance Down and
+vulnerability, the In Line removals at each dive, P4 orb and Mirage Dive debuffs, P5 Thunderstruck
+(ends 58.54), Doom (26 s), Trinity (37 s / 60 s). Positions agree: P3 four towers (±8, ±8), P5 knights
+and dragons on 23 y, P6 dragons at ±22 and Cauterize from 34 y on ±11 lanes, P7 Gigaflare 14 y and
+Exaflare 7 y steps from 8 y. Player positions at each hit put Gnashing Wheel between 6.7 and 8.2 y and the
+Lashing Wheel hole between 8.2 and 8.4 y (8 y, as the sheet says), and the 5 y towers. The one mismatch,
+P6 Boiling/Freezing turning one second early, is resolved below.
 
 Resolved 2026-11-28 from the contributor Duty Recorder replays (owner: trust the logs). Times are from
 the cast named in each item:
@@ -32,6 +42,9 @@ the cast named in each item:
   cast: `0x00020001` at +10.84 s, `0x00100001` at +34.30 s, `0x00400020` at +35.23 s. The scenario sent
   the first at +24.81 s; the other two already matched (+34.22 s with Dragon's Gaze, +35.16 s). The eye
   now appears at +10.84 s. Not checked in game.
+- **DSR P6 element turn.** Retail (3 pulls): Boiling and Freezing land 0.6 s after the second breaths and
+  drop, turning into Pyretic/Deep Freeze, 11.0 s after the breaths (scenario 153.17 s). The scenario used
+  the guide's 12 s and turned them at 154.17 s. Now 153.17 s. Not checked in game.
 
 Resolved 2026-11-22 from every FRU capture with a Crystallize Time (ACT logs 2026-10-24 to 2026-11-21: 66 CT
 starts inside territory 1238, 60 reaching Akh Morn, 51 reaching Morn Afah; 32 dragon tracks from the 11-11 to
@@ -143,7 +156,7 @@ Resolved from the 2026-11-11/12/13 FRU captures (2026-11-13, `docs/research/fru-
 Resolved by the owner at handover: FRU Ultimate Relativity has nothing at true south. Everything is
 relative to the hourglasses and their tethers, so the guide macro's "South" for Bind 3 is wrong and
 the tether-relative code is correct. DSR P7 environment 45 vs 47 was already fixed (`5912cef5`).
-DSR Lash/Gnash uses BossMod's 8 y, not AsuMech's 6 y (not yet checked against a log).
+DSR Lash/Gnash uses BossMod's 8 y, not AsuMech's 6 y; retail hits confirm 8 y (2026-11-28 replays).
 
 ## 2. Known inaccuracies and unverified behaviour
 
@@ -185,9 +198,8 @@ presentation detail added since October still awaits an in-game check. The highe
   - P5: human ST Provoke from the physical hotbar is unconfirmed; the 20% minimum mitigation is a practice abstraction.
   - P6: puddle bleed timing is provisional.
   - P7:
-    - No retail P7 events in the local logs.
-    - Gigaflare reveal spacing is inferred from action durations.
-    - Exaflare cadence, the 18 y Gigaflare and Trinity thresholds are inherited.
+    - Retail P7 timing (two pulls, 2026-11-19 replays) matches, including Gigaflare spacing and
+      Exaflare cadence; the 18 y Gigaflare falloff and Trinity thresholds are still inherited.
     - Rotation lock and Exaflare presentation need a check.
 - **TEA**
   - Hand of Pain 35% threshold is unverified.
