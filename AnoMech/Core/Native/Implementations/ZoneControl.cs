@@ -223,6 +223,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         {
             practiceRecasts.Capture();
             LoadZoneInternal(territoryId, false, playerSpawn);
+            PinFixedTime(territoryId);
         }
         catch (Exception e)
         {
@@ -451,6 +452,30 @@ public sealed unsafe partial class ZoneControl : IZoneControl
 
     public void ApplyWeather(byte weatherId) => pendingWeather = weatherId;
 
+    // A duty whose TerritoryType has a FixedTime (HHMM) shows that time of day: the client pins its
+    // Eorzea clock to it on a real zone-in, which a client-side load never triggers. Whatever
+    // override was already set (Brio, a Duty Recorder playback) comes back on revert.
+    private (bool Overridden, long Time)? clockBeforeFixedTime;
+
+    private void PinFixedTime(uint territoryId)
+    {
+        if (!Plugin.DataManager.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var row) || row.FixedTime < 0) return;
+        var clock = &FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->ClientTime;
+        clockBeforeFixedTime ??= (clock->IsEorzeaTimeOverridden, clock->EorzeaTimeOverride);
+        clock->EorzeaTimeOverride = (row.FixedTime / 100 * 60 + row.FixedTime % 100) * 60L;
+        clock->IsEorzeaTimeOverridden = true;
+        AnoMech.Core.DiagnosticLog.Info($"[ZoneControl] Eorzea time pinned to {row.FixedTime:D4} for territory {territoryId}.");
+    }
+
+    private void ReleaseFixedTime()
+    {
+        if (clockBeforeFixedTime is not { } before) return;
+        clockBeforeFixedTime = null;
+        var clock = &FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->ClientTime;
+        clock->EorzeaTimeOverride = before.Time;
+        clock->IsEorzeaTimeOverridden = before.Overridden;
+    }
+
     // Reload the saved inn territory and restore position; disable firewall.
     public void Revert()
     {
@@ -474,6 +499,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         envSimulatorSnapshot = null;
         pendingWeather = null;
         RestoreOriginalWeather();
+        ReleaseFixedTime();
 
         // The reload can throw; the firewall and the Occupied flag must be released regardless,
         // or the client is left unable to send anything until the plugin is unloaded.
