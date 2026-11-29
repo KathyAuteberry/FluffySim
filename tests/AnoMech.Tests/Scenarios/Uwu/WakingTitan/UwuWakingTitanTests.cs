@@ -40,4 +40,21 @@ public class UwuWakingTitanTests
             .Overrides<UwuWakingTitanStateOverrides>(o => o.Landing = 0)
             .TeleportAt(UwuWakingTitanScenario.JumpAt, to: new(0f, -12f))
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
+
+    [Test]
+    public void TheThreeGaolTargetsGetSoftMarkers()
+    {
+        IReadOnlyDictionary<AnoMech.Core.Native.Interfaces.Sign, AnoMech.Core.SimObjects.SimCharacter>? marks = null;
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new()
+        {
+            Probe = p =>
+            {
+                if (!p.Crossed(UwuWakingTitanScenario.RockThrowAt + 0.5f)) return;
+                marks = p.World.SoftMarkers.Assigned.ToDictionary(kv => kv.Key, kv => kv.Value);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(marks!.Keys, Is.EqualTo(new[] { AnoMech.Core.Native.Interfaces.Sign.Attack1, AnoMech.Core.Native.Interfaces.Sign.Attack2, AnoMech.Core.Native.Interfaces.Sign.Attack3 }));
+        Assert.That(marks.Values, Is.Unique);
+    }
 }
