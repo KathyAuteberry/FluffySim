@@ -34,7 +34,6 @@ internal sealed class RunController
         if (game.IsPreparingScenario) return "Waiting for the native arena and entrance barrier.";
         if (selection.WatchedRole is not null)
         {
-            if (!scenario.SupportsSpectator) return "This scenario has not been validated for JESUS TAKE THE WHEEL.";
             if (multiplayer.IsConnected) return "JESUS TAKE THE WHEEL is local only.";
             if (!Natives.SpectatorCamera.Available) return "Native actor-follow camera is unavailable.";
             if (solo) return "JESUS TAKE THE WHEEL needs the full party.";

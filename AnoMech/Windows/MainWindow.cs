@@ -894,8 +894,6 @@ public unsafe class MainWindow : Window, IDisposable
         if (_spectator)
         {
             ImGui.TextDisabled("Mouse camera control retained.");
-            if (_selectedScenario?.SupportsSpectator != true)
-                ImGui.TextDisabled("This scenario has not been validated for spectator mode.");
         }
         ImGui.EndDisabled();
     }

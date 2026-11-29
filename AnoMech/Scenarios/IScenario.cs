@@ -24,7 +24,6 @@ public interface IScenario
     PartyLayout Party => Phase.Zone.Party;
 
     bool SupportsSolo => false;
-    bool SupportsSpectator => Phase.Zone.SupportsSpectator;
 
     bool SupportsMultiplayer => false;
 

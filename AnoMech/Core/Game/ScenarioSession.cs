@@ -130,7 +130,6 @@ public sealed class ScenarioSession
         {
             if (instance.Mode != SessionMode.Local) return "spectator mode is local only";
             if (!Enum.IsDefined(watched)) return "invalid POV role";
-            if (!scenario.SupportsSpectator) return "this scenario has not been validated for JESUS TAKE THE WHEEL";
             if (run.SelectedAi is null) return "spectator mode needs a strat";
             if (!layout.Has(watched)) return "the watched seat is not in this duty";
             foreach (var seat in layout.Seats)

@@ -19,7 +19,6 @@ public sealed class DmuZone : IZone
     public static readonly Phase P3 = new(Instance, "P3", 174, DmuConstants.Bgm.ChaosAndExdeath,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x00] = 0x200, [0x13] = 4 });
 
-    public bool SupportsSpectator => true;
     public string DisplayName => "Dancing Mad";
     public string Name => "Dancing Mad (Ultimate)";
     public uint TerritoryId => 1363;

@@ -9,7 +9,6 @@ namespace AnoMech.Scenarios.Fru;
 
 public sealed class FruZone : IZone
 {
-    public bool SupportsSpectator => true;
     public static readonly FruZone Instance = new();
     public static readonly Phase P1 = new(Instance, "P1", WeatherId.Fatebreaker, Bgm.Fatebreaker, clientSetup: HoldP1Layers);
     public static readonly Phase P2 = new(Instance, "P2", WeatherId.Usurper, Bgm.Usurper, clientSetup: HoldP2Layers,
