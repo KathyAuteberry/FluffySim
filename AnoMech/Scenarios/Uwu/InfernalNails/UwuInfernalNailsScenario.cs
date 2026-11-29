@@ -24,7 +24,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private const float NailHitRange = 8f + 1f;
 
     public string Name => "Infernal Nails";
-    public IPhase Phase => UwuZone.Ifrit;
+    public IPhase Phase => UwuNativeZone.Ifrit;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuInfernalNailsAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

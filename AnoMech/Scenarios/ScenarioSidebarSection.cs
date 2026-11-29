@@ -27,7 +27,7 @@ public sealed record ScenarioSidebarSection(string Title, IReadOnlyList<IZone> Z
         Top.TopZone or TopNative.TopNativeZone => 631,
         Dsr.DsrZone => 611,
         { TerritoryId: AlexanderTerritory } => 511,
-        Uwu.UwuZone => 431,
+        Uwu.UwuZone or Uwu.UwuNativeZone => 431,
         Ucob.UcobZone => 411,
         _ => 0,
     };

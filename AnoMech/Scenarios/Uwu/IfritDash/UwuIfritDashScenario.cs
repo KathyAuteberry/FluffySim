@@ -17,7 +17,7 @@ public sealed class UwuIfritDashScenario : IScenario
     public const float RadiantPlumeAt = 3.14f;
 
     public string Name => "Ifrit Dash";
-    public IPhase Phase => UwuZone.I1;
+    public IPhase Phase => UwuNativeZone.I1;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuIfritDashAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

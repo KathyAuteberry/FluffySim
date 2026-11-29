@@ -22,7 +22,7 @@ public sealed class UwuFrictionScenario : IScenario
     public const float FeatherRainAt = 33.24f;
 
     public string Name => "Friction";
-    public IPhase Phase => UwuZone.Garuda;
+    public IPhase Phase => UwuNativeZone.Garuda;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuFrictionAi()];
     public UwuFrictionState? LastState { get; private set; }
 

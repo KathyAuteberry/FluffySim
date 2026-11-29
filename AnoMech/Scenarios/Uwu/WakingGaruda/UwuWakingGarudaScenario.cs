@@ -30,7 +30,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
     public const float WickedTornadoAt = 45.11f;
 
     public string Name => "Waking Garuda";
-    public IPhase Phase => UwuZone.Garuda;
+    public IPhase Phase => UwuNativeZone.Garuda;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingGarudaAi()];
     public UwuWakingGarudaState? LastState { get; private set; }
 

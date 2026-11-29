@@ -23,7 +23,7 @@ public sealed class UwuCrimsonCyclone1Scenario : IScenario
     public const float FlamingCrushAt = 42.65f;
 
     public string Name => "Crimson Cyclone #1";
-    public IPhase Phase => UwuZone.Ifrit;
+    public IPhase Phase => UwuNativeZone.Ifrit;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuCrimsonCyclone1Ai()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

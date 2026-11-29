@@ -21,7 +21,7 @@ public sealed class UwuCrimsonCyclone2Scenario : IScenario
     public static readonly float[] SearingWindPulseAt = [5.94f, 11.94f, 17.94f];
 
     public string Name => "Crimson Cyclone #2";
-    public IPhase Phase => UwuZone.Ifrit;
+    public IPhase Phase => UwuNativeZone.Ifrit;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuCrimsonCyclone2Ai()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

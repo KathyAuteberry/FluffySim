@@ -21,7 +21,7 @@ public sealed class UwuMidrudaScenario : IScenario
     public const float SecondFeatherRainAt = 22.66f;
 
     public string Name => "Midruda";
-    public IPhase Phase => UwuZone.Garuda;
+    public IPhase Phase => UwuNativeZone.Garuda;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuMidrudaAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

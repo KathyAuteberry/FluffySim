@@ -16,7 +16,7 @@ public sealed class UwuWokenTitanScenario : IScenario
     public const float LandslideAt = 10.72f;
 
     public string Name => "Woken Titan";
-    public IPhase Phase => UwuZone.Titan;
+    public IPhase Phase => UwuNativeZone.Titan;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWokenTitanAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

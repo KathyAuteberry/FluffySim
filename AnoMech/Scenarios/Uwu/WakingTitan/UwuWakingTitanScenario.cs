@@ -43,7 +43,7 @@ public sealed class UwuWakingTitanScenario : IScenario
     private const float FreefireReach = 6f + 1.8f;
 
     public string Name => "Waking Titan";
-    public IPhase Phase => UwuZone.Titan;
+    public IPhase Phase => UwuNativeZone.Titan;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingTitanAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

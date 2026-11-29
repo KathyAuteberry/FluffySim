@@ -16,7 +16,7 @@ namespace AnoMech.Scenarios.Uwu.Predation;
 public sealed class UwuPredationScenario : IScenario
 {
     public string Name => "Ultimate Predation";
-    public IPhase Phase => UwuZone.UltimaWeapon;
+    public IPhase Phase => UwuNativeZone.Ultima;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuPredationAi()];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;

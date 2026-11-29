@@ -22,7 +22,7 @@ public sealed class UwuSpinyPlumeScenario : IScenario
     public const float ShieldAt = 43.02f;
 
     public string Name => "Spiny Plume";
-    public IPhase Phase => UwuZone.Garuda;
+    public IPhase Phase => UwuNativeZone.Garuda;
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuSpinyPlumeAi()];
     public void DrawSettings() => settings.Draw();

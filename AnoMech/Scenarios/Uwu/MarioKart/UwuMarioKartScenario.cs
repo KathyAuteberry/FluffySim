@@ -27,7 +27,7 @@ public sealed class UwuMarioKartScenario : IScenario
     public const float ShrunkArenaRadius = 12f;
 
     public string Name => "Mario Kart";
-    public IPhase Phase => UwuZone.Titan;
+    public IPhase Phase => UwuNativeZone.Titan;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuMarioKartAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;
