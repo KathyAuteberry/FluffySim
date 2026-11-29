@@ -14,7 +14,7 @@ public sealed class UwuWakingGarudaState
 
     public UwuWakingGarudaState(Rng rng)
     {
-        SatinPlumes = rng.Shuffle(SpinyPlume.UwuSpinyPlumeState.SatinPlumeSpots).Take(4).ToArray();
+        SatinPlumes = rng.Shuffle(Friction.UwuFrictionState.SatinPlumeSpots).Take(4).ToArray();
         SatinPlumeTargets = rng.Shuffle(PerRole.All).Take(4).ToArray();
         DiagnosticLog.Info($"[UwuWakingGaruda] Satin plumes at {string.Join(" ", SatinPlumes)}.");
     }
