@@ -17,6 +17,14 @@ public class UwuArenaTests
         => Assert.That(Beats(typeof(UwuWokenTitanScenario), UwuWokenTitanScenario.JumpAt + 1f),
             Is.EqualTo(new[] { (0f, SimTimeline.Params(1, 2)), (UwuWokenTitanScenario.JumpAt, SimTimeline.Params(16, 32)) }).Using<(float, string)>(Close));
 
+    [Test]
+    public void EveryPrimalPhaseRestoresTheZoneInArenaTheUltimaScenariosChange()
+    {
+        FakeGame? native = null;
+        ScenarioRun.Execute(typeof(AnoMech.Scenarios.Uwu.Friction.UwuFrictionScenario), 0, 7391, new() { StopAt = 1f, ConfigureNative = f => native = f });
+        Assert.That(native!.Timeline.Rows.Where(r => r["kind"] == "director_data").Select(r => r["detail"]), Does.Contain("unknown=0 data=40"));
+    }
+
     private static bool Close((float At, string P) a, (float At, string P) b) => MathF.Abs(a.At - b.At) < 0.1f && a.P == b.P;
 
     private static (float, string)[] Beats(Type scenario, float until)

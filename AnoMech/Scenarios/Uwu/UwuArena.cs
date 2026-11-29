@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 
@@ -22,8 +23,13 @@ public static class UwuArena
     // The ring that shrinks Titan's arena, on each jumping Geocrush as it starts.
     private const uint TitanRingLayout = 7372736;
 
+    // Retail's zone-in director data. The Ultima scenarios change it to reveal their arena, and a
+    // later run doesn't reload the zone, so every primal phase puts it back.
+    private const byte ZoneInArena = 64;
+
     public static void Spawn(SimWorld world)
     {
+        Natives.Director.SetDirectorData(1, 0, [ZoneInArena]);
         foreach (var (layout, gimmick, state, position) in Pieces)
             world.SpawnEventObject(new EventObjectSpawnConfig
             {
