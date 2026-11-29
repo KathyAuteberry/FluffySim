@@ -1,4 +1,3 @@
-using AnoMech.Scenarios.Uwu.MarioKart;
 using AnoMech.Scenarios.Uwu.WakingTitan;
 using AnoMech.Scenarios.Uwu.WokenTitan;
 
@@ -14,13 +13,9 @@ public class UwuArenaTests
             Is.EqualTo(new[] { (UwuWakingTitanScenario.JumpAt, SimTimeline.Params(1, 2)) }).Using<(float, string)>(Close));
 
     [Test]
-    public void WokenTitanStartsInTheArenaShrunkTo16()
-        => Assert.That(Beats(typeof(UwuWokenTitanScenario), 1f), Is.EqualTo(new[] { (0f, SimTimeline.Params(1, 2)) }).Using<(float, string)>(Close));
-
-    [Test]
-    public void MarioKartsJumpShrinksTheArenaTo12()
-        => Assert.That(Beats(typeof(UwuMarioKartScenario), UwuMarioKartScenario.JumpAt + 1f),
-            Is.EqualTo(new[] { (0f, SimTimeline.Params(1, 2)), (UwuMarioKartScenario.JumpAt, SimTimeline.Params(16, 32)) }).Using<(float, string)>(Close));
+    public void WokenTitanStartsShrunkTo16AndHisJumpShrinksItTo12()
+        => Assert.That(Beats(typeof(UwuWokenTitanScenario), UwuWokenTitanScenario.JumpAt + 1f),
+            Is.EqualTo(new[] { (0f, SimTimeline.Params(1, 2)), (UwuWokenTitanScenario.JumpAt, SimTimeline.Params(16, 32)) }).Using<(float, string)>(Close));
 
     private static bool Close((float At, string P) a, (float At, string P) b) => MathF.Abs(a.At - b.At) < 0.1f && a.P == b.P;
 

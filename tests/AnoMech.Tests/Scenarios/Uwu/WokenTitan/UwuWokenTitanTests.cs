@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.Uwu.WokenTitan;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
@@ -7,17 +8,36 @@ namespace AnoMech.Tests;
 
 public class UwuWokenTitanTests
 {
-    [TestCase(0)]
-    [TestCase(90)]
-    [TestCase(180)]
-    [TestCase(270)]
-    public void BotsDodgeBothLandslideSets(int landing)
+    private static IEnumerable<TestCaseData> Rolls() =>
+        from landing in UwuWokenTitanState.Cardinals
+        from jump in UwuWokenTitanState.Cardinals.Where(j => j != landing)
+        from healer in new[] { RegenHealer, ShieldHealer }
+        select new TestCaseData(landing, jump, healer);
+
+    [TestCaseSource(nameof(Rolls))]
+    public void BotsClearEveryLandingJumpAndGaol(int landing, int jump, PartyRole healer)
     {
         var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, Random.Shared.Next(), new()
         {
-            Overrides = o => ((UwuWokenTitanStateOverrides)o).Landing = landing,
+            Overrides = o =>
+            {
+                var overrides = (UwuWokenTitanStateOverrides)o;
+                overrides.Landing = landing;
+                overrides.Jump = jump;
+                overrides.GaolHealer = healer;
+            },
         });
         Assert.That(run.Passed, run.ToString);
+    }
+
+    [Test]
+    public void TitanNeverJumpsToTheCardinalHeStandsOn()
+    {
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var state = new UwuWokenTitanState(new AnoMech.Scenarios.Rng(seed), new());
+            Assert.That(state.Jump, Is.Not.EqualTo(state.Frame.Cardinal));
+        }
     }
 
     // Titan north at (0,-14) aims at the off tank in front of him; (3.75,-4.7) lies 22° off his line
@@ -26,6 +46,13 @@ public class UwuWokenTitanTests
     public void APlayerWhoDoesNotStepIntoTheFirstLinesDiesToTheSecond()
         => Negative<UwuWokenTitanScenario>(MeleeDpsA)
             .Overrides<UwuWokenTitanStateOverrides>(o => o.Landing = 0)
-            .TeleportAt(UwuWokenTitanScenario.LandslideAt + 2.4f, to: new(3.75f, -4.7f))
+            .TeleportAt(UwuWokenTitanScenario.FirstLandslideAt + 2.4f, to: new(3.75f, -4.7f))
             .ShouldKill(ActionId.LandslideAwaken, MeleeDpsA);
+
+    [Test]
+    public void APlayerOnTheJumpSideDiesToGeocrush()
+        => Negative<UwuWokenTitanScenario>(MeleeDpsA)
+            .Overrides<UwuWokenTitanStateOverrides>(o => { o.Landing = 180; o.Jump = 0; })
+            .TeleportAt(UwuWokenTitanScenario.JumpAt, to: new(0f, -8f))
+            .ShouldKill(ActionId.Geocrush, MeleeDpsA);
 }
