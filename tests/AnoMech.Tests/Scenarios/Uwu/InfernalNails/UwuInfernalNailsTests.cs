@@ -15,7 +15,7 @@ public class UwuInfernalNailsTests
         select new TestCaseData(rotation, healer);
 
     [TestCaseSource(nameof(Rolls))]
-    public void EveryNailTakesTwoEruptionsAndIfritWakes(int rotation, PartyRole healer)
+    public void BotsClearEveryNailLayoutThroughBothCyclonesAndIfritWakes(int rotation, PartyRole healer)
     {
         var woken = false;
         var run = ScenarioRun.Execute(typeof(UwuInfernalNailsScenario), 0, Random.Shared.Next(), new()
@@ -25,6 +25,7 @@ public class UwuInfernalNailsTests
                 var overrides = (UwuInfernalNailsStateOverrides)o;
                 overrides.NailRotation = rotation;
                 overrides.SearingWindHealer = healer;
+                overrides.CycloneSearingWindHealer = healer == RegenHealer ? ShieldHealer : RegenHealer;
             },
             Probe = p =>
             {
@@ -69,4 +70,29 @@ public class UwuInfernalNailsTests
         => Negative<UwuInfernalNailsScenario>(MeleeDpsA)
             .TeleportAt(UwuInfernalNailsScenario.HellfireAt, to: new(0f, -8f))
             .ShouldKill(global::AnoMech.Tests.NegativeRun.TheEnvironment, MeleeDpsA);
+
+    [Test]
+    public void APlayerLeftInTheMiddleDiesToTheFirstCyclonesClones()
+        => Negative<UwuInfernalNailsScenario>(MeleeDpsA)
+            .TeleportAt(UwuInfernalNailsScenario.FirstCycloneAt, to: new(0f, 0f))
+            .ShouldKill(ActionId.CrimsonCyclone, MeleeDpsA);
+
+    // Nails at 0/45/135/270 destroyed bottom-right first: the blue Ifrit dashes from 135, so its
+    // afterburn crosses the centre along 0-180 and 90-270.
+    [Test]
+    public void APlayerOnTheAfterburnsLineDies()
+        => Negative<UwuInfernalNailsScenario>(MeleeDpsA)
+            .Overrides<UwuInfernalNailsStateOverrides>(o => o.NailRotation = 0)
+            .TeleportAt(UwuInfernalNailsScenario.DashAt[0] + UwuInfernalNailsScenario.DashResolves + 0.3f, to: new(0f, -16f))
+            .ShouldKill(ActionId.CrimsonCycloneAwaken, MeleeDpsA);
+
+    [Test]
+    public void TheTwoCycloneSearingWindsGoToDifferentHealers()
+    {
+        for (var seed = 0; seed < 50; seed++)
+        {
+            var state = new UwuInfernalNailsState(new AnoMech.Scenarios.Rng(seed), new());
+            Assert.That(state.LastSearingWindHealer, Is.Not.EqualTo(state.CycloneSearingWindHealer));
+        }
+    }
 }

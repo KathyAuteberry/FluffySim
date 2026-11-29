@@ -14,6 +14,8 @@ public sealed class UwuInfernalNailsSettingsWindow
             UwuNails.Rotations.Select(r => (r, $"{r}°")).ToArray());
         UwuSettings.ChoiceRow("Searing Wind:", "##uwunailssw", Overrides.SearingWindHealer, v => Overrides.SearingWindHealer = v,
             [(PartyRole.RegenHealer, "H1"), (PartyRole.ShieldHealer, "H2")]);
+        UwuSettings.ChoiceRow("Cyclone Searing Wind:", "##uwunailscsw", Overrides.CycloneSearingWindHealer, v => Overrides.CycloneSearingWindHealer = v,
+            [(PartyRole.RegenHealer, "H1"), (PartyRole.ShieldHealer, "H2")]);
         SettingsGrid.End();
     }
 }
