@@ -639,6 +639,7 @@ public class ArchitectureTests
         [1363] = "Dancing Mad (Ultimate)",
         [1238] = "Futures Rewritten",
         [968] = "Dragonsong's Reprise",
+        [1179] = "Another Aloalo Island",
     };
 
     [Fact]
