@@ -44,7 +44,8 @@ public class UwuUtils(SimWorld world)
         enemy?.SetAnimationState(0, 1);
     }
 
-    // Each dummy drops its rain where its target stood at `targetOffset`.
+    // Each dummy drops its rain where its target stood at `targetOffset`: Garuda's screech, about 1.5 s
+    // before the rain appears.
     public void FeatherRain(Func<SimEnemy?>[] getDummies, float targetOffset, float castOffset,
         IReadOnlyList<PartyRole>? targets = null, Func<SimCharacter?>? getExcluded = null)
     {

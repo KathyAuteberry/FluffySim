@@ -55,7 +55,7 @@ public sealed class UwuMidrudaScenario : IScenario
         world.Events.Add(4.37f, () => garuda?.PlayActionTimeline(TimelineId.SistersArrive));
         world.Events.Add(7.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpEnd2)));
         world.Events.Add(9.69f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
-        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FirstFeatherRainAt, FirstFeatherRainAt);
+        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], 9.69f, FirstFeatherRainAt);
         world.Events.Add(11.83f, SistersLandOnTheirCardinals);
         world.Events.Add(MarkersAt, () =>
         {
@@ -73,7 +73,7 @@ public sealed class UwuMidrudaScenario : IScenario
             for (var i = 0; i < 2; i++)
                 if (songs[i]?.Hits is [var first, ..]) helpers[6 + i]?.Cast(Actions.GreatWhirlwind, first.At);
         });
-        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], SecondFeatherRainAt, SecondFeatherRainAt);
+        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], 21.14f, SecondFeatherRainAt);
     }
 
     public static Vector3 SisterSpot(int bearing) => UwuSpawn.Polar(bearing, SisterRadius);

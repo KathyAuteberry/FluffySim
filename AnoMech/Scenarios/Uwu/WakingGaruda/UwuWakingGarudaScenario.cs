@@ -82,7 +82,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
             if (woken) utils.Awaken(garuda, false);
         });
         world.Events.Add(19.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
-        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FeatherRainAt, FeatherRainAt);
+        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], 19.54f, FeatherRainAt);
         foreach (var (at, i) in new[] { 21.46f, 21.55f, 22.98f, 24.86f }.Select((t, i) => (t, i)))
             world.Events.Add(at, () => satinPlumes[i]?.Defeat());
         world.Events.Add(SecondSlipstreamAt, () => garuda?.Cast(Actions.Slipstream));

@@ -82,7 +82,7 @@ public sealed class UwuFrictionScenario : IScenario
         world.Events.Add(33.82f, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpStart2));
         foreach (var (at, i) in new[] { 34.85f, 34.99f, 35.17f, 35.39f }.Select((t, i) => (t, i)))
             world.Events.Add(at, () => satinPlumes[i]?.Defeat());
-        utils.FeatherRain(FeatherRainDummies(), FirstFeatherRainAt, FirstFeatherRainAt);
+        utils.FeatherRain(FeatherRainDummies(), 33.82f, FirstFeatherRainAt);
         world.Events.Add(35.66f, Cyclone);
         world.Events.Add(35.90f, () => garuda?.SetPosition(new Placement(Vector3.Zero, float.Pi)));
         world.Events.Add(35.97f, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpEnd));
@@ -100,7 +100,7 @@ public sealed class UwuFrictionScenario : IScenario
             world.Events.Add(FrictionAt[i], () => Friction(state.FrictionTargets[index]));
         }
         world.Events.Add(68.72f, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpStart2));
-        utils.FeatherRain(FeatherRainDummies(), SecondFeatherRainAt, SecondFeatherRainAt);
+        utils.FeatherRain(FeatherRainDummies(), 68.72f, SecondFeatherRainAt);
         world.Events.Add(70.87f, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpEnd));
         world.Events.Add(AerialBlastAt, () => garuda?.Cast(Actions.AerialBlast));
         world.Events.Add(ThermalLowCheckAt, () =>
