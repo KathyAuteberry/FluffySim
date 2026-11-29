@@ -22,7 +22,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🧪 3 / 13 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
-| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
+| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 23 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | — 0 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
@@ -175,24 +175,24 @@ Elemental follows Tuufless's translation of the Elemental guide ("Easthogg" in P
 |  | Strength of the Ward, part 2 | ✅ Verified | [⬜ Not implemented][dsr-p2-strength-of-the-ward-part-2-m] | P2 › Strength of the Ward 2 |
 |  | Sanctity of the Ward, part 1: Sacred Severs | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-1-sacred-severs-m] | P2 › Sanctity of the Ward 1 |
 |  | Sanctity of the Ward, part 2: Meteors | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-2-meteors-m] | P2 › Sanctity of the Ward 2 |
-| **P3 Nidhogg** | Dive from Grace | 🟢 Playable | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace |
-|  | Geirskogul towers | 🟢 Playable | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace |
-| **P4 Eyes** | Eyes | 🟢 Playable | [⬜ Not implemented][dsr-p4-eyes-m] | P4 › Eyes |
-|  | Saving Haurchefant | 🟢 Playable | [⬜ Not implemented][dsr-p4-saving-haurchefant-m] | P4 › Eyes |
-| **P5 Alternate Thordan** | Wrath of the Heavens | 🟢 Playable | [⬜ Not implemented][dsr-p5-wrath-of-the-heavens-m] | P5 › Wrath of the Heavens |
-|  | Death of the Heavens | 🟢 Playable | [⬜ Not implemented][dsr-p5-death-of-the-heavens-m] | P5 › Death of the Heavens |
-| **P6 Double Dragons** | Wyrmsbreath 1 | 🟢 Playable | [⬜ Not implemented][dsr-p6-wyrmsbreath-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Akh Afah and Hallowed Wings 1 | 🟢 Playable | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Wroth Flames | 🟢 Playable | [⬜ Not implemented][dsr-p6-wroth-flames-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
-|  | Akh Afah and Hallowed Wings 2 | 🟢 Playable | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
-|  | Wyrmsbreath 2 | 🟢 Playable | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
-|  | Cauterize | 🟢 Playable | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
-| **P7 Dragon-king Thordan** | Exaflare's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Akh Morn's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Gigaflare's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Morn Afah's Edge | 🟢 Playable | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Dragon-king Thordan |
+| **P3 Nidhogg** | Dive from Grace | ✅ Verified | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace |
+|  | Geirskogul towers | ✅ Verified | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace |
+| **P4 Eyes** | Eyes | ✅ Verified | [⬜ Not implemented][dsr-p4-eyes-m] | P4 › Eyes |
+|  | Saving Haurchefant | ✅ Verified | [⬜ Not implemented][dsr-p4-saving-haurchefant-m] | P4 › Eyes |
+| **P5 Alternate Thordan** | Wrath of the Heavens | ✅ Verified | [⬜ Not implemented][dsr-p5-wrath-of-the-heavens-m] | P5 › Wrath of the Heavens |
+|  | Death of the Heavens | ✅ Verified | [⬜ Not implemented][dsr-p5-death-of-the-heavens-m] | P5 › Death of the Heavens |
+| **P6 Double Dragons** | Wyrmsbreath 1 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Akh Afah and Hallowed Wings 1 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-1-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Wroth Flames | ✅ Verified | [⬜ Not implemented][dsr-p6-wroth-flames-m] | P6 › Wyrmsbreath 1 to Wroth Flames |
+|  | Akh Afah and Hallowed Wings 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
+|  | Wyrmsbreath 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
+|  | Cauterize | ✅ Verified | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
+| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Dragon-king Thordan |
+|  | Morn Afah's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Dragon-king Thordan |
 
-- **P3–P7** are complete and playtested, but no recording of the real duty covers them yet.
+- **P3–P7** are checked against 18 retail pulls recorded with the Duty Recorder: boss timings, debuffs, where the bosses cast from and hit sizes. P7 is covered by two of them.
 - **P4 › Eyes** continues into the Haurchefant rescue.
 - **P5** uses the conventional MT → ST swap for Heavenly Heel and Ascalon's Might; a human ST must Provoke when prompted.
 
