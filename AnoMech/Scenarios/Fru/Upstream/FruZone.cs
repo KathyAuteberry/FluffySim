@@ -28,7 +28,7 @@ public sealed class FruZone : IZone
         });
     public static readonly Phase P5 = global::AnoMech.Scenarios.Fru.FruZone.P5;
 
-    public string DisplayName => "Futures Rewritten (Upstream)";
+    public string DisplayName => "Futures Rewritten (upstream)";
     public string Name => "Futures Rewritten (Upstream)";
     public uint TerritoryId => 1238;
     public Vector3 Origin => new(100f, 0f, 100f);
