@@ -25,6 +25,11 @@ public class UwuArenaTests
         Assert.That(native!.Timeline.Rows.Where(r => r["kind"] == "director_data").Select(r => r["detail"]), Does.Contain("unknown=0 data=40"));
     }
 
+    [Test]
+    public void AnUltimaScenarioResetsTitansRing()
+        => Assert.That(Beats(typeof(AnoMech.Scenarios.Uwu.Predation.UwuPredationScenario), 1f),
+            Is.EqualTo(new[] { (0f, SimTimeline.Params(4, 8)) }).Using<(float, string)>(Close));
+
     private static bool Close((float At, string P) a, (float At, string P) b) => MathF.Abs(a.At - b.At) < 0.1f && a.P == b.P;
 
     private static (float, string)[] Beats(Type scenario, float until)

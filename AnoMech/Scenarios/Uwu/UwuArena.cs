@@ -30,7 +30,21 @@ public static class UwuArena
     public static void Spawn(SimWorld world)
     {
         Natives.Director.SetDirectorData(1, 0, [ZoneInArena]);
-        foreach (var (layout, gimmick, state, position) in Pieces)
+        SpawnPieces(world, Pieces);
+    }
+
+    // The Ultima scenarios spawn the floor piece themselves. The rest still exist in the duty, and
+    // without them Titan's ring keeps the shrunken edge a Titan scenario left on the layout; retail
+    // resets the ring at a wipe with this beat.
+    public static void SpawnForUltima(SimWorld world)
+    {
+        SpawnPieces(world, Pieces[1..]);
+        TitanRing(world)?.PlayBeat(4, 8);
+    }
+
+    private static void SpawnPieces(SimWorld world, (uint Layout, uint Gimmick, ushort State, Vector3 Position)[] pieces)
+    {
+        foreach (var (layout, gimmick, state, position) in pieces)
             world.SpawnEventObject(new EventObjectSpawnConfig
             {
                 EObjId = EObjId.Arena,
