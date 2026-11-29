@@ -24,7 +24,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 13 / 15 | — 0 / 15 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 11 / 13 | — 0 / 13 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
@@ -260,12 +260,11 @@ Mana follows the Japanese Mana guide and macro (Fuccdayo, Nukemaru). Each entry 
 
 ## The Weapon's Refrain (Ultimate)
 
-Elemental follows Tuufless's guide, one scenario per heading from the opening to Titan's "Mario Kart". The scenarios are built from 23 retail pulls (one IINACT log, two RaidTrace captures, 2026-11-28): every cast time, spawn, pattern and roll comes from those pulls. They are alpha because nobody has played them in game yet and several shapes, severities and the Titan arena shrink are reference-derived or unverified; see [the research note](../research/uwu-elemental.md). Ultimate Predation and Ultimate Suppression are native copies of upstream's NAUR scenarios with Tuufless's Elemental positions; no retail log covers them yet, so their timings are upstream's. I2, I3, Ultimate Annihilation and Primal Roulette are not native. Upstream also offers NAUR Ultimate Predation and Ultimate Suppression.
+Elemental follows Tuufless's guide, from the opening to Titan's "Mario Kart". Spiny Plume plays as part of Friction, and Mario Kart as part of Woken Titan. The scenarios are built from 23 retail pulls (one IINACT log, two RaidTrace captures, 2026-11-28): every cast time, spawn, pattern and roll comes from those pulls. They are alpha because nobody has played them in game yet and several shapes, severities and the Titan arena shrink are reference-derived or unverified; see [the research note](../research/uwu-elemental.md). Ultimate Predation and Ultimate Suppression are native copies of upstream's NAUR scenarios with Tuufless's Elemental positions; no retail log covers them yet, so their timings are upstream's. I2, I3, Ultimate Annihilation and Primal Roulette are not native. Upstream also offers NAUR Ultimate Predation and Ultimate Suppression.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Garuda** | Spiny Plume | 🧪 Alpha | [⬜ Not implemented][uwu-p1-spiny-plume-m] | Garuda › Spiny Plume |
-|  | Friction | 🧪 Alpha | [⬜ Not implemented][uwu-p1-friction-m] | Garuda › Friction |
+| **P1 Garuda** | Friction (from the pull) | 🧪 Alpha | [⬜ Not implemented][uwu-p1-friction-m] | Garuda › Friction |
 |  | Midruda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-midruda-m] | Garuda › Midruda |
 |  | Waking Garuda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-waking-garuda-m] | Garuda › Waking Garuda |
 | **I1** | Ifrit Dash | 🧪 Alpha | [⬜ Not implemented][uwu-i1-ifrit-dash-m] | I1 › Ifrit Dash |
@@ -273,15 +272,13 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 |  | Crimson Cyclone #1 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | Ifrit › Crimson Cyclone #1 |
 |  | Crimson Cyclone #2 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-m] | Ifrit › Crimson Cyclone #2 |
 | **P3 Titan** | Waking Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-waking-titan-m] | Titan › Waking Titan |
-|  | Woken Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | Titan › Woken Titan |
-|  | Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-mario-kart-m] | Titan › Mario Kart |
+|  | Woken Titan and Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | Titan › Woken Titan |
 | **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | Ultima › Ultimate Predation |
 |  | Ultimate Annihilation | [⬜ Not implemented][uwu-p4-ultimate-annihilation-e] | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | — |
 |  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | Ultima › Ultimate Suppression |
 |  | Primal Roulette | [⬜ Not implemented][uwu-p4-primal-roulette-e] | [⬜ Not implemented][uwu-p4-primal-roulette-m] | — |
 
-[uwu-p1-spiny-plume-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Spiny%20Plume%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume&strategy=Mana%3A%20
-[uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Friction&strategy=Mana%3A%20
+[uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume%20and%20Friction&strategy=Mana%3A%20
 [uwu-p1-midruda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Mana%3A%20
 [uwu-p1-waking-garuda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Mana%3A%20
 [uwu-i1-ifrit-dash-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20I1%20Ifrit%20Dash%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=I1%20Ifrit%20Dash&strategy=Mana%3A%20
@@ -289,8 +286,7 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 [uwu-p2-crimson-cyclone-1-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%231%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%231&strategy=Mana%3A%20
 [uwu-p2-crimson-cyclone-2-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%232%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%232&strategy=Mana%3A%20
 [uwu-p3-waking-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Waking%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Waking%20Titan&strategy=Mana%3A%20
-[uwu-p3-woken-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Woken%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Woken%20Titan&strategy=Mana%3A%20
-[uwu-p3-mario-kart-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Mario%20Kart%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Mario%20Kart&strategy=Mana%3A%20
+[uwu-p3-woken-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Woken%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Woken%20Titan%20and%20Mario%20Kart&strategy=Mana%3A%20
 [uwu-p4-ultimate-predation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Predation%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Predation&strategy=Mana%3A%20
 [uwu-p4-ultimate-annihilation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Annihilation%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Annihilation&strategy=Elemental%3A%20
 [uwu-p4-ultimate-annihilation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Annihilation%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Annihilation&strategy=Mana%3A%20

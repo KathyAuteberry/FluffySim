@@ -2,7 +2,8 @@
 
 Native scenarios for The Weapon's Refrain (Ultimate), Elemental strategy (Tuufless,
 `https://ffxiv.tuufless.com/elemental/uwu/`, local mirror `~/Projekty/Tuufless/FFXIV-Elemental-raid-macros/_elemental/uwu/`),
-one per guide heading from the pull to Titan's "Mario Kart". Built 2026-11-28/29.
+one per guide heading from the pull to Titan's "Mario Kart", except that Spiny Plume plays as part of
+Friction and Mario Kart as part of Woken Titan. Built 2026-11-28/29.
 
 ## Evidence
 
@@ -124,9 +125,9 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
 - Bubble lifetime beyond the logged 22 s; Satin Plume movement (they follow a target at 1.5 y/s and die
   on the logged times; Thermal Tumult is not modelled).
 - Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones
-  depend on the party's damage. Mario Kart's gaol break at 21.0 s is a choice, not a measurement.
+  depend on the party's damage. Woken Titan's gaol break at 38.0 s is a choice, not a measurement.
 - Which players the Weight of the Land sets target, and that the second Waking set is the other four.
-- Titan woken check is not modelled in Waking Titan; Woken Titan and Mario Kart start woken.
+- Titan woken check is not modelled in Waking Titan; Woken Titan starts woken.
 - Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17). The ring EObj (layout 7372736) gets
   PlayBeat (0x19D) 1/2 as the first jumping Geocrush starts and 16/32 at the second, as in retail;
   4/8 resets it at a wipe.
@@ -134,6 +135,11 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   Rock Buster happen while the arena is still Ifrit's, which the sim can't show.
 - Garuda and Ifrit follow their tank (6 y/s, stopping 0.5 y past touching hitboxes) instead of walking to
   the logged spots; the MT bots drag them there. Ifrit picks up his tank at the first Hellfire.
+- Infernal Nails: an Eruption gives a nail a stack of Damage Up (1544) and Vulnerability Down (1545), up
+  to two, as in retail; their effect on damage is not modelled. Each nail with both stacks charges Ifrit
+  1.2 s after its Infernal Surge (retail 0.3-0.9 s after the hit is received), and the fourth charge wakes
+  him (Tuufless; 4 of 4 retail pulls). Whether the nail visibly grows from these statuses alone needs an
+  in-game check: no logged packet resizes it.
 - Garuda gains Aetherially Charged (1528) whenever someone cleanses two or more Thermal Lows and wakes on
   the fourth (Tuufless). Friction kills anyone who ends it without the stacks Waking Garuda starts from.
 - Vulcan Burst knockback is skipped only for Arm's Length / Surecast; shields don't stop it in the sim.
