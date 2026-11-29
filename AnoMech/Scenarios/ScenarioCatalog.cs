@@ -143,6 +143,7 @@ public sealed class ScenarioCatalog
         new TeaI2TemporalStasisScenario(),
         new TeaP3AlexanderPrimeScenario(),
         new TeaP4PerfectAlexanderScenario(),
+        new Uwu.SpinyPlume.UwuSpinyPlumeScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
