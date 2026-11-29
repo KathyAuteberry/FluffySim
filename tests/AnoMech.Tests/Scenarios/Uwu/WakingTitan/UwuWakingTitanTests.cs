@@ -1,0 +1,43 @@
+using AnoMech.Scenarios.Uwu.WakingTitan;
+using static AnoMech.Core.Game.Party.PartyRole;
+using static AnoMech.Scenarios.Uwu.UwuConstants;
+using static AnoMech.Tests.NegativeRun;
+
+namespace AnoMech.Tests;
+
+public class UwuWakingTitanTests
+{
+    private static IEnumerable<TestCaseData> Rolls() =>
+        from landing in new[] { 0, 90, 180, 270 }
+        from side in new[] { 1, -1 }
+        select new TestCaseData(landing, side);
+
+    [TestCaseSource(nameof(Rolls))]
+    public void TheHoleBoulderChainsAllThreeGaols(int landing, int side)
+    {
+        var sludge = 0;
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new()
+        {
+            Overrides = o =>
+            {
+                var overrides = (UwuWakingTitanStateOverrides)o;
+                overrides.Landing = landing;
+                overrides.HoleSide = side;
+            },
+            Probe = p =>
+            {
+                if (p.Crossed(UwuWakingTitanScenario.HoleBurstHitAt + 4f))
+                    sludge = p.World.Children.OfType<global::AnoMech.Core.SimObjects.SimEventObject>().Count(e => e.EObjRowId == EObjId.GaolSludge && e.IsAlive);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(sludge, Is.EqualTo(3), run.ToString);
+    }
+
+    [Test]
+    public void APlayerWhoStaysOnTitansLandingSpotDiesToGeocrush()
+        => Negative<UwuWakingTitanScenario>(MeleeDpsA)
+            .Overrides<UwuWakingTitanStateOverrides>(o => o.Landing = 0)
+            .TeleportAt(UwuWakingTitanScenario.JumpAt, to: new(0f, -12f))
+            .ShouldKill(ActionId.Geocrush, MeleeDpsA);
+}

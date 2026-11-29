@@ -151,6 +151,7 @@ public sealed class ScenarioCatalog
         new Uwu.InfernalNails.UwuInfernalNailsScenario(),
         new Uwu.CrimsonCyclone1.UwuCrimsonCyclone1Scenario(),
         new Uwu.CrimsonCyclone2.UwuCrimsonCyclone2Scenario(),
+        new Uwu.WakingTitan.UwuWakingTitanScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
