@@ -1,3 +1,51 @@
+# FluffySim 3.5.0.0 — release prepared
+
+## Added
+
+- **The Weapon's Refrain (Ultimate), Elemental alpha.** A new FluffySim Native UWU duty follows Tuufless's translation of the Elemental guide, from the opening to Ultimate Suppression: Friction (from the pull, through Spiny Plume), Midruda and Waking Garuda; the Ifrit Dash intermission; Ifrit from Infernal Nails through both Crimson Cyclones, so the second Cyclone follows the nails you saw; Waking Titan and Woken Titan (through Mario Kart); then Ultimate Predation and Ultimate Suppression. Garuda to Titan is built from 23 retail pulls. Ultimate Predation and Ultimate Suppression are copies of upstream's scenarios with Elemental positions and keep upstream's timings until retail logs cover them. The duty is listed under FluffySim Native; upstream's NAUR scenarios are now listed as The Weapon's Refrain (upstream).
+  - Garuda and Ifrit follow their tank, so the main tank drags them to the guide's spots and keeps them there.
+  - An Infernal Nail hit by an Eruption gains a stack of Damage Up and Vulnerability Down and grows, to 1.5× and then 2×. Each nail with both stacks gives Ifrit a stack of Aetherially Charged as it bursts, and the fourth wakes him.
+  - Incinerate leaves the ST with Fire Resistance Down II. After the third, the MT has to Provoke Ifrit back; a MT who doesn't dies when the nails appear.
+  - Feather Rain lands where you stood when Garuda or her sisters screech, as in retail, so you can dodge it.
+  - In Midruda each tank blocks its sister on her own cardinal, and the party spreads away from both tornadoes.
+  - Garuda gains a stack of Aetherially Charged whenever a player cleanses two or more Thermal Lows, and wakes on the fourth. Friction fails if you end it with the wrong number of Thermal Low stacks.
+  - In Waking Titan the bots step out of the Landslides wherever the MT aims Titan; the gaoled ones are safe from the second.
+  - Titan's arena visibly shrinks at each jumping Geocrush. Waking Titan starts at Titan's first Weight of the Land, since his landing happens while the arena is still Ifrit's.
+- **Another Aloalo Island (normal), game8 alpha.** The first criterion dungeon, played as a four-player light party with three bots. It covers Ketuduke's six mechanics, Lala's five and four of Statice's five, timed from two retail runs recorded with the Duty Recorder. The bots follow game8's Japanese guides, and each boss plays the duty's music. All three bosses are listed under one FluffySim Native header.
+- **Light party seats.** Four-player duties seat a tank, a healer and two DPS (T, H, D1, D2); you take the seat for your job, and JESUS TAKE THE WHEEL works with the light party too, showing only the four bots in the party list.
+
+## Changed
+
+- **JESUS TAKE THE WHEEL in every scenario.** Every scenario with a strategy for the bots can now be watched, not only the validated ones. In upstream's Dancing Mad P2 Forsaken, All Things Ending now aims at the watched seat, since there is no player to aim at.
+- **Upstream duties are labelled.** Upstream's Dancing Mad, The Omega Protocol and Futures Rewritten are listed with "(upstream)", like The Weapon's Refrain, so they can't be mistaken for the FluffySim Native ones.
+- **Scrollable duty list.** When the duties don't fit, the list scrolls instead of stretching the main window to its full length.
+- **Japanese seat names.** Seats are now labelled MT, ST, H1, H2 and D1–D4, as on Japanese Data Centres, instead of OT, M1, M2, R1 and R2.
+- **DSR P3–P7 verified.** Our first retail recordings of DSR P3–P7 (18 pulls, through Morn Afah's Edge) confirmed the boss timings, debuffs, cast positions and hit sizes in all five phases, so they are now marked verified. Three timings changed to match retail:
+  - The P4 rescue's Shockwaves now hit 27 times every 1.07 s, from about a second later than before, until just before Pierce.
+  - In P5 Death of the Heavens the eye now appears 14 seconds earlier, as in retail.
+  - In P6, Boiling and Freezing now turn into Pyretic and Deep Freeze one second earlier, 11 seconds after the breaths, so you have to stop moving sooner.
+- **Dancing Mad P3 Elements and Limit Cut are playable.** Only Black Hole remains an alpha.
+
+## Fixed
+
+- **Time of day.** A duty with a fixed time of day in the game now shows it, as a real zone-in does. Your own time override comes back when you leave. If the game's clock can't be read or set, the duty simply keeps the current time: entering and leaving the duty, and the packet filter, carry on unaffected.
+- **UWU arena between scenarios.** Starting a Garuda, Ifrit or Titan scenario after an Ultima one restores the duty's starting arena instead of keeping Ultima's floor, and an Ultima scenario after Titan no longer keeps his shrunken arena's edge.
+
+## Known issues
+
+- UWU and Aloalo are alphas and nobody has played them in game yet. UWU's Mistral Song shape, the real Ifrit dashing first and Titan's arena shrink follow the best available sources but are unconfirmed. Ultimate Predation's afterburn never kills, because the mitigation it needs isn't modelled.
+- UWU and Aloalo don't support multiplayer yet.
+- Not yet included: UWU's intermissions after Titan, Ultimate Annihilation and Primal Roulette, and Statice's Beguiling Glitter with the last Trick Reload.
+- The DSR timing changes above are not yet checked in game.
+
+## Internal
+
+- `tools/replay_decode.py` turns a Duty Recorder replay into an event timeline: casts, headmarkers, tethers, map effects, spawns, positions, hits and debuffs.
+- Duty exports can pick a room's entrance barrier in multi-arena duties.
+- A zone or scenario declares its party layout; seats outside it stay empty and are disabled in the multiplayer Party panel.
+- The safety tests cover the time-of-day pin: it restores the earlier clock override, and a failing clock still returns you to the inn with the packet filter down.
+- Another Aloalo Island's territory is reviewed for the safety tests' list of zones the sim may load.
+
 # FluffySim 3.4.11.0 — release prepared
 
 ## Added
