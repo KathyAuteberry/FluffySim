@@ -19,7 +19,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
-| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🧪 3 / 13 |
+| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🟢 2 · 🧪 1 / 13 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
@@ -31,7 +31,7 @@ Don't see your strategy? FluffySim accepts fight data from any Japanese strategy
 
 ## Dancing Mad (Ultimate)
 
-Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. P3 is an alpha: its scenarios are playable, but not yet checked against enough retail pulls. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
+Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. In P3, Elements and Limit Cut are playable; Black Hole is an alpha, not yet checked against enough retail pulls. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -40,8 +40,8 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 |  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine |
-| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🧪 Alpha | P3 › Elements |
-|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🧪 Alpha | P3 › Limit Cut |
+| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
+|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
 |  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🧪 Alpha | P3 › Black Hole |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | [⬜ Not implemented][dmu-p4-kefka-says-m] | — |
 | **P5** | Flood | [⬜ Not implemented][dmu-p5-flood-e] | [⬜ Not implemented][dmu-p5-flood-m] | — |
