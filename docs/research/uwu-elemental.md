@@ -90,9 +90,10 @@ Geocrush falloff, from damage vs distance in the log: the landing Geocrush is le
 
 Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT/H1/H2/D3/D4 1).
 
-## Ultimate Predation
+## Ultimate Predation and Ultimate Suppression
 
-A native copy of upstream's NAUR scenario (`Uwu/UltimatePredation`, left untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
+Native copies of upstream's NAUR scenarios (`Uwu/UltimatePredation`, `Uwu/UltimateSuppression`, left
+untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
 against a retail log, because none of the 2026-11-28 pulls got past Titan. Only the bots changed.
 
 - Predation follows Tuufless's Method 1, the Japanese standard. The bots go to the cardinal diagonally
@@ -103,6 +104,13 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
 - The rest of Predation follows Tuufless's Pre-Annihilation steps, which upstream's NAUR positions already
   match: D3/D4 bait the Violent Eruptions from the south, the party waits at the north edge for the boulders,
   and the MT stands clockwise of the party for Viscous Aetheroplasm.
+- Suppression's NAUR moves already match Tuufless step by step:
+  - Tanks start south-west and the others fan along the north-west edge.
+  - Light Pillar and Mistral Song players go behind the tanks; the eruption baits finish behind the
+    south-east sister.
+  - For the Feather Rains, Light Pillar dodges clockwise and everyone else anticlockwise.
+  - The party stacks east of the centre while the MT takes Mesohigh.
+  The Elemental AI keeps those coordinates.
 - Ceruleum Vent is an 8 y circle on Ultima plus Ultima's hitbox, so the bots keep 15 y from Ultima.
 
 ## UNVERIFIED and reference-derived values
@@ -131,6 +139,6 @@ woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken 
 
 ## Not built
 
-I2 and I3 by request; Ultimate Annihilation, Ultimate Suppression and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
+I2 and I3 by request; Ultimate Annihilation and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
 Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
 the Land counts and positions there are not representative.

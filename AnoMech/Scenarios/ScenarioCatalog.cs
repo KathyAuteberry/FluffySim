@@ -155,6 +155,7 @@ public sealed class ScenarioCatalog
         new Uwu.WokenTitan.UwuWokenTitanScenario(),
         new Uwu.MarioKart.UwuMarioKartScenario(),
         new Uwu.Predation.UwuPredationScenario(),
+        new Uwu.Suppression.UwuSuppressionScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
