@@ -146,6 +146,7 @@ public sealed class ScenarioCatalog
         new Uwu.SpinyPlume.UwuSpinyPlumeScenario(),
         new Uwu.Friction.UwuFrictionScenario(),
         new Uwu.Midruda.UwuMidrudaScenario(),
+        new Uwu.WakingGaruda.UwuWakingGarudaScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
