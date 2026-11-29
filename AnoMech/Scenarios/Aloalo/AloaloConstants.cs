@@ -26,6 +26,8 @@ public static class AloaloConstants
         public const uint SurprisingMissile = 16482;
         public const uint SurprisingStaff = 16483;
         public const uint SurprisingClaw = 16484;
+        public const uint HomingPattern = 16478;
+        public const uint BallOfFire = 16480;
     }
 
     public static class BNpcNameId
@@ -42,6 +44,8 @@ public static class AloaloConstants
         public const uint SurprisingMissile = 12517;
         public const uint SurprisingStaff = 12518;
         public const uint SurprisingClaw = 12519;
+        public const uint HomingPattern = 12507;
+        public const uint BallOfFire = 12511;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -127,6 +131,10 @@ public static class AloaloConstants
         public const uint FireworksPair = 35167;
         public const uint FireworksSpread = 35168;
         public const uint BurningChainsFail = 36030;
+        public const uint PinwheelingDartboard = 36028;
+        public const uint FireSpread = 35202;
+        public const uint FireSpreadFirst = 35154;
+        public const uint FireSpreadRest = 35321;
     }
 
     public static class LalaActionId
@@ -227,6 +235,8 @@ public static class AloaloConstants
         public const uint FireworksSpread = 97;
         public const uint FireworksPair = 347;
         public const uint BurningChains = 220;
+        public const uint FireClockwise = 156;
+        public const uint FireCounterClockwise = 157;
     }
 
     public static class MapEffect

@@ -101,3 +101,37 @@ The missile players stand in the middle until the chains appear, then run to the
 own missile. Each claw player lures their claw toward one rim point, then runs along the rim to the shared
 claw spot for the pair stack. The bot picks the lure point and departure time that keep its claw farthest
 away, simulating the claw's pursuit.
+
+## Pinwheeling Dartboard
+
+Times from Pinwheeling Dartboard's cast start; the scenario starts it at 2 s (retail 12.2 after Shocking
+Abandon, the tank buster after Present Box). Twelve retail pulls; Shocking Abandon itself is not built.
+
+| Retail | Event |
+| --- | --- |
+| 0 | Pinwheeling Dartboard (36028) |
+| 2.7 | Ball of Fire (16480) at the centre |
+| 3.6 | Dartboard on (slot 39 → 0x00020001); Bull's-eye (3742, 18 s) on two players |
+| 3.9 | Homing Pattern (16478) in the inner ring on the cancelled colour: (6.4, 6.4) red, (2.3, −8.7) blue, (−8.7, 2.3) yellow |
+| 5.5 | Headmarker 156 (clockwise) or 157 (counter-clockwise) on the ball; Fire Spread: three walls (35154, 12 y × 5 y from 8 y out) 120° apart, landing at 13.5 |
+| 13.5 + 1.1·k | Eleven more walls (35321), each turned 10° further |
+| 8.7 | Fireworks; headmarker 97 on two players at 12.3, 347 on one other at 13.2 |
+| 16.2 | Burning Chains between the 97 players (tether 9, headmarker 220) |
+| 21.3 | Spreads (35168) and the pair stack (35167); chains judged with them |
+| 21.85 | Uncommon Ground: 35156 if the two Bull's-eye players stand on two colours, neither the cancelled one; otherwise 36034 |
+| 24.8 | Dartboard off (slot 39 → 0x00080004) |
+
+- Walls start on a multiple of 30°: one of four offsets (0°, 30°, 60°, 90° modulo 120°). A counter-clockwise
+  marker turns them +10° per step on the map angle from south: a player at 148° was hit by the wall at 150°
+  nine steps after it started at 60°.
+- Every judged pull fits the colour rule (one pull passed with both players within 5° of a segment boundary).
+  The pull that failed with two different colours had one
+  Bull's-eye player on the cancelled colour.
+- Walls are not lethal in normal mode: hit players lived through the next Aero IV.
+- Bull's-eye, spread and pair roles are rolled independently; any overlap occurs.
+
+The bots use the method game8 credits (BossMod `Fireworks2Hints`). Relative north is the wall whose two sides
+are both allowed colours. The spread players stand 95° to either side of it on the rim, which keeps them on
+those two colours. The others gather at relative north, with Bull's-eye players 5° to either side of the wall's
+line. Everyone waits in the middle, which the walls never reach, and leaves when the path is clear. After the
+resolution they return to the middle, or sidestep along the rim ahead of a wall when the middle is out of reach.

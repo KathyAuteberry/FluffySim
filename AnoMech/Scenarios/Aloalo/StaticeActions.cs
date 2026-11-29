@@ -84,7 +84,7 @@ public static class StaticeActions
         Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => bullsEyes() },
         Effects = [Damage(Lethal)],
         Timing = new() { DamageDelay = 0f },
-        DeathExplanation = "two Bull's-eye players stood on the same colour",
+        DeathExplanation = "two Bull's-eye players stood on the same colour, or one on the cancelled colour",
     };
 
     public static readonly EnemyAction Pop = new(StaticeActionId.Pop)
@@ -105,7 +105,18 @@ public static class StaticeActions
         Effects = [],
     };
 
-    public static readonly EnemyAction PresentBox = new(StaticeActionId.PresentBox) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction PinwheelingDartboard = new(StaticeActionId.PinwheelingDartboard) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction FireSpread = new(StaticeActionId.FireSpread) { Cast = new() { FaceTarget = false } };
+
+    // Not lethal in normal mode: retail players took a wall and lived through the next raidwide.
+    public static EnemyAction FireSpreadWall(bool first, Action<EnemyActionContext> scorched) => new(first ? StaticeActionId.FireSpreadFirst : StaticeActionId.FireSpreadRest)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(), Resolve(scorched)],
+        Timing = new() { DamageDelay = 0f },
+    };
+
+    public static readonly EnemyAction PresentBox =new(StaticeActionId.PresentBox) { Cast = new() { FaceTarget = false } };
     public static readonly EnemyAction Fireworks = new(StaticeActionId.Fireworks) { Cast = new() { FaceTarget = false } };
 
     // UNVERIFIED: the 6 y safe inside, and that a ring kills; nobody stood in one in retail.
