@@ -240,6 +240,15 @@ public static class UwuActions
         DeathExplanation = "Awaken",
     };
 
+    // Ultimate Predation's afterburn, which Elemental takes under shields and three party mitigations.
+    // Simplified: the mitigation it needs is not checked, so it never kills.
+    public static readonly EnemyAction CrimsonCycloneAfterburn = new(ActionId.CrimsonCycloneAwaken)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
     public static readonly EnemyAction FlamingCrush = new(ActionId.FlamingCrush)
     {
         Cast = new() { AnimationLock = 2.1f, FaceTarget = false },

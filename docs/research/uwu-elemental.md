@@ -90,6 +90,21 @@ Geocrush falloff, from damage vs distance in the log: the landing Geocrush is le
 
 Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT/H1/H2/D3/D4 1).
 
+## Ultimate Predation
+
+A native copy of upstream's NAUR scenario (`Uwu/UltimatePredation`, left untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
+against a retail log, because none of the 2026-11-28 pulls got past Titan. Only the bots changed.
+
+- Predation follows Tuufless's Method 1, the Japanese standard. The bots go to the cardinal diagonally
+  opposite Garuda's quadrant and away from Titan, then sidestep along the rim to dodge Ifrit's dash and
+  Titan's first Landslides. They come back between the runes, inside Ifrit's afterburn line, on the side
+  away from Ultima. The afterburn (`CrimsonCycloneAfterburn`) never kills: the shields and three party
+  mitigations it needs are not modelled. Every one of the 128 boss layouts leaves such a spot.
+- The rest of Predation follows Tuufless's Pre-Annihilation steps, which upstream's NAUR positions already
+  match: D3/D4 bait the Violent Eruptions from the south, the party waits at the north edge for the boulders,
+  and the MT stands clockwise of the party for Viscous Aetheroplasm.
+- Ceruleum Vent is an 8 y circle on Ultima plus Ultima's hitbox, so the bots keep 15 y from Ultima.
+
 ## UNVERIFIED and reference-derived values
 
 - Severities: Slipstream, Feather Rain, Eruption, Weight of the Land, Landslide, Gigastorm, Eye of the
@@ -116,6 +131,6 @@ woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken 
 
 ## Not built
 
-I2 and I3 by request, and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
+I2 and I3 by request; Ultimate Annihilation, Ultimate Suppression and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
 Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
 the Land counts and positions there are not representative.

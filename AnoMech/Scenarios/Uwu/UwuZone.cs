@@ -6,7 +6,7 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Uwu;
 
-// The Ultima phase keeps an empty Name, so its scenarios have no menu prefix.
+// The upstream Ultima phase keeps an empty Name, so its scenarios have no menu prefix; native ones sit under "Ultima".
 public sealed class UwuZone : IZone
 {
     public static readonly UwuZone Instance = new();
@@ -15,6 +15,7 @@ public sealed class UwuZone : IZone
     public static readonly Phase Ifrit = new(Instance, "Ifrit", 26, 545, UwuArena.Spawn);
     public static readonly Phase Titan = new(Instance, "Titan", 29, 546, UwuArena.Spawn);
     public static readonly Phase Ultima = new(Instance, "", 95, 547);
+    public static readonly Phase UltimaWeapon = new(Instance, "Ultima", 95, 547);
 
     public string Name => "The Weapon's Refrain";
     public uint TerritoryId => 777;
