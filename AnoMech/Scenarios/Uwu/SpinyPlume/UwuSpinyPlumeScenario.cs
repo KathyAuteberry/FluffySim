@@ -15,7 +15,6 @@ namespace AnoMech.Scenarios.Uwu.SpinyPlume;
 public sealed class UwuSpinyPlumeScenario : IScenario
 {
     public static readonly Vector3 SpinyPlumeSpawn = new(-10, 0, 0);
-    public static readonly Vector3 GarudaWest = new(-6.5f, 0, 0);
     public const float MistralSongAt = 10.13f;
     public const float FeatherRainAt = 35.34f;
     public const float GigastormAt = 37.62f;
@@ -59,12 +58,12 @@ public sealed class UwuSpinyPlumeScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuSpinyPlumeState>)AiStrats[idx]).Run(state, world);
 
+        garuda?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
         world.Events.Add(4.94f, () => world.Party.Get(state.MistralSongHealer)?.AttachLockonVfx(LockonId.MistralSong));
         world.Events.Add(5.13f, () => garuda?.Cast(Actions.Slipstream));
         world.Events.Add(MistralSongAt, MistralSong);
         foreach (var at in new[] { 13.26f, 19.42f, 25.59f })
             world.Events.Add(at, () => helpers[5]?.Cast(Actions.GreatWhirlwind, tornadoAt));
-        world.Events.Add(13.5f, () => garuda?.MoveTo(GarudaWest, finalRotation: float.Pi));
         world.Events.Add(15.27f, () => garuda?.PlayActionTimeline(TimelineId.RazorPlume));
         world.Events.Add(18.50f, SpawnPlumes);
         world.Events.Add(20.45f, () => garuda?.Cast(Actions.Slipstream));

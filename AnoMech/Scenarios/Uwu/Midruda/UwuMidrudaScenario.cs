@@ -3,6 +3,7 @@ using System.Numerics;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using Actions = AnoMech.Scenarios.Uwu.UwuActions;
@@ -49,6 +50,7 @@ public sealed class UwuMidrudaScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuMidrudaState>)AiStrats[idx]).Run(state, world);
 
+        garuda?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
         world.Events.Add(1.19f, () => garuda?.PlayActionTimeline(TimelineId.SummonSisters));
         world.Events.Add(4.37f, () => garuda?.PlayActionTimeline(TimelineId.SistersArrive));
         world.Events.Add(7.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpEnd2)));

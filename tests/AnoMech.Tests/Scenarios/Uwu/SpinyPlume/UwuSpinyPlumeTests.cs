@@ -42,4 +42,19 @@ public class UwuSpinyPlumeTests
         => Negative<UwuSpinyPlumeScenario>(OffTank)
             .FreezeAt(UwuSpinyPlumeScenario.MistralSongAt + 0.5f)
             .ShouldKill(ActionId.GreatWhirlwind, OffTank);
+
+    [Test]
+    public void TheMainTankDragsGarudaWestOutOfTheMiddle()
+    {
+        System.Numerics.Vector3? garuda = null;
+        var run = ScenarioRun.Execute(typeof(UwuSpinyPlumeScenario), 0, Random.Shared.Next(), new()
+        {
+            Probe = p =>
+            {
+                if (p.Crossed(17f)) garuda = p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>().First(e => e.BNpcBaseId == BNpcBaseId.Garuda).Position;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(System.Numerics.Vector2.Distance(new(garuda!.Value.X, garuda.Value.Z), new(-6.5f, 0f)), Is.LessThan(1f), garuda.ToString());
+    }
 }

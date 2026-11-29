@@ -27,6 +27,17 @@ public class UwuUtils(SimWorld world)
         Natives.Director.SetDirectorData(1, 0, unionData);
     }
 
+    // Adds Aetherially Charged stacks; returns true on the fourth, which wakes the boss (Awaken).
+    public bool Charge(SimEnemy? enemy, int stacks = 1)
+    {
+        if (enemy == null || enemy.HasStatus(StatusId.Woken)) return false;
+        var charged = (enemy.FindStatus(StatusId.AetheriallyCharged)?.Stacks ?? 0) + stacks;
+        enemy.RemoveStatus(StatusId.AetheriallyCharged);
+        if (charged >= 4) return true;
+        enemy.AddStatus(StatusId.AetheriallyCharged, stacks: charged, overrideStacks: true);
+        return false;
+    }
+
     public void Awaken(SimEnemy? enemy, bool isUltima)
     {
         enemy?.AddStatusParam(StatusId.Woken, isUltima ? 97 : 0);

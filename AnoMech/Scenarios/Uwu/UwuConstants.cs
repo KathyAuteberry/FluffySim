@@ -180,6 +180,7 @@ public class UwuConstants
         public const ushort Fetters = 292;
         public const ushort InfernalFetters = 377;
         public const ushort ThermalLow = 1525;
+        public const ushort AetheriallyCharged = 1528;
         public const ushort AccursedFlame = 1527;
         public const ushort ThermalHigh = 1526;
         public const ushort Woken = 1529;
@@ -221,6 +222,11 @@ public class UwuConstants
     public class Geometry
     {
         public const float ArenaRadius = 19.4f;
+        // Every UWU boss follows its tank, stopping this far past touching hitboxes.
+        public const float BossFollowSpeed = 6f;
+        public const float BossFollowReach = 0.5f;
+        // Garuda's hitbox (1.7), a player's (0.5) and the follow reach.
+        public const float GarudaTankDistance = 2.7f;
         public const float NpcKnockbackStopRadius = 20f;
         public const float WickedTornadoOuterRadius = 20; // 20 is the EffectRange in the Action sheet
 

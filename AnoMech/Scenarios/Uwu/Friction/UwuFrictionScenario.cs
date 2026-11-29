@@ -45,9 +45,15 @@ public sealed class UwuFrictionScenario : IScenario
         thermalLow = new UwuThermalLow(world, helpers[5..8]);
         thermalLow.SetStacks(world.Party.Get(PartyRole.OffTank)!, 2);
 
+        thermalLow.Cleansed += (_, stacks) =>
+        {
+            if (stacks >= 2) utils.Charge(garuda);
+        };
+
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuFrictionState>)AiStrats[idx]).Run(state, world);
 
+        garuda?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
         world.Events.Add(GigastormAt, () => spinyPlume?.Cast(Actions.Gigastorm));
         world.Events.Add(1.11f, () => garuda?.Cast(Actions.MistralShriek));
         world.Events.Add(3.70f, () => spinyPlume?.Defeat());
@@ -61,7 +67,19 @@ public sealed class UwuFrictionScenario : IScenario
         utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FeatherRainAt, FeatherRainAt);
         world.Events.Add(33.87f, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpEnd));
         world.Events.Add(36.02f, () => garuda?.Cast(Actions.AerialBlast));
-        world.Events.Add(39.5f, () => thermalLow.Despawn());
+        world.Events.Add(39.5f, () =>
+        {
+            thermalLow.Despawn();
+            KillWhoeverEndsWithTheWrongThermalLow();
+        });
+    }
+
+    // Waking Garuda needs these stacks: the ST's Mesohigh cleanse gives Garuda her fourth charge.
+    private void KillWhoeverEndsWithTheWrongThermalLow()
+    {
+        foreach (var (role, expected) in UwuFrictionState.ThermalLowAfterFriction)
+            if (world.Party.Get(role) is { } member && member.IsAlive() && UwuThermalLow.Stacks(member) is var stacks && stacks != expected)
+                member.Die(SimCharacterDeathExtensions.Environment, $"Ended Friction with {stacks} Thermal Low, not {expected}");
     }
 
     public void Tick(float delta, float elapsed) => thermalLow?.Tick();

@@ -5,6 +5,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Uwu.Friction;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using Actions = AnoMech.Scenarios.Uwu.UwuActions;
 
@@ -15,9 +16,6 @@ public sealed class UwuWakingGarudaScenario : IScenario
 {
     public static readonly Vector3 ChiradaSpot = new(15, 0, 0);
     public static readonly Vector3 SuparnaSpot = new(-15, 0, 0);
-    public static readonly Vector3 GarudaFirst = new(0, 0, -3.3f);
-    public static readonly Vector3 GarudaSecond = new(-5.93f, 0, -3.33f);
-    public static readonly Vector3 GarudaLast = new(-6.26f, 0, -4.37f);
     public const float FirstSlipstreamAt = 11.59f;
     public const float TethersAt = 12.39f;
     public const float EyeOfTheStormHitAt = 15.44f;
@@ -55,10 +53,14 @@ public sealed class UwuWakingGarudaScenario : IScenario
         sisters[1] = UwuSpawn.Sister(world, chirada: false, new Placement(SuparnaSpot, UwuSpawn.FacingCentre(SuparnaSpot)));
         helpers = UwuSpawn.Helpers(world, 8);
         thermalLow = new UwuThermalLow(world, helpers[5..7]);
-        thermalLow.Cleansed += (_, stacks) => woken |= stacks >= 2;
+        utils.Charge(garuda, UwuFrictionState.ChargesAfterFriction);
+        thermalLow.Cleansed += (_, stacks) =>
+        {
+            if (stacks >= 2) woken |= utils.Charge(garuda);
+        };
         satinPlumes.Clear();
         woken = false;
-        foreach (var (role, stacks) in UwuWakingGarudaState.ThermalLowAfterFriction)
+        foreach (var (role, stacks) in UwuFrictionState.ThermalLowAfterFriction)
             if (world.Party.Get(role) is { } member) thermalLow.SetStacks(member, stacks);
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
@@ -66,7 +68,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
 
         world.Events.Add(3.61f, SpawnSatinPlumes);
         world.Events.Add(10.29f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpEnd)));
-        world.Events.Add(11.0f, () => garuda?.MoveTo(GarudaFirst, finalRotation: float.Pi));
+        world.Events.Add(11.0f, () => garuda?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach));
         world.Events.Add(FirstSlipstreamAt, () => garuda?.Cast(Actions.Slipstream));
         world.Events.Add(TethersAt, () =>
         {
@@ -83,9 +85,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
         utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FeatherRainAt, FeatherRainAt);
         foreach (var (at, i) in new[] { 21.46f, 21.55f, 22.98f, 24.86f }.Select((t, i) => (t, i)))
             world.Events.Add(at, () => satinPlumes[i]?.Defeat());
-        world.Events.Add(31.0f, () => garuda?.MoveTo(GarudaSecond, finalRotation: -2.49f));
         world.Events.Add(SecondSlipstreamAt, () => garuda?.Cast(Actions.Slipstream));
-        world.Events.Add(39.5f, () => garuda?.MoveTo(GarudaLast, finalRotation: -2.27f));
         world.Events.Add(WickedWheelAt, () => garuda?.Cast(Actions.WickedWheelAwaken));
         world.Events.Add(WickedTornadoAt, () =>
         {

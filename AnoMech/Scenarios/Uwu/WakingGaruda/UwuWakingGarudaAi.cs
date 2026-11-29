@@ -19,6 +19,8 @@ public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
     private static readonly Vector2 WestTether = new(-14f, 0f);
     private static readonly Vector2 EastTether = new(14f, 0f);
     private static readonly PartyRole[] Stack = [RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB, PhysRangedDps];
+    private static readonly Vector3 GarudaSecond = new(-5.93f, 0, -3.33f);
+    private static readonly Vector3 GarudaLast = new(-6.26f, 0, -4.37f);
 
     private AiManager ai = null!;
 
@@ -49,7 +51,7 @@ public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
         => new(garuda.X + distance * float.Sin(facing), garuda.Z + distance * float.Cos(facing));
 
     private void OffTankAndCasterTakeTheMesohighs() => ai.Move(EyeOfTheStormHitAt + 0.1f, () => AiMove.ByRole(
-        (OffTank, WestTether), (CasterDps, EastTether)), jitter: 0f);
+        (OffTank, WestTether), (CasterDps, EastTether)), jitter: 0f, sprint: true);
 
     private void MainTankTakesDownburst() => ai.Move(MesohighAt - 2.5f, () => AiMove.ByRole((MainTank, FirstBait)), jitter: 0f, arrivalTime: DownburstAt - 0.4f);
 

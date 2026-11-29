@@ -3,6 +3,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.SpinyPlume.UwuSpinyPlumeScenario;
+using static AnoMech.Scenarios.Uwu.UwuConstants;
 
 namespace AnoMech.Scenarios.Uwu.SpinyPlume;
 
@@ -12,6 +13,8 @@ public sealed class UwuSpinyPlumeAi : IScenarioAi<UwuSpinyPlumeState>
     public string Group => "Elemental";
 
     private static readonly Vector2 PartyStack = new(-6.5f, 4.5f);
+    private static readonly Vector2 GarudaWest = new(-6.5f, 0f);
+    private static readonly Vector2 MainTankNorthOfGaruda = TankDrag.Hold(GarudaWest, float.Pi, Geometry.GarudaTankDistance);
 
     private AiManager ai = null!;
 
@@ -19,9 +22,9 @@ public sealed class UwuSpinyPlumeAi : IScenarioAi<UwuSpinyPlumeState>
     {
         ai = new AiManager(world);
         HealersEastTankInFront();
-        MainTankDodgesSlipstream(5.2f, new(-3.5f, -1f), returnAt: null);
+        MainTankDodgesSlipstream(5.2f, TankDrag.Hold(Vector2.Zero, -float.Pi / 2, Geometry.GarudaTankDistance), returnAt: null);
         DragGarudaWestAndStackSouthOfHer();
-        MainTankDodgesSlipstream(20.5f, new(-10.5f, -3f), returnAt: 23.0f);
+        MainTankDodgesSlipstream(20.5f, TankDrag.Hold(GarudaWest, float.Pi / 2, Geometry.GarudaTankDistance), returnAt: 23.0f);
         SpreadOutOfFeatherRainsAndGigastorm();
         OffTankCleansesInTheShield();
     }
@@ -34,7 +37,7 @@ public sealed class UwuSpinyPlumeAi : IScenarioAi<UwuSpinyPlumeState>
     private void MainTankDodgesSlipstream(float at, Vector2 aside, float? returnAt)
     {
         ai.Move(at, () => AiMove.ByRole((MainTank, aside)), jitter: 0f);
-        if (returnAt is { } back) ai.Move(back, () => AiMove.ByRole((MainTank, new Vector2(-6.5f, -3f))), jitter: 0f);
+        if (returnAt is { } back) ai.Move(back, () => AiMove.ByRole((MainTank, MainTankNorthOfGaruda)), jitter: 0f);
     }
 
     private void DragGarudaWestAndStackSouthOfHer()
@@ -42,7 +45,8 @@ public sealed class UwuSpinyPlumeAi : IScenarioAi<UwuSpinyPlumeState>
         ai.Move(10.5f, () => AiMove.ByRole(
             (RegenHealer, PartyStack), (ShieldHealer, PartyStack), (MeleeDpsA, PartyStack), (MeleeDpsB, PartyStack),
             (PhysRangedDps, PartyStack), (CasterDps, PartyStack)), arrivalTime: 15.5f);
-        ai.Move(13.0f, () => AiMove.ByRole((MainTank, new(-6.5f, -3f))), jitter: 0f, arrivalTime: 15.5f);
+        ai.Move(13.0f, () => AiMove.ByRole((MainTank, TankDrag.Pull(Vector2.Zero, GarudaWest, Geometry.GarudaTankDistance))), jitter: 0f);
+        ai.Move(15.0f, () => AiMove.ByRole((MainTank, MainTankNorthOfGaruda)), jitter: 0f);
         ai.Move(10.5f, () => AiMove.ByRole((OffTank, new(-11f, 0.3f))), jitter: 0f, arrivalTime: 15.5f);
     }
 
