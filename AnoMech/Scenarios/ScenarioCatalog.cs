@@ -12,6 +12,7 @@ using AnoMech.Scenarios.Aloalo.LalaPlanarTactics;
 using AnoMech.Scenarios.Aloalo.LalaSpatialTactics;
 using AnoMech.Scenarios.Aloalo.LalaSymmetricSurge;
 using AnoMech.Scenarios.Aloalo.StaticeDartboard;
+using AnoMech.Scenarios.Aloalo.StaticePresentBox;
 using AnoMech.Scenarios.Aloalo.StaticeTrickReload;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
@@ -172,5 +173,6 @@ public sealed class ScenarioCatalog
         new LalaSymmetricSurgeScenario(),
         new StaticeTrickReloadScenario(),
         new StaticeDartboardScenario(),
+        new StaticePresentBoxScenario(),
     ]);
 }

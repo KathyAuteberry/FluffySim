@@ -23,6 +23,9 @@ public static class AloaloConstants
         public const uint Bomb = 16481;
         public const uint ConeSlice = 16582;
         public const uint Needle = 16479;
+        public const uint SurprisingMissile = 16482;
+        public const uint SurprisingStaff = 16483;
+        public const uint SurprisingClaw = 16484;
     }
 
     public static class BNpcNameId
@@ -36,6 +39,9 @@ public static class AloaloConstants
         public const uint Bomb = 12520;
         public const uint ConeSlice = 108;
         public const uint Needle = 12508;
+        public const uint SurprisingMissile = 12517;
+        public const uint SurprisingStaff = 12518;
+        public const uint SurprisingClaw = 12519;
         public const uint SpringCrystalSphere = 12606;
         public const uint SpringCrystalRect = 12607;
         public const uint AiryBubble = 12609;
@@ -113,6 +119,14 @@ public static class AloaloConstants
         public const uint Pop = 35150;
         public const uint SurpriseNeedle = 35151;
         public const uint BeguilingGlitter = 35171;
+        public const uint PresentBox = 35157;
+        public const uint FaerieRing = 35158;
+        public const uint MissileBurst = 35159;
+        public const uint DeathByClaw = 35160;
+        public const uint Fireworks = 35166;
+        public const uint FireworksPair = 35167;
+        public const uint FireworksSpread = 35168;
+        public const uint BurningChainsFail = 36030;
     }
 
     public static class LalaActionId
@@ -154,6 +168,8 @@ public static class AloaloConstants
     public static class TetherId
     {
         public const ushort BombsLink = 54;
+        public const ushort Follow = 17;
+        public const ushort BurningChains = 9;
     }
 
     public static class StatusId
@@ -176,6 +192,7 @@ public static class AloaloConstants
         public const ushort GlitterLeftFace = 3540;
         public const ushort GlitterRightFace = 3541;
         public const ushort GlitterForcedMarch = 1257;
+        public const ushort BurningChains = 769;
         public const ushort ForwardMarch = 3715;
         public const ushort ForcedMarch = 3719;
         public const ushort Dropsy = 2950;
@@ -207,6 +224,9 @@ public static class AloaloConstants
         public const uint ArcanePoint = 23;
         public const uint ExplosiveTheorem = 229;
         public const uint SliceOrderFirst = 390;
+        public const uint FireworksSpread = 97;
+        public const uint FireworksPair = 347;
+        public const uint BurningChains = 220;
     }
 
     public static class MapEffect

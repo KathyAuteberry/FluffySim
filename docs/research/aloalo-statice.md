@@ -62,3 +62,42 @@ The bots dodge the bursts near their colour spot, then stack around the middle w
 players in three inner segments, or spread 8 y out on three colours. They take the first Pop under
 knockback immunity while standing in the safe slice, take the second, walk to a point 12 y from their
 Trapshooting spot, and face so the march ends on it.
+
+## Present Box and Fireworks
+
+The scenario starts Ring a Ring o' Explosions at 2 s, so Present Box casts at 7.1. Fourteen retail pulls.
+Times from Present Box's cast start (retail 177.1 after the first Aero IV, 18.7 after the second Aero IV).
+
+| Retail | Event |
+| --- | --- |
+| −5.1 | Ring a Ring o' Explosions; bombs at −1.3, the lit one by ActorControl 62 at 0.45 |
+| 0 | Present Box; at 4.0 two surprising claws (16484) at 8 y on one axis, two surprising missiles (16482) at 20 y on either axis, four surprising staffs (16483) at (±8, 0) and (0, ±8) |
+| 4.6 | Follow tethers (17): missiles to two players, claws to the other two |
+| 5.1 | Fireworks; Faerie Ring donuts (35158, 6–12 y UNVERIFIED inner) from the staffs at 7.2, landing at 18.2 |
+| 8.7 | Headmarker 97 (20 y spread) on the missile players; 347 (3 y pair stack) on a claw player at 9.7 |
+| 8.8 / 12.8 | Claws start walking to their players at about 2.9 y/s, missiles at about 3.9 y/s |
+| 12.7 | Burning Chains between the missile players (tether 9, headmarker 220); unbroken chains hit both (36030) at 17.8 |
+| 16.6 | The lit triangle bursts, landing at 18.1 |
+| 17.8 | Fireworks: the spreads (35168) and the pair stack (35167) |
+
+- A claw or missile that reaches its player kills them (Death by Claw 35160, Missile Burst 35159); one
+  retail pull lost a player to a claw at 19.6, after the stack.
+- Safe from every donut: within 6 y of a staff, or more than 12 y from all of them (the diagonals near
+  the edge).
+- Claws spawn on one axis and missiles on one axis, each chosen independently; the staffs are always the
+  four cardinals.
+- The lit triangle always holds the centre bomb. Its two corners are never east with west or south-east
+  with south-west, which leaves eight patterns.
+- Burning Chains broke (status 769 lost) at 16.8–17.3, with the pair 36–39 y apart. Four pulls failed, one
+  of them at 37 y.
+- Claws and missiles stop moving 19.4–19.7 after the cast. A claw 7 y behind its player at the Fireworks
+  never caught up; one 6 y behind caught its player at 19.6.
+
+Safe rim spots per pattern come from BossMod's `Fireworks1Hints`; retail end positions agree in all eight
+patterns. The two exceptions are the missile spots of the hard patterns: BossMod's sit 150° apart, but the
+retail pairs that broke their chains stood about 180° apart (see open issue C18).
+
+The missile players stand in the middle until the chains appear, then run to the rim spot away from their
+own missile. Each claw player lures their claw toward one rim point, then runs along the rim to the shared
+claw spot for the pair stack. The bot picks the lure point and departure time that keep its claw farthest
+away, simulating the claw's pursuit.

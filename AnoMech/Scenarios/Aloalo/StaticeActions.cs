@@ -104,4 +104,60 @@ public static class StaticeActions
         Cast = new() { FaceTarget = false },
         Effects = [],
     };
+
+    public static readonly EnemyAction PresentBox = new(StaticeActionId.PresentBox) { Cast = new() { FaceTarget = false } };
+    public static readonly EnemyAction Fireworks = new(StaticeActionId.Fireworks) { Cast = new() { FaceTarget = false } };
+
+    // UNVERIFIED: the 6 y safe inside, and that a ring kills; nobody stood in one in retail.
+    public static readonly EnemyAction FaerieRing = new(StaticeActionId.FaerieRing)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { Size = 6f },
+        Effects = [Damage(Lethal)],
+        DeathExplanation = "in a Faerie Ring; stand within 6 y of a staff or more than 12 y from all of them",
+    };
+
+    public static readonly EnemyAction FireworksSpread = new(StaticeActionId.FireworksSpread)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(split: Distribution.Exactly(1))],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "a Fireworks spread caught someone else",
+    };
+
+    public static readonly EnemyAction FireworksPair = new(StaticeActionId.FireworksPair)
+    {
+        Cast = new() { FaceTarget = false },
+        Effects = [Damage(split: Distribution.Stack(2))],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "the Fireworks pair stack was not shared by both claw players",
+    };
+
+    public static EnemyAction MissileBurst(SimCharacter target) => new(StaticeActionId.MissileBurst)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => [target] },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "the surprising missile caught its player",
+    };
+
+    public static EnemyAction DeathByClaw(SimCharacter target) => new(StaticeActionId.DeathByClaw)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => [target] },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "the surprising claw caught its player",
+    };
+
+    // UNVERIFIED: that it kills; retail failures took the hit and the pull went on.
+    public static EnemyAction BurningChainsFail(IReadOnlyList<SimCharacter> chained) => new(StaticeActionId.BurningChainsFail)
+    {
+        Cast = new() { FaceTarget = false },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => chained },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0f },
+        DeathExplanation = "the Burning Chains were not broken; the missile players run to opposite rims",
+    };
 }
