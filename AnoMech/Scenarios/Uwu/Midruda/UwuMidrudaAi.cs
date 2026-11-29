@@ -13,7 +13,7 @@ public sealed class UwuMidrudaAi : IScenarioAi<UwuMidrudaState>
     public string Name => "Elemental";
     public string Group => "Elemental";
 
-    private static readonly Vector2 SouthBait = new(0f, 9.5f);
+    private static readonly Vector2 SouthBait = new(0f, 4.2f);
     private static readonly Vector2 SouthEastStack = new(7.3f, 7.3f);
     private static readonly Vector2 MainTankOnGaruda = new(0f, -2.5f);
     private static readonly int[] MainTankOrder = [0, 270, 180];
