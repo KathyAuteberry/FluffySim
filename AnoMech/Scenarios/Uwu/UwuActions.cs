@@ -361,7 +361,7 @@ public static class UwuActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = float.DegreesToRadians(60) },
-        Effects = [Damage(TankBuster)],
+        Effects = [Damage(TankBuster), ApplyStatus(StatusId.FireResistanceDownII, 5f, delayToEffectResult: true)],
         Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
     };
 

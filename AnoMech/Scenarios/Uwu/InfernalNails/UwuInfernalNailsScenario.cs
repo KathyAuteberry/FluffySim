@@ -58,6 +58,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private readonly SimEnemy?[] clones = new SimEnemy?[2];
     private readonly SimEnemy?[] dashers = new SimEnemy?[4];
     private SimEnemy?[] helpers = [];
+    private PartyRole holder = PartyRole.OffTank;
+    private bool warped;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -71,22 +73,28 @@ public sealed class UwuInfernalNailsScenario : IScenario
         System.Array.Clear(nailStacks);
         System.Array.Clear(clones);
         System.Array.Clear(dashers);
+        holder = PartyRole.OffTank;
+        warped = false;
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuInfernalNailsState>)AiStrats[idx]).Run(state, world);
 
+        if (ifrit != null) ifrit.Provoked += TakenOverBy;
         world.Events.Add(HellfireAt, () =>
         {
-            ifrit?.Follow(world.Party.Get(PartyRole.OffTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
+            FollowTank(PartyRole.OffTank);
             ifrit?.Cast(Actions.Hellfire);
         });
         world.Events.Add(VulcanBurstAt, () => ifrit?.Cast(Actions.VulcanBurst));
         foreach (var at in IncinerateAt)
-            world.Events.Add(at, () => ifrit?.Cast(Actions.Incinerate, world.Party.Get(PartyRole.OffTank)));
-        world.Events.Add(25.0f, () => FollowTank(PartyRole.MainTank));
+            world.Events.Add(at, () => ifrit?.Cast(Actions.Incinerate, world.Party.Get(holder)));
+        world.Events.Add(IncinerateAt[2] + 0.7f, () =>
+        {
+            if (holder != PartyRole.MainTank) world.Announce("MT: Provoke Ifrit now.");
+        });
+        world.Events.Add(NailsAt, KillTheMainTankIfIfritIsStillOnTheOffTank);
         world.Events.Add(27.33f, () => ifrit?.Cast(ActionId.SummonNails, animationLock: 0.6f));
         world.Events.Add(NailsAt, SpawnNails);
-        world.Events.Add(33.0f, () => ifrit?.Face(world.Party.Get(PartyRole.MainTank)));
         world.Events.Add(36.50f, InfernalFetters);
         world.Events.Add(InfernoHowlAt, () => mechanics.SearingWind(ifrit, helpers[8], state.SearingWindHealer, 18f));
         world.Events.Add(EruptionAt, () => mechanics.Eruptions(ifrit, helpers[..8], StackNailsUnder));
@@ -118,6 +126,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
 
         world.Events.Add(IfritsAppearAt - 2.2f, () =>
         {
+            warped = true;
             ifrit?.Follow(null, 0f, 0f);
             ifrit?.PlayActionTimeline(ActionTimelineId.WarpStart);
         });
@@ -136,7 +145,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
         {
             ifrit?.SetPosition(new Placement(Vector3.Zero, 0));
             ifrit?.PlayActionTimeline(ActionTimelineId.WarpEnd);
-            FollowTank(PartyRole.MainTank);
+            warped = false;
+            FollowTank(holder);
             for (var k = 1; k < 4; k++) dashers[k]?.Despawn();
         });
     }
@@ -147,8 +157,24 @@ public sealed class UwuInfernalNailsScenario : IScenario
 
     public int NailStacks(int index) => nailStacks[index];
 
+    // Provoke moves Ifrit to its user; the tanks' order is all the enmity modelled.
+    private void TakenOverBy(SimCharacter by)
+    {
+        if (by is not ISimPartyMember { Role: PartyRole.MainTank or PartyRole.OffTank } member || !by.IsAlive()) return;
+        DiagnosticLog.Info($"[UwuInfernalNails] {member.Role} Provoked Ifrit at {world.Events.Elapsed:F2}.");
+        if (warped) holder = member.Role;
+        else FollowTank(member.Role);
+    }
+
+    private void KillTheMainTankIfIfritIsStillOnTheOffTank()
+    {
+        if (holder == PartyRole.MainTank || world.Party.Get(PartyRole.MainTank) is not { } tank || !tank.IsAlive()) return;
+        tank.Die(SimCharacterDeathExtensions.Environment, "Didn't Provoke Ifrit after the third Incinerate");
+    }
+
     private void FollowTank(PartyRole role)
     {
+        holder = role;
         var tank = world.Party.Get(role);
         ifrit?.SetTarget(tank, follow: false);
         ifrit?.Follow(tank, Geometry.BossFollowSpeed, Geometry.BossFollowReach);

@@ -95,4 +95,51 @@ public class UwuInfernalNailsTests
             Assert.That(state.LastSearingWindHealer, Is.Not.EqualTo(state.CycloneSearingWindHealer));
         }
     }
+
+    [Test]
+    public void EachIncinerateLeavesTheOffTankWithFireResistanceDown()
+    {
+        var debuffed = new List<bool>();
+        var run = ScenarioRun.Execute(typeof(UwuInfernalNailsScenario), 0, Random.Shared.Next(), new()
+        {
+            Probe = p =>
+            {
+                foreach (var at in UwuInfernalNailsScenario.IncinerateAt)
+                    if (p.Crossed(at + 2.5f)) debuffed.Add(p.Member(OffTank)!.HasStatus(StatusId.FireResistanceDownII));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(debuffed, Is.EqualTo(new[] { true, true, true }));
+    }
+
+    [Test]
+    public void AMainTankWhoNeverProvokesDies()
+    {
+        var run = ScenarioRun.Execute(typeof(UwuInfernalNailsScenario), 0, Random.Shared.Next(), new()
+        {
+            PlayerRole = MainTank,
+            Takeovers = [new Takeover(UwuInfernalNailsScenario.IncinerateAt[2] + 0.3f, TeleportTo: null)],
+        });
+        Assert.That(run.Deaths.Select(d => (d.Role, d.Cause)), Has.Member((MainTank, "Didn't Provoke Ifrit after the third Incinerate")), run.ToString);
+    }
+
+    [Test]
+    public void AMainTankWhoProvokesAfterTheThirdIncinerateHoldsIfrit()
+    {
+        float? toMainTank = null, toOffTank = null;
+        var run = ScenarioRun.Execute(typeof(UwuInfernalNailsScenario), 0, Random.Shared.Next(), new()
+        {
+            PlayerRole = MainTank,
+            Probe = p =>
+            {
+                var ifrit = p.World.Children.OfType<global::AnoMech.Core.SimObjects.SimEnemy>().First(e => e.BNpcBaseId == BNpcBaseId.Ifrit);
+                if (p.Crossed(UwuInfernalNailsScenario.IncinerateAt[2] + 1f)) ifrit.Provoke(p.Member(MainTank)!);
+                if (!p.Crossed(UwuInfernalNailsScenario.NailsAt + 1f)) return;
+                toMainTank = System.Numerics.Vector3.Distance(ifrit.Position, p.Member(MainTank)!.Position);
+                toOffTank = System.Numerics.Vector3.Distance(ifrit.Position, p.Member(OffTank)!.Position);
+            },
+        });
+        Assert.That(run.Deaths.Where(d => d.Role == MainTank), Is.Empty, run.ToString);
+        Assert.That(toMainTank, Is.LessThan(toOffTank));
+    }
 }

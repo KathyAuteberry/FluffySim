@@ -34,6 +34,7 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
         ai = new AiManager(world);
         OffTankSouthPartyNorth();
         EveryoneNegatesVulcanBurst();
+        MainTankProvokesIfritAfterTheThirdIncinerate(world);
         TakeTrapeziumPositions();
         SearingWindHealerGoesOpposite();
         RangedWalkTheirEruptionsToTheTopNails();
@@ -64,6 +65,9 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
     {
         foreach (var role in PerRole.All) ai.UseAction(VulcanBurstAt - 2.5f, role, KnockbackImmunity.ActionId);
     }
+
+    private void MainTankProvokesIfritAfterTheThirdIncinerate(SimWorld world) => ai.UseAction(IncinerateAt[2] + 0.8f, MainTank, Enmity.ProvokeActionId,
+        () => world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.Ifrit));
 
     private void TakeTrapeziumPositions() => ai.Move(NailsAt + 0.1f, () => AiMove.ByRole(
         Stack.Select(r => (r, StackSpot))

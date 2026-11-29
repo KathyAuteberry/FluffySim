@@ -178,6 +178,7 @@ public class UwuConstants
 
         public const ushort Stun = 149;
         public const ushort Fetters = 292;
+        public const ushort FireResistanceDownII = 1255;
         public const ushort InfernalFetters = 377;
         public const ushort ThermalLow = 1525;
         public const ushort AetheriallyCharged = 1528;
