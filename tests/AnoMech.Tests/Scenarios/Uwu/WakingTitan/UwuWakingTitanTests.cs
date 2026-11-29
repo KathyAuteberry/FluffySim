@@ -57,4 +57,28 @@ public class UwuWakingTitanTests
         Assert.That(marks!.Keys, Is.EqualTo(new[] { AnoMech.Core.Native.Interfaces.Sign.Attack1, AnoMech.Core.Native.Interfaces.Sign.Attack2, AnoMech.Core.Native.Interfaces.Sign.Attack3 }));
         Assert.That(marks.Values, Is.Unique);
     }
+
+    // Titan north at (0,-14); a MT who aims him anywhere, even at the party's spot, mustn't get the
+    // bots killed by either Landslide.
+    [TestCase(7.9f, -12.7f)]
+    [TestCase(-7.9f, -12.7f)]
+    [TestCase(0f, -6f)]
+    [TestCase(5f, -7f)]
+    [TestCase(-3f, -5.5f)]
+    public void BotsStepOutOfTheLandslidesWhereverTheMainTankAimsTitan(float x, float z)
+    {
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new()
+        {
+            PlayerRole = MainTank,
+            Overrides = o =>
+            {
+                var overrides = (UwuWakingTitanStateOverrides)o;
+                overrides.Landing = 0;
+                overrides.HoleSide = 1;
+            },
+            Takeovers = [new Takeover(UwuWakingTitanScenario.LandslideAt[0] - 1f, TeleportTo: new(x, z)),
+                new Takeover(UwuWakingTitanScenario.LandslideAt[1] - 1f, TeleportTo: new(-x, z))],
+        });
+        Assert.That(run.Deaths.Where(d => d.Role != MainTank && d.Cause.Contains("Landslide")), Is.Empty, run.ToString);
+    }
 }

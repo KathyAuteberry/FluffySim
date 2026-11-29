@@ -36,6 +36,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         GaolsStepIntoTheirSlotsAfterTheFirstLandslide();
         MainTankAimsTheSecondLandslide();
         RegroupAfterTheChain();
+        DodgeTheLandslidesWhereverTitanFaces(world);
     }
 
     private UwuTitanFrame Frame => state.Frame;
@@ -84,4 +85,29 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     }
 
     private void RegroupAfterTheChain() => ai.Move(HoleBurstHitAt + 5f, () => AiMove.All(PartySpot));
+
+    private void DodgeTheLandslidesWhereverTitanFaces(SimWorld world)
+    {
+        foreach (var reaction in new[] { 0.5f, 1.2f })
+        {
+            ai.Move(LandslideAt[0] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, PerRole.All.Where(r => r != MainTank))), jitter: 0f, sprint: true);
+            ai.Move(LandslideAt[1] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, NotGaoled)), jitter: 0f, sprint: true);
+        }
+    }
+
+    private (PartyRole Role, Vector2 Spot)[] BotsHeadingIntoALandslide(SimWorld world, IEnumerable<PartyRole> roles)
+    {
+        if (world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.Titan) is not { } titan) return [];
+        var titanAt = Flat(titan.Position);
+        var offsets = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
+        return roles
+            .Select(r => (Role: r, Member: world.Party.Get(r)))
+            .Where(m => m.Member is { } member && member.IsAlive())
+            .Select(m => (m.Role, At: Flat(m.Member!.MoveDestination ?? m.Member.Position)))
+            .Select(m => (m.Role, Spot: UwuTitanLandslides.NearestClearSpot(m.At, titanAt, titan.Rotation, offsets, ShrunkArenaRadius), m.At))
+            .Where(m => m.Spot != m.At)
+            .Select(m => (m.Role, m.Spot)).ToArray();
+    }
+
+    private static Vector2 Flat(Vector3 at) => new(at.X, at.Z);
 }
