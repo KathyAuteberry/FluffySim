@@ -28,11 +28,33 @@ public class UwuInfernalNailsTests
             },
             Probe = p =>
             {
-                if (p.Crossed(65f)) woken = p.World.Children.OfType<global::AnoMech.Core.SimObjects.SimEnemy>().Any(e => e.HasStatus(StatusId.Woken));
+                if (p.Crossed(66f)) woken = p.World.Children.OfType<global::AnoMech.Core.SimObjects.SimEnemy>().Any(e => e.HasStatus(StatusId.Woken));
             },
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(woken, Is.True, run.ToString);
+    }
+
+    [Test]
+    public void EachNailGrowsTwiceAndChargesIfritAsItBursts()
+    {
+        int[]? nailStacks = null;
+        int? charges = null;
+        var run = ScenarioRun.Execute(typeof(UwuInfernalNailsScenario), 0, Random.Shared.Next(), new()
+        {
+            Probe = p =>
+            {
+                var enemies = p.World.Children.OfType<global::AnoMech.Core.SimObjects.SimEnemy>().ToArray();
+                if (p.Crossed(UwuInfernalNailsScenario.NailDiesAt[0] - 0.5f))
+                    nailStacks = enemies.Where(e => e.BNpcBaseId == BNpcBaseId.InfernalNail)
+                        .Select(e => (int)Math.Min(e.FindStatus(StatusId.DamageUp)?.Stacks ?? 0, e.FindStatus(StatusId.VulnerabilityDown)?.Stacks ?? 0)).ToArray();
+                if (p.Crossed(UwuInfernalNailsScenario.NailDiesAt[2] + 1.5f))
+                    charges = enemies.First(e => e.BNpcBaseId == BNpcBaseId.Ifrit).FindStatus(StatusId.AetheriallyCharged)?.Stacks;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(nailStacks, Is.EqualTo(new[] { 2, 2, 2, 2 }));
+        Assert.That(charges, Is.EqualTo(3));
     }
 
     [Test]

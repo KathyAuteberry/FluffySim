@@ -22,6 +22,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
     public const float EruptionAt = 41.79f;
     public static readonly float[] NailDiesAt = [54.91f, 59.51f, 62.33f, 63.80f];
     private const float NailHitRange = 8f + 1f;
+    // Only a nail with both Eruption stacks charges Ifrit when it bursts.
+    private const float SurgeChargesIfritAfter = 1.2f;
 
     public string Name => "Infernal Nails";
     public IPhase Phase => UwuNativeZone.Ifrit;
@@ -34,6 +36,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private SimWorld world = null!;
     private UwuInfernalNailsState state = null!;
     private UwuIfritMechanics mechanics = null!;
+    private UwuUtils utils = null!;
     private SimEnemy? ifrit;
     private readonly SimEnemy?[] nails = new SimEnemy?[4];
     private readonly int[] nailStacks = new int[4];
@@ -44,6 +47,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
         world = worldParam;
         state = LastState = new UwuInfernalNailsState(world.Rng, settings.Overrides);
         mechanics = new UwuIfritMechanics(world);
+        utils = new UwuUtils(world);
         ifrit = UwuSpawn.Ifrit(world, new Placement(Vector3.Zero, 0));
         helpers = UwuSpawn.Helpers(world, 10);
         System.Array.Clear(nails);
@@ -76,10 +80,6 @@ public sealed class UwuInfernalNailsScenario : IScenario
             var order = k;
             world.Events.Add(NailDiesAt[k], () => DestroyNail(state.NailKillOrder[order]));
         }
-        world.Events.Add(64.5f, () =>
-        {
-            if (nailStacks.All(s => s >= 2)) ifrit?.AddStatusParam(StatusId.Woken, 0);
-        });
     }
 
     public static Vector3 NailSpot(int bearing) => UwuSpawn.Polar(bearing, UwuNails.Radius(bearing));
@@ -99,6 +99,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
             if (nails[i] is not { } nail || !nail.IsAlive() || nailStacks[i] >= 2) continue;
             if (Vector3.Distance(nail.Position, eruption) > NailHitRange) continue;
             nailStacks[i]++;
+            nail.AddStatus(StatusId.DamageUp, stacks: nailStacks[i], overrideStacks: true);
+            nail.AddStatus(StatusId.VulnerabilityDown, stacks: nailStacks[i], overrideStacks: true);
             DiagnosticLog.Info($"[UwuInfernalNails] Nail {i} takes an Eruption: {nailStacks[i]} stack(s).");
         }
     }
@@ -108,6 +110,11 @@ public sealed class UwuInfernalNailsScenario : IScenario
         if (nails[index] is not { } nail || !nail.IsAlive()) return;
         nail.Cast(Actions.InfernalSurge);
         world.Events.Add(0.3f, () => nail.Defeat());
+        if (nailStacks[index] >= 2)
+            world.Events.Add(SurgeChargesIfritAfter, () =>
+            {
+                if (utils.Charge(ifrit)) ifrit?.AddStatusParam(StatusId.Woken, 0);
+            });
     }
 
     private void InfernalFetters()

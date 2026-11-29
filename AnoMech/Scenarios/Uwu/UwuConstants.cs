@@ -183,6 +183,8 @@ public class UwuConstants
         public const ushort AetheriallyCharged = 1528;
         public const ushort AccursedFlame = 1527;
         public const ushort ThermalHigh = 1526;
+        public const ushort DamageUp = 1544;
+        public const ushort VulnerabilityDown = 1545;
         public const ushort Woken = 1529;
         public const ushort SearingWind = 1578;
     }
