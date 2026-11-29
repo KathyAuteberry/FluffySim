@@ -127,7 +127,15 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   depend on the party's damage. Mario Kart's gaol break at 21.0 s is a choice, not a measurement.
 - Which players the Weight of the Land sets target, and that the second Waking set is the other four.
 - Titan woken check is not modelled in Waking Titan; Woken Titan and Mario Kart start woken.
-- Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17); its EObj state change is not replayed.
+- Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17). The ring EObj (layout 7372736) gets
+  PlayBeat (0x19D) 1/2 as the first jumping Geocrush starts and 16/32 at the second, as in retail;
+  4/8 resets it at a wipe.
+- Waking Titan starts 8 s before the first Weight of the Land: the landing Geocrush, Earthen Fury and
+  Rock Buster happen while the arena is still Ifrit's, which the sim can't show.
+- Garuda and Ifrit follow their tank (6 y/s, stopping 0.5 y past touching hitboxes) instead of walking to
+  the logged spots; the MT bots drag them there. Ifrit picks up his tank at the first Hellfire.
+- Garuda gains Aetherially Charged (1528) whenever someone cleanses two or more Thermal Lows and wakes on
+  the fourth (Tuufless). Friction kills anyone who ends it without the stacks Waking Garuda starts from.
 - Vulcan Burst knockback is skipped only for Arm's Length / Surecast; shields don't stop it in the sim.
 - Real Ifrit dashing first (open issue C16).
 
