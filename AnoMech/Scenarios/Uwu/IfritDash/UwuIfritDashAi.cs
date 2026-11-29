@@ -24,6 +24,6 @@ public sealed class UwuIfritDashAi : IScenarioAi<UwuIfritDashState>
     private void SprintToTheFreeCardinal(UwuIfritDashState state)
     {
         var safe = UwuSpawn.Polar(state.SafeBearing, 17f);
-        ai.Move(AppearAt + 0.6f, () => AiMove.All(new Vector2(safe.X, safe.Z)), jitter: 0.5f, sprint: true);
+        ai.Move(RadiantPlumeAt + 0.5f, () => AiMove.All(new Vector2(safe.X, safe.Z)), jitter: 0.3f, sprint: true);
     }
 }
