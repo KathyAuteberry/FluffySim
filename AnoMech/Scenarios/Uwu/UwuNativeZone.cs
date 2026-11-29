@@ -9,11 +9,11 @@ namespace AnoMech.Scenarios.Uwu;
 public sealed class UwuNativeZone : IZone
 {
     public static readonly UwuNativeZone Instance = new();
-    public static readonly Phase Garuda = new(Instance, "Garuda", 28, 544, UwuArena.Spawn);
+    public static readonly Phase Garuda = new(Instance, "P1 Garuda", 28, 544, UwuArena.Spawn);
     public static readonly Phase I1 = new(Instance, "I1", 28, 544, UwuArena.Spawn);
-    public static readonly Phase Ifrit = new(Instance, "Ifrit", 26, 545, UwuArena.Spawn);
-    public static readonly Phase Titan = new(Instance, "Titan", 29, 546, UwuArena.Spawn);
-    public static readonly Phase Ultima = new(Instance, "Ultima", 95, 547);
+    public static readonly Phase Ifrit = new(Instance, "P2 Ifrit", 26, 545, UwuArena.Spawn);
+    public static readonly Phase Titan = new(Instance, "P3 Titan", 29, 546, UwuArena.Spawn);
+    public static readonly Phase Ultima = new(Instance, "P4 The Ultima Weapon", 95, 547);
 
     public bool IsFluffySimNative => true;
     public string Name => "The Weapon's Refrain";

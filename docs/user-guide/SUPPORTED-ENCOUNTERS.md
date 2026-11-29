@@ -264,18 +264,18 @@ Elemental follows Tuufless's guide, from the opening to Titan's "Mario Kart". Sp
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Garuda** | Friction (from the pull) | 🧪 Alpha | [⬜ Not implemented][uwu-p1-friction-m] | Garuda › Friction |
-|  | Midruda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-midruda-m] | Garuda › Midruda |
-|  | Waking Garuda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-waking-garuda-m] | Garuda › Waking Garuda |
+| **P1 Garuda** | Friction (from the pull) | 🧪 Alpha | [⬜ Not implemented][uwu-p1-friction-m] | P1 Garuda › Friction |
+|  | Midruda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-midruda-m] | P1 Garuda › Midruda |
+|  | Waking Garuda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-waking-garuda-m] | P1 Garuda › Waking Garuda |
 | **I1** | Ifrit Dash | 🧪 Alpha | [⬜ Not implemented][uwu-i1-ifrit-dash-m] | I1 › Ifrit Dash |
-| **P2 Ifrit** | Infernal Nails | 🧪 Alpha | [⬜ Not implemented][uwu-p2-infernal-nails-m] | Ifrit › Infernal Nails |
-|  | Crimson Cyclone #1 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | Ifrit › Crimson Cyclone #1 |
-|  | Crimson Cyclone #2 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-m] | Ifrit › Crimson Cyclone #2 |
-| **P3 Titan** | Waking Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-waking-titan-m] | Titan › Waking Titan |
-|  | Woken Titan and Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | Titan › Woken Titan |
-| **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | Ultima › Ultimate Predation |
+| **P2 Ifrit** | Infernal Nails | 🧪 Alpha | [⬜ Not implemented][uwu-p2-infernal-nails-m] | P2 Ifrit › Infernal Nails |
+|  | Crimson Cyclone #1 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | P2 Ifrit › Crimson Cyclone #1 |
+|  | Crimson Cyclone #2 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-m] | P2 Ifrit › Crimson Cyclone #2 |
+| **P3 Titan** | Waking Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-waking-titan-m] | P3 Titan › Waking Titan |
+|  | Woken Titan and Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | P3 Titan › Woken Titan |
+| **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | P4 The Ultima Weapon › Ultimate Predation |
 |  | Ultimate Annihilation | [⬜ Not implemented][uwu-p4-ultimate-annihilation-e] | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | — |
-|  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | Ultima › Ultimate Suppression |
+|  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | P4 The Ultima Weapon › Ultimate Suppression |
 |  | Primal Roulette | [⬜ Not implemented][uwu-p4-primal-roulette-e] | [⬜ Not implemented][uwu-p4-primal-roulette-m] | — |
 
 [uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume%20and%20Friction&strategy=Mana%3A%20
