@@ -22,6 +22,7 @@ public class UwuMidrudaTests
     [Test]
     public void AMainTankLeftOnGarudaDiesToWickedWheel()
         => Negative<UwuMidrudaScenario>(MainTank)
+            .Overrides<UwuMidrudaStateOverrides>(o => o.Sisters = 0)
             .TeleportAt(UwuMidrudaScenario.WickedWheelAt, to: new(0f, -2.5f))
             .ShouldKill(ActionId.WickedWheelAwaken, MainTank);
 }
