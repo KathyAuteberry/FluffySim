@@ -145,6 +145,7 @@ public sealed class ScenarioCatalog
         new TeaP4PerfectAlexanderScenario(),
         new Uwu.SpinyPlume.UwuSpinyPlumeScenario(),
         new Uwu.Friction.UwuFrictionScenario(),
+        new Uwu.Midruda.UwuMidrudaScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),

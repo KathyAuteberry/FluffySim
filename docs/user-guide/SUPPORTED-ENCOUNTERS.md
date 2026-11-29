@@ -24,7 +24,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 2 / 15 | — 0 / 15 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 3 / 15 | — 0 / 15 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
@@ -266,7 +266,7 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 | --- | --- | --- | --- | --- |
 | **P1 Garuda** | Spiny Plume | 🧪 Alpha | [⬜ Not implemented][uwu-p1-spiny-plume-m] | Garuda › Spiny Plume |
 |  | Friction | 🧪 Alpha | [⬜ Not implemented][uwu-p1-friction-m] | Garuda › Friction |
-|  | Midruda | [⬜ Not implemented][uwu-p1-midruda-e] | [⬜ Not implemented][uwu-p1-midruda-m] | — |
+|  | Midruda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-midruda-m] | Garuda › Midruda |
 |  | Waking Garuda | [⬜ Not implemented][uwu-p1-waking-garuda-e] | [⬜ Not implemented][uwu-p1-waking-garuda-m] | — |
 | **I1** | Ifrit Dash | [⬜ Not implemented][uwu-i1-ifrit-dash-e] | [⬜ Not implemented][uwu-i1-ifrit-dash-m] | — |
 | **P2 Ifrit** | Infernal Nails | [⬜ Not implemented][uwu-p2-infernal-nails-e] | [⬜ Not implemented][uwu-p2-infernal-nails-m] | — |
@@ -282,7 +282,6 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 
 [uwu-p1-spiny-plume-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Spiny%20Plume%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume&strategy=Mana%3A%20
 [uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Friction&strategy=Mana%3A%20
-[uwu-p1-midruda-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Elemental%3A%20
 [uwu-p1-midruda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Mana%3A%20
 [uwu-p1-waking-garuda-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Elemental%3A%20
 [uwu-p1-waking-garuda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Mana%3A%20
