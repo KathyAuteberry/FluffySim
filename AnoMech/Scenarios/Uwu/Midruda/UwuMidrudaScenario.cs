@@ -14,7 +14,9 @@ namespace AnoMech.Scenarios.Uwu.Midruda;
 public sealed class UwuMidrudaScenario : IScenario
 {
     public const float SisterRadius = 19.5f;
+    public const float FirstScreechAt = 9.69f;
     public const float FirstFeatherRainAt = 11.21f;
+    public const float SistersLandAt = 11.83f;
     public const float MarkersAt = 13.89f;
     public const float WickedWheelAt = 16.58f;
     public const float MistralSongAt = 19.04f;
@@ -54,9 +56,9 @@ public sealed class UwuMidrudaScenario : IScenario
         world.Events.Add(1.19f, () => garuda?.PlayActionTimeline(TimelineId.SummonSisters));
         world.Events.Add(4.37f, () => garuda?.PlayActionTimeline(TimelineId.SistersArrive));
         world.Events.Add(7.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpEnd2)));
-        world.Events.Add(9.69f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
-        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], 9.69f, FirstFeatherRainAt);
-        world.Events.Add(11.83f, SistersLandOnTheirCardinals);
+        world.Events.Add(FirstScreechAt, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
+        utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FirstScreechAt, FirstFeatherRainAt);
+        world.Events.Add(SistersLandAt, SistersLandOnTheirCardinals);
         world.Events.Add(MarkersAt, () =>
         {
             foreach (var role in state.MistralSongTargets) world.Party.Get(role)?.AttachLockonVfx(LockonId.MistralSong);

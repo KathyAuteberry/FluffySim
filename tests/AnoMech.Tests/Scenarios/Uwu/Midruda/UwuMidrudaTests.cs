@@ -9,14 +9,27 @@ public class UwuMidrudaTests
 {
     private static IEnumerable<int> Pairs() => Enumerable.Range(0, UwuMidrudaState.CardinalPairs.Length);
 
+    // Each tank blocks its sister on her own cardinal, so her tornado lands there and not on the party.
     [TestCaseSource(nameof(Pairs))]
-    public void TanksTakeBothMistralSongsForEverySisterPair(int pair)
+    public void TanksTakeBothMistralSongsOnTheSistersCardinals(int pair)
     {
+        var tankBearings = new List<float>();
         var run = ScenarioRun.Execute(typeof(UwuMidrudaScenario), 0, Random.Shared.Next(), new()
         {
             Overrides = o => ((UwuMidrudaStateOverrides)o).Sisters = pair,
+            Probe = p =>
+            {
+                if (!p.Crossed(UwuMidrudaScenario.MistralSongAt)) return;
+                foreach (var tank in new[] { MainTank, OffTank })
+                {
+                    var at = p.Member(tank)!.Position;
+                    tankBearings.Add((float.RadiansToDegrees(float.Atan2(at.X, -at.Z)) + 360f) % 360f);
+                }
+            },
         });
         Assert.That(run.Passed, run.ToString);
+        var (chirada, suparna) = UwuMidrudaState.CardinalPairs[pair];
+        Assert.That(tankBearings.Select(b => (int)MathF.Round(b / 90f) % 4 * 90).OrderBy(b => b), Is.EqualTo(new[] { chirada, suparna }.OrderBy(b => b)));
     }
 
     [Test]
