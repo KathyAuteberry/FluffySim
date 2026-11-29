@@ -24,7 +24,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 6 / 15 | — 0 / 15 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 7 / 15 | — 0 / 15 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
@@ -270,7 +270,7 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 |  | Waking Garuda | 🧪 Alpha | [⬜ Not implemented][uwu-p1-waking-garuda-m] | Garuda › Waking Garuda |
 | **I1** | Ifrit Dash | 🧪 Alpha | [⬜ Not implemented][uwu-i1-ifrit-dash-m] | I1 › Ifrit Dash |
 | **P2 Ifrit** | Infernal Nails | 🧪 Alpha | [⬜ Not implemented][uwu-p2-infernal-nails-m] | Ifrit › Infernal Nails |
-|  | Crimson Cyclone #1 | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-e] | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | — |
+|  | Crimson Cyclone #1 | 🧪 Alpha | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | Ifrit › Crimson Cyclone #1 |
 |  | Crimson Cyclone #2 | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-e] | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-m] | — |
 | **P3 Titan** | Waking Titan | [⬜ Not implemented][uwu-p3-waking-titan-e] | [⬜ Not implemented][uwu-p3-waking-titan-m] | — |
 |  | Woken Titan | [⬜ Not implemented][uwu-p3-woken-titan-e] | [⬜ Not implemented][uwu-p3-woken-titan-m] | — |
@@ -286,7 +286,6 @@ Elemental follows Tuufless's guide, one scenario per heading from the opening to
 [uwu-p1-waking-garuda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Mana%3A%20
 [uwu-i1-ifrit-dash-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20I1%20Ifrit%20Dash%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=I1%20Ifrit%20Dash&strategy=Mana%3A%20
 [uwu-p2-infernal-nails-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Infernal%20Nails%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Infernal%20Nails&strategy=Mana%3A%20
-[uwu-p2-crimson-cyclone-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%231%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%231&strategy=Elemental%3A%20
 [uwu-p2-crimson-cyclone-1-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%231%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%231&strategy=Mana%3A%20
 [uwu-p2-crimson-cyclone-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%232%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%232&strategy=Elemental%3A%20
 [uwu-p2-crimson-cyclone-2-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%232%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%232&strategy=Mana%3A%20
