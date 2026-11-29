@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
@@ -15,8 +16,11 @@ public static class UwuArena
         (7401499, 7237753, 4, Vector3.Zero),
         (7401498, 7237754, 4, Vector3.Zero),
         (7376536, 7373056, 4, Vector3.Zero),
-        (7372736, 7372735, 4, Vector3.Zero),
+        (TitanRingLayout, 7372735, 4, Vector3.Zero),
     ];
+
+    // The ring that shrinks Titan's arena, on each jumping Geocrush as it starts.
+    private const uint TitanRingLayout = 7372736;
 
     public static void Spawn(SimWorld world)
     {
@@ -31,4 +35,11 @@ public static class UwuArena
                 TimelineState = state,
             });
     }
+
+    public static void ShrinkArenaTo16(SimWorld world) => TitanRing(world)?.PlayBeat(1, 2);
+
+    public static void ShrinkArenaTo12(SimWorld world) => TitanRing(world)?.PlayBeat(16, 32);
+
+    private static SimEventObject? TitanRing(SimWorld world)
+        => world.Children.OfType<SimEventObject>().FirstOrDefault(o => o.SpawnConfig.LayoutId == TitanRingLayout);
 }

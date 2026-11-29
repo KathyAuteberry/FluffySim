@@ -42,13 +42,8 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private IEnumerable<PartyRole> NotGaoled => PerRole.All.Where(r => r != MainTank && !state.GaolTargets.Contains(r));
     private Vector2 PartySpot => Frame.World2(9f, -12.5f);
 
-    private void TankSouthPartyNorth()
-    {
-        ai.Move(0f, () => AiMove.ByRole(
-            PerRole.All.Select(r => (r, r == MainTank ? new Vector2(0f, 17.5f) : new Vector2(0f, -17.5f))).ToArray()), arrivalTime: GeocrushLandingAt + 2.5f);
-        ai.Move(GeocrushLandingAt + 3.3f, () => AiMove.ByRole(
-            PerRole.All.Select(r => (r, r == MainTank ? TankSpot : NorthStack)).ToArray()), arrivalTime: RockBusterAt - 2f);
-    }
+    private void TankSouthPartyNorth() => ai.Move(0f, () => AiMove.ByRole(
+        PerRole.All.Select(r => (r, r == MainTank ? TankSpot : NorthStack)).ToArray()), arrivalTime: MountainBusterAt - 0.5f);
 
     private void StackThenSplitForWeightsOfTheLand()
     {

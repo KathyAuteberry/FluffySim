@@ -51,6 +51,7 @@ public sealed class UwuMarioKartScenario : IScenario
         titan?.AddStatusParam(StatusId.Woken, 0);
         helpers = UwuSpawn.Helpers(world, 6);
         gaol = null;
+        UwuArena.ShrinkArenaTo16(world);
         world.EnforceArenaBoundary(Uwu.WakingTitan.UwuWakingTitanScenario.ShrunkArenaRadius, "Stood outside the shrunken arena");
         var tank = world.Party.Get(PartyRole.OffTank);
 
@@ -60,6 +61,7 @@ public sealed class UwuMarioKartScenario : IScenario
         world.Events.Add(JumpAt - 0.5f, () => titan?.Face(Landing(state.Jump)));
         world.Events.Add(JumpAt, () =>
         {
+            UwuArena.ShrinkArenaTo12(world);
             titan?.Cast(Actions.Geocrush, Landing(state.Jump));
             titan?.PlayActionTimeline(ActionTimelineId.WarpStart);
         });

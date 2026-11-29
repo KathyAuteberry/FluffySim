@@ -36,6 +36,7 @@ public sealed class UwuWokenTitanScenario : IScenario
         titan = UwuSpawn.Titan(world, new Placement(spot, UwuSpawn.FacingCentre(spot)));
         titan?.AddStatusParam(StatusId.Woken, 0);
         helpers = UwuSpawn.Helpers(world, 9);
+        UwuArena.ShrinkArenaTo16(world);
         world.EnforceArenaBoundary(Uwu.WakingTitan.UwuWakingTitanScenario.ShrunkArenaRadius, "Stood outside the shrunken arena");
 
         if (selectedAi is { } idx && idx < AiStrats.Count)

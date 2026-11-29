@@ -11,26 +11,26 @@ using Actions = AnoMech.Scenarios.Uwu.UwuActions;
 
 namespace AnoMech.Scenarios.Uwu.WakingTitan;
 
-// Fight time 0 is 3.0s before Titan's landing Geocrush.
+// Fight time 0 is 13.78s after Titan's landing Geocrush, 8s before his first Weight of the Land.
+// The landing Geocrush happens in Ifrit's arena, so the scenario starts after it.
 public sealed class UwuWakingTitanScenario : IScenario
 {
-    public const float GeocrushLandingAt = 3.0f;
-    public const float RockBusterAt = 19.57f;
-    public static readonly float[] WeightOfTheLandAt = [24.78f, 27.81f];
-    public const float JumpAt = 33.38f;
-    public const float JumpLandsAt = 36.37f;
-    public const float UpheavalAt = 40.91f;
-    public const float UpheavalHitAt = 44.88f;
-    public const float BouldersAt = 41.28f;
-    public const float BoulderBurstHitAt = 47.44f;
-    public const float RockThrowAt = 47.01f;
-    public static readonly float[] LandslideAt = [49.19f, 53.60f];
+    public const float MountainBusterAt = 5.91f;
+    public static readonly float[] WeightOfTheLandAt = [8.00f, 11.03f];
+    public const float JumpAt = 16.60f;
+    public const float JumpLandsAt = 19.59f;
+    public const float UpheavalAt = 24.13f;
+    public const float UpheavalHitAt = 28.10f;
+    public const float BouldersAt = 24.50f;
+    public const float BoulderBurstHitAt = 30.66f;
+    public const float RockThrowAt = 30.23f;
+    public static readonly float[] LandslideAt = [32.41f, 36.82f];
     public const float LandslideResolves = 2.19f;
-    public const float HoleBoulderAt = 49.28f;
-    public const float GaolsAt = 53.31f;
-    public const float HoleBurstHitAt = 55.43f;
-    public const float TumultAt = 57.93f;
-    public const float GraniteImpactAt = 72.09f;
+    public const float HoleBoulderAt = 32.50f;
+    public const float GaolsAt = 36.53f;
+    public const float HoleBurstHitAt = 38.65f;
+    public const float TumultAt = 41.15f;
+    public const float GraniteImpactAt = 55.31f;
     // UNVERIFIED: BossMod's reduced arena after the first jump; no source says what standing
     // outside it does.
     public const float ShrunkArenaRadius = 16f;
@@ -80,15 +80,13 @@ public sealed class UwuWakingTitanScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuWakingTitanState>)AiStrats[idx]).Run(state, world);
 
-        world.Events.Add(GeocrushLandingAt, () => titan?.Cast(Actions.GeocrushLanding));
-        world.Events.Add(8.43f, () => titan?.Cast(Actions.EarthenFury));
-        world.Events.Add(RockBusterAt, () => titan?.Cast(Actions.RockBuster, tank));
-        world.Events.Add(22.69f, () => titan?.Cast(Actions.MountainBuster, tank));
+        world.Events.Add(MountainBusterAt, () => titan?.Cast(Actions.MountainBuster, tank));
         WeightOfTheLand(WeightOfTheLandAt[0], state.FirstWeights, 0);
         WeightOfTheLand(WeightOfTheLandAt[1], state.SecondWeights, 4);
         world.Events.Add(JumpAt - 0.5f, () => titan?.Face(state.Frame.Titan));
         world.Events.Add(JumpAt, () =>
         {
+            UwuArena.ShrinkArenaTo16(world);
             titan?.Cast(Actions.Geocrush, state.Frame.Titan);
             titan?.PlayActionTimeline(ActionTimelineId.WarpStart);
         });
@@ -98,7 +96,7 @@ public sealed class UwuWakingTitanScenario : IScenario
             titan?.PlayActionTimeline(ActionTimelineId.WarpEnd);
         });
         world.Events.Add(JumpLandsAt + 0.5f, () => world.EnforceArenaBoundary(ShrunkArenaRadius, "Stood outside the shrunken arena"));
-        world.Events.Add(38.82f, () => titan?.Cast(ActionId.BoulderTitan, animationLock: 0.6f));
+        world.Events.Add(22.04f, () => titan?.Cast(ActionId.BoulderTitan, animationLock: 0.6f));
         world.Events.Add(UpheavalAt, () => titan?.Cast(Actions.Upheaval));
         world.Events.Add(BouldersAt, () =>
         {
