@@ -182,14 +182,15 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
 
     private void PublishSpectatorPresentation()
     {
-        if (!ownsRoster || !Natives.Zone.IsActive || presentedActors.Count != 8) return;
+        var count = presentedActors.Count;
+        if (!ownsRoster || !Natives.Zone.IsActive || count is < 1 or > 8) return;
         var gm = GroupManager.Instance();
         var hud = AgentHUD.Instance();
         var stage = AtkStage.Instance();
         if (gm == null) return;
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < count; i++)
             SpectatorPartyProjection.PublishGroupMember((BattleChara*)presentedActors[i], ref gm->MainGroup.PartyMembers[i]);
-        gm->MainGroup.MemberCount = 8;
+        gm->MainGroup.MemberCount = (byte)count;
         if (hud == null || stage == null) return;
         var numberData = stage->GetNumberArrayData(NumberArrayType.PartyList);
         var stringData = stage->GetStringArrayData(StringArrayType.PartyList);
@@ -197,7 +198,7 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
             || stringData == null || stringData->StringArray == null || stringData->Size < sizeof(PartyListStringArray) / sizeof(nint)) return;
         var numbers = (PartyListNumberArray*)numberData->IntArray;
         var strings = (PartyListStringArray*)stringData->StringArray;
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < count; i++)
         {
             var actor = (BattleChara*)presentedActors[i];
             if (actor == null) return;
@@ -216,10 +217,10 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
                 if (statusSlot == 10) break;
             }
         }
-        gm->MainGroup.MemberCount = 8;
-        hud->PartyMemberCount = 8;
-        for (var i = 8; i < hud->PartyMembers.Length; i++) hud->PartyMembers[i] = default;
-        SpectatorPartyProjection.PublishCount(ref *numbers, 8);
+        gm->MainGroup.MemberCount = (byte)count;
+        hud->PartyMemberCount = (short)count;
+        for (var i = count; i < hud->PartyMembers.Length; i++) hud->PartyMembers[i] = default;
+        SpectatorPartyProjection.PublishCount(ref *numbers, count);
         numberData->UpdateState = 1;
     }
 
