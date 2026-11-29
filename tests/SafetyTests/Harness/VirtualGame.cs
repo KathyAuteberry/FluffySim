@@ -77,6 +77,8 @@ public sealed unsafe class VirtualGame : IDisposable, IHookHost
     public const uint CityTerritory = 129;
     public const uint OtherCityTerritory = 132;
     public const uint DutyTerritory = 1122;
+    // HHMM, as TerritoryType.FixedTime holds it.
+    public const int DutyFixedTime = 1230;
     public const uint OtherDutyTerritory = 1363;
     public const uint TerritoryWithoutDutyEntry = 1999;
     public const uint UnknownTerritory = 4999;
@@ -135,6 +137,25 @@ public sealed unsafe class VirtualGame : IDisposable, IHookHost
     internal nint EventFrameworkMemory { get; }
     internal nint UIStateMemory { get; }
     internal nint EnvManagerMemory { get; }
+    internal nint FrameworkMemory { get; }
+
+    // The client clock ZoneControl pins to a duty's fixed time of day; set ClockThrows to make
+    // every read of it fail.
+    public bool ClockThrows { get; set; }
+    public long EorzeaTimeOverride
+    {
+        get => ((FFXIVClientStructs.FFXIV.Client.System.Framework.Framework*)FrameworkMemory)->ClientTime.EorzeaTimeOverride;
+        set => ((FFXIVClientStructs.FFXIV.Client.System.Framework.Framework*)FrameworkMemory)->ClientTime.EorzeaTimeOverride = value;
+    }
+    public bool IsEorzeaTimeOverridden
+    {
+        get => ((FFXIVClientStructs.FFXIV.Client.System.Framework.Framework*)FrameworkMemory)->ClientTime.IsEorzeaTimeOverridden;
+        set => ((FFXIVClientStructs.FFXIV.Client.System.Framework.Framework*)FrameworkMemory)->ClientTime.IsEorzeaTimeOverridden = value;
+    }
+
+    internal FFXIVClientStructs.FFXIV.Client.System.Framework.Framework* FrameworkInstance()
+        => ClockThrows ? throw new InvalidOperationException("the client clock is unavailable")
+            : (FFXIVClientStructs.FFXIV.Client.System.Framework.Framework*)FrameworkMemory;
     internal nint InventoryMemory { get; }
     internal nint AgentModuleMemory { get; }
     internal nint AgentMemory { get; }
@@ -251,6 +272,7 @@ public sealed unsafe class VirtualGame : IDisposable, IHookHost
         EventFrameworkMemory = Alloc(sizeof(EventFramework));
         UIStateMemory = Alloc(sizeof(UIState));
         EnvManagerMemory = Alloc(sizeof(EnvManager));
+        FrameworkMemory = Alloc(sizeof(FFXIVClientStructs.FFXIV.Client.System.Framework.Framework));
         InventoryMemory = Alloc(sizeof(InventoryManager));
         AgentModuleMemory = Alloc(64);
         AgentMemory = Alloc(64);
@@ -320,10 +342,11 @@ public sealed unsafe class VirtualGame : IDisposable, IHookHost
 
     private void BuildSheets()
     {
-        static TerritoryType Territory(uint intendedUse, uint cfc) => new()
+        static TerritoryType Territory(uint intendedUse, uint cfc, int fixedTime = -1) => new()
         {
             TerritoryIntendedUse = new RowRef<TerritoryIntendedUse>(intendedUse),
             ContentFinderCondition = new RowRef<ContentFinderCondition>(cfc),
+            FixedTime = fixedTime,
         };
         AddSheet(new Dictionary<uint, TerritoryType>
         {
@@ -331,7 +354,7 @@ public sealed unsafe class VirtualGame : IDisposable, IHookHost
             [OtherInnTerritory] = Territory(2, 0),
             [CityTerritory] = Territory(0, 0),
             [OtherCityTerritory] = Territory(0, 0),
-            [DutyTerritory] = Territory(28, DutyContentFinderCondition),
+            [DutyTerritory] = Territory(28, DutyContentFinderCondition, DutyFixedTime),
             [OtherDutyTerritory] = Territory(28, OtherDutyContentFinderCondition),
             [TerritoryWithoutDutyEntry] = Territory(28, 0),
         });

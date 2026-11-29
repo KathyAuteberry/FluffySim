@@ -454,26 +454,45 @@ public sealed unsafe partial class ZoneControl : IZoneControl
 
     // A duty whose TerritoryType has a FixedTime (HHMM) shows that time of day: the client pins its
     // Eorzea clock to it on a real zone-in, which a client-side load never triggers. Whatever
-    // override was already set (Brio, a Duty Recorder playback) comes back on revert.
+    // override was already set (Brio, a Duty Recorder playback) comes back on revert. Purely
+    // cosmetic and client-local, so it never throws into Enter or Revert: a failure is logged
+    // and the stay, the firewall and the inn reload carry on untouched.
     private (bool Overridden, long Time)? clockBeforeFixedTime;
 
     private void PinFixedTime(uint territoryId)
     {
-        if (!Plugin.DataManager.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var row) || row.FixedTime < 0) return;
-        var clock = &FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->ClientTime;
-        clockBeforeFixedTime ??= (clock->IsEorzeaTimeOverridden, clock->EorzeaTimeOverride);
-        clock->EorzeaTimeOverride = (row.FixedTime / 100 * 60 + row.FixedTime % 100) * 60L;
-        clock->IsEorzeaTimeOverridden = true;
-        AnoMech.Core.DiagnosticLog.Info($"[ZoneControl] Eorzea time pinned to {row.FixedTime:D4} for territory {territoryId}.");
+        try
+        {
+            if (!Plugin.DataManager.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var row) || row.FixedTime < 0) return;
+            var framework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance();
+            if (framework == null) return;
+            var clock = &framework->ClientTime;
+            clockBeforeFixedTime ??= (clock->IsEorzeaTimeOverridden, clock->EorzeaTimeOverride);
+            clock->EorzeaTimeOverride = (row.FixedTime / 100 * 60 + row.FixedTime % 100) * 60L;
+            clock->IsEorzeaTimeOverridden = true;
+            AnoMech.Core.DiagnosticLog.Info($"[ZoneControl] Eorzea time pinned to {row.FixedTime:D4} for territory {territoryId}.");
+        }
+        catch (Exception e)
+        {
+            AnoMech.Core.DiagnosticLog.Warn($"[ZoneControl] Could not pin the duty's time of day: {e.Message}");
+        }
     }
 
     private void ReleaseFixedTime()
     {
         if (clockBeforeFixedTime is not { } before) return;
         clockBeforeFixedTime = null;
-        var clock = &FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->ClientTime;
-        clock->EorzeaTimeOverride = before.Time;
-        clock->IsEorzeaTimeOverridden = before.Overridden;
+        try
+        {
+            var framework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance();
+            if (framework == null) return;
+            framework->ClientTime.EorzeaTimeOverride = before.Time;
+            framework->ClientTime.IsEorzeaTimeOverridden = before.Overridden;
+        }
+        catch (Exception e)
+        {
+            AnoMech.Core.DiagnosticLog.Warn($"[ZoneControl] Could not restore the time of day: {e.Message}");
+        }
     }
 
     // Reload the saved inn territory and restore position; disable firewall.
