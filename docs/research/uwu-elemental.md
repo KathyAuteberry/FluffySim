@@ -138,8 +138,8 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
 - Infernal Nails: an Eruption gives a nail a stack of Damage Up (1544) and Vulnerability Down (1545), up
   to two, as in retail; their effect on damage is not modelled. Each nail with both stacks charges Ifrit
   1.2 s after its Infernal Surge (retail 0.3-0.9 s after the hit is received), and the fourth charge wakes
-  him (Tuufless; 4 of 4 retail pulls). Whether the nail visibly grows from these statuses alone needs an
-  in-game check: no logged packet resizes it.
+  him (Tuufless; 4 of 4 retail pulls). With each stack the server resizes the nail (ModelScale row 6, then
+  8: 1.5× and 2×), and the sim scales its model the same way.
 - Garuda gains Aetherially Charged (1528) whenever someone cleanses two or more Thermal Lows and wakes on
   the fourth (Tuufless). Friction kills anyone who ends it without the stacks Waking Garuda starts from.
 - Vulcan Burst knockback is skipped only for Arm's Length / Surecast; shields don't stop it in the sim.

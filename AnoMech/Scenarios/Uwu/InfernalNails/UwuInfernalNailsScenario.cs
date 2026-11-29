@@ -197,6 +197,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
             nailStacks[i]++;
             nail.AddStatus(StatusId.DamageUp, stacks: nailStacks[i], overrideStacks: true);
             nail.AddStatus(StatusId.VulnerabilityDown, stacks: nailStacks[i], overrideStacks: true);
+            nail.SetModelScale(nailStacks[i] == 1 ? 1.5f : 2f);
             DiagnosticLog.Info($"[UwuInfernalNails] Nail {i} takes an Eruption: {nailStacks[i]} stack(s).");
         }
     }
