@@ -1,0 +1,121 @@
+# UWU Elemental: Garuda to Titan
+
+Native scenarios for The Weapon's Refrain (Ultimate), Elemental strategy (Tuufless,
+`https://ffxiv.tuufless.com/elemental/uwu/`, local mirror `~/Projekty/Tuufless/FFXIV-Elemental-raid-macros/_elemental/uwu/`),
+one per guide heading from the pull to Titan's "Mario Kart". Built 2026-11-28/29.
+
+## Evidence
+
+Contributed retail captures, one Japanese static, 2026-11-28 (UTC+7 clock in the log):
+
+| File | Reader | Content |
+| --- | --- | --- |
+| `Network_30305_20261128.log` | `tools/parser.py` | 23 UWU pulls, 18:04-19:55; the furthest reach Titan's Mario Kart (pulls 9, 22, 23; pull 23 woke Titan) |
+| `20261128-110132-duty539.rtrace`, `20261128-115626-duty539.rtrace` | `tools/rtrace.py` | Same session (tracer 0.4.0.0, game 2026.11.03): BGM/weather, arena EObjs, spawn layout IDs, waymarks |
+| `the Weapon's Refrain (Ultimate) 2026.11.28 18.34.45.dat`, `… 20.01.54.dat` | `replay_inspector.py`, main checkout's `replay_decode.py` | Game build 14251429 (the decoder's), content 539; pull structure decodes. Not used for any value: the log and traces already cover these pulls |
+
+All files stay in `~/Stažené/uwu/`; nothing from them is committed.
+
+Pull coverage (log): Garuda in 18 pulls past Friction, Waking Garuda's Wicked Tornado in one (pull 18),
+I1 in 16, Infernal Nails in 15, Crimson Cyclone #1 in 13, Crimson Cyclone #2 in 3 (pulls 4, 13, 14), Waking
+Titan's gaols in 13, Woken Titan's sequence in 3 (woken landslides only in pull 23), Mario Kart in 3.
+
+Phase identity (RaidTrace director BGM change and weather): Garuda BGM 544 / weather 28, Ifrit 545 / 26
+(set after Ifrit's first Hellfire), Titan 546 / 29. I1 keeps Garuda's. Arena EObjs 2007457 at zone-in and
+every reset: layouts 7538913 (state 1), 7401498-7401501, 7376536, 7372736 (state 4). Waymarks in the traces:
+A/B/C/D at 6.7 y, 1 at the centre, 2 (7.3,7.3), 3 (0,-19), 4 (-13,-13); added as the zone's "Elemental" preset.
+
+## Timelines
+
+Times were taken from one representative pull and checked against every pull that reaches the mechanic;
+the spread is about ±0.1 s unless noted. Each scenario's own fight time 0 is stated in its source.
+
+**Garuda** (from the pull; identical in every pull until Mesohigh). Mistral Song marker 4.94, Slipstream
+5.13, Mistral Song 10.13, Great Whirlwind at the first hit 13.26 recast 19.42 and 25.59 on the same spot,
+plumes 18.50 (Spiny always (-10,0); four Satin Plumes from 12 spots: (±12,±12), (±16,±4), (±4,±16)),
+Slipstream 20.45, Spiny tether 21.39, Downburst 26.40, Cyclones 26.53 and 35.66 (one Thermal Low each),
+Feather Rain 35.34, Gigastorm cast 35.3-39.1 (when the party kills the plume), Mistral Shriek 38.11,
+shield EObj 2002792 ~5.4 s after Gigastorm starts, Frictions 48.48 and 54.60, Feather Rain 70.24,
+Aerial Blast 73.02; sisters 87.54-91.83 (any two of the four cardinals at 19.5 y), Feather Rain 91.21,
+markers 93.89 on two non-tanks, Eye of the Storm 96.40 and Wicked Wheel 96.58, songs 99.04, tornadoes on
+the first hits 102.17, Feather Rain 102.66; Satin Plumes 110.6, sisters at (±15,0) 117.29, Slipstream 118.59,
+Mesohigh tethers 119.39, Eye of the Storm 119.44, Mesohigh 124.44 with its Super Cyclone 1.03 s later,
+Downburst 124.58, Feather Rain 128.06, Slipstream 139.06, Wicked Wheel 147.01, Wicked Tornado 152.11.
+
+The Spiny shield cleanses up to 6.0 y from its centre: every logged cleanse happened at 1.1-6.0 y (the
+helper sits where the cleansed player stood). Cleansing *n* stacks fires Super Cyclone 11079/11189/11190.
+
+**I1.** Ifrit appears (warp end) 2.1 s before Crimson Cyclone, on any cardinal. Ten Radiant Plumes at the
+cast: the four cardinals at 7 y, the four intercardinals at 11√2 y, and two *neighbouring* cardinals at
+18 y — independent of Ifrit's side (16 of 16 pulls), so exactly one cardinal perpendicular to the dash
+is free.
+
+**Ifrit** (from the first Hellfire, ±0.05 s over 13 pulls). Vulcan Burst 11.16, Incinerates 13.96 /
+17.09 / 21.18, nails 27.4-27.8, Fetters 33.5, Inferno Howl 33.6 / 72.4 / 90.5 (Searing Wind 18 s, then
+30 s, 30 s; pulses 5.07 s after it lands and every 6.0 s), Eruptions 38.8 and 77.5 (four pairs 1.96-2.0 s
+apart), second Hellfire 63.0 (time-locked), Crimson Cyclone #1 84.55 from S and E (13 of 13), Flaming Crush
+marker 97.53 and hit 102.63 (never on a Searing Wind holder, 12 of 12), Crimson Cyclone #2 111.04 / 112.52
+/ 113.90 / 115.32, afterburn 2.15 s after the real Ifrit's dash. Nails always form one isosceles trapezium
+(bearings θ, θ+45, θ+135, θ+270, θ a multiple of 45°; cardinal nails at 10 y, intercardinal at 7√2 y).
+The four dashes start from the nails' bearings in the order the nails died (3 of 3), the real Ifrit first.
+
+**Titan** (from the landing Geocrush). Earthen Fury 5.43, Rock/Mountain Buster 16.57 / 19.69, Weight of
+the Land 21.78 and 24.81 (four puddles each), jumping Geocrush 30.38 (to any cardinal, 14 y), Upheaval 37.91,
+bomb boulders 38.28 (pattern below), Rock Throw 44.01, Landslides 46.19 and 50.60, hole boulder 46.28
+(burst 52.43), gaols 50.31, Freefire chain +0.36 then ~0.75 s per gaol, Tumults from 54.8 (±0.4, 6
+pulls), Weight of the Land 67.7 (two puddles per set in every logged pull), woken Landslides 73.72 and
+75.94; Mario Kart: Geocrush 84.68, Rock Throw on a healer 90.11, gaol 96.40, woken Landslides 102.37 and
+104.60, Tumults 109.72, Rock/Mountain Buster 117.43 / 121.52 (pull 23). Boulders, Titan landing north at
+(0,-14): (±11,11), (±5,5), one of (±5,12), the other being the hole (all 13 pulls). Mario Kart's jump never
+reuses the previous cardinal (4 of 4).
+
+Geocrush falloff, from damage vs distance in the log: the landing Geocrush is lethal inside about 16 y
+(6.5× HP at 10 y, ≤1.15× at 16-18 y), the jumping one inside about 22 y (2.2× HP at 20-22 y, ≤0.4× beyond 24 y).
+
+## Strategy choices (Elemental, Tuufless)
+
+- Spiny Plume: healers east, ST intercepts Mistral Song, MT drags Garuda west, ST takes the Spiny tether.
+- Friction: inside MT/ST/H1/H2/D3/D4, outside D1/D2; D1 then D2 cleanse two stacks each.
+- Midruda: south bait, SE stack in the Wicked Wheel / Eye of the Storm ring; MT takes the first sister from
+  N anticlockwise, ST from E clockwise.
+- Waking Garuda: ST takes the west Mesohigh, D4 the east one, MT baits Slipstreams.
+- I1: everyone sprints to the free cardinal.
+- Infernal Nails: Ifrit stays central; D3 bottom-left and D4 bottom-right bait their eruptions towards the
+  top nails; reverse-Z kill order (bottom-right, bottom-left, top-right, top-left).
+- Crimson Cyclone #1: party at the last nail's intercardinal; D3/D4 bait anticlockwise into the stack.
+- Crimson Cyclone #2: wait beside the real Ifrit's line, then run anticlockwise opposite it.
+- Waking Titan: automarker 1-2-3 on the gaol targets (1 nearest Titan, 3 nearest the hole); they wait
+  between the first Landslide lines and step onto the Titan→hole line before the gaols land.
+- Woken Titan and Mario Kart: the ST holds Titan, the party steps into the first lines for the second.
+
+Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT/H1/H2/D3/D4 1).
+
+## UNVERIFIED and reference-derived values
+
+- Severities: Slipstream, Feather Rain, Eruption, Weight of the Land, Landslide, Gigastorm, Eye of the
+  Storm and Radiant Plume are Lethal as a practice signal; retail single hits are 20-60 % of HP. Searing
+  Wind (~97 %), Wicked Tornado and Freefire (up to 2.1×) are close to lethal in retail.
+- Damage delays of most new actions, Vulcan Burst / Upheaval push speeds, Rock/Mountain Buster cone width
+  (45°), Slipstream/Downburst half-angle (45°, BossMod's 90° cone).
+- Mistral Song as a 150° cone (open issue C15).
+- Bubble lifetime beyond the logged 22 s; Satin Plume movement (they follow a target at 1.5 y/s and die
+  on the logged times; Thermal Tumult is not modelled).
+- Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones
+  depend on the party's damage. Mario Kart's gaol break at 21.0 s is a choice, not a measurement.
+- Which players the Weight of the Land sets target, and that the second Waking set is the other four.
+- Titan woken check is not modelled in Waking Titan; Woken Titan and Mario Kart start woken.
+- Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17); its EObj state change is not replayed.
+- Vulcan Burst knockback is skipped only for Arm's Length / Surecast; shields don't stop it in the sim.
+- Real Ifrit dashing first (open issue C16).
+
+## Needs an in-game check
+
+Native visuals: arena EObj states, warp timelines on Garuda/sisters/Ifrit/Titan, the Spiny shield and
+gaol sludge EObjs (2002792, 2009480), Satin/Spiny Plume and Infernal Nail models, the blue glow of the
+woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken statuses.
+
+## Not built
+
+I2 and I3 by request, and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
+Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
+the Land counts and positions there are not representative.

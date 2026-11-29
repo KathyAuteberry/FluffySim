@@ -21,15 +21,30 @@ public class UwuConstants
         new(WaymarkSlot.Four, new Vector3(-13, 0, -13)),
     ];
 
+    public static IReadOnlyList<Waymark> ElementalWaymarks =>
+    [
+        new(WaymarkSlot.A, new Vector3(0, 0, -6.7f)),
+        new(WaymarkSlot.B, new Vector3(6.7f, 0, 0)),
+        new(WaymarkSlot.C, new Vector3(0, 0, 6.7f)),
+        new(WaymarkSlot.D, new Vector3(-6.7f, 0, 0)),
+        new(WaymarkSlot.One, new Vector3(0, 0, 0)),
+        new(WaymarkSlot.Two, new Vector3(7.3f, 0, 7.3f)),
+        new(WaymarkSlot.Three, new Vector3(0, 0, -19)),
+        new(WaymarkSlot.Four, new Vector3(-13, 0, -13)),
+    ];
+
     public class BNpcBaseId
     {
         public const uint Garuda = 8722;
         public const uint SuparnaChirada = 8723;
         public const uint RazorPlume = 8724;
+        public const uint SatinPlume = 8725;
+        public const uint SpinyPlume = 8726;
         public const uint Titan = 8727;
         public const uint BombBoulder = 8728;
         public const uint GraniteGaol = 8729;
         public const uint Ifrit = 8730;
+        public const uint InfernalNail = 8731;
         public const uint UltimaWeapon = 8734;
         public const uint Dummy = 9020;
     }
@@ -40,7 +55,10 @@ public class UwuConstants
         public const uint Suparna = 0x70205B;
         public const uint Chirada = 0x70205C;
         public const uint RazorPlume = 0x701FC2;
+        public const uint SatinPlume = 0x701FC4;
+        public const uint SpinyPlume = 0x701FC6;
         public const uint Ifrit = 0x701FC8;
+        public const uint InfernalNail = 0x701FCA;
         public const uint Titan = 0x701FCE;
         public const uint BombBoulder = 0x701FD1;
         public const uint GraniteGaol = 0x701FD3;
@@ -53,10 +71,13 @@ public class UwuConstants
         public const uint Dummy = 108;
         public const uint BombBoulder = 1803;
         public const uint Ifrit = 1185;
+        public const uint InfernalNail = 1186;
         public const uint Garuda = 1644;
         public const uint Suparna = 1645;
         public const uint Chirada = 1646;
         public const uint RazorPlume = 1647;
+        public const uint SatinPlume = 1648;
+        public const uint SpinyPlume = 2091;
         public const uint Titan = 1801;
         public const uint GraniteGaol = 1804;
         public const uint UltimaWeapon = 2137;
@@ -64,6 +85,33 @@ public class UwuConstants
 
     public class ActionId
     {
+        public const uint SummonNails = 461;
+        public const uint MistralSongGaruda = 11074;
+        public const uint Cyclone = 11077;
+        public const uint Gigastorm = 11078;
+        public const uint Friction = 11080;
+        public const uint Downburst = 11088;
+        public const uint EyeOfTheStorm = 11090;
+        public const uint Slipstream = 11091;
+        public const uint AerialBlast = 11093;
+        public const uint Incinerate = 11094;
+        public const uint VulcanBurst = 11095;
+        public const uint InfernalSurge = 11096;
+        public const uint InfernoHowl = 11099;
+        public const uint SearingWind = 11100;
+        public const uint Hellfire = 11102;
+        public const uint RockBuster = 11106;
+        public const uint MountainBuster = 11107;
+        public const uint WeightOfTheLandTitan = 11108;
+        public const uint WeightOfTheLand = 11109;
+        public const uint Geocrush = 11110;
+        public const uint Upheaval = 11111;
+        public const uint RockThrowHelper = 11116;
+        public const uint GraniteImpactLong = 11117;
+        public const uint Freefire = 11118;
+        public const uint LandslideBoss = 11119;
+        public const uint EarthenFury = 11152;
+        public const uint GeocrushLanding = 11517;
         public const uint Featherlance = 11075;
         public const uint GreatWhirlwind = 11073;
         public const uint SuperCyclone1 = 11079;
@@ -117,7 +165,9 @@ public class UwuConstants
 
     public static class TimelineId
     {
+        public const ushort SummonSisters = 1411;
         public const ushort RazorPlume = 1412;
+        public const ushort SistersArrive = 1413;
     }
 
     public class StatusId
@@ -126,23 +176,30 @@ public class UwuConstants
         public const ushort ViscousVuln = SimOnlyStatus.First + 1;
         public const ushort SuperCycloneVuln = SimOnlyStatus.First + 2;
 
+        public const ushort Stun = 149;
         public const ushort Fetters = 292;
         public const ushort InfernalFetters = 377;
         public const ushort ThermalLow = 1525;
         public const ushort AccursedFlame = 1527;
+        public const ushort ThermalHigh = 1526;
         public const ushort Woken = 1529;
+        public const ushort SearingWind = 1578;
     }
 
     public class TetherId
     {
         public const ushort Mesohigh = 4;
         public const ushort InfernalFetters = 9;
+        public const ushort SpinyPlume = 17;
     }
 
     public class EObjId
     {
         public const uint Arena = 2007457;
         public const uint ArenaLayoutId = 7538913;
+        public const uint SpinyShield = 2002792;
+        public const uint GaolSludge = 2009480;
+        public const uint BeyondLimits = 2009481;
     }
 
     public class LockonId

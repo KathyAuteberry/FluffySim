@@ -6,10 +6,14 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Uwu;
 
-// Single phase; empty Name = no menu prefix.
+// The Ultima phase keeps an empty Name, so its scenarios have no menu prefix.
 public sealed class UwuZone : IZone
 {
     public static readonly UwuZone Instance = new();
+    public static readonly Phase Garuda = new(Instance, "Garuda", 28, 544, UwuArena.Spawn);
+    public static readonly Phase I1 = new(Instance, "I1", 28, 544, UwuArena.Spawn);
+    public static readonly Phase Ifrit = new(Instance, "Ifrit", 26, 545, UwuArena.Spawn);
+    public static readonly Phase Titan = new(Instance, "Titan", 29, 546, UwuArena.Spawn);
     public static readonly Phase Ultima = new(Instance, "", 95, 547);
 
     public string Name => "The Weapon's Refrain";
@@ -17,7 +21,10 @@ public sealed class UwuZone : IZone
     public Vector3 Origin => new(100f, 0f, 100f);
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
-        [new WaymarkLayout("Default", UwuConstants.NaurWaymarks)];
+    [
+        new WaymarkLayout("Default", UwuConstants.NaurWaymarks),
+        new WaymarkLayout("Elemental", UwuConstants.ElementalWaymarks),
+    ];
 
     public DutyInitData DutyInitData => UwuReplayData.DutyInitData;
 

@@ -24,7 +24,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 7 · 🟢 16 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | — 0 / 11 | — 0 / 11 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | — 0 / 15 | — 0 / 15 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
 Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
@@ -266,11 +266,15 @@ Nothing native yet. Upstream offers NAUR Ultimate Predation and Ultimate Suppres
 | --- | --- | --- | --- | --- |
 | **P1 Garuda** | Spiny Plume | [⬜ Not implemented][uwu-p1-spiny-plume-e] | [⬜ Not implemented][uwu-p1-spiny-plume-m] | — |
 |  | Friction | [⬜ Not implemented][uwu-p1-friction-e] | [⬜ Not implemented][uwu-p1-friction-m] | — |
-|  | Suparna and Chirada | [⬜ Not implemented][uwu-p1-suparna-and-chirada-e] | [⬜ Not implemented][uwu-p1-suparna-and-chirada-m] | — |
+|  | Midruda | [⬜ Not implemented][uwu-p1-midruda-e] | [⬜ Not implemented][uwu-p1-midruda-m] | — |
+|  | Waking Garuda | [⬜ Not implemented][uwu-p1-waking-garuda-e] | [⬜ Not implemented][uwu-p1-waking-garuda-m] | — |
+| **I1** | Ifrit Dash | [⬜ Not implemented][uwu-i1-ifrit-dash-e] | [⬜ Not implemented][uwu-i1-ifrit-dash-m] | — |
 | **P2 Ifrit** | Infernal Nails | [⬜ Not implemented][uwu-p2-infernal-nails-e] | [⬜ Not implemented][uwu-p2-infernal-nails-m] | — |
-|  | Crimson Cyclone | [⬜ Not implemented][uwu-p2-crimson-cyclone-e] | [⬜ Not implemented][uwu-p2-crimson-cyclone-m] | — |
-| **P3 Titan** | Gaols | [⬜ Not implemented][uwu-p3-gaols-e] | [⬜ Not implemented][uwu-p3-gaols-m] | — |
-|  | Landslides | [⬜ Not implemented][uwu-p3-landslides-e] | [⬜ Not implemented][uwu-p3-landslides-m] | — |
+|  | Crimson Cyclone #1 | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-e] | [⬜ Not implemented][uwu-p2-crimson-cyclone-1-m] | — |
+|  | Crimson Cyclone #2 | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-e] | [⬜ Not implemented][uwu-p2-crimson-cyclone-2-m] | — |
+| **P3 Titan** | Waking Titan | [⬜ Not implemented][uwu-p3-waking-titan-e] | [⬜ Not implemented][uwu-p3-waking-titan-m] | — |
+|  | Woken Titan | [⬜ Not implemented][uwu-p3-woken-titan-e] | [⬜ Not implemented][uwu-p3-woken-titan-m] | — |
+|  | Mario Kart | [⬜ Not implemented][uwu-p3-mario-kart-e] | [⬜ Not implemented][uwu-p3-mario-kart-m] | — |
 | **P4 The Ultima Weapon** | Ultimate Predation | [⬜ Not implemented][uwu-p4-ultimate-predation-e] | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | — |
 |  | Ultimate Annihilation | [⬜ Not implemented][uwu-p4-ultimate-annihilation-e] | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | — |
 |  | Ultimate Suppression | [⬜ Not implemented][uwu-p4-ultimate-suppression-e] | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | — |
@@ -280,16 +284,24 @@ Nothing native yet. Upstream offers NAUR Ultimate Predation and Ultimate Suppres
 [uwu-p1-spiny-plume-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Spiny%20Plume%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume&strategy=Mana%3A%20
 [uwu-p1-friction-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Friction&strategy=Elemental%3A%20
 [uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Friction&strategy=Mana%3A%20
-[uwu-p1-suparna-and-chirada-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Suparna%20and%20Chirada%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Suparna%20and%20Chirada&strategy=Elemental%3A%20
-[uwu-p1-suparna-and-chirada-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Suparna%20and%20Chirada%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Suparna%20and%20Chirada&strategy=Mana%3A%20
+[uwu-p1-midruda-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Elemental%3A%20
+[uwu-p1-midruda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Mana%3A%20
+[uwu-p1-waking-garuda-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Elemental%3A%20
+[uwu-p1-waking-garuda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Waking%20Garuda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Waking%20Garuda&strategy=Mana%3A%20
+[uwu-i1-ifrit-dash-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20I1%20Ifrit%20Dash%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=I1%20Ifrit%20Dash&strategy=Elemental%3A%20
+[uwu-i1-ifrit-dash-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20I1%20Ifrit%20Dash%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=I1%20Ifrit%20Dash&strategy=Mana%3A%20
 [uwu-p2-infernal-nails-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Infernal%20Nails%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Infernal%20Nails&strategy=Elemental%3A%20
 [uwu-p2-infernal-nails-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Infernal%20Nails%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Infernal%20Nails&strategy=Mana%3A%20
-[uwu-p2-crimson-cyclone-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone&strategy=Elemental%3A%20
-[uwu-p2-crimson-cyclone-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone&strategy=Mana%3A%20
-[uwu-p3-gaols-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Gaols%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Gaols&strategy=Elemental%3A%20
-[uwu-p3-gaols-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Gaols%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Gaols&strategy=Mana%3A%20
-[uwu-p3-landslides-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Landslides%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Landslides&strategy=Elemental%3A%20
-[uwu-p3-landslides-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Landslides%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Landslides&strategy=Mana%3A%20
+[uwu-p2-crimson-cyclone-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%231%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%231&strategy=Elemental%3A%20
+[uwu-p2-crimson-cyclone-1-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%231%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%231&strategy=Mana%3A%20
+[uwu-p2-crimson-cyclone-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%232%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%232&strategy=Elemental%3A%20
+[uwu-p2-crimson-cyclone-2-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P2%20Crimson%20Cyclone%20%232%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P2%20Crimson%20Cyclone%20%232&strategy=Mana%3A%20
+[uwu-p3-waking-titan-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Waking%20Titan%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Waking%20Titan&strategy=Elemental%3A%20
+[uwu-p3-waking-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Waking%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Waking%20Titan&strategy=Mana%3A%20
+[uwu-p3-woken-titan-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Woken%20Titan%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Woken%20Titan&strategy=Elemental%3A%20
+[uwu-p3-woken-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Woken%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Woken%20Titan&strategy=Mana%3A%20
+[uwu-p3-mario-kart-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Mario%20Kart%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Mario%20Kart&strategy=Elemental%3A%20
+[uwu-p3-mario-kart-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Mario%20Kart%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Mario%20Kart&strategy=Mana%3A%20
 [uwu-p4-ultimate-predation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Predation%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Predation&strategy=Elemental%3A%20
 [uwu-p4-ultimate-predation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Predation%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Predation&strategy=Mana%3A%20
 [uwu-p4-ultimate-annihilation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Annihilation%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Annihilation&strategy=Elemental%3A%20

@@ -1,6 +1,7 @@
 using System.Linq;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.UserActions;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
 using static AnoMech.Core.EnemyActions.Severity;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
@@ -271,6 +272,178 @@ public static class UwuActions
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
         Timing = new() { DamageDelay = 0.46f }, // TODO: verify with replay
+    };
+
+    // -- Primal phases --
+    // Avoidable hits are Lethal here as a practice signal; retail single hits of Slipstream, Feather
+    // Rain, Eruption, Weight of the Land and Landslide take roughly 20-60% of a player's HP.
+    public static readonly EnemyAction Slipstream = new(ActionId.Slipstream)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = float.DegreesToRadians(45) },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction Downburst = new(ActionId.Downburst)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = float.DegreesToRadians(45) },
+        Effects = [Damage(TankBuster)],
+        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+    };
+
+    // A 150° cone whose nearest target takes the tank hit (Tuufless). BossMod draws it as a 10 y wide
+    // wild charge instead.
+    public static readonly EnemyAction MistralSongGaruda = MistralSongCone(ActionId.MistralSongGaruda);
+    public static readonly EnemyAction MistralSongSister = MistralSongCone(ActionId.MistralSongSuparnaChirada);
+
+    private static EnemyAction MistralSongCone(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Area = new() { CastTypeOverride = CastType.Cone2, Size = float.DegreesToRadians(75) },
+        Effects = [Damage(split: Distribution.WildCharge(front: 1, frontHit: TankBuster))],
+        Timing = new() { DamageDelay = 0.4f },
+    };
+
+    public static readonly EnemyAction Cyclone = new(ActionId.Cyclone)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage(TankBuster)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction Gigastorm = new(ActionId.Gigastorm)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction Friction = new(ActionId.Friction)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0.4f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction AerialBlast = Raidwide(ActionId.AerialBlast, 2.1f, damage: 1.0f);
+
+    public static readonly EnemyAction EyeOfTheStorm = new(ActionId.EyeOfTheStorm)
+    {
+        Cast = new() { AnimationLock = 0.1f },
+        Area = new() { CastTypeOverride = CastType.Donut, Size = 12f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction Hellfire = Raidwide(ActionId.Hellfire, 2.1f, damage: 1.0f);
+
+    // Shields that stop the damage stop the knockback too; the sim only spares Arm's Length and
+    // Surecast.
+    public static readonly EnemyAction VulcanBurst = new(ActionId.VulcanBurst)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(), Push((_, target) => KnockbackImmunity.Has(target) ? null : 15f, speed: 20)], // UNVERIFIED push speed
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction Incinerate = new(ActionId.Incinerate)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = float.DegreesToRadians(60) },
+        Effects = [Damage(TankBuster)],
+        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction InfernoHowl = new(ActionId.InfernoHowl)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+    };
+
+    public static readonly EnemyAction SearingWind = new(ActionId.SearingWind)
+    {
+        Cast = new() { AnimationLock = 0.1f },
+        Area = new() { CastTypeOverride = CastType.Circle, ExcludeCaster = true },
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction InfernalSurge = Raidwide(ActionId.InfernalSurge, 0.6f, damage: 0.5f);
+
+    public static readonly EnemyAction GeocrushLanding = new(ActionId.GeocrushLanding)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(split: Distribution.Falloff(lethalWithin: 16f))],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction Geocrush = new(ActionId.Geocrush)
+    {
+        Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
+        Effects = [Damage(split: Distribution.Falloff(lethalWithin: 22f))],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction EarthenFury = Raidwide(ActionId.EarthenFury, 2.1f, damage: 1.0f);
+
+    public static readonly EnemyAction RockBuster = Buster(ActionId.RockBuster);
+    public static readonly EnemyAction MountainBuster = Buster(ActionId.MountainBuster);
+
+    // UNVERIFIED cone width: no source states it.
+    private static EnemyAction Buster(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Area = new() { Size = float.DegreesToRadians(45) },
+        Effects = [Damage(TankBuster)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction WeightOfTheLandTitan = new(ActionId.WeightOfTheLandTitan)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+    };
+
+    public static readonly EnemyAction WeightOfTheLand = new(ActionId.WeightOfTheLand)
+    {
+        Cast = new() { AnimationLock = 0.1f },
+        Area = SparesGaoled,
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction Upheaval = new(ActionId.Upheaval)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(), Push(distance: 24, speed: 24), ApplyStatus(StatusId.Stun, 2f)], // UNVERIFIED push speed
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    // Breaks the gaols it catches instead of hurting their prisoners.
+    public static readonly EnemyAction BurstSparesGaoled = Burst with { Area = SparesGaoled };
+
+    public static readonly EnemyAction Freefire = new(ActionId.Freefire)
+    {
+        Cast = new() { AnimationLock = 0.1f },
+        Area = SparesGaoled,
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    // Cancelled before it goes off: the gaols always break in time.
+    public static readonly EnemyAction GraniteImpactLong = new(ActionId.GraniteImpactLong);
+
+    public static readonly EnemyAction LandslideBossLethal = LandslideLethal(ActionId.LandslideBoss);
+    public static readonly EnemyAction LandslideHelperLethal = LandslideLethal(ActionId.LandslideLine);
+    public static readonly EnemyAction LandslideBossAwakenedLethal = LandslideLethal(ActionId.LandslideTitan);
+    public static readonly EnemyAction LandslideAwakenedLethal = LandslideLethal(ActionId.LandslideAwaken);
+
+    private static EnemyAction LandslideLethal(uint actionId) => new(actionId)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Area = SparesGaoled,
+        Effects = [Damage(Lethal)],
+        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
     };
 
     private static EnemyAction Raidwide(uint actionId, float animationLock, float damage) => new(actionId)
