@@ -148,6 +148,7 @@ public sealed class ScenarioCatalog
         new Uwu.Midruda.UwuMidrudaScenario(),
         new Uwu.WakingGaruda.UwuWakingGarudaScenario(),
         new Uwu.IfritDash.UwuIfritDashScenario(),
+        new Uwu.InfernalNails.UwuInfernalNailsScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobP5ExaflaresScenario(),
