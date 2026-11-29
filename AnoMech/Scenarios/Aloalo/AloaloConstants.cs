@@ -1,9 +1,20 @@
+using AnoMech.Core.Native.Interfaces;
+
 namespace AnoMech.Scenarios.Aloalo;
 
 public static class AloaloConstants
 {
     public const uint TerritoryId = 1179;
     public const byte Level = 90;
+
+    // Lala and Statice are demihumans: their bodies and weapons are NpcEquip equipment (rows 2579
+    // and 2575), which the spawn must carry or the model never loads.
+    public static class Looks
+    {
+        public static readonly NpcAppearance Lala = new(BodyModel: 65538, MainhandWeaponModel: 4295434060);
+        public static readonly NpcAppearance Statice = new(BodyModel: 65537, MainhandWeaponModel: 4295034848,
+            Equipment: [65537, 65537, 65537, 0, 0, 0, 0, 0, 0, 0]);
+    }
 
     public static class BNpcBaseId
     {

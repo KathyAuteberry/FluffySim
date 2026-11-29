@@ -84,7 +84,7 @@ public sealed class StaticeTrickReloadScenario : IScenario
 
     private void Spawn()
     {
-        statice = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Statice, BNpcNameId.Statice, Level, Targetable: true,
+        statice = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Statice, BNpcNameId.Statice, Level, Appearance: Looks.Statice, Targetable: true,
             EnemyList: EnemyListMode.Always, Placement: new Placement(Vector3.Zero, float.Pi)))!;
         for (var slice = 1; slice <= 6; slice++)
         {

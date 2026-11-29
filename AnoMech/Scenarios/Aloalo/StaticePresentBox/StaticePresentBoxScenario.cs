@@ -137,7 +137,7 @@ public sealed class StaticePresentBoxScenario : IScenario
 
     private void Spawn()
     {
-        statice = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Statice, BNpcNameId.Statice, Level, Targetable: false,
+        statice = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Statice, BNpcNameId.Statice, Level, Appearance: Looks.Statice, Targetable: false,
             EnemyList: EnemyListMode.Always, Placement: new Placement(Vector3.Zero, float.Pi)))!;
         for (var i = 0; i < HelperCount; i++)
             if (world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Helper, BNpcNameId.Statice, Level, EnemyList: EnemyListMode.Never,

@@ -49,7 +49,7 @@ public sealed class LalaArcaneBlightScenario : IScenario
 
     private void Spawn()
     {
-        lala = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Lala, BNpcNameId.Lala, Level, Targetable: true,
+        lala = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Lala, BNpcNameId.Lala, Level, Appearance: Looks.Lala, Targetable: true,
             EnemyList: EnemyListMode.Always, Placement: new Placement(Vector3.Zero, LalaArcaneBlightState.LalaFacing)))!;
         helper = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Helper, BNpcNameId.Lala, Level, EnemyList: EnemyListMode.Never,
             Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(Vector3.Zero, 0f)))!;
