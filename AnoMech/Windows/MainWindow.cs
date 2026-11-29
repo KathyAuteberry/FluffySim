@@ -42,7 +42,7 @@ public unsafe class MainWindow : Window, IDisposable
 
     private readonly Plugin plugin;
     private readonly TitleBarButton autoCollapseButton;
-    private IZone? _openZone;
+    private ScenarioSidebarDuty? _openDuty;
     internal ScenarioPanelWindow ScenarioPanel { get; }
     internal PartyPanelWindow PartyPanel { get; }
     private readonly MultiplayerUi multiplayerUi;
@@ -50,7 +50,6 @@ public unsafe class MainWindow : Window, IDisposable
     internal Vector2 RightPanelAnchor { get; private set; }
     internal float ScenarioPanelHeight { get; private set; }
     internal bool IsActuallyCollapsed { get; private set; }
-    private float _windowChromeHeight;
     internal IScenario? SelectedScenario => _selectedScenario;
     private IScenario? _selectedScenario;
 
@@ -280,13 +279,9 @@ public unsafe class MainWindow : Window, IDisposable
             ? StyleColor(ImGuiCol.Text)
             : StyleColor(ImGuiCol.TextDisabled);
 
-        var uiScale = ImGuiHelpers.GlobalScale;
-        var minimumHeight = 80f;
-        if (ScenarioPanel.RequestedOpen && ScenarioPanel.NaturalHeight > 0f)
-            minimumHeight = Math.Max(minimumHeight, (_windowChromeHeight + ScenarioPanel.NaturalHeight) / uiScale);
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(220f, minimumHeight),
+            MinimumSize = new Vector2(220f, 80f),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
         };
     }
@@ -303,7 +298,6 @@ public unsafe class MainWindow : Window, IDisposable
         var windowPos = ImGui.GetWindowPos();
         var contentTop = windowPos.Y + ImGui.GetFrameHeight();
         ScenarioPanelAnchor = new Vector2(windowPos.X, contentTop);
-        _windowChromeHeight = contentTop - windowPos.Y;
         ScenarioPanelHeight = windowPos.Y + ImGui.GetWindowSize().Y - contentTop;
         RightPanelAnchor = new Vector2(windowPos.X + ImGui.GetWindowSize().X, contentTop);
         if (ShowingMultiplayerSetup)
@@ -318,10 +312,13 @@ public unsafe class MainWindow : Window, IDisposable
         var style = ImGui.GetStyle();
         var widest = 0f;
         foreach (var section in Plugin.Game.Catalog.SidebarSections)
+        {
             widest = Math.Max(widest, ImGui.CalcTextSize(section.Title).X);
+            foreach (var duty in section.Duties)
+                widest = Math.Max(widest, ImGui.CalcTextSize(duty.Title).X + style.IndentSpacing);
+        }
         foreach (var zone in Plugin.Game.Catalog.Zones)
         {
-            widest = Math.Max(widest, ImGui.CalcTextSize(zone.DisplayName).X + style.IndentSpacing);
             foreach (var phase in Plugin.Game.Catalog.PhasesOf(zone))
                 foreach (var scenario in Plugin.Game.Catalog.ScenariosOf(phase))
                     widest = Math.Max(widest, ImGui.CalcTextSize(scenario.DisplayName()).X + style.IndentSpacing);
@@ -351,20 +348,20 @@ public unsafe class MainWindow : Window, IDisposable
         }
         foreach (var section in Plugin.Game.Catalog.SidebarSections)
         {
-            if (section.Zones.Count == 0) continue;
+            if (section.Duties.Count == 0) continue;
             ImGui.Spacing();
             ImGui.TextUnformatted(section.Title);
             ImGui.Separator();
-            foreach (var zone in section.Zones)
-                DrawZoneSection(zone);
+            foreach (var duty in section.Duties)
+                DrawDutySection(section, duty);
         }
     }
 
-    private void DrawZoneSection(IZone zone)
+    private void DrawDutySection(ScenarioSidebarSection section, ScenarioSidebarDuty duty)
     {
-        var shouldOpen = _openZone == zone;
+        var shouldOpen = _openDuty == duty;
         ImGui.SetNextItemOpen(shouldOpen, ImGuiCond.Always);
-        var containsSelection = ZoneContains(zone, _selectedScenario);
+        var containsSelection = duty.Zones.Any(zone => ZoneContains(zone, _selectedScenario));
         var headerColor = BlendColor(
             StyleColor(ImGuiCol.WindowBg),
             StyleColor(ImGuiCol.Header),
@@ -373,14 +370,15 @@ public unsafe class MainWindow : Window, IDisposable
             containsSelection ? BlendColor(headerColor, SelectionColor, 0.58f) : headerColor);
         ImGui.PushStyleColor(ImGuiCol.HeaderHovered, containsSelection ? SelectionHoveredColor : HoverColor);
         ImGui.PushStyleColor(ImGuiCol.HeaderActive, SelectionActiveColor);
-        var open = ImGui.CollapsingHeader($"{zone.DisplayName}###scenario-zone-{zone.GetType().FullName}");
+        var open = ImGui.CollapsingHeader($"{duty.Title}###scenario-duty-{section.Title}-{duty.Title}");
         ImGui.PopStyleColor(3);
         if (containsSelection) DrawSelectionAccent();
         var sectionRight = ImGui.GetItemRectMax().X;
-        if (open != shouldOpen) _openZone = open ? zone : null;
+        if (open != shouldOpen) _openDuty = open ? duty : null;
         if (!open) return;
         ImGui.Indent();
-        DrawZoneScenarios(zone, sectionRight);
+        foreach (var zone in duty.Zones)
+            DrawZoneScenarios(zone, sectionRight);
         ImGui.Unindent();
     }
 
@@ -446,7 +444,8 @@ public unsafe class MainWindow : Window, IDisposable
             _waymarkMemory[previousScenario.Phase.Zone] = _selectedWaymark;
 
         _selectedScenario = scenario;
-        _openZone = scenario.Phase.Zone;
+        _openDuty = Plugin.Game.Catalog.SidebarSections.SelectMany(section => section.Duties)
+            .FirstOrDefault(duty => duty.Zones.Contains(scenario.Phase.Zone));
         _soloMode = false;
         _selectedStrat = 0;
         _selectedWaymark = _waymarkMemory.GetValueOrDefault(scenario.Phase.Zone);

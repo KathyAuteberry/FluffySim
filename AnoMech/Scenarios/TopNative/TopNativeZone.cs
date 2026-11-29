@@ -18,6 +18,7 @@ public sealed class TopNativeZone : IZone
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.P4Arena] = MapEffect.Shown });
 
     public bool SupportsSpectator => true;
+    public bool IsFluffySimNative => true;
     public string DisplayName => "The Omega Protocol";
     public string Name => "The Omega Protocol (Ultimate)";
     public uint TerritoryId => 1122;

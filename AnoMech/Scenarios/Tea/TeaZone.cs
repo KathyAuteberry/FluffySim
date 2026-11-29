@@ -46,6 +46,7 @@ public sealed class TeaZone : IZone
     private readonly SimEventObject?[] arenaFeatures = new SimEventObject?[8];
 
     public bool SupportsSpectator => true;
+    public bool IsFluffySimNative => true;
     public string DisplayName => "The Epic of Alexander";
     public string Name => "The Epic of Alexander (Ultimate)";
     public uint TerritoryId => 887;

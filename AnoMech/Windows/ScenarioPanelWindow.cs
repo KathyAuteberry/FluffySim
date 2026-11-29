@@ -11,7 +11,6 @@ internal sealed unsafe class ScenarioPanelWindow : Window
     private readonly MainWindow mainWindow;
 
     internal bool RequestedOpen { get; private set; } = true;
-    internal float NaturalHeight { get; private set; }
 
     internal ScenarioPanelWindow(MainWindow mainWindow)
         : base("###AnoMechScenarioPanel")
@@ -24,9 +23,7 @@ internal sealed unsafe class ScenarioPanelWindow : Window
             | ImGuiWindowFlags.NoSavedSettings
             | ImGuiWindowFlags.NoFocusOnAppearing
             | ImGuiWindowFlags.NoBringToFrontOnFocus
-            | ImGuiWindowFlags.NoNavFocus
-            | ImGuiWindowFlags.NoScrollbar
-            | ImGuiWindowFlags.NoScrollWithMouse;
+            | ImGuiWindowFlags.NoNavFocus;
         RespectCloseHotkey = false;
         ShowCloseButton = false;
         DisableWindowSounds = true;
@@ -62,7 +59,7 @@ internal sealed unsafe class ScenarioPanelWindow : Window
             MathF.Max(style.WindowBorderSize, 1f * ImGuiHelpers.GlobalScale));
 
         var width = mainWindow.ScenarioPanelWindowWidth();
-        var height = MathF.Max(mainWindow.ScenarioPanelHeight, NaturalHeight);
+        var height = mainWindow.ScenarioPanelHeight;
         var logicalWidth = width / ImGuiHelpers.GlobalScale;
         var logicalHeight = height / ImGuiHelpers.GlobalScale;
         var anchor = mainWindow.ScenarioPanelAnchor;
@@ -78,7 +75,6 @@ internal sealed unsafe class ScenarioPanelWindow : Window
     public override void Draw()
     {
         mainWindow.DrawScenariosPanel();
-        NaturalHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
     }
 
     public override void PostDraw()

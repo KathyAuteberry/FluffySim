@@ -14,6 +14,9 @@ namespace AnoMech.Scenarios;
 public interface IZone
 {
     bool SupportsSpectator => false;
+    // Listed under "FluffySim Native" in the duty list; every other zone is "Upstream".
+    bool IsFluffySimNative => false;
+    // Zones with the same DisplayName share one header in the duty list.
     string DisplayName => Name;
     string Name { get; }                                    // canonical duty name
     uint TerritoryId { get; }
