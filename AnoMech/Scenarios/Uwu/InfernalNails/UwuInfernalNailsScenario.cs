@@ -52,11 +52,19 @@ public sealed class UwuInfernalNailsScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuInfernalNailsState>)AiStrats[idx]).Run(state, world);
 
-        world.Events.Add(HellfireAt, () => ifrit?.Cast(Actions.Hellfire));
+        world.Events.Add(HellfireAt, () =>
+        {
+            ifrit?.Follow(world.Party.Get(PartyRole.OffTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
+            ifrit?.Cast(Actions.Hellfire);
+        });
         world.Events.Add(VulcanBurstAt, () => ifrit?.Cast(Actions.VulcanBurst));
         foreach (var at in IncinerateAt)
             world.Events.Add(at, () => ifrit?.Cast(Actions.Incinerate, world.Party.Get(PartyRole.OffTank)));
-        world.Events.Add(25.0f, () => ifrit?.SetTarget(world.Party.Get(PartyRole.MainTank), follow: false));
+        world.Events.Add(25.0f, () =>
+        {
+            ifrit?.SetTarget(world.Party.Get(PartyRole.MainTank), follow: false);
+            ifrit?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
+        });
         world.Events.Add(33.0f, () => ifrit?.Face(world.Party.Get(PartyRole.MainTank)));
         world.Events.Add(27.33f, () => ifrit?.Cast(ActionId.SummonNails, animationLock: 0.6f));
         world.Events.Add(NailsAt, SpawnNails);

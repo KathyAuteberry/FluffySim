@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using Actions = AnoMech.Scenarios.Uwu.UwuActions;
@@ -45,6 +46,7 @@ public sealed class UwuCrimsonCyclone2Scenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuCrimsonCyclone2State>)AiStrats[idx]).Run(state, world);
 
+        ifrit?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
         var healer = world.Party.Get(state.SearingWindHealer);
         healer?.AddStatus(StatusId.SearingWind, SearingWindLeft);
         foreach (var at in SearingWindPulseAt)
@@ -55,7 +57,11 @@ public sealed class UwuCrimsonCyclone2Scenario : IScenario
                 helpers[2]?.Cast(Actions.SearingWind);
             });
 
-        world.Events.Add(IfritsAppearAt - 2.2f, () => ifrit?.PlayActionTimeline(ActionTimelineId.WarpStart));
+        world.Events.Add(IfritsAppearAt - 2.2f, () =>
+        {
+            ifrit?.Follow(null, 0f, 0f);
+            ifrit?.PlayActionTimeline(ActionTimelineId.WarpStart);
+        });
         world.Events.Add(IfritsAppearAt - 0.1f, PlaceIfrits);
         world.Events.Add(IfritsAppearAt, () =>
         {
@@ -71,6 +77,7 @@ public sealed class UwuCrimsonCyclone2Scenario : IScenario
         {
             ifrit?.SetPosition(new Placement(Vector3.Zero, 0));
             ifrit?.PlayActionTimeline(ActionTimelineId.WarpEnd);
+            ifrit?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
             for (var k = 1; k < 4; k++) ifrits[k]?.Despawn();
         });
     }

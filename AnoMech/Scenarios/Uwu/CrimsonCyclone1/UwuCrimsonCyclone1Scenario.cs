@@ -50,8 +50,11 @@ public sealed class UwuCrimsonCyclone1Scenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuCrimsonCyclone1State>)AiStrats[idx]).Run(state, world);
 
-        world.Events.Add(HellfireAt, () => ifrit?.Cast(Actions.Hellfire));
-        world.Events.Add(HellfireAt + 3.2f, () => ifrit?.Follow(world.Party.Get(PartyRole.MainTank), speed: 6f, reach: 0.5f));
+        world.Events.Add(HellfireAt, () =>
+        {
+            ifrit?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
+            ifrit?.Cast(Actions.Hellfire);
+        });
         world.Events.Add(FirstHowlAt, () => mechanics.SearingWind(ifrit, helpers[8], state.FirstSearingWindHealer, 30f));
         world.Events.Add(EruptionAt, () => mechanics.Eruptions(ifrit, helpers[..8]));
         world.Events.Add(CrimsonCycloneAt - 1.0f, () =>
