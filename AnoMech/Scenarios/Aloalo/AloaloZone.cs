@@ -18,10 +18,15 @@ public sealed class AloaloZone : IZone
     public static readonly AloaloZone Statice = new(new Vector3(-200f, -200f, 0f),
         new EntranceBarrier(2002872, 0x9A0E26, 0x9A0E28, new Vector3(-200f, -200f, 25.5f), 0f), round: true);
 
-    // UNVERIFIED: weather and BGM; the replays carry neither in a decoded form yet.
-    public static readonly Phase KetudukePhase = new(Ketuduke, "Ketuduke", null, 0);
-    public static readonly Phase LalaPhase = new(Lala, "Lala", null, 0);
-    public static readonly Phase StaticePhase = new(Statice, "Statice", null, 0);
+    // The territory's own music is silence; the duty's InstanceContent row plays BGM 991, and the
+    // director switches to 883 during the Statice pulls. UNVERIFIED: weather, and that 991 is what
+    // plays through Ketuduke and Lala.
+    public static readonly Phase KetudukePhase = new(Ketuduke, "Ketuduke", null, DutyBgm);
+    public static readonly Phase LalaPhase = new(Lala, "Lala", null, DutyBgm);
+    public static readonly Phase StaticePhase = new(Statice, "Statice", null, StaticeBgm);
+
+    private const ushort DutyBgm = 991;
+    private const ushort StaticeBgm = 883;
 
     // The export picks Ketuduke's room; the others name their own barrier.
     private readonly EntranceBarrier? barrier;
