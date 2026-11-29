@@ -3,7 +3,8 @@
 Native scenarios for The Weapon's Refrain (Ultimate), Elemental strategy (Tuufless,
 `https://ffxiv.tuufless.com/elemental/uwu/`, local mirror `~/Projekty/Tuufless/FFXIV-Elemental-raid-macros/_elemental/uwu/`),
 one per guide heading from the pull to Titan's "Mario Kart", except that Spiny Plume plays as part of
-Friction and Mario Kart as part of Woken Titan. Built 2026-11-28/29.
+Friction, both Crimson Cyclones as part of Infernal Nails (so the nails the party saw decide the second
+Cyclone's dashes) and Mario Kart as part of Woken Titan. Built 2026-11-28/29.
 
 ## Evidence
 
@@ -77,7 +78,10 @@ Geocrush falloff, from damage vs distance in the log: the landing Geocrush is le
 
 - Spiny Plume: healers east, ST intercepts Mistral Song, MT drags Garuda west, ST takes the Spiny tether.
 - Friction: inside MT/ST/H1/H2/D3/D4, outside D1/D2; D1 then D2 cleanse two stacks each.
-- Midruda: south bait, SE stack in the Wicked Wheel / Eye of the Storm ring; MT takes the first sister from
+- Feather Rain lands where its targets stood at the screech (ActionTimeline 7738, 1.5 s before the rain
+  appears): every retail rain is within 0.6 y of a player's position then, and 2-4 y from it at the cast.
+- Midruda: south bait, SE stack in the Wicked Wheel / Eye of the Storm ring; each tank blocks its sister
+  on her cardinal about 10 y out, where retail's tornadoes spawn (8-10.6 y, every logged pull); MT takes the first sister from
   N anticlockwise, ST from E clockwise.
 - Waking Garuda: ST takes the west Mesohigh, D4 the east one, MT baits Slipstreams.
 - I1: everyone sprints to the free cardinal.
@@ -135,6 +139,12 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   Rock Buster happen while the arena is still Ifrit's, which the sim can't show.
 - Garuda and Ifrit follow their tank (6 y/s, stopping 0.5 y past touching hitboxes) instead of walking to
   the logged spots; the MT bots drag them there. Ifrit picks up his tank at the first Hellfire.
+- Incinerate gives its target Fire Resistance Down II (1255, 5 s) after each hit. The ST Provokes Ifrit
+  before the first Hellfire and the MT Provokes him back after the third Incinerate (retail +2.5 s); a
+  MT who doesn't by the nails dies.
+- Searing Wind: the first goes to either healer; the two around the first Crimson Cyclone always go to
+  different healers (9 of 9 pulls).
+- Director data byte 0 is 64 at zone-in; the Ultima scenarios change it, so the primal phases reset it.
 - Infernal Nails: an Eruption gives a nail a stack of Damage Up (1544) and Vulnerability Down (1545), up
   to two, as in retail; their effect on damage is not modelled. Each nail with both stacks charges Ifrit
   1.2 s after its Infernal Surge (retail 0.3-0.9 s after the hit is received), and the fourth charge wakes
