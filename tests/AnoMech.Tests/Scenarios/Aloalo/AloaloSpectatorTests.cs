@@ -20,13 +20,6 @@ public class AloaloSpectatorTests
         select new TestCaseData(scenario.GetType(), strat, role, difficulty)
             .SetName($"Spectator {scenario.FullName()} [{scenario.AiStrats[strat].Name}] {role} {difficulty}");
 
-    [Test]
-    public void EveryAloaloEntryAcceptsSpectatorMode()
-    {
-        Assert.That(Scenarios(), Is.Not.Empty);
-        foreach (var scenario in Scenarios()) Assert.That(scenario.SupportsSpectator, Is.True, scenario.FullName());
-    }
-
     [TestCaseSource(nameof(Runs))]
     public void EverySeatCompletesWithFourBots(Type scenario, int strat, PartyRole role, BotDifficulty difficulty)
     {

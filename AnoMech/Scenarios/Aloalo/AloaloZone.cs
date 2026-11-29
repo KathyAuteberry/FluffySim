@@ -12,10 +12,10 @@ namespace AnoMech.Scenarios.Aloalo;
 // so each room is a zone with its own origin and entrance barrier.
 public sealed class AloaloZone : IZone
 {
-    public static readonly AloaloZone Ketuduke = new("Ketuduke", Vector3.Zero, null, round: false);
-    public static readonly AloaloZone Lala = new("Lala", new Vector3(200f, -300f, 0f),
+    public static readonly AloaloZone Ketuduke = new(Vector3.Zero, null, round: false);
+    public static readonly AloaloZone Lala = new(new Vector3(200f, -300f, 0f),
         new EntranceBarrier(2002872, 0x99FD8E, 0x99FD97, new Vector3(200.28f, -300f, 25.77f), 0f), round: false);
-    public static readonly AloaloZone Statice = new("Statice", new Vector3(-200f, -200f, 0f),
+    public static readonly AloaloZone Statice = new(new Vector3(-200f, -200f, 0f),
         new EntranceBarrier(2002872, 0x9A0E26, 0x9A0E28, new Vector3(-200f, -200f, 25.5f), 0f), round: true);
 
     // UNVERIFIED: weather and BGM; the replays carry neither in a decoded form yet.
@@ -23,14 +23,12 @@ public sealed class AloaloZone : IZone
     public static readonly Phase LalaPhase = new(Lala, "Lala", null, 0);
     public static readonly Phase StaticePhase = new(Statice, "Statice", null, 0);
 
-    private readonly string room;
     // The export picks Ketuduke's room; the others name their own barrier.
     private readonly EntranceBarrier? barrier;
     private readonly bool round;
 
-    private AloaloZone(string room, Vector3 origin, EntranceBarrier? barrier, bool round)
+    private AloaloZone(Vector3 origin, EntranceBarrier? barrier, bool round)
     {
-        this.room = room;
         Origin = origin;
         this.barrier = barrier;
         this.round = round;
@@ -39,9 +37,8 @@ public sealed class AloaloZone : IZone
     public EntranceBarrier EntranceBarrier => (barrier ?? DutyInitData.EntranceBarrier) with { Position = (barrier ?? DutyInitData.EntranceBarrier).Position - Origin };
 
     public PartyLayout Party => PartyLayout.LightParty;
-    public bool SupportsSpectator => true;
     public string Name => "Another Aloalo Island";
-    public string DisplayName => $"Aloalo: {room}";
+    public bool IsFluffySimNative => true;
     public uint TerritoryId => AloaloConstants.TerritoryId;
     public Vector3 Origin { get; }
     public DutyInitData DutyInitData => AloaloReplayData.DutyInitData;

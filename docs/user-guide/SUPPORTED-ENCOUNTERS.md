@@ -363,21 +363,21 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 
 | Boss | Mechanic | game8 | Menu entry |
 | --- | --- | --- | --- |
-| **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Aloalo: Ketuduke › Spring Crystals to Fluke Gale |
-|  | Blowing Bubbles and Hydrobomb | 🧪 Alpha | Aloalo: Ketuduke › Blowing Bubbles and Hydrobomb |
-|  | Strewn Bubbles and Twintides | 🧪 Alpha | Aloalo: Ketuduke › Strewn Bubbles and Twintides |
-|  | Roar and Hundred Lashings | 🧪 Alpha | Aloalo: Ketuduke › Roar and Hundred Lashings |
-|  | Angry Seas | 🧪 Alpha | Aloalo: Ketuduke › Angry Seas |
-|  | Fluke Typhoon towers | 🧪 Alpha | Aloalo: Ketuduke › Fluke Typhoon towers |
-| **Lala** | Angular Addition and Arcane Blight | 🧪 Alpha | Aloalo: Lala › Angular Addition and Arcane Blight |
-|  | Analysis and Targeted Light | 🧪 Alpha | Aloalo: Lala › Analysis and Targeted Light |
-|  | Planar Tactics | 🧪 Alpha | Aloalo: Lala › Planar Tactics |
-|  | Spatial Tactics | 🧪 Alpha | Aloalo: Lala › Spatial Tactics |
-|  | Symmetric Surge and Arcane Plot | 🧪 Alpha | Aloalo: Lala › Symmetric Surge and Arcane Plot |
-| **Statice** | Trick Reload and Trigger Happy | 🧪 Alpha | Aloalo: Statice › Trick Reload and Trigger Happy |
-|  | Dartboard and Surprise Balloon | 🧪 Alpha | Aloalo: Statice › Dartboard and Surprise Balloon |
-|  | Present Box and Fireworks | 🧪 Alpha | Aloalo: Statice › Present Box and Fireworks |
-|  | Pinwheeling Dartboard | 🧪 Alpha | Aloalo: Statice › Pinwheeling Dartboard |
+| **Ketuduke** | Spring Crystals and Fluke Gale | 🧪 Alpha | Ketuduke › Spring Crystals to Fluke Gale |
+|  | Blowing Bubbles and Hydrobomb | 🧪 Alpha | Ketuduke › Blowing Bubbles and Hydrobomb |
+|  | Strewn Bubbles and Twintides | 🧪 Alpha | Ketuduke › Strewn Bubbles and Twintides |
+|  | Roar and Hundred Lashings | 🧪 Alpha | Ketuduke › Roar and Hundred Lashings |
+|  | Angry Seas | 🧪 Alpha | Ketuduke › Angry Seas |
+|  | Fluke Typhoon towers | 🧪 Alpha | Ketuduke › Fluke Typhoon towers |
+| **Lala** | Angular Addition and Arcane Blight | 🧪 Alpha | Lala › Angular Addition and Arcane Blight |
+|  | Analysis and Targeted Light | 🧪 Alpha | Lala › Analysis and Targeted Light |
+|  | Planar Tactics | 🧪 Alpha | Lala › Planar Tactics |
+|  | Spatial Tactics | 🧪 Alpha | Lala › Spatial Tactics |
+|  | Symmetric Surge and Arcane Plot | 🧪 Alpha | Lala › Symmetric Surge and Arcane Plot |
+| **Statice** | Trick Reload and Trigger Happy | 🧪 Alpha | Statice › Trick Reload and Trigger Happy |
+|  | Dartboard and Surprise Balloon | 🧪 Alpha | Statice › Dartboard and Surprise Balloon |
+|  | Present Box and Fireworks | 🧪 Alpha | Statice › Present Box and Fireworks |
+|  | Pinwheeling Dartboard | 🧪 Alpha | Statice › Pinwheeling Dartboard |
 |  | Beguiling Glitter and the last Trick Reload | [⬜ Not implemented][aloalo-statice-beguiling-glitter-and-the-last-trick-reload-g] | |
 
 [aloalo-statice-beguiling-glitter-and-the-last-trick-reload-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload&strategy=game8%3A%20
