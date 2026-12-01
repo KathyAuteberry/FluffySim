@@ -7,8 +7,8 @@ namespace AnoMech.Scenarios.Dsr.Sanctity1;
 
 public sealed class DsrSanctity1Ai : IScenarioAi<DsrSanctity1State>
 {
-    public string Name => "Elemental DRK-relative role swaps";
-    public string Group => "JP";
+    public string Name => "Elemental – DRK-relative role swaps";
+    public string Group => "Elemental";
     public void Run(DsrSanctity1State state, SimWorld world)
     {
         world.Events.Add(9.5f, () =>

@@ -6,6 +6,6 @@ namespace AnoMech.Scenarios.Fru.Pandora;
 
 public sealed class FruPandoraSequenceAi : IScenarioAi
 {
-    public string Name => "Nukemaru";
+    public string Name => "Mana – Nukemaru";
     public string Group => "Mana";
 }

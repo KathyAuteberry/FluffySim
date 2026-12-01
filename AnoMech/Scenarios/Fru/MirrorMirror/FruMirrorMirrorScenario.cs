@@ -21,7 +21,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
     public string Name => "Mirror, Mirror";
     public IPhase Phase => FruZone.P2;
     public float BgmSecondsAtStart => 89.05f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruMirrorMirrorAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruMirrorMirrorAi(), new FruMirrorMirrorElementalAi()];
     private readonly FruMirrorMirrorStateOverrides settings = new();
     public object SettingsOverrides => settings;
     public FruMirrorMirrorState? LastState { get; private set; }
@@ -93,7 +93,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
         {
             foreach (var mirror in red.Append(blue)) mirror?.Despawn();
         });
-        if (selectedAi is not null) new FruMirrorMirrorAi().Run(state, world, () => boss);
+        if (selectedAi is { } ai) ((FruMirrorMirrorAi)AiStrats[ai]).Run(state, world, () => boss);
     }
     private void BeginMirrorMirror()
     {

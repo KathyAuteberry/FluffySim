@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.TopNative.ProgramLoop;
 
 public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] Priority =

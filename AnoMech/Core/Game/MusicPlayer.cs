@@ -54,7 +54,7 @@ internal sealed class MusicPlayer : IDisposable
         Volume = initialVolume;
         output = new WaveOutEvent { DesiredLatency = 200 };
         latencyFrames = (long)output.DesiredLatency * reader.SampleRate / 1000;
-        output.Init(new RawSourceWaveStream(new PcmStream(this), new WaveFormat(reader.SampleRate, 16, reader.Channels)));
+        output.Init(new RawSourceWaveStream(new PcmStream(this), new WaveFormat(reader.SampleRate, 16, OutputChannels)));
     }
 
     public static MusicPlayer? Start(byte[] ogg, double seconds, float initialVolume, out string error)
@@ -97,19 +97,28 @@ internal sealed class MusicPlayer : IDisposable
         }
     }
 
+    // Some tracks (TEA P3) carry two stereo layers that the game switches between; playing all four
+    // channels at once mixes both. Only the first layer plays here. UNVERIFIED: which layer retail
+    // plays at a given point of the fight.
+    private int OutputChannels => Math.Min(reader.Channels, 2);
+
     private int ReadPcm(byte[] buffer, int offset, int count)
     {
         var channels = reader.Channels;
-        var sampleCount = count / (2 * channels) * channels;
+        var outputChannels = OutputChannels;
+        var frames = count / (2 * outputChannels);
+        var sampleCount = frames * channels;
         if (samples.Length < sampleCount) samples = new float[sampleCount];
         Fill(samples, sampleCount);
-        for (var i = 0; i < sampleCount; i++)
-        {
-            var value = (short)Math.Clamp(samples[i] * 32767f, -32768f, 32767f);
-            buffer[offset + 2 * i] = (byte)value;
-            buffer[offset + 2 * i + 1] = (byte)(value >> 8);
-        }
-        return sampleCount * 2;
+        var o = offset;
+        for (var frame = 0; frame < frames; frame++)
+            for (var c = 0; c < outputChannels; c++)
+            {
+                var value = (short)Math.Clamp(samples[frame * channels + c] * 32767f, -32768f, 32767f);
+                buffer[o++] = (byte)value;
+                buffer[o++] = (byte)(value >> 8);
+            }
+        return frames * outputChannels * 2;
     }
 
     private void Fill(float[] buffer, int count)

@@ -19,6 +19,23 @@ public sealed class DmuZone : IZone
     public static readonly Phase P3 = new(Instance, "P3", 174, DmuConstants.Bgm.ChaosAndExdeath,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x00] = 0x200, [0x13] = 4 });
 
+    // P4 keeps P3's weather and track.
+    public static readonly Phase P4 = new(Instance, "P4", 174, DmuConstants.Bgm.ChaosAndExdeath,
+        arenaMapEffectOverrides: new Dictionary<byte, ushort> { [0x00] = 0x200, [0x13] = 4 });
+
+    public static readonly Phase P5 = new(Instance, "P5", 175, DmuConstants.Bgm.FinalPhase,
+        init: world =>
+        {
+            world.Map.DirectorUpdate(0x80000028U, 0x0U, 0x4U, 0x6U);
+            world.Map.DirectorUpdate(0x8000000DU, 0x2U);
+        },
+        arenaMapEffectOverrides: new Dictionary<byte, ushort>
+        {
+            [0x00] = 0x800, [0x13] = 4,
+            [0x14] = 1, [0x15] = 1, [0x16] = 1, [0x17] = 1, [0x18] = 1, [0x19] = 1, [0x1A] = 1,
+            [0x1B] = 1, [0x1C] = 1, [0x1D] = 1, [0x1E] = 1, [0x1F] = 1, [0x20] = 1, [0x21] = 1,
+        });
+
     public bool IsFluffySimNative => true;
     public string DisplayName => "Dancing Mad";
     public string Name => "Dancing Mad (Ultimate)";
@@ -29,14 +46,14 @@ public sealed class DmuZone : IZone
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
     [
         new("Mana (Yan Flash)", [
-            new(WaymarkSlot.A, new(0f, 0f, -12.5f)),
-            new(WaymarkSlot.B, new(13.8f, 0f, 0f)),
-            new(WaymarkSlot.C, new(0f, 0f, 13.8f)),
-            new(WaymarkSlot.D, new(-13.7f, 0f, 0f)),
-            new(WaymarkSlot.One, new(-9.5f, 0f, -9.5f)),
-            new(WaymarkSlot.Two, new(9.4f, 0f, -9.6f)),
-            new(WaymarkSlot.Three, new(9.5f, 0f, 9.4f)),
-            new(WaymarkSlot.Four, new(-9.5f, 0f, 9.5f)),
+            new(WaymarkSlot.A, new(0f, 0f, -13.5f)),
+            new(WaymarkSlot.B, new(13.5f, 0f, 0f)),
+            new(WaymarkSlot.C, new(0f, 0f, 13.5f)),
+            new(WaymarkSlot.D, new(-13.5f, 0f, 0f)),
+            new(WaymarkSlot.One, new(-9.546f, 0f, -9.546f)),
+            new(WaymarkSlot.Two, new(9.545f, 0f, -9.546f)),
+            new(WaymarkSlot.Three, new(9.545f, 0f, 9.545f)),
+            new(WaymarkSlot.Four, new(-9.546f, 0f, 9.545f)),
         ]),
     ];
 

@@ -92,7 +92,8 @@ public sealed class TeaP3AlexanderPrimeScenario : IMultiplayerReplayable
 
     private static readonly Vector3[] OrbSpawns = [new(-19.10f, 0f, 10.08f), new(-20.63f, 0f, 6.38f), new(19.10f, 0f, -10.08f), new(20.63f, 0f, -6.38f)];
 
-    public string Name => "Alexander Prime";
+    public string Name => fixedPractice is { } practice ? TeaP3AlexanderPrimePractice.Of(practice).Label : "Alexander Prime";
+    private readonly P3Practice? fixedPractice;
     public IPhase Phase => TeaZone.P3;
     public bool SupportsMultiplayer => true;
     private readonly IScenarioAi strategy;
@@ -102,12 +103,20 @@ public sealed class TeaP3AlexanderPrimeScenario : IMultiplayerReplayable
 
     public TeaP3AlexanderPrimeScenario(IScenarioAi<TeaP3AlexanderPrimeState> strategy)
         => this.strategy = strategy;
+
+    // Listed in the menu as that one mechanic.
+    public TeaP3AlexanderPrimeScenario(P3Practice practice) : this()
+    {
+        fixedPractice = practice;
+        settingsWindow.Overrides.Practice = practice;
+    }
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();
     public object SettingsOverrides => settingsWindow.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settingsWindow.Overrides.Validate().Problems;
-    public float BgmSecondsAtStart => Practiced.Start;
+    // P3's track starts as time moves again, 0.82s into the scenario.
+    public float BgmSecondsAtStart => MathF.Max(0f, Practiced.Start - 0.82f);
 
     private readonly TeaP3AlexanderPrimeSettingsWindow settingsWindow = new();
     private P3PracticeEntry Practiced => TeaP3AlexanderPrimePractice.Of(settingsWindow.Overrides.Practice);

@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Top.P6WaveCannon2;
 // schedules moves through the AiManager. See TopP5DeltaAi for the canonical shape.
 public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
 {
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private TopP6WaveCannon2State state = null!;
 

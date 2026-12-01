@@ -18,13 +18,13 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private static readonly float[] WaveTimes=[33.28f,35.29f,37.3f,39.31f,41.32f,43.33f];
     private const float ExplosionShownSeconds=.3f;
     public bool SupportsMultiplayer => true;
-    public string Name=>"Apocalypse (Mana)";
+    public string Name=>"Apocalypse";
     public string DisplayNameOverride=>"P3 Apocalypse";
     public bool IsIncomplete=>true;
     public bool EnablePhaseBgm=>true;
     public IPhase Phase=>FruZone.P3;
     public float BgmSecondsAtStart=>115.59f;
-    public IReadOnlyList<IScenarioAi> AiStrats=>[new FruApocalypseAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats=>[new FruApocalypseAi(),new FruApocalypseElementalAi()];
     public FruApocalypseStateOverrides Overrides { get; }=new();
     public object SettingsOverrides=>Overrides;
     public FruApocalypseState? LastState { get; private set; }

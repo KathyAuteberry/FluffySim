@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Aloalo.LalaSymmetricSurge;
 
 public sealed class LalaSymmetricSurgeAi : IScenarioAi<LalaSymmetricSurgeState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float PartnerOffset = 0.5f;

@@ -22,7 +22,7 @@ public sealed class FruDiamondDustScenario : IScenario
     public bool IsIncomplete => false;
     public IPhase Phase => FruZone.P2;
     public float BgmSecondsAtStart => 22.94f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruDiamondDustAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruDiamondDustAi(), new FruDiamondDustElementalAi()];
     private readonly FruDiamondDustSettingsWindow settings = new();
     public FruDiamondDustStateOverrides Overrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();
@@ -98,9 +98,9 @@ public sealed class FruDiamondDustScenario : IScenario
         });
         world.Events.Add(28.63f, () => boss.Cast(FruDiamondDustActions.Knockback));
         world.Events.Add(31.6f, EndPrefix);
+        if (selectedAi is { } index) ((IScenarioAi<FruDiamondDustState>)AiStrats[index]).Run(state, world);
         ScheduleContinuation(selectedAi);
         world.Events.Add(64f, CleanupActors);
-        if (selectedAi is { } index) ((IScenarioAi<FruDiamondDustState>)AiStrats[index]).Run(state, world);
     }
 
     private void BeginMirrorImage()
@@ -183,7 +183,7 @@ public sealed class FruDiamondDustScenario : IScenario
             Axe = state.Axe, SupportsMarked = state.StonesOnSupports, FirstIcicle = state.FirstIcicleAxis,
             MirrorOctant = state.OracleSector, Stillness = state.Stillness, GazeOctant = state.GazeSector,
         });
-        if (selectedAi is not null) new FruP2DiamondDustAi(mana: true, continuationOnly: true, offset: ContinuationOffset).Run(continuation, world);
+        if (selectedAi is not null) new FruP2DiamondDustAi(mana: !state.PartnerSwapContinuation, continuationOnly: true, offset: ContinuationOffset).Run(continuation, world);
         void At(float time, Action action) => world.Events.Add(time + ContinuationOffset, action);
         At(25.8f, () => oracle.Cast(Upstream.FruConstants.ActionId.SinboundHolyCast, animationLock: 3.1f));
         At(30.65f, () => boss.PlayActionTimeline(Upstream.FruConstants.TimelineId.UsurperHide));

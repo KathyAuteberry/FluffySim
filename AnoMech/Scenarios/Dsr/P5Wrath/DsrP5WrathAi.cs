@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Dsr.P5Wrath;
 
 public sealed class DsrP5WrathAi : IScenarioAi<DsrP5WrathState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private const float W = DsrP5WrathScenario.Wrath;

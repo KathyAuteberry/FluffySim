@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Fru.DiamondDust;
 
 public sealed class FruDiamondDustAi : IScenarioAi<FruDiamondDustState>
 {
-    public string Name => "Mana Nukemaru";
+    public string Name => "Mana – Nukemaru";
     public string Group => "JP";
     private SimWorld world = null!;
     private FruDiamondDustState state = null!;

@@ -7,7 +7,7 @@ namespace AnoMech.Scenarios.Top.P2PartySynergy;
 
 public class TopP2PartySynergyLpduAi : IScenarioAi<TopP2PartySynergyState>
 {
-    public string Name => "LPDU";
+    public string Name => "EU – LPDU";
 
     private TopP2PartySynergyState state = null!;
 

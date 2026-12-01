@@ -51,7 +51,7 @@ public class FruDarklitTests
     {
         var scenario = new FruDarklitScenario();
         Assert.That(AnoMech.Core.Game.Game.DisplayName(scenario), Is.EqualTo("P4 Darklit Dragonsong"));
-        Assert.That(AnoMech.Core.Game.Game.FullName(scenario), Is.EqualTo("Futures Rewritten (Ultimate) — P4 Darklit Dragonsong (Mana)"));
+        Assert.That(AnoMech.Core.Game.Game.FullName(scenario), Is.EqualTo("Futures Rewritten (Ultimate) — P4 Darklit Dragonsong"));
         Assert.That(scenario.Phase.Zone.DisplayName, Is.EqualTo("Futures Rewritten"));
         AnoMech.Scenarios.IZone dsr = AnoMech.Scenarios.Dsr.DsrZone.Instance;
         Assert.That(dsr.DisplayName, Is.EqualTo("Dragonsong's Reprise"));

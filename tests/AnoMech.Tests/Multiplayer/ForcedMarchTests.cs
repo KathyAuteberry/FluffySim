@@ -19,7 +19,7 @@ public class ForcedMarchTests
         var run = MultiplayerRun.Play(typeof(TeaP4PerfectAlexanderScenario), 0, 1, Host, [Peer], immortal: true, configure: client =>
         {
             if (!client.IsHost) return;
-            var overrides = (TeaP4PerfectAlexanderStateOverrides)client.Game.Catalog.Scenarios.OfType<TeaP4PerfectAlexanderScenario>().Single().SettingsOverrides;
+            var overrides = (TeaP4PerfectAlexanderStateOverrides)client.Game.Catalog.Scenarios.OfType<TeaP4PerfectAlexanderScenario>().First().SettingsOverrides;
             overrides.Practice = P4Practice.TheFinalWord;
             overrides.FinalWord[Peer.Role] = FinalWordDebuff.DarkFollower;
         });

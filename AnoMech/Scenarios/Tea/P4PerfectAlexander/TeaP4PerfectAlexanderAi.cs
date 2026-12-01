@@ -6,7 +6,7 @@ namespace AnoMech.Scenarios.Tea.P4PerfectAlexander;
 
 public sealed class TeaP4PerfectAlexanderAi : TeaP4PerfectAlexanderAiBase
 {
-    public override string Name => "Nukemaru";
+    public override string Name => "Mana – Nukemaru";
     public override string Group => "Mana";
 
     protected override Vector2 FinalWordPosition(FinalWordDebuff debuff, int index)

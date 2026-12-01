@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Umad.P2Forsaken.Ai;
 // End baited at the A marker, diverging from the NA version without affecting it.
 public sealed class UmadP2ForsakenYanAi : IScenarioAi<UmadP2ForsakenState>
 {
-    public string Name => "Yan";
+    public string Name => "Mana – Yan";
     public string? Group => "JP";
 
     public void Run(UmadP2ForsakenState state, SimWorld world)

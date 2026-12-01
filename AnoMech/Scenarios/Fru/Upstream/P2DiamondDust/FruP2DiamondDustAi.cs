@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.Upstream.P2DiamondDust;
 
 public sealed class FruP2DiamondDustAi(bool mana = false, bool continuationOnly = false, float offset = 0f) : IScenarioAi<FruP2DiamondDustState>
 {
-    public string Name => mana ? "Mana Nukemaru" : "NA · Partner Swap";
+    public string Name => mana ? "Mana – Nukemaru" : "NA – Partner swap";
     public string Group => mana ? "Mana" : "NA";
 
     private static readonly int[] Clocks = [0, 2, 6, 4, 5, 3, 7, 1];

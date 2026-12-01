@@ -57,4 +57,19 @@ public class DsrP7DragonKingScenarioTests
             .Overrides<DsrP7DragonKingStateOverrides>(Pinned)
             .TeleportAt(70.30f, to: Vector2.Zero)
             .ShouldKill(ActionId.GigaflaresEdgeFirst, CasterDps);
+
+    [Test]
+    public void AnEmptyMornAfahTowerTakesThePartyDown()
+        => Negative<DsrP7DragonKingScenario>(MainTank)
+            .WithScenario(() => new DsrP7DragonKingScenario(DsrP7Practice.MornAfahsEdge))
+            .TeleportAt(DsrP7DragonKingScenario.MornAfahsEdgeCast + 1f, to: Vector2.Zero)
+            .FreezeAt(DsrP7DragonKingScenario.MornAfahsEdgeCast + 1.1f)
+            .ShouldKillSomeone(ActionId.MornAfahsEdgeTanksFirst);
+
+    [Test]
+    public void TheMainTankStayingInItsTowerDiesToTheSecondSet()
+        => Negative<DsrP7DragonKingScenario>(MainTank)
+            .WithScenario(() => new DsrP7DragonKingScenario(DsrP7Practice.MornAfahsEdge))
+            .FreezeAt(DsrP7DragonKingScenario.MornAfahsEdgeFirstTowers + 0.1f)
+            .ShouldKill(ActionId.MornAfahsEdgeRepeatHit, MainTank);
 }

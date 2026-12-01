@@ -19,7 +19,7 @@ public sealed class TopP5DeltaAi : IScenarioAi<TopP5DeltaState>
     // (same X, negated Z) so each pair lands on opposite sides. EyeSpawn==South flips
     // the entire layout 180° (negate both X and Z).
 
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private TopP5DeltaState state = null!;
 

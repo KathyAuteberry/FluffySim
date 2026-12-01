@@ -15,8 +15,7 @@ public class PeerTankLimitBreakTests
 {
     private static readonly PlayerSeat Host = new(PartyRole.MeleeDpsA);
     private static readonly PlayerSeat Peer = new(PartyRole.MainTank, BotControlled: false);
-    // 7.2s after Divine Judgment's success.
-    private const double PressedAt = 272.27 + 7.2;
+    private const double PressedAt = 40;
     private const double OnCaster = 1.27, EachNext = 0.145;
     private static readonly ushort[] TankLimitBreakStatuses = [196, 863, 864, 1931];
 
@@ -25,7 +24,7 @@ public class PeerTankLimitBreakTests
     {
         var pressed = double.NaN;
         var run = MultiplayerRun.Play(typeof(TeaP3AlexanderPrimeScenario), 0, 1, Host, [Peer], immortal: true,
-            inputs: [(PressedAt, 1, client => pressed = Press(client))]);
+            inputs: [(PressedAt, 1, client => pressed = Press(client))], scenarioName: "Wormhole");
         Assert.That(run.Failure, Is.Null);
         Assert.That(run.InputsLeft, Is.Zero, "the press the fight ended before");
         var peer = run.Peers[0];

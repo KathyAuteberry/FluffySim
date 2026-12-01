@@ -602,7 +602,7 @@ public class TeaP3AlexanderPrimeScenarioTests
             inputs: [(40.0, 1, c => c.Fake.BattleCharas.Player.Position = Origin + new Vector3(-0.6f, 0f, -7f))],
             configure: c =>
             {
-                if (c.IsHost) Pin((TeaP3AlexanderPrimeStateOverrides)c.Game.Catalog.Scenarios.OfType<TeaP3AlexanderPrimeScenario>().Single().SettingsOverrides);
+                if (c.IsHost) Pin((TeaP3AlexanderPrimeStateOverrides)c.Game.Catalog.Scenarios.OfType<TeaP3AlexanderPrimeScenario>().First().SettingsOverrides);
             });
         var host = run.Host.Fake.Timeline.Rows;
         var gaps = ClientParity.Compare(run, run.Peers[0]);

@@ -16,7 +16,7 @@ namespace AnoMech.Scenarios.Tea.P3AlexanderPrime;
 
 public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
 {
-    public virtual string Name => "NAUR";
+    public virtual string Name => "NA – NAUR";
     public virtual string? Group => null;
 
     protected virtual PartyRole FirstHeatTank => OffTank;

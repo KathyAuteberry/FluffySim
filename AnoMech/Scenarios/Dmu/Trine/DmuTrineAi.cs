@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dmu.Trine;
 
 public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>
 {
-    public string Name => "Yan Flash";
+    public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
 
     private const float TankCounterClockwiseFrom = 315f;

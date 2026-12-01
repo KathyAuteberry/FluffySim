@@ -8,9 +8,9 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.Apocalypse;
 
-public sealed class ApocalypseManaAssignments
+public class ApocalypseManaAssignments
 {
-    private readonly FruApocalypseState state;
+    protected readonly FruApocalypseState state;
     private readonly bool[] swapped;
     private static readonly int[] Priority = [4,5,0,1,6,2,7,3];
     public ApocalypseManaAssignments(FruApocalypseState state) { this.state=state;swapped=FruApocalypseState.Swappers(state.Water); }
@@ -18,7 +18,9 @@ public sealed class ApocalypseManaAssignments
     public int Group(PartyRole role)=>((int)role<4?0:1)^(swapped[(int)role]?1:0);
     public int Position(PartyRole role)=>Array.IndexOf(Priority.Where(i=>Group((PartyRole)i)==Group(role)).ToArray(),(int)role);
     private float Reference => (state.Axis<2?state.Axis:state.Axis+4)*MathF.PI/4;
-    private float Safe => Reference-(state.Clockwise?1:-1)*MathF.PI/4;
+    protected float ManaSafe => Reference-(state.Clockwise?1:-1)*MathF.PI/4;
+    protected virtual float Safe => ManaSafe;
+    protected virtual float HomeRotation => 0f;
     public Vector3 Spread(PartyRole role)
     {
         var slot=Position(role);var half=Group(role)*MathF.PI;
@@ -32,9 +34,9 @@ public sealed class ApocalypseManaAssignments
         var group=initial ? (int)role<4?0:1 : Group(role);
         var slot=initial ? (int)role%4 : Position(role);
         Vector3[] positions=[new(-.22f,0,-7.34f),new(-5.04f,0,-5.34f),new(-2.29f,0,-12.42f),new(-7.17f,0,-10.40f)];
-        return positions[slot]*(group==0?1:-1);
+        return Planar.Rotate(positions[slot],HomeRotation)*(group==0?1:-1);
     }
-    public Vector3 FirstStack(PartyRole role)=>new Vector3(-3.5f,0,-8)*(Group(role)==0?1:-1);
+    public Vector3 FirstStack(PartyRole role)=>Planar.Rotate(new Vector3(-3.5f,0,-8),HomeRotation)*(Group(role)==0?1:-1);
     public Vector3 Corridor(PartyRole role)=>FruApocalypseState.Direction(Safe+Group(role)*MathF.PI)*(Position(role)<2?4.2f:14f);
     public Vector3 SecondStack(PartyRole role)
     {
@@ -53,13 +55,14 @@ public sealed class ApocalypseManaAssignments
     }
 }
 
-public sealed class FruApocalypseAi : IScenarioAi<FruApocalypseState>
+public class FruApocalypseAi : IScenarioAi<FruApocalypseState>
 {
-    public string Name=>"Mana Permaswap / Coloured Apocalypse";
-    public string Group=>"JP";
+    public virtual string Name=>"Mana – Permaswap (coloured Apocalypse)";
+    public virtual string Group=>"JP";
+    protected virtual ApocalypseManaAssignments Assignments(FruApocalypseState state)=>new(state);
     public void Run(FruApocalypseState state,SimWorld world)
     {
-        var assignments=new ApocalypseManaAssignments(state);
+        var assignments=Assignments(state);
         void Move(Func<PartyRole,Vector3> position,float? deadline=null)
         { foreach(var role in FruApocalypseState.Roles) world.BotMovement.Move(world.Party.Get(role),position(role),deadline); }
         world.Events.Add(.5f,()=>Move(r=>assignments.Box(r,true),12f));

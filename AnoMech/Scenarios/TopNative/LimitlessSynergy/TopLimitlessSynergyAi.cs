@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.TopNative.LimitlessSynergy;
 
 public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Vector2 TrueSouthStack = new(0f, 6.5f);

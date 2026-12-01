@@ -38,7 +38,7 @@ namespace AnoMech.Scenarios.Umad.P5Exaflares;
 // fight already spread and each solves its first lane from a distinct spot instead of the shared huddle.
 public sealed class UmadP5ExaflaresAi : IScenarioAi<UmadP5ExaflaresState>
 {
-    public string Name => "Spread";
+    public string Name => "NA – Spread";
 
     // --- dodge geometry ---
     private const float LocusBase = -35f, LocusStep = 10f;       // locus(k) = -35 + 10k

@@ -16,8 +16,18 @@ namespace AnoMech.Scenarios.Dsr.P7DragonKing;
 
 public sealed class DsrP7DragonKingScenario : IScenario
 {
-    public string DisplayNameOverride => "P7 Dragon-king Thordan";
-    public string Name => "Dragon-king Thordan (Elemental)";
+    public string DisplayNameOverride => $"P7 {DsrP7DragonKingPractice.Of(fixedPractice ?? DsrP7Practice.WholePhase).Label}";
+    public string Name => fixedPractice is { } practice ? $"{DsrP7DragonKingPractice.Of(practice).Label} (Elemental)" : "Full Phase";
+    private readonly DsrP7Practice? fixedPractice;
+
+    public DsrP7DragonKingScenario() { }
+
+    // Listed in the menu as that one Edge.
+    public DsrP7DragonKingScenario(DsrP7Practice practice)
+    {
+        fixedPractice = practice;
+        overrides.Practice = practice;
+    }
     public bool SupportsMultiplayer => true;
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
@@ -31,7 +41,7 @@ public sealed class DsrP7DragonKingScenario : IScenario
     public object SettingsOverrides => overrides;
     public void DrawSettings()
     {
-        Dalamud.Bindings.ImGui.ImGui.TextWrapped("All Akh Morns: H1/D1/D3 left, H2/D2/D4 right, tanks rear. Trinity baits: D1 → D2, D3 → D4, H1 → H2. Tanks Provoke after each pair of Trinities. Practice ends before Morn Afah's Edge resolves.");
+        Dalamud.Bindings.ImGui.ImGui.TextWrapped("All Akh Morns: H1/D1/D3 left, H2/D2/D4 right, tanks rear. Trinity baits: D1 → D2, D3 → D4, H1 → H2. Tanks Provoke after each pair of Trinities. Morn Afah's Edge towers: MT → ST → MT, H1 → D1 → D3, H2 → D2 → D4.");
         var element = overrides.ForcedElement is { } forced ? (int)forced + 1 : 0;
         if (Dalamud.Bindings.ImGui.ImGui.Combo("Ascalon", ref element, "Random\0Flames (out)\0Ice (in)\0"))
             overrides.ForcedElement = element == 0 ? null : (AscalonElement)(element - 1);
@@ -58,7 +68,12 @@ public sealed class DsrP7DragonKingScenario : IScenario
     private const float TrinitySwingLead = 1.07f;
     public const float MornAfahsEdgeCast = 222.91f;
     public const float MornAfahsEdgeFirstTowers = 233.60f;
-    public const float End = MornAfahsEdgeFirstTowers - 0.1f;
+    // Retail shows the first two sets; the third is UNVERIFIED.
+    public const int MornAfahsEdgeTowerSets = 3;
+    public const float MornAfahsEdgeTowerInterval = 3.21f;
+    private const float MornAfahsEdgeRepeatLead = 0.81f;
+    public const float End = MornAfahsEdgeFirstTowers + (MornAfahsEdgeTowerSets - 1) * MornAfahsEdgeTowerInterval + 1f;
+    private static float MornAfahTowerRadius => Natives.Data.Action(ActionId.MornAfahsEdgeRepeatHit)?.EffectRange ?? 4;
 
     private static readonly Vector3 ThordanHome = Vector3.Zero;
     private static float AscalonRadius => Natives.Data.Action(ActionId.FlamesOfAscalon)?.EffectRange ?? 8;
@@ -92,6 +107,7 @@ public sealed class DsrP7DragonKingScenario : IScenario
         spawned.Clear();
         helperPool.Clear();
         thordan = null;
+        lastTowerSoakers.Clear();
         world.ActionResolved += OnAction;
         world.OnDespawn(() => world.ActionResolved -= OnAction);
 
@@ -101,7 +117,7 @@ public sealed class DsrP7DragonKingScenario : IScenario
         world.Events.Add(StartAt, () => world.EnforceArenaBoundary(21f, "Touched the arena wall"));
         world.Events.Add(StartAt, SpawnThordan);
         world.Events.Add(StartAt, FillHelperPool);
-        world.Events.Add(AlternativeEnd, () => PlayFromHelper(ActionId.AlternativeEnd, new Vector3(0f, 0f, -12f)));
+        At(AlternativeEnd, () => PlayFromHelper(ActionId.AlternativeEnd, new Vector3(0f, 0f, -12f)));
         world.Events.Add(Targetable, () =>
         {
             thordan?.SetTargetable(true);
@@ -112,48 +128,62 @@ public sealed class DsrP7DragonKingScenario : IScenario
         for (var i = 0; i < EdgeCasts.Length; i++)
         {
             var mechanic = i;
-            world.Events.Add(EdgeCasts[i] + GlowAfterCast, () => Glow(state.Elements[mechanic]));
-            world.Events.Add(AscalonResolves[i], () => Ascalon(state.Elements[mechanic]));
+            At(EdgeCasts[i] + GlowAfterCast, () => Glow(state.Elements[mechanic]));
+            At(AscalonResolves[i], () => Ascalon(state.Elements[mechanic]));
         }
 
         for (var cycle = 0; cycle < DsrP7DragonKingState.Cycles; cycle++)
         {
             var c = cycle;
-            world.Events.Add(ExaflareCasts[c], () => CastExaflares(c));
+            At(ExaflareCasts[c], () => CastExaflares(c));
             foreach (var spot in Enum.GetValues<EdgeSpot>())
                 foreach (var explosion in state.ExaflareExplosions(c, spot))
                 {
                     var (s, e) = (spot, explosion);
-                    world.Events.Add(ExaflareFirstHits[c] + e.Delay, () => Exaflare(c, s, e));
+                    At(ExaflareFirstHits[c] + e.Delay, () => Exaflare(c, s, e));
                 }
 
-            world.Events.Add(AkhMornCasts[c], () => CastAkhMorn(c));
-            world.Events.Add(AkhMornFirstHits[c], () => AkhMorn(c, 0));
+            At(AkhMornCasts[c], () => CastAkhMorn(c));
+            At(AkhMornFirstHits[c], () => AkhMorn(c, 0));
             for (var hit = 1; hit <= AkhMornFollowUps[c]; hit++)
             {
                 var h = hit;
                 var at = AkhMornHitAt(c, h);
-                world.Events.Add(at - 0.8f, () => PlayEffect(thordan, h == AkhMornFollowUps[c] ? ActionId.AkhMornsEdgeLastSwing : ActionId.AkhMornsEdgeSwing, 1.1f));
-                world.Events.Add(at, () => AkhMorn(c, h));
+                At(at - 0.8f, () => PlayEffect(thordan, h == AkhMornFollowUps[c] ? ActionId.AkhMornsEdgeLastSwing : ActionId.AkhMornsEdgeSwing, 1.1f));
+                At(at, () => AkhMorn(c, h));
             }
 
             if (c >= DsrP7DragonKingState.GigaflareCycles) continue;
-            world.Events.Add(GigaflareCasts[c], () => CastGigaflares(c));
+            At(GigaflareCasts[c], () => CastGigaflares(c));
             for (var blast = 0; blast < 3; blast++)
             {
                 var b = blast;
-                world.Events.Add(GigaflareHits[c][b], () => Gigaflare(c, b));
+                At(GigaflareHits[c][b], () => Gigaflare(c, b));
             }
         }
 
         for (var i = 0; i < TrinityHits.Length; i++)
         {
-            world.Events.Add(TrinityHits[i] - TrinitySwingLead, () => PlayEffect(thordan, ActionId.Trinity, 1.1f));
-            world.Events.Add(TrinityHits[i], Trinity);
+            At(TrinityHits[i] - TrinitySwingLead, () => PlayEffect(thordan, ActionId.Trinity, 1.1f));
+            At(TrinityHits[i], Trinity);
         }
 
-        world.Events.Add(MornAfahsEdgeCast, CastMornAfahsEdge);
-        world.Events.Add(End, DespawnAll);
+        At(MornAfahsEdgeCast, CastMornAfahsEdge);
+        for (var set = 0; set < MornAfahsEdgeTowerSets; set++)
+        {
+            var k = set;
+            var hitAt = MornAfahsEdgeFirstTowers + k * MornAfahsEdgeTowerInterval;
+            if (k > 0) At(hitAt - MornAfahsEdgeRepeatLead, () => PlayEffect(thordan, ActionId.MornAfahsEdgeRepeat, 1.1f));
+            At(hitAt, () => MornAfahsEdgeTowers(k));
+        }
+        world.Events.Add(state.RunEnd, DespawnAll);
+        if (state.RunStart > 0f) world.Events.Advance(state.RunStart);
+    }
+
+    // Timeline moments outside the practised Edge are left out; setup before it runs at once.
+    private void At(float time, Action action)
+    {
+        if (time >= state.RunStart && time < state.RunEnd) world.Events.Add(time, action);
     }
 
     public void RunInstanceEvents(SimWorld world)
@@ -362,6 +392,39 @@ public sealed class DsrP7DragonKingScenario : IScenario
             if (TakeHelper(new Placement(at, 0f)) is { } helper)
                 helper.Casting.NativeCast(action, ActionType.Action, 0f, CastSeconds(action), false, targetId: helper.GameObjectId, position: at);
         }
+    }
+
+    private readonly HashSet<SimCharacter> lastTowerSoakers = [];
+
+    // UNVERIFIED beyond retail's two sets: an empty tower takes the party down, and so does soaking
+    // two sets in a row (retail switched soakers between sets).
+    private void MornAfahsEdgeTowers(int set)
+    {
+        var soakedNow = new HashSet<SimCharacter>();
+        foreach (var (spot, first) in new[]
+                 {
+                     (EdgeSpot.Party, ActionId.MornAfahsEdgePartyFirst),
+                     (EdgeSpot.SecondParty, ActionId.MornAfahsEdgeSecondPartyFirst),
+                     (EdgeSpot.Tanks, ActionId.MornAfahsEdgeTanksFirst),
+                 })
+        {
+            var at = ToWorld(state.MornAfahPoint(DsrP7DragonKingState.Spot(spot)));
+            var action = set == 0 ? first : ActionId.MornAfahsEdgeRepeatHit;
+            if (set > 0) PlayFromHelper(action, at);
+            var soakers = party.Find.InsideCircle(at, MornAfahTowerRadius).Where(m => m.IsAlive()).ToList();
+            if (soakers.Count == 0)
+            {
+                foreach (var member in AliveMembers().ToList()) member.Die(action, "a Morn Afah's Edge tower was left unsoaked");
+                return;
+            }
+            foreach (var soaker in soakers)
+            {
+                if (lastTowerSoakers.Contains(soaker)) soaker.Die(action, "soaked two Morn Afah's Edge towers in a row");
+                soakedNow.Add(soaker);
+            }
+        }
+        lastTowerSoakers.Clear();
+        lastTowerSoakers.UnionWith(soakedNow);
     }
 
     private void DespawnAll()

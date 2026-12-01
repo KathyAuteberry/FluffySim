@@ -9,12 +9,13 @@ using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.Fru.LightRampant;
 
-public sealed class FruLightRampantAi : IScenarioAi<FruLightRampantState>
+public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
 {
-    public string Name => "Mana 4:4 East adjust";
-    public string Group => "JP";
+    public virtual string Name => "Mana – 4:4 (east adjust)";
+    public virtual string Group => "JP";
     public static IReadOnlyList<PartyRole> Lineup { get; } =
         [RegenHealer, ShieldHealer, MainTank, OffTank, CasterDps, PhysRangedDps, MeleeDpsB, MeleeDpsA];
+    protected virtual IReadOnlyList<PartyRole> Ring => Lineup;
     private FruLightRampantState state = null!;
     private SimWorld world = null!;
     private readonly Dictionary<PartyRole, int> towerFor = [];
@@ -38,8 +39,8 @@ public sealed class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         world.Events.Add(20.59f, () => MovePuddles(4));
         world.Events.Add(22.15f, () =>
         {
-            Move(northPuddle, new(0f, 0f, -18f), 7.8f);
-            Move(southPuddle, new(0f, 0f, 18f), 7.8f);
+            Move(northPuddle, NorthPuddleExit, 7.8f);
+            Move(southPuddle, -NorthPuddleExit, 7.8f);
         });
         world.Events.Add(23.05f, MovePuddleCamps);
         world.Events.Add(27.40f, MoveSecondOrbCamps);
@@ -74,18 +75,28 @@ public sealed class FruLightRampantAi : IScenarioAi<FruLightRampantState>
             new(-8f, 0f, -3f), new(-3f, 0f, -8f), new(3f, 0f, -8f), new(8f, 0f, -3f),
             new(8f, 0f, 3f), new(3f, 0f, 8f), new(-3f, 0f, 8f), new(-8f, 0f, 3f),
         ];
-        for (var i = 0; i < 8; i++) Move(Lineup[i], positions[i]);
+        for (var i = 0; i < 8; i++) Move(Ring[i], positions[i]);
     }
 
     private void AssignTowersAndPuddles()
     {
-        foreach (var (role, tower) in TowerAssignments(state.PuddleTargets))
+        foreach (var (role, tower) in AssignTowers(state.PuddleTargets))
         {
             towerFor[role] = tower;
             Move(role, FruLightRampantScenario.OuterTowers[tower]);
         }
-        var north = state.PuddleTargets.Where(r => !r.IsDps()).ToArray();
-        var south = state.PuddleTargets.Where(r => r.IsDps()).ToArray();
+        (northPuddle, southPuddle) = PuddleSides(state.PuddleTargets);
+        foreach (var role in state.PuddleTargets) (world.Party.Get(role) as ISimPartyMember)?.UseSprint(14f);
+        MovePuddles(0);
+    }
+
+    protected virtual IReadOnlyDictionary<PartyRole, int> AssignTowers(IReadOnlyList<PartyRole> puddleTargets) => TowerAssignments(puddleTargets);
+
+    protected virtual (PartyRole North, PartyRole South) PuddleSides(IReadOnlyList<PartyRole> puddleTargets)
+    {
+        PartyRole northPuddle, southPuddle;
+        var north = puddleTargets.Where(r => !r.IsDps()).ToArray();
+        var south = puddleTargets.Where(r => r.IsDps()).ToArray();
         if (north.Length == 1) { northPuddle = south[0]; southPuddle = north[0]; }
         else if (north.Length == 2)
         {
@@ -97,22 +108,27 @@ public sealed class FruLightRampantAi : IScenarioAi<FruLightRampantState>
             southPuddle = Lineup.First(r => south.Contains(r));
             northPuddle = south.Single(r => r != southPuddle);
         }
-        foreach (var role in state.PuddleTargets) (world.Party.Get(role) as ISimPartyMember)?.UseSprint(14f);
-        MovePuddles(0);
+        return (northPuddle, southPuddle);
     }
 
     private void MovePuddles(int drop)
     {
-        float[] angles = [-135f, -135f, -90f, -55f, -23f];
-        float[] radii = [4f, 10.5f, 12f, 12f, 10f];
-        var angle = angles[drop] * MathF.PI / 180f;
-        var radius = radii[drop];
-        var position = new Vector3(MathF.Sin(angle) * radius, 0f, -MathF.Cos(angle) * radius);
+        var position = NorthPuddleDrop(drop);
         Move(northPuddle, position, 7.8f);
         Move(southPuddle, -position, 7.8f);
     }
 
-    private Vector3 Camp(bool north, bool first)
+    protected virtual Vector3 NorthPuddleDrop(int drop)
+    {
+        float[] angles = [-135f, -135f, -90f, -55f, -23f];
+        float[] radii = [4f, 10.5f, 12f, 12f, 10f];
+        var angle = angles[drop] * MathF.PI / 180f;
+        return new Vector3(MathF.Sin(angle) * radii[drop], 0f, -MathF.Cos(angle) * radii[drop]);
+    }
+
+    protected virtual Vector3 NorthPuddleExit => new(0f, 0f, -18f);
+
+    protected Vector3 Camp(bool north, bool first)
     {
         var centerDangerous = north == (state.NorthOrbFirst == first);
         var angle = (centerDangerous ? 40f : 20f) * MathF.PI / 180f;

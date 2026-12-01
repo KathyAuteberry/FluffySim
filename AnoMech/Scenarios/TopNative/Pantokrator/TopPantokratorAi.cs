@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.TopNative.Pantokrator;
 
 public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>
 {
-    public string Name => "Elemental (HaruGlory)";
+    public string Name => "Elemental – HaruGlory";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] Priority =

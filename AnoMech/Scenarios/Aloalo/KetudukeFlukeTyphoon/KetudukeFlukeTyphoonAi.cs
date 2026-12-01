@@ -7,7 +7,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeFlukeTyphoon;
 
 public sealed class KetudukeFlukeTyphoonAi : IScenarioAi<KetudukeFlukeTyphoonState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     public void Run(KetudukeFlukeTyphoonState state, SimWorld world)

@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Aloalo.StaticePinwheel;
 
 public sealed class StaticePinwheelAi : IScenarioAi<StaticePinwheelState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float NorthRadius = 15f;

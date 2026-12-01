@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeRoar;
 
 public sealed class KetudukeRoarAi : IScenarioAi<KetudukeRoarState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float BehindTheZaratan = 1.1f;

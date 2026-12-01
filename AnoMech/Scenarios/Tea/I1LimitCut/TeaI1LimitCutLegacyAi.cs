@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Tea.I1LimitCut;
 
 public sealed class TeaI1LimitCutLegacyAi : IScenarioAi<TeaI1LimitCutState>
 {
-    public string Name => "1256";
+    public string Name => "NA – 1256";
 
     private const float EvenBehindCruiseChaser = 3f;
     private const float HitHold = 0.2f;

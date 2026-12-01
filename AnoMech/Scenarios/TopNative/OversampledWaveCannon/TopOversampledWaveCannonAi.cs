@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.TopNative.OversampledWaveCannon;
 
 public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveCannonState>
 {
-    public string Name => "Elemental (Astoh)";
+    public string Name => "Elemental – Astoh";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] NorthToSouth =

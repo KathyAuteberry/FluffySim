@@ -13,7 +13,7 @@ namespace AnoMech.Scenarios.Tea.P1LivingLiquid;
 
 public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
 {
-    public string Name => "Living Liquid APT";
+    public string Name => "NA – APT";
 
     private const float TornadoBaitDistance = 8.8f;
     private const float TornadoArcDistance = 9.1f;

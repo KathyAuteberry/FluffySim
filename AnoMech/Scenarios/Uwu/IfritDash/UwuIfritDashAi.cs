@@ -7,7 +7,7 @@ namespace AnoMech.Scenarios.Uwu.IfritDash;
 
 public sealed class UwuIfritDashAi : IScenarioAi<UwuIfritDashState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private AiManager ai = null!;

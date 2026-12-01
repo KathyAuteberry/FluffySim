@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Aloalo.StaticePresentBox;
 
 public sealed class StaticePresentBoxAi : IScenarioAi<StaticePresentBoxState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float ReactAfterTethers = 0.1f;

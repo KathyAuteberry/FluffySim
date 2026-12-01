@@ -11,6 +11,12 @@ public static class Planar
 
     public static Vector3 Direction(float clockwiseFromNorth) => new(MathF.Sin(clockwiseFromNorth), 0, -MathF.Cos(clockwiseFromNorth));
 
+    public static Vector3 Rotate(Vector3 v, float clockwise)
+    {
+        var (sin, cos) = MathF.SinCos(clockwise);
+        return new(v.X * cos - v.Z * sin, v.Y, v.X * sin + v.Z * cos);
+    }
+
     public static Vector3 AtBearing(float degrees, float radius)
     {
         var radians = degrees * MathF.PI / 180f;

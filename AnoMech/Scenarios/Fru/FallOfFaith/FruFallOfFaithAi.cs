@@ -15,7 +15,7 @@ public sealed class FruFallOfFaithAi : IScenarioAi<FruFallOfFaithState>
     public static int Side(FruFallOfFaithState state, PartyRole role) => state.Order(role) is var order && order >= 0
         ? order % 2 : Array.IndexOf(Priority.Where(r => state.Order(r) < 0).ToArray(), role) / 2;
     public static PartyRole[] GroupRoles(FruFallOfFaithState state, int side) => Priority.Where(r => Side(state, r) == side).ToArray();
-    public string Name => "Mana West-to-East conga";
+    public string Name => "Mana – West-to-east conga";
     public string Group => "JP";
     public static Vector3 Conga(PartyRole role) => new((Array.IndexOf(Priority, role) - 3.5f) * 2.3f, 0, 6);
     public static Vector3 Holder(int side) => new(side == 0 ? -5f : 5.5f, 0, 0);

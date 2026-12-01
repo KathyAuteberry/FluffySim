@@ -142,12 +142,20 @@ public class TeaP4PerfectAlexanderScenario : IMultiplayerReplayable
         (1378, "mon_sp/gimmick/monster_hanyou_hitclip_nomi_saisoku"),
     ];
 
-    public string Name => "Perfect Alexander";
+    public string Name => fixedPractice is { } practice ? TeaP4PerfectAlexanderPractice.Of(practice).Label : "Full Phase";
+    private readonly P4Practice? fixedPractice;
     public IPhase Phase => TeaZone.P4;
     public bool SupportsMultiplayer => true;
     private readonly IScenarioAi strategy;
     public TeaP4PerfectAlexanderScenario() : this(new TeaP4PerfectAlexanderAi()) { }
     protected TeaP4PerfectAlexanderScenario(IScenarioAi strategy) => this.strategy = strategy;
+
+    // Listed in the menu as that one mechanic.
+    public TeaP4PerfectAlexanderScenario(P4Practice practice) : this()
+    {
+        fixedPractice = practice;
+        settingsWindow.Overrides.Practice = practice;
+    }
     public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;

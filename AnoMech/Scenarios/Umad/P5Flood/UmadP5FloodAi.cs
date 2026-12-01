@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Umad.P5Flood;
 // outside debug-bot control.
 public sealed class UmadP5FloodAi : IScenarioAi<UmadP5FloodState>
 {
-    public string Name => "Rotate";
+    public string Name => "NA – Rotate";
 
     private const float ArriveBeforeFirstWave = 0.5f;
     private const float MoveSpeed = 8.3f;

@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Top.P5Omega;
 
 public class TopP5OmegaAi : IScenarioAi<TopP5OmegaState>
 {
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private TopP5OmegaState state = null!;
 

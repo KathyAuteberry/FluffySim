@@ -23,6 +23,8 @@ public sealed class FruDiamondDustState
     public bool StonesOnSupports { get; }
     public int FirstIcicleAxis { get; }
     public int OracleSector { get; }
+    // Set by a strat whose groups carry on as upstream's partner swap after the knockback.
+    public bool PartnerSwapContinuation { get; set; }
     public FruDiamondDustState(Rng rng, FruDiamondDustStateOverrides settings)
     {
         Axe = settings.Axe ?? rng.NextBool();

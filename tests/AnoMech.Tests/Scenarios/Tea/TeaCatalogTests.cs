@@ -6,12 +6,12 @@ namespace AnoMech.Tests;
 public class TeaCatalogTests
 {
     [Test]
-    public void AllSixEntriesExposeOnlyImplementedManaStrategies()
+    public void EveryEntryExposesOnlyImplementedManaStrategies()
     {
         var entries = ScenarioCatalog.Create().Scenarios.Where(s => s.Phase.Zone == TeaZone.Instance).ToArray();
-        Assert.That(entries, Has.Length.EqualTo(6));
+        Assert.That(entries, Has.Length.EqualTo(10));
         Assert.That(entries.SelectMany(s => s.AiStrats).Select(a => a.Group), Is.All.EqualTo("Mana"));
-        Assert.That(entries.SelectMany(s => s.AiStrats).Any(a => a.Name.Contains("NAUR") || a.Name is "1256" || a.Name.Contains("APT")), Is.False);
+        Assert.That(entries.SelectMany(s => s.AiStrats).Any(a => a.Name.Contains("NAUR") || a.Name.Contains("1256") || a.Name.Contains("APT")), Is.False);
     }
 
     [Test]
@@ -21,7 +21,9 @@ public class TeaCatalogTests
         Assert.That(entries.Select(s => s.FullName()), Is.Unique);
         Assert.That(entries.Select(s => s.FullName()), Is.All.StartsWith("The Epic of Alexander (Ultimate) — "));
         Assert.That(entries.Any(s => s.FullName().Contains("Mana") || s.FullName().Contains("Elemental")), Is.False);
-        Assert.That(entries.Select(s => s.Phase.Name), Is.EquivalentTo(new[] { "P1", "I1", "P2", "I2", "P3", "P4" }));
+        Assert.That(entries.Select(s => s.Phase.Name), Is.EquivalentTo(new[] { "P1", "I1", "P2", "I2", "P3", "P3", "P4", "P4", "P4", "P4" }));
+        Assert.That(entries.Where(s => s.Phase.Name == "P3").Select(s => s.Name), Is.EqualTo(new[] { "Inception", "Wormhole" }));
+        Assert.That(entries.Where(s => s.Phase.Name == "P4").Select(s => s.Name), Is.EqualTo(new[] { "Full Phase", "Fate Calibration α", "Fate Calibration β", "Exatrines" }));
     }
 
     [Test]

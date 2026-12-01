@@ -8,8 +8,8 @@ namespace AnoMech.Scenarios.Dsr.Strength;
 
 public sealed class DsrStrengthAi : IScenarioAi<DsrStrengthState>
 {
-    public string Name => "Elemental triangles";
-    public string Group => "JP";
+    public string Name => "Elemental – Triangles";
+    public string Group => "Elemental";
     public static Vector3 Triangle(DsrStrengthState state, PartyRole role)
     {
         var direction = DsrStrengthState.Direction(state.MainGroupClock + ((int)role % 2) * 4);

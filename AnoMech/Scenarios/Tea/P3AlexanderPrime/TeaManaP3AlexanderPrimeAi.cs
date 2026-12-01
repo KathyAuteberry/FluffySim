@@ -7,7 +7,7 @@ namespace AnoMech.Scenarios.Tea.P3AlexanderPrime;
 
 public sealed class TeaManaP3AlexanderPrimeAi : TeaP3AlexanderPrimeAi
 {
-    public override string Name => "3/4 fixed";
+    public override string Name => "Mana – 3/4 fixed";
     public override string Group => "Mana";
 
     protected override PartyRole FirstHeatTank => MainTank;

@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dmu.Forsaken;
 
 public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>
 {
-    public string Name => "Yan";
+    public string Name => "Mana – Yan";
     public string Group => "Mana";
 
     private const int FinalTower = 7;

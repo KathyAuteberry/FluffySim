@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Uwu.Friction;
 
 public sealed class UwuFrictionAi : IScenarioAi<UwuFrictionState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Vector2 PartyStack = new(-6.5f, 4.5f);

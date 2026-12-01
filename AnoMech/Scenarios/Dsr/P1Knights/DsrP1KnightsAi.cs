@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dsr.P1Knights;
 
 public sealed class DsrP1KnightsAi : IScenarioAi<DsrP1KnightsState>
 {
-    public string Name => "South-first / HMRT";
+    public string Name => "Elemental – South-first (HMRT)";
     public string Group => "Elemental";
 
     private const float CardinalChainStart = 1.5f;

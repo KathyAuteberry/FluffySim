@@ -41,6 +41,14 @@ public class StrategySelectionTests
     }
 
     [Test]
+    public void EveryStrategyIsNamedDataCentreDashAuthorWithOptionalDetails()
+    {
+        var format = new System.Text.RegularExpressions.Regex(@"^(Mana|Elemental|NA|EU|JP) – [^()–—]+?( \([^()–—]+\))?$");
+        var names = ScenarioCatalog.Create().Scenarios.SelectMany(s => s.AiStrats).Select(ai => ai.Name).Distinct();
+        Assert.That(names.Where(n => !format.IsMatch(n) || n.Contains(" / ")), Is.Empty);
+    }
+
+    [Test]
     public void ExplicitNaPreferenceSurvivesSerializationAndScenarioSwitches()
     {
         var scenario = new FruP4CrystallizeTimeScenario();

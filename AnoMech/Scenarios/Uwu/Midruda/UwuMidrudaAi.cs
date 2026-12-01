@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Uwu.Midruda;
 
 public sealed class UwuMidrudaAi : IScenarioAi<UwuMidrudaState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Vector2 SouthBait = new(0f, 4.2f);

@@ -12,12 +12,13 @@ namespace AnoMech.Core.Game.Ai;
 // between Ticks must be reset by Run, or it leaks into the next attempt.
 public interface IScenarioAi
 {
+    // "<data centre> – <author or strategy> (<details>)", with an en dash; the details are optional.
     string Name { get; }
 
     // Older strategies use region codes here; newer ones may name a DC convention.
     string? Group => null;
     string? Region => Group is "Mana" or "Elemental" ? "JP" : Group;
-    string SelectionLabel => Group is "Mana" or "Elemental" ? $"{Group} — {Name}" : Name;
+    string SelectionLabel => Name;
 }
 
 public interface IScenarioAi<TState> : IScenarioAi

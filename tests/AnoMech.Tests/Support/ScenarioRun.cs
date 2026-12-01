@@ -120,7 +120,7 @@ internal sealed record ScenarioRun(
         var probe = new ScenarioProbe(game, log, RecentAoeChecks);
         try
         {
-            scenario = options.ScenarioFactory?.Invoke() ?? game.Catalog.Scenarios.Single(s => s.GetType() == scenarioType);
+            scenario = options.ScenarioFactory?.Invoke() ?? game.Catalog.Scenarios.First(s => s.GetType() == scenarioType);
             game.PartyMemberKilled += (r, cause, actionId) =>
             {
                 var snapshot = WorldSnapshot.Describe(game.World, RecentAoeChecks(), game.World.Party.Get(r), includeHidden: true);

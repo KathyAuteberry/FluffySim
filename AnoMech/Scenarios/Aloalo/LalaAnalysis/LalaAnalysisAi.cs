@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Aloalo.LalaAnalysis;
 
 public sealed class LalaAnalysisAi : IScenarioAi<LalaAnalysisState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float IntoTheSafeQuarter = 4.5f;

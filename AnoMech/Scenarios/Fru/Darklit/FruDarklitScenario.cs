@@ -29,13 +29,13 @@ public static class FruDarklitRules
 public sealed class FruDarklitScenario : IScenario
 {
     public bool SupportsMultiplayer => true;
-    public string Name => "Darklit Dragonsong (Mana)";
+    public string Name => "Darklit Dragonsong";
     public string DisplayNameOverride => "P4 Darklit Dragonsong";
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IPhase Phase => FruZone.P4;
     public float BgmSecondsAtStart => 23.22f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruDarklitAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruDarklitAi(), new FruDarklitElementalAi()];
     private readonly FruDarklitSettingsWindow settings = new();
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();

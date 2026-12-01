@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Aloalo.LalaArcaneBlight;
 
 public sealed class LalaArcaneBlightAi : IScenarioAi<LalaArcaneBlightState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float InTheSafeQuarter = 8f;

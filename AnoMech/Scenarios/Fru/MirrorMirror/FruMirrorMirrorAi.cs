@@ -7,10 +7,10 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.MirrorMirror;
 
-public sealed class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
+public class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
 {
-    public string Name => "Nukemaru";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Nukemaru";
+    public virtual string Group => "Mana";
     public static bool MeleeGroup(PartyRole role) => role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;
     public static int MeleeRed(FruMirrorMirrorState state)
     {
@@ -75,6 +75,7 @@ public sealed class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
         var a = MeleeRed(state) * MathF.PI / 4f;
         return new(p.X * MathF.Cos(a) - p.Z * MathF.Sin(a), 0, p.X * MathF.Sin(a) + p.Z * MathF.Cos(a));
     }
+    protected virtual Vector3 BanishPosition(FruMirrorMirrorState state, PartyRole role) => BanishSpot(state, role);
     public void Run(FruMirrorMirrorState state, SimWorld world) => Run(state, world, () => null);
     internal void Run(FruMirrorMirrorState state, SimWorld world, Func<SimEnemy?> boss)
     {
@@ -87,6 +88,6 @@ public sealed class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
         ai.Move(19f, () => ByRole(r => r == PartyRole.MainTank ? FruMirrorMirrorState.Point(meleeRed, 19f)
             : RedPocket(state, r)), jitter: 0);
         ai.Move(26.1f, () => ByRole(r => RedPocket(state, r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 28f : 28.5f);
-        ai.Move(29f, () => ByRole(r => BanishSpot(state, r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 33.6f : 34f);
+        ai.Move(29f, () => ByRole(r => BanishPosition(state, r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 33.6f : 34f);
     }
 }
