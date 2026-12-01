@@ -40,6 +40,8 @@ public static class DsrP7Constants
         public const uint MornAfahsEdgeSecondPartyFirst = 0x730F;
         public const uint MornAfahsEdgePartyFirst = 0x7310;
         public const uint MornAfahsEdgeTanksFirst = 0x7311;
+        public const uint MornAfahsEdgeRepeat = 0x6E2F;
+        public const uint MornAfahsEdgeRepeatHit = 0x6E30;
     }
     public static class StatusId
     {

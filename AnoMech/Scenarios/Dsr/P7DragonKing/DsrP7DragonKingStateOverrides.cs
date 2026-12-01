@@ -8,4 +8,5 @@ public sealed class DsrP7DragonKingStateOverrides
     public AscalonElement? ForcedElement { get; set; }
     public IReadOnlyList<AscalonElement>? Elements { get; set; }
     public IReadOnlyList<IReadOnlyList<int>>? GigaflareOrder { get; set; }
+    public DsrP7Practice Practice { get; set; }
 }

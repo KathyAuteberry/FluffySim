@@ -45,7 +45,7 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
         world = worldParam;
         var ai = new AiManager(world);
 
-        ai.Move(Scenario.StartAt + 0.5f, () => AiMove.Create(HoldAggroNorth(Cluster(SouthMaxMelee, Everyone))).NaturalOrder(), jitter: 0f);
+        Move(ai, Scenario.StartAt + 0.5f, () => AiMove.Create(HoldAggroNorth(Cluster(SouthMaxMelee, Everyone))).NaturalOrder(), jitter: 0f);
         for (var cycle = 0; cycle < State.Cycles; cycle++)
         {
             var c = cycle;
@@ -55,32 +55,44 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
             var firstHit = Scenario.ExaflareFirstHits[c];
 
             var waitAtTheSouthExaflare = c == 0 ? Scenario.ExaflareCasts[0] - 1.3f : Scenario.TrinityHits[2 * (gigaflarePair - 3) + 1] + AfterTrinity;
-            ai.Move(waitAtTheSouthExaflare, () => AiMove.Create(HoldAggroNorth(Cluster(SouthExaflareEdge(c), Everyone))).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.ExaflareCasts[c] + .1f, () => AiMove.Create(ExaflarePoints(c, Cluster(SouthExaflareEdge(c), Everyone))).NaturalOrder(), jitter: 0f);
-            ai.Move(firstHit + StepAfterHit, () => AiMove.Create(ExaflarePoints(c, Cluster(State.Spot(EdgeSpot.Tanks), Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
-            ai.Move(firstHit + State.ExaflareDelays[1] + 0.1f, () => AiMove.Create(ExaflarePoints(c, Cluster(State.SouthOfTheExaflares, Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
-            ai.Move(firstHit + State.BaitStepInDelay, () => AiMove.Create(ExaflarePoints(c, FirstBaitStepsIntoTheSouthExaflare(exaflarePair))).NaturalOrder(), jitter: 0f);
-            ai.Move(firstHit + State.ExaflareDelays[^1] + 0.2f, () => AiMove.Create(TrinitySpots(exaflarePair, 1)).NaturalOrder(), jitter: 0f);
+            Move(ai, waitAtTheSouthExaflare, () => AiMove.Create(HoldAggroNorth(Cluster(SouthExaflareEdge(c), Everyone))).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.ExaflareCasts[c] + .1f, () => AiMove.Create(ExaflarePoints(c, Cluster(SouthExaflareEdge(c), Everyone))).NaturalOrder(), jitter: 0f);
+            Move(ai, firstHit + StepAfterHit, () => AiMove.Create(ExaflarePoints(c, Cluster(State.Spot(EdgeSpot.Tanks), Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, firstHit + State.ExaflareDelays[1] + 0.1f, () => AiMove.Create(ExaflarePoints(c, Cluster(State.SouthOfTheExaflares, Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, firstHit + State.BaitStepInDelay, () => AiMove.Create(ExaflarePoints(c, FirstBaitStepsIntoTheSouthExaflare(exaflarePair))).NaturalOrder(), jitter: 0f);
+            Move(ai, firstHit + State.ExaflareDelays[^1] + 0.2f, () => AiMove.Create(TrinitySpots(exaflarePair, 1)).NaturalOrder(), jitter: 0f);
 
-            ai.Move(Scenario.TrinityHits[2 * exaflarePair + 1] + AfterTrinity, () => AiMove.Create(HoldAggroNorth(AkhMornSpots(c))).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.AkhMornCasts[c] + .1f, () => AiMove.Create(AkhMornSpots(c)).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.AkhMornFirstHits[c] + .4f, () => AiMove.Create(AkhMornSpots(c, inside: true)).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.AkhMornLastHit(c) + AfterTrinity, () => AiMove.Create(TrinitySpots(akhMornPair, 0)).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.TrinityHits[2 * akhMornPair] + AfterTrinity, () => AiMove.Create(TrinitySpots(akhMornPair, 1)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.TrinityHits[2 * exaflarePair + 1] + AfterTrinity, () => AiMove.Create(HoldAggroNorth(AkhMornSpots(c))).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.AkhMornCasts[c] + .1f, () => AiMove.Create(AkhMornSpots(c)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.AkhMornFirstHits[c] + .4f, () => AiMove.Create(AkhMornSpots(c, inside: true)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.AkhMornLastHit(c) + AfterTrinity, () => AiMove.Create(TrinitySpots(akhMornPair, 0)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.TrinityHits[2 * akhMornPair] + AfterTrinity, () => AiMove.Create(TrinitySpots(akhMornPair, 1)).NaturalOrder(), jitter: 0f);
 
             if (c >= State.GigaflareCycles) continue;
-            ai.Move(Scenario.TrinityHits[2 * akhMornPair + 1] + AfterTrinity, () => AiMove.Create(Cluster(OppositeGigaflare(c, 0), Everyone)).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.GigaflareHits[c][0] + StepAfterHit, () => AiMove.Create(Cluster(OppositeGigaflare(c, 1), Everyone)).NaturalOrder(), jitter: 0f, sprint: true);
-            ai.Move(Scenario.GigaflareHits[c][1] + StepAfterHit, () => AiMove.Create(Cluster(OppositeGigaflare(c, 2), Everyone)).NaturalOrder(), jitter: 0f, sprint: true);
-            ai.Move(Scenario.GigaflareHits[c][2] + AfterTrinity, () => AiMove.Create(TrinitySpots(gigaflarePair, 0)).NaturalOrder(), jitter: 0f);
-            ai.Move(Scenario.TrinityHits[2 * gigaflarePair] + AfterTrinity, () => AiMove.Create(TrinitySpots(gigaflarePair, 1)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.TrinityHits[2 * akhMornPair + 1] + AfterTrinity, () => AiMove.Create(Cluster(OppositeGigaflare(c, 0), Everyone)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.GigaflareHits[c][0] + StepAfterHit, () => AiMove.Create(Cluster(OppositeGigaflare(c, 1), Everyone)).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, Scenario.GigaflareHits[c][1] + StepAfterHit, () => AiMove.Create(Cluster(OppositeGigaflare(c, 2), Everyone)).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, Scenario.GigaflareHits[c][2] + AfterTrinity, () => AiMove.Create(TrinitySpots(gigaflarePair, 0)).NaturalOrder(), jitter: 0f);
+            Move(ai, Scenario.TrinityHits[2 * gigaflarePair] + AfterTrinity, () => AiMove.Create(TrinitySpots(gigaflarePair, 1)).NaturalOrder(), jitter: 0f);
         }
         for (var pair = 0; pair < Scenario.TrinityHits.Length / 2 - 1; pair++)
         {
             var next = AggroTank(pair + 1);
-            world.Events.Add(Scenario.TrinityHits[pair * 2 + 1] + .2f, () => Provoke(next));
+            var provokeAt = Scenario.TrinityHits[pair * 2 + 1] + .2f;
+            if (provokeAt < state.RunEnd) world.Events.Add(provokeAt, () => Provoke(next));
         }
-        ai.Move(Scenario.MornAfahsEdgeCast + 0.5f, () => AiMove.Create(HealersAndMainTankTakeTheFirstTowers()).NaturalOrder(), jitter: 0f);
+        Move(ai, Scenario.MornAfahsEdgeCast + 0.5f, () => AiMove.Create(MornAfahTowers(0)).NaturalOrder(), jitter: 0f);
+        for (var set = 1; set < Scenario.MornAfahsEdgeTowerSets; set++)
+        {
+            var k = set;
+            Move(ai, Scenario.MornAfahsEdgeFirstTowers + (k - 1) * Scenario.MornAfahsEdgeTowerInterval + 0.2f,
+                () => AiMove.Create(MornAfahTowers(k)).NaturalOrder(), jitter: 0f, sprint: true);
+        }
+    }
+
+    private void Move(AiManager ai, float time, Func<IAiMove> positions, float jitter, bool sprint = false)
+    {
+        if (time < state.RunEnd) ai.Move(time, positions, jitter: jitter, sprint: sprint);
     }
 
     private void Provoke(PartyRole role)
@@ -144,12 +156,17 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
         return spots;
     }
 
-    private Vector2?[] HealersAndMainTankTakeTheFirstTowers()
+    // Each tower rotates through its Akh Morn group, so nobody soaks two sets in a row.
+    private static readonly PartyRole[] PartyTowerSoakers = [RegenHealer, MeleeDpsA, PhysRangedDps];
+    private static readonly PartyRole[] SecondPartyTowerSoakers = [ShieldHealer, MeleeDpsB, CasterDps];
+    private static readonly PartyRole[] TankTowerSoakers = [MainTank, OffTank, MainTank];
+
+    private Vector2?[] MornAfahTowers(int set)
     {
         var spots = Cluster(OutOfEveryTower, Everyone);
-        spots[(int)RegenHealer] = state.MornAfahPoint(State.Spot(EdgeSpot.Party));
-        spots[(int)ShieldHealer] = state.MornAfahPoint(State.Spot(EdgeSpot.SecondParty));
-        spots[(int)MainTank] = state.MornAfahPoint(State.Spot(EdgeSpot.Tanks));
+        spots[(int)PartyTowerSoakers[set]] = state.MornAfahPoint(State.Spot(EdgeSpot.Party));
+        spots[(int)SecondPartyTowerSoakers[set]] = state.MornAfahPoint(State.Spot(EdgeSpot.SecondParty));
+        spots[(int)TankTowerSoakers[set]] = state.MornAfahPoint(State.Spot(EdgeSpot.Tanks));
         return spots;
     }
 

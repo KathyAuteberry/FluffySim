@@ -23,6 +23,9 @@ public readonly record struct Explosion(Vector2 At, float Delay);
 
 public sealed class DsrP7DragonKingState
 {
+    public DsrP7Practice Practice { get; }
+    public float RunStart => DsrP7DragonKingPractice.Of(Practice).Start;
+    public float RunEnd => DsrP7DragonKingPractice.Of(Practice).End;
     public const int Cycles = 3;
     public const int GigaflareCycles = 2;
     public const float SpotRadius = 8f;
@@ -50,6 +53,7 @@ public sealed class DsrP7DragonKingState
     public DsrP7DragonKingState(Rng rng, DsrP7DragonKingStateOverrides? overrides = null)
     {
         overrides ??= new DsrP7DragonKingStateOverrides();
+        Practice = overrides.Practice;
         var headings = Enumerable.Range(0, Cycles).Select(_ => (IReadOnlyList<int>)[rng.Next(8), rng.Next(8), rng.Next(8)]).ToList();
         ExaflareHeadings = overrides.ExaflareHeadings ?? headings;
         var elements = Enumerable.Range(0, Cycles * 3 - 1).Select(_ => rng.NextBool() ? AscalonElement.Flames : AscalonElement.Ice).ToList();
