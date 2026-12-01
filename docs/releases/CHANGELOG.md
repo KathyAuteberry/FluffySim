@@ -1,3 +1,17 @@
+# FluffySim 3.5.1.0 — release prepared
+
+## Changed
+
+- **Dancing Mad P1–P3 checked against a retail clear.** Every boss cast from Graven Image 1 to Black Hole's Stomp-a-Mole now matches a retail clear within a third of a second, including the parts of Limit Cut and Black Hole that still used upstream's timings. No timing needed to change, and Black Hole moves from alpha to playable.
+
+## Fixed
+
+- **Chaos stays put in Black Hole.** As in retail, Chaos now holds the centre of the arena for the whole of Black Hole and only turns to face its tank, instead of being dragged across the arena by the Chaos tank on every dodge. Damning Edict and Implosion now come from the centre, which leaves the party room to dodge them. The Chaos tank bot stays close to Chaos throughout, including the Implosion dodge and both Look upon Me and Despairs.
+
+## Known issues
+
+- Where the bots put Exdeath for Limit Cut's Thunder III is still our own extrapolation; retail parties carry it to the east side.
+
 # FluffySim 3.5.0.0 — release prepared
 
 ## Added
