@@ -19,7 +19,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
-| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🟢 2 · 🧪 1 / 13 |
+| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 13 | ✅ 5 · 🟢 3 / 13 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 23 / 23 | — 0 / 23 |
@@ -35,7 +35,7 @@ Don't see your strategy? FluffySim accepts fight data from any Japanese strategy
 
 ## Dancing Mad (Ultimate)
 
-Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. In P3, Elements and Limit Cut are playable; Black Hole is an alpha, not yet checked against enough retail pulls. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
+Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. In P3, Elements, Limit Cut and Black Hole are playable; their boss timings match a retail clear. The phases after P2 are listed as far as the upstream catalog covers them, so this list may still be missing mechanics.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine |
 | **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
 |  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
-|  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🧪 Alpha | P3 › Black Hole |
+|  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | [⬜ Not implemented][dmu-p4-kefka-says-m] | — |
 | **P5** | Flood | [⬜ Not implemented][dmu-p5-flood-e] | [⬜ Not implemented][dmu-p5-flood-m] | — |
 |  | Celestriad | [⬜ Not implemented][dmu-p5-celestriad-e] | [⬜ Not implemented][dmu-p5-celestriad-m] | — |
@@ -57,7 +57,7 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 - **Forsaken** covers all eight tower sets, the Future's and Past's End baits and the final-tower self-marks.
 - **Trine**: since 2026-11-19 Yan Flash uses Elemental's Trine (the party takes the first safe triangle clockwise from north, the tanks the first counter-clockwise from north-west; the main tank steps out from Kefka square to the first side of the centre triangle counter-clockwise from north-west), so one scenario serves both.
 - **Elements** (P3, Bowels of Agony) runs from Definition of Insanity to the second elements' Cyclones and follows Yan Flash's TLB3 method: everyone stands on fixed spots set by the wind and water crystals, so no wind is cleared before Vacuum Wave. The tanks hold both bosses in the middle until the crystals appear, then drag them to their edges about two seconds later. The Exdeath tank must invuln the Thunder III buster, or the run fails. The timeline comes from three retail pulls; the bot spots come from Yan's figures and still need an in-game check. Ultima Blaster and Vacuum Wave are not included yet.
-- **Limit Cut** and **Black Hole** (P3) are native copies of the upstream scenarios with multiplayer and JESUS TAKE THE WHEEL. Limit Cut keeps upstream's solution; the party stacks tightly before Vacuum Wave so it lands together, and the Cyclones are lethal without a tank LB3. Black Hole uses the selfmark beam order: first in line press Attack (1–3), second Bind (1–3), third Ignore (1–2); with Kefka as north, Attack 1 pulls the first tether counter-clockwise, then Attack 1 and Attack 2 take the second set's tethers in clockwise order from north and pull them clockwise; Stomp-a-Mole starts in the middle, as in Yan's guide; the Thunder III sets default to ISSIS (ST invulns set 1, set 2 is shared MT first). Whichever tank a Thunder III plan names to invuln must press it in time, or the run fails. Every P3 scenario has a Tanks setting for which tank holds Chaos (default: MT on Exdeath, ST on Chaos). Limit Cut is timed to the first retail pull that reached it, up to the Thunder III after the charges; its later events and all of Black Hole still use upstream's timings and need our own retail check.
+- **Limit Cut** and **Black Hole** (P3) are native copies of the upstream scenarios with multiplayer and JESUS TAKE THE WHEEL. Limit Cut keeps upstream's solution; the party stacks tightly before Vacuum Wave so it lands together, and the Cyclones are lethal without a tank LB3. Black Hole uses the selfmark beam order: first in line press Attack (1–3), second Bind (1–3), third Ignore (1–2); with Kefka as north, Attack 1 pulls the first tether counter-clockwise, then Attack 1 and Attack 2 take the second set's tethers in clockwise order from north and pull them clockwise; Stomp-a-Mole starts in the middle, as in Yan's guide; the Thunder III sets default to ISSIS (ST invulns set 1, set 2 is shared MT first). Whichever tank a Thunder III plan names to invuln must press it in time, or the run fails. Every P3 scenario has a Tanks setting for which tank holds Chaos (default: MT on Exdeath, ST on Chaos). Every boss cast of P1–P3 matches a retail clear within 0.3 s. In Black Hole, Chaos stays on the centre while its tank works around it and turns it, as in retail. Where the bots put Exdeath for Limit Cut's Thunder III is still our own extrapolation.
 - Upstream practice for P1–P5 is listed under [Upstream practice](#upstream-practice).
 
 [dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
