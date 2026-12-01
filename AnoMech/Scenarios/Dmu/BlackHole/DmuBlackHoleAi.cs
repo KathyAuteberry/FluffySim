@@ -352,8 +352,29 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         var a = Seat(1f);
         var b = Seat(-1f);
         bool aOk = Fwd(a) < -1f, bOk = Fwd(b) < -1f;
-        if (aOk == bOk) return AiMove.All(a.LengthSquared() <= b.LengthSquared() ? a : b);
-        return AiMove.All(aOk ? a : b);
+        var seat = aOk == bOk ? (a.LengthSquared() <= b.LengthSquared() ? a : b) : (aOk ? a : b);
+
+        bool Safe(Vector2 p) => Fwd(p) < -1f && MathF.Abs(Vector2.Dot(p, lookRight)) >= LookUponHalfWidth + 0.5f;
+        var tankSpot = new[] { seat, lookRight * ChaosTankReach, -lookRight * ChaosTankReach }
+                       .Select(p => ChaosTankHold(bossPos, p))
+                       .FirstOrDefault(Safe, seat);
+        return EveryoneButChaosTank(seat, tankSpot);
+    }
+
+    private const float LookUponHalfWidth = 8f;
+    private const float ChaosTankReach = DmuBlackHoleScenario.ChaosHoldRadius - 1f;
+
+    private Vector2 ChaosTankHold(Vector2 chaos, Vector2 spot)
+    {
+        var away = spot - chaos;
+        return away.Length() <= ChaosTankReach ? spot : chaos + Vector2.Normalize(away) * ChaosTankReach;
+    }
+
+    private IAiMove EveryoneButChaosTank(Vector2 spot, Vector2 chaosTankSpot)
+    {
+        var coords = Enumerable.Repeat<Vector2?>(spot, 8).ToArray();
+        coords[(int)state.ChaosTank] = chaosTankSpot;
+        return AiMove.Create(coords).NaturalOrder();
     }
 
     // Implosion fires two +-45deg Shockwave cones from Chaos, the axis rotating 90deg between
@@ -412,6 +433,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
                 var d = Diagonal(baseAxis, k);
                 var maxDistance = MathF.Min(RayToArenaBorder(c, RotateVec(d, ImplosionConeLean)),
                                             RayToArenaBorder(c, RotateVec(d, -ImplosionConeLean))) - ImplosionBorderInset;
+                if (i == (int)state.ChaosTank) maxDistance = MathF.Min(maxDistance, ChaosTankReach);
                 for (var t = ImplosionMinChaosDistance; t <= maxDistance; t += 0.25f)
                 {
                     var first = ImplosionSpot(c, baseAxis, baseAxis, k, t);
@@ -468,9 +490,9 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         return new Vector2(v.X * cos - v.Y * sin, v.X * sin + v.Y * cos);
     }
 
-    // Park the MT 45 degrees clockwise from Kefka's facing (Kefka sits centre, oriented
-    // to KefkaPosition[kefkaIndex]) so Chaos, which the MT holds, is dragged to that known
-    // angle before the implosion cast locks in its cone axis. MT looks at Chaos on arrival.
+    // Park the Chaos tank 45 degrees clockwise from Kefka's facing (Kefka sits centre, oriented
+    // to KefkaPosition[kefkaIndex]) so Chaos, held on the centre, turns to that known angle
+    // before the implosion cast locks in its cone axis.
     private void AnchorMtForImplosion(int kefkaIndex)
     {
         var mt = world.Party.Get(state.ChaosTank);
@@ -531,10 +553,15 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         var holderSeat = TetherSeat(tetherPlayerIndex);
         var holderSpot = LookUponHolderSpot(holderSeat, lookKefkaIndex);
         var holderRole = state.Roles[holderSeat];
+        var others = new Vector2(-holderSpot.X, -holderSpot.Z);
+        var theta = state.KefkaPosition[lookKefkaIndex].RadiansFromNorth;
+        var lookRight = new Vector2(MathF.Cos(theta), MathF.Sin(theta));
         var coords = new Vector2?[8];
         for (int i = 0; i < 8; i++)
             if ((PartyRole)i != holderRole)
-                coords[i] = new Vector2(-holderSpot.X, -holderSpot.Z);
+                coords[i] = others;
+        if (state.ChaosTank != holderRole)
+            coords[(int)state.ChaosTank] = lookRight * (MathF.Sign(Vector2.Dot(others, lookRight)) * ChaosTankReach);
         return AiMove.Create(coords).NaturalOrder();
     }
 
