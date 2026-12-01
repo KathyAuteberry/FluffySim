@@ -35,7 +35,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
         world.Events.Add(37.9f, InvulnIfThePlanSaysSo);
         ai.Move(38.9f, SwapThunderTanks, arrivalTime: 41.2f);
         ScheduleThunderClearance(36.5f, 38.9f, 42.2f);
-        ai.Move(47.0f, StackAtBosses);
+        ai.Move(47.0f, GatherMidForBlackHole);
     }
 
     private (PartyRole First, PartyRole? Second) ThunderRoles => ThunderIIIPlanning.Roles(state.ThunderPlan);
@@ -156,6 +156,12 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
         for (var slot = 2; slot < 8; slot++) coords[slot] = StackSpot(slot);
         return AiMove.Create(coords).NaturalOrder();
     }
+
+    private static IAiMove GatherMidForBlackHole() =>
+        AiMove.Create(
+            new(2.5f, 0f), new(-2.5f, 0f),
+            new(0f, 1.5f), new(0f, -1.5f),
+            new(1f, 1f), new(-1f, 1f), new(1f, -1f), new(-1f, -1f)).NaturalOrder();
 
     private IAiMove TanksIntoStack()
     {

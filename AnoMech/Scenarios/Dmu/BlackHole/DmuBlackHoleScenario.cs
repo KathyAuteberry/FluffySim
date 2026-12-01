@@ -23,10 +23,11 @@ namespace AnoMech.Scenarios.Dmu.BlackHole;
 
 public sealed class DmuBlackHoleScenario : IScenario
 {
-    // Chaos stays on the arena centre for the whole of Black Hole: its tank works within this
-    // distance of it (centre to centre) and it only turns to face them. How far the tank can go
-    // before Chaos would step after them is UNVERIFIED; retail tanks never went past ~9.2y.
-    public const float ChaosHoldRadius = 12f;
+    // Chaos and Exdeath stay on the arena centre for the whole of Black Hole: each tank works
+    // within this distance of its boss (centre to centre) and the boss only turns to face them.
+    // How far a tank can go before its boss would step after them is UNVERIFIED; retail tanks
+    // never went past ~9.2y.
+    public const float BossHoldRadius = 12f;
 
     public string Name => "Black Hole";
     public IPhase Phase => DmuZone.P3;
@@ -210,10 +211,13 @@ public sealed class DmuBlackHoleScenario : IScenario
         world.Events.Add(offset + 6, () => HoldChaos(enemy));
     }
 
-    private void HoldChaos(SimEnemy? chaos)
+    private void HoldChaos(SimEnemy? chaos) => HoldOnCentre(chaos, state.ChaosTank);
+    private void HoldExdeath(SimEnemy? exdeath) => HoldOnCentre(exdeath, state.ExdeathTank);
+
+    private void HoldOnCentre(SimEnemy? boss, PartyRole tankRole)
     {
-        if (chaos is null || party.Get(state.ChaosTank) is not { } tank) return;
-        chaos.Follow(tank, speed: 6f, reach: MathF.Max(0f, ChaosHoldRadius - chaos.HitboxRadius - tank.HitboxRadius));
+        if (boss is null || party.Get(tankRole) is not { } tank) return;
+        boss.Follow(tank, speed: 6f, reach: MathF.Max(0f, BossHoldRadius - boss.HitboxRadius - tank.HitboxRadius));
     }
     
     private void Run_Chaos_4000414D()
@@ -280,16 +284,16 @@ public sealed class DmuBlackHoleScenario : IScenario
         var thunder = DmuP3Actions.ThunderIII(setNumber == 1 ? state.ThunderSet1 : state.ThunderSet2);
         world.Events.Add(time, () => helper?.Cast(thunder, party.Find.Closest(exdeath!.Position)));
         world.Events.Add(time + 3f, () => helper?.Cast(thunder, party.Find.Closest(exdeath!.Position)));
-        world.Events.Add(time + 3.5f, () => exdeath?.Follow(party.Get(state.ExdeathTank)));
+        world.Events.Add(time + 3.5f, () => HoldExdeath(exdeath));
     }
 
     private void Run_Exdeath_4000414C()
     {
         SimEnemy? thunderHelper = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Exdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), -2.190f)));
-        SimEnemy? exdeath_4000414C = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Exdeath, NameId: BNpcNameId.Exdeath, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.Exdeath, Placement: new Placement(new Vector3(8.000f, 0.000f, 0.000f), 0.000f)));
+        SimEnemy? exdeath_4000414C = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Exdeath, NameId: BNpcNameId.Exdeath, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.Exdeath, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f)));
         state.ScenarioObjects.Exdeath = exdeath_4000414C;
         world.Events.Add(0.1f, () => exdeath_4000414C?.AddStatus(StatusId.FatedVillain));
-        world.Events.Add(1f, () => exdeath_4000414C?.Follow(party.Get(state.ExdeathTank)));
+        world.Events.Add(1f, () => HoldExdeath(exdeath_4000414C));
         world.Events.Add(12.07f, () => exdeath_4000414C?.Cast(UmadActions.ExdeathAutoAttack, party.Get(state.ExdeathTank)));
         world.Events.Add(15.09f, () => exdeath_4000414C?.Cast(UmadActions.ExdeathAutoAttack, party.Get(state.ExdeathTank)));
         world.Events.Add(18.13f, () => exdeath_4000414C?.Cast(UmadActions.ExdeathAutoAttack, party.Get(state.ExdeathTank)));

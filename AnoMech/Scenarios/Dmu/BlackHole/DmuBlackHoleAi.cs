@@ -355,25 +355,26 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         var seat = aOk == bOk ? (a.LengthSquared() <= b.LengthSquared() ? a : b) : (aOk ? a : b);
 
         bool Safe(Vector2 p) => Fwd(p) < -1f && MathF.Abs(Vector2.Dot(p, lookRight)) >= LookUponHalfWidth + 0.5f;
-        var tankSpot = new[] { seat, lookRight * ChaosTankReach, -lookRight * ChaosTankReach }
-                       .Select(p => ChaosTankHold(bossPos, p))
+        var tankSpot = new[] { seat, lookRight * TankReach, -lookRight * TankReach }
+                       .Select(p => TankHold(bossPos, p))
                        .FirstOrDefault(Safe, seat);
-        return EveryoneButChaosTank(seat, tankSpot);
+        return EveryoneButTanks(seat, tankSpot);
     }
 
     private const float LookUponHalfWidth = 8f;
-    private const float ChaosTankReach = DmuBlackHoleScenario.ChaosHoldRadius - 1f;
+    private const float TankReach = DmuBlackHoleScenario.BossHoldRadius - 1f;
 
-    private Vector2 ChaosTankHold(Vector2 chaos, Vector2 spot)
+    private Vector2 TankHold(Vector2 chaos, Vector2 spot)
     {
         var away = spot - chaos;
-        return away.Length() <= ChaosTankReach ? spot : chaos + Vector2.Normalize(away) * ChaosTankReach;
+        return away.Length() <= TankReach ? spot : chaos + Vector2.Normalize(away) * TankReach;
     }
 
-    private IAiMove EveryoneButChaosTank(Vector2 spot, Vector2 chaosTankSpot)
+    private IAiMove EveryoneButTanks(Vector2 spot, Vector2 tankSpot)
     {
         var coords = Enumerable.Repeat<Vector2?>(spot, 8).ToArray();
-        coords[(int)state.ChaosTank] = chaosTankSpot;
+        coords[(int)state.ChaosTank] = tankSpot;
+        coords[(int)state.ExdeathTank] = tankSpot;
         return AiMove.Create(coords).NaturalOrder();
     }
 
@@ -433,7 +434,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
                 var d = Diagonal(baseAxis, k);
                 var maxDistance = MathF.Min(RayToArenaBorder(c, RotateVec(d, ImplosionConeLean)),
                                             RayToArenaBorder(c, RotateVec(d, -ImplosionConeLean))) - ImplosionBorderInset;
-                if (i == (int)state.ChaosTank) maxDistance = MathF.Min(maxDistance, ChaosTankReach);
+                if (i == (int)state.ChaosTank || i == (int)state.ExdeathTank) maxDistance = MathF.Min(maxDistance, TankReach);
                 for (var t = ImplosionMinChaosDistance; t <= maxDistance; t += 0.25f)
                 {
                     var first = ImplosionSpot(c, baseAxis, baseAxis, k, t);
@@ -561,7 +562,9 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
             if ((PartyRole)i != holderRole)
                 coords[i] = others;
         if (state.ChaosTank != holderRole)
-            coords[(int)state.ChaosTank] = lookRight * (MathF.Sign(Vector2.Dot(others, lookRight)) * ChaosTankReach);
+            coords[(int)state.ChaosTank] = lookRight * (MathF.Sign(Vector2.Dot(others, lookRight)) * TankReach);
+        if (state.ExdeathTank != holderRole)
+            coords[(int)state.ExdeathTank] = lookRight * (MathF.Sign(Vector2.Dot(others, lookRight)) * TankReach);
         return AiMove.Create(coords).NaturalOrder();
     }
 
@@ -655,6 +658,8 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         var rawSpot = PullSpot(bhPos, clockwise) + Vector2.Normalize(heldPos - bhPos) * 1.5f;
         // The raw spot can coincide with a passive hole's avoid radius (both ~14y out), where
         // ClampOutside and Steer fight and the bot stalls; push it clear up front.
+        if ((ReferenceEquals(player, world.Party.Get(state.ChaosTank)) || ReferenceEquals(player, world.Party.Get(state.ExdeathTank))) && rawSpot.Length() > TankReach)
+            rawSpot = Vector2.Normalize(rawSpot) * TankReach;
         var spot = world.Obstacles.ClampOutside(rawSpot, margin: 2f);
         AnoMech.Core.DiagnosticLog.Info($"[DmuBlackHoleAi] PullTether: {role} held at ({heldPos.X:F1},{heldPos.Y:F1}), black hole at ({bhPos.X:F1},{bhPos.Y:F1}) -- moving to ({spot.X:F1},{spot.Y:F1}) (dist {Vector2.Distance(heldPos, spot):F1}y){(spot != rawSpot ? $" [nudged from ({rawSpot.X:F1},{rawSpot.Y:F1}) to clear an obstacle]" : "")}.");
         player?.MoveTo(new Vector3(spot.X, 0f, spot.Y));
