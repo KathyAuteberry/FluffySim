@@ -120,6 +120,7 @@ public sealed class ScenarioCatalog
         new Dmu.Elements.DmuElementsScenario(),
         new Dmu.LimitCut.DmuLimitCutScenario(),
         new Dmu.BlackHole.DmuBlackHoleScenario(),
+        new Dmu.KefkaSays.DmuKefkaSaysScenario(),
         new TopNative.ProgramLoop.TopProgramLoopScenario(),
         new TopNative.Pantokrator.TopPantokratorScenario(),
         new TopNative.PartySynergy.TopPartySynergyScenario(),

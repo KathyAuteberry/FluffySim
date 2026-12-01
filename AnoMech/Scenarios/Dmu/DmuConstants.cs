@@ -225,6 +225,7 @@ public static class DmuConstants
         public const ushort AfterSecondJudgment = 20291;
         public const ushort Forsaken = 20292;
         public const ushort ChaosAndExdeath = 20293;
+        public const ushort FinalPhase = 20294;
     }
 
     public const uint GravitasPuddleArg2Base = 0x500003;
