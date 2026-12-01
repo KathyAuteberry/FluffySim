@@ -2,8 +2,6 @@
 
 # Supported encounters
 
-Every Ultimate, every major mechanic, and what FluffySim can practise for each Japanese strategy it follows: **Elemental** and **Mana**. The native scenarios are listed by Ultimate, newest first, followed by the [criterion dungeons](#criterion-dungeons). [Upstream practice](#upstream-practice), inherited from AnoMech with other regions' strategies, is listed at the end.
-
 | Status | Meaning |
 | --- | --- |
 | ✅ Verified | Timings, positions and assignments are checked against recordings of the real duty. |
@@ -11,18 +9,14 @@ Every Ultimate, every major mechanic, and what FluffySim can practise for each J
 | 🧪 Alpha | Playable from start to end, but built from few retail pulls or from upstream; timings, bot spots or strategy details may still change. |
 | ⬜ Not implemented | Not in FluffySim yet. The link opens a [fight data](../../CONTRIBUTING.md#contributing-fight-data) issue for it. |
 
-Only recordings of the real duty count as verification; recordings made in FluffySim don't. **Menu entry** is where you find the mechanic in the FluffySim window. Several mechanics can share one entry, which then runs them in order.
-
 ## Overview
-
-Mechanics with an Elemental or Mana scenario, out of the major mechanics listed for that Ultimate.
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 6 / 15 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
-| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 23 / 23 | — 0 / 23 |
+| [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 9 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
@@ -31,11 +25,7 @@ Mechanics with an Elemental or Mana scenario, out of the major mechanics listed 
 | --- | --- |
 | [Another Aloalo Island](#another-aloalo-island) | 🧪 15 / 16 |
 
-Don't see your strategy? FluffySim accepts fight data from any Japanese strategy (Elemental, Gaia, Mana, Meteor); see [Contributing](../../CONTRIBUTING.md).
-
 ## Dancing Mad (Ultimate)
-
-Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from retail combat logs and Duty Recorder captures. In P3, Elements, Limit Cut and Black Hole are playable; their boss timings match a retail clear. P4 and P5 are alphas built on upstream's scenarios, retimed and checked against the same clear.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -54,18 +44,6 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 |  | Celestriad | [⬜ Not implemented][dmu-p5-celestriad-e] | 🧪 Alpha | P5 › Celestriad, P5 › Full phase |
 |  | Exaflares | [⬜ Not implemented][dmu-p5-exaflares-e] | 🧪 Alpha | P5 › Exaflares, P5 › Full phase |
 |  | Forsaken Null | [⬜ Not implemented][dmu-p5-forsaken-null-e] | [⬜ Not implemented][dmu-p5-forsaken-null-m] | — |
-
-- **Graven Image 1–3** cover Revolting Ruin III tank swaps, Mystery Magic, Pulse Wave, Wave Cannon towers, Double Trouble Trap, Gravitas, Vitrophyre, the Tele-portent chase and the final gaze (upstream calls this part Tele-trouncing). At each tank swap the incoming tank must Provoke Kefka during the tankbuster cast. Graven Image 3 is solo-only.
-- **Forsaken** covers all eight tower sets, the Future's and Past's End baits and the final-tower self-marks.
-- **Trine**: since 2026-11-19 Yan Flash uses Elemental's Trine (the party takes the first safe triangle clockwise from north, the tanks the first counter-clockwise from north-west; the main tank steps out from Kefka square to the first side of the centre triangle counter-clockwise from north-west), so one scenario serves both.
-- **Elements** (P3, Bowels of Agony) runs from Definition of Insanity to the second elements' Cyclones and follows Yan Flash's TLB3 method: everyone stands on fixed spots set by the wind and water crystals, so no wind is cleared before Vacuum Wave. The tanks hold both bosses in the middle until the crystals appear, then drag them to their edges about two seconds later. The Exdeath tank must invuln the Thunder III buster, or the run fails. The timeline comes from three retail pulls; the bot spots come from Yan's figures and still need an in-game check. Ultima Blaster and Vacuum Wave are not included yet.
-- **Limit Cut** and **Black Hole** (P3) are native copies of the upstream scenarios with multiplayer and JESUS TAKE THE WHEEL. Limit Cut keeps upstream's solution; the party stacks tightly before Vacuum Wave so it lands together, and the Cyclones are lethal without a tank LB3. Black Hole uses the selfmark beam order: first in line press Attack (1–3), second Bind (1–3), third Ignore (1–2); with Kefka as north, Attack 1 pulls the first tether counter-clockwise, then Attack 1 and Attack 2 take the second set's tethers in clockwise order from north and pull them clockwise; Stomp-a-Mole starts in the middle, as in Yan's guide; the Thunder III sets default to ISSIS (ST invulns set 1, set 2 is shared MT first). Whichever tank a Thunder III plan names to invuln must press it in time, or the run fails. Every P3 scenario has a Tanks setting for which tank holds Chaos (default: MT on Exdeath, ST on Chaos). Every boss cast of P1–P3 matches a retail clear within 0.3 s. In Black Hole, Chaos stays on the centre while its tank works around it and turns it, as in retail. Where the bots put Exdeath for Limit Cut's Thunder III is still our own extrapolation.
-- **Kefka Says** (P4) is a native copy of upstream's scenario. Its boss casts match the retail clear within a third of a second, and its bots stand where the retail party did, which is Yan Flash's layout: supports north and DPS south for the gazes; for the second Grand Cross the tanks and H1 north, H2 west, D1 east and the other DPS south.
-- **P5** has one scenario per mechanic and **Full phase**, which plays them in order from the first Ultima Repeater to the second Maddening Orchestra, at the times of the retail clear, with one Kefka throughout. Flood, Celestriad and Exaflares are native copies of upstream's; Ultima Repeater and Maddening Orchestra are new:
-  - **Ultima Repeater**: four raidwides, then Fell Forces on one tank, one healer and one DPS per volley. Each is a role stack, so the tanks stand north, the healers south-west and the DPS south-east, as the retail party and Yan Flash's figure do; being caught by a second stack kills.
-  - **Maddening Orchestra**: the enmity-1 tank and its partner share Flare twice while three others take Holy, then the other three; everyone spreads on a ring. Then that tank takes Chaotic Holy under an invulnerability and the other tank carries Flare Diffusion (25 y) to the north edge while the party waits south. The second Orchestra swaps the tanks (Settings, or automatic in Full phase). Fell Forces follows. How hard each hit is was never measured.
-  - **Forsaken** and **Forsaken Null** are not native yet; upstream's replay is under [Upstream practice](#upstream-practice).
-- Upstream practice for P1–P5 is listed under [Upstream practice](#upstream-practice).
 
 [dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
 [dmu-p1-graven-image-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%202%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%202&strategy=Elemental%3A%20
@@ -89,8 +67,6 @@ Mana follows Yan Flash's guide. P1 and P2 are native beta scenarios, built from 
 
 ## Futures Rewritten (Ultimate)
 
-Mana follows Tuufless's translation of the Mana guide. Every major mechanic is in, checked against recordings of the real duty. Simple mechanics that need no practice (Cyclonic Break, Utopian Sky, the P1 towers, Endless Ice Age and the Akh Morns) are left out on purpose.
-
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
 | **P1 Fatebreaker** | Fall of Faith | [⬜ Not implemented][fru-p1-fall-of-faith-e] | ✅ Verified | P1 › Fall of Faith |
@@ -106,10 +82,6 @@ Mana follows Tuufless's translation of the Mana guide. Every major mechanic is i
 |  | Polarizing Strikes | [⬜ Not implemented][fru-p5-polarizing-strikes-e] | ✅ Verified | P5 › Polarizing Strikes |
 |  | Pandora's Box (enrage) | [⬜ Not implemented][fru-p5-pandora-s-box-enrage-e] | ✅ Verified | P5 › Pandora's Box |
 
-- **Crystallize Time** runs on through the second Akh Morn (7:1, ST solo) and Morn Afah. The same entry also offers an NA strategy.
-- **P5 › Pandora sequence** chains the P5 entries into one run. P5 practises the mechanics, not the DPS race: there are no threat swaps or mitigation budgets, and the terminal enrage is optional.
-- NA strategies for Light Rampant, Ultimate Relativity, Apocalypse and Darklit Dragonsong are listed under [Upstream practice](#upstream-practice).
-
 [fru-p1-fall-of-faith-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P1%20Fall%20of%20Faith%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P1%20Fall%20of%20Faith&strategy=Elemental%3A%20
 [fru-p2-diamond-dust-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P2%20Diamond%20Dust%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P2%20Diamond%20Dust&strategy=Elemental%3A%20
 [fru-p2-mirror-mirror-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P2%20Mirror%2C%20Mirror%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P2%20Mirror%2C%20Mirror&strategy=Elemental%3A%20
@@ -124,8 +96,6 @@ Mana follows Tuufless's translation of the Mana guide. Every major mechanic is i
 [fru-p5-pandora-s-box-enrage-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Pandora%27s%20Box%20%28enrage%29%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Pandora%27s%20Box%20%28enrage%29&strategy=Elemental%3A%20
 
 ## The Omega Protocol (Ultimate)
-
-Elemental follows Tuufless's translation of the Elemental guide. P1–P4 are native beta scenarios, built from retail combat logs, and all of them support multiplayer.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -145,10 +115,6 @@ Elemental follows Tuufless's translation of the Elemental guide. P1–P4 are nat
 |  | Unlimited Wave Cannon and Wave Cannon | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-e] | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-m] | — |
 |  | Cosmo Meteor | [⬜ Not implemented][top-p6-cosmo-meteor-e] | [⬜ Not implemented][top-p6-cosmo-meteor-m] | — |
 |  | Magic Number | [⬜ Not implemented][top-p6-magic-number-e] | [⬜ Not implemented][top-p6-magic-number-m] | — |
-
-- **Program Loop** and **Pantokrator** let you choose your number; Pantokrator can also force which pairs adjust sides.
-- **Blue Screen** can force who gets each wave's stack marker. It ends when Omega casts Blue Screen; the DPS check itself is not simulated.
-- Upstream practice for P2 Party Synergy, P5 Delta, Sigma and Omega, and P6 Wave Cannon 2 is listed under [Upstream practice](#upstream-practice).
 
 [top-p1-program-loop-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P1%20Program%20Loop%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P1%20Program%20Loop&strategy=Mana%3A%20
 [top-p1-pantokrator-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P1%20Pantokrator%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P1%20Pantokrator&strategy=Mana%3A%20
@@ -177,8 +143,6 @@ Elemental follows Tuufless's translation of the Elemental guide. P1–P4 are nat
 
 ## Dragonsong's Reprise (Ultimate)
 
-Elemental follows Tuufless's translation of the Elemental guide ("Easthogg" in P3).
-
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
 | **P1 The Holy See** | Hyperdimensional Slash | ✅ Verified | [⬜ Not implemented][dsr-p1-hyperdimensional-slash-m] | P1 › The Holy See |
@@ -200,14 +164,10 @@ Elemental follows Tuufless's translation of the Elemental guide ("Easthogg" in P
 |  | Akh Afah and Hallowed Wings 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
 |  | Wyrmsbreath 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
 |  | Cauterize | ✅ Verified | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
-| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Dragon-king Thordan |
-|  | Morn Afah's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Dragon-king Thordan |
-
-- **P3–P7** are checked against 18 retail pulls recorded with the Duty Recorder: boss timings, debuffs, where the bosses cast from and hit sizes. P7 is covered by two of them.
-- **P4 › Eyes** continues into the Haurchefant rescue.
-- **P5** uses the conventional MT → ST swap for Heavenly Heel and Ascalon's Might; a human ST must Provoke when prompted.
+| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Exaflare's Edge, P7 › Dragon-king Thordan |
+|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Akh Morn's Edge, P7 › Dragon-king Thordan |
+|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Gigaflare's Edge, P7 › Dragon-king Thordan |
+|  | Morn Afah's Edge | 🧪 Alpha | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Morn Afah's Edge, P7 › Dragon-king Thordan |
 
 [dsr-p1-hyperdimensional-slash-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DSR%20P1%20Hyperdimensional%20Slash%20%28Mana%29&duty=Dragonsong%27s%20Reprise%20%28Ultimate%29&phases=P1%20Hyperdimensional%20Slash&strategy=Mana%3A%20
 [dsr-p1-playstation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DSR%20P1%20Playstation%20%28Mana%29&duty=Dragonsong%27s%20Reprise%20%28Ultimate%29&phases=P1%20Playstation&strategy=Mana%3A%20
@@ -235,8 +195,6 @@ Elemental follows Tuufless's translation of the Elemental guide ("Easthogg" in P
 
 ## The Epic of Alexander (Ultimate)
 
-Mana follows the Japanese Mana guide and macro (Fuccdayo, Nukemaru). Each entry runs a whole phase, built from retail combat logs and Duty Recorder captures of full clears.
-
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
 | **P1 Living Liquid** | Jagd Dolls | [⬜ Not implemented][tea-p1-jagd-dolls-e] | ✅ Verified | P1 › Living Liquid |
@@ -244,18 +202,14 @@ Mana follows the Japanese Mana guide and macro (Fuccdayo, Nukemaru). Each entry 
 | **Intermission 1** | Limit Cut | [⬜ Not implemented][tea-intermission-1-limit-cut-e] | ✅ Verified | I1 › Limit Cut |
 | **P2 Brute Justice and Cruise Chaser** | Nisi, water and lightning | [⬜ Not implemented][tea-p2-nisi-water-and-lightning-e] | ✅ Verified | P2 › BJ/CC |
 | **Intermission 2** | Temporal Stasis | [⬜ Not implemented][tea-intermission-2-temporal-stasis-e] | ✅ Verified | I2 › Temporal Stasis |
-| **P3 Alexander Prime** | Inception Formation | [⬜ Not implemented][tea-p3-inception-formation-e] | ✅ Verified | P3 › Alexander Prime |
-|  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Alexander Prime |
-|  | J Waves | [⬜ Not implemented][tea-p3-j-waves-e] | ✅ Verified | P3 › Alexander Prime |
+| **P3 Alexander Prime** | Inception Formation | [⬜ Not implemented][tea-p3-inception-formation-e] | ✅ Verified | P3 › Inception |
+|  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Wormhole |
+|  | J Waves | [⬜ Not implemented][tea-p3-j-waves-e] | ✅ Verified | P3 › J-Waves |
 | **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Perfect Alexander |
-|  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Perfect Alexander |
-|  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Perfect Alexander |
-|  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Perfect Alexander |
+|  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Perfect Alexander |
+|  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Perfect Alexander |
+|  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Perfect Alexander |
 |  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Perfect Alexander |
-
-- Strategies: Doll Skip (P1), 1211 (Limit Cut), healer-first Nisi (P2), fixed positions (Temporal Stasis), 3/4 fixed (P3) and Nukemaru (P4).
-- **Jagd Dolls** are skipped, as Doll Skip does.
-- **Temporal Prison** uses a fixed practice order; the real order depends on your party's damage.
 
 [tea-p1-jagd-dolls-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Jagd%20Dolls%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Jagd%20Dolls&strategy=Elemental%3A%20
 [tea-p1-protean-waves-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Protean%20Waves%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Protean%20Waves&strategy=Elemental%3A%20
@@ -272,8 +226,6 @@ Mana follows the Japanese Mana guide and macro (Fuccdayo, Nukemaru). Each entry 
 [tea-p4-temporal-prison-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Temporal%20Prison%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Temporal%20Prison&strategy=Elemental%3A%20
 
 ## The Weapon's Refrain (Ultimate)
-
-Elemental follows Tuufless's guide, from the opening to Titan's "Mario Kart". Spiny Plume plays as part of Friction, both Crimson Cyclones as part of Infernal Nails, and Mario Kart as part of Woken Titan. The scenarios are built from 23 retail pulls (one IINACT log, two RaidTrace captures, 2026-11-28): every cast time, spawn, pattern and roll comes from those pulls. They are alpha because nobody has played them in game yet and several shapes, severities and the Titan arena shrink are reference-derived or unverified; see [the research note](../research/uwu-elemental.md). Ultimate Predation and Ultimate Suppression are native copies of upstream's NAUR scenarios with Tuufless's Elemental positions; no retail log covers them yet, so their timings are upstream's. I2, I3, Ultimate Annihilation and Primal Roulette are not native. Upstream also offers NAUR Ultimate Predation and Ultimate Suppression.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -304,8 +256,6 @@ Elemental follows Tuufless's guide, from the opening to Titan's "Mario Kart". Sp
 [uwu-p4-primal-roulette-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Primal%20Roulette%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Primal%20Roulette&strategy=Mana%3A%20
 
 ## The Unending Coil of Bahamut (Ultimate)
-
-Nothing native yet. Upstream offers Golden Bahamut's Exaflares.
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
@@ -355,11 +305,7 @@ Nothing native yet. Upstream offers Golden Bahamut's Exaflares.
 
 ## Criterion dungeons
 
-Criterion dungeons are four-player duties: a tank, a healer, a melee and a ranged DPS. Their bots follow the Japanese guides on [game8](https://game8.jp/ff14/543317).
-
 ### Another Aloalo Island
-
-Normal mode, not Savage. Timings and layouts come from two retail runs recorded with the Duty Recorder; the bots follow game8's guides ([Ketuduke](https://game8.jp/ff14/573544), [Lala](https://game8.jp/ff14/573819), [Statice](https://game8.jp/ff14/574133)). Ketuduke's and Lala's mechanics are alphas: their timings match retail, but the bots' exact spots are not yet checked against game8's diagrams.
 
 | Boss | Mechanic | game8 | Menu entry |
 | --- | --- | --- | --- |
@@ -383,8 +329,6 @@ Normal mode, not Savage. Timings and layouts come from two retail runs recorded 
 [aloalo-statice-beguiling-glitter-and-the-last-trick-reload-g]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20Another%20Aloalo%20Island%20Statice%3A%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload%20%28game8%29&duty=Another%20Aloalo%20Island&phases=Statice%20Beguiling%20Glitter%20and%20the%20last%20Trick%20Reload&strategy=game8%3A%20
 
 ## Upstream practice
-
-These entries come from [AnoMech](https://github.com/anomek/AnoMech) and its contributors. They appear under **Upstream** in the FluffySim window and mostly follow non-Japanese strategies. FluffySim keeps them working but doesn't check them against recordings of the real duty.
 
 | Ultimate | Phase | Entry | Strategies |
 | --- | --- | --- | --- |
