@@ -365,6 +365,26 @@ public static class UwuActions
         Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
     };
 
+    // Annihilation's Mesohigh lands on its holder without Thermal Low and raises a Super Cyclone;
+    // UNVERIFIED: anyone standing with the holder is treated as killed.
+    public static readonly EnemyAction AnnihilationMesohigh = new(ActionId.Mesohigh)
+    {
+        Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
+        Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
+        Timing = new() { DamageDelay = 0.99f },
+        DeathExplanation = "stood with the Mesohigh tether holder",
+    };
+
+    public static readonly EnemyAction AnnihilationSuperCyclone = SuperCyclone(1);
+
+    // UNVERIFIED: how hard an orb hits; retail only shows who it caught (2, 2, 1, 1 in Elemental).
+    public static readonly EnemyAction AetheroplasmBurst = new(ActionId.AetheroplasmBurst)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects = [Damage()],
+        Timing = new() { DamageDelay = 0.5f },
+    };
+
     public static readonly EnemyAction InfernoHowl = new(ActionId.InfernoHowl)
     {
         Cast = new() { AnimationLock = 1.1f },

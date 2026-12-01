@@ -46,6 +46,7 @@ public class UwuConstants
         public const uint Ifrit = 8730;
         public const uint InfernalNail = 8731;
         public const uint UltimaWeapon = 8734;
+        public const uint Aetheroplasm = 8735;
         public const uint Dummy = 9020;
     }
 
@@ -63,6 +64,7 @@ public class UwuConstants
         public const uint BombBoulder = 0x701FD1;
         public const uint GraniteGaol = 0x701FD3;
         public const uint UltimaWeapon = 0x701FD7;
+        public const uint Aetheroplasm = 0x7020D8;
         public const uint Dummy = 0x704D3F;
     }
 
@@ -81,6 +83,7 @@ public class UwuConstants
         public const uint Titan = 1801;
         public const uint GraniteGaol = 1804;
         public const uint UltimaWeapon = 2137;
+        public const uint Aetheroplasm = 2138;
     }
 
     public class ActionId
@@ -160,6 +163,7 @@ public class UwuConstants
         public const uint PostUltimatePredation2 = 11476;
         public const uint PostUltimatePredation3 = 11477;
         public const uint UltimateAnnihilation = 11596;
+        public const uint AetheroplasmBurst = 11137;
         public const uint UltimateSuppression = 11597;
     }
 
