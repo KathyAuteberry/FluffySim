@@ -72,7 +72,7 @@ internal sealed class MultiplayerRun
     public static MultiplayerRun Play(Type scenarioType, int strat, int seed, PlayerSeat host, IReadOnlyList<PlayerSeat> peers,
         ConnectionProfile? hostLink = null, ConnectionProfile? peerLink = null, double timeout = 600, bool immortal = false, int runs = 1,
         Action<TestRelay>? interrupt = null, IEnumerable<(double At, int Client, Action<TestClient> Input)>? inputs = null,
-        Action<TestClient>? configure = null)
+        Action<TestClient>? configure = null, string? scenarioName = null)
     {
         var run = new MultiplayerRun(seed, host, peers, hostLink ?? TestRelay.Perfect, peerLink ?? TestRelay.Perfect);
         interrupt?.Invoke(run.Relay);
@@ -86,7 +86,7 @@ internal sealed class MultiplayerRun
             for (var i = 0; i < runs; i++)
             {
                 if (i > 0) run.Reset();
-                run.Fight(scenarioType, strat, seed, timeout);
+                run.Fight(scenarioType, strat, seed, timeout, scenarioName);
             }
         }
         catch (Exception e)
@@ -130,12 +130,13 @@ internal sealed class MultiplayerRun
         RunUntil(() => Host.Game.ActiveScenario == null && Peers.All(p => p.Game.ActiveScenario == null), ResetSeconds, "everyone resetting");
     }
 
-    private void Fight(Type scenarioType, int strat, int seed, double timeout)
+    // scenarioName picks one of several catalog entries that share a scenario type.
+    private void Fight(Type scenarioType, int strat, int seed, double timeout, string? scenarioName)
     {
         // As a player would: Start does nothing while the host's link is down.
         RunUntil(() => Host.Multiplayer.IsConnected, StartSeconds, "the host's link to be up");
         Host.Do(() => Host.Multiplayer.StartScenario(new AnoMech.ScenarioSelection(
-            Host.Game.Catalog.Scenarios.Single(s => s.GetType() == scenarioType), strat, 0, seed, null)));
+            Host.Game.Catalog.Scenarios.First(s => s.GetType() == scenarioType && (scenarioName == null || s.Name == scenarioName)), strat, 0, seed, null)));
         bool Refused() => Host.Multiplayer.StartCheckFailureReason != null || Host.Multiplayer.RunEndReason != null;
         RunUntil(() => Host.Game.ActiveScenario != null || Refused(), StartSeconds, "the host starting the fight");
         StartedAt = Relay.Now;

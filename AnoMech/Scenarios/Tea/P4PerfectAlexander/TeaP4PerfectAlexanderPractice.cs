@@ -13,6 +13,8 @@ public enum P4Practice
     CapitalPunishmentThree,
     AlmightyJudgmentTwo,
     TemporalPrison,
+    // Both Almighty Judgments with the tank swap between them.
+    Exatrines,
 }
 
 public sealed record P4PracticeEntry(P4Practice Practice, string Label, float Start, string Covers);
@@ -36,6 +38,7 @@ public static class TeaP4PerfectAlexanderPractice
         new(P4Practice.CapitalPunishmentThree, "Ordained Capital Punishment 3", 254f, "The main tank's solo tankbusters and the swap."),
         new(P4Practice.AlmightyJudgmentTwo, "Almighty Judgment 2", 272f, "The second exatrines and Irresistible Grace."),
         new(P4Practice.TemporalPrison, "Temporal Prison", 299f, "Temporal Interference and the jails."),
+        new(P4Practice.Exatrines, "Exatrines", 227f, "Both Almighty Judgments and Irresistible Graces, with the tank swap between them."),
     ];
 
     public static P4PracticeEntry Of(P4Practice practice) => All[(int)practice];
@@ -45,7 +48,7 @@ public static class TeaP4PerfectAlexanderPractice
     {
         var mechanic = P4Practice.TheFinalWord;
         foreach (var entry in All)
-            if (entry.Practice != P4Practice.WholePhase && entry.Start <= time) mechanic = entry.Practice;
+            if (entry.Practice is not (P4Practice.WholePhase or P4Practice.Exatrines) && entry.Start <= time) mechanic = entry.Practice;
         return mechanic;
     }
 
@@ -53,11 +56,14 @@ public static class TeaP4PerfectAlexanderPractice
     public static float RunEnd(P4Practice practice)
     {
         if (practice is P4Practice.WholePhase or P4Practice.TemporalPrison) return TeaP4PerfectAlexanderState.KillAt;
+        if (practice == P4Practice.Exatrines) return Of(P4Practice.TemporalPrison).Start;
         return System.MathF.Min(TeaP4PerfectAlexanderState.KillAt, All[(int)practice + 1].Start);
     }
 
     // Whether a timeline moment is part of the run.
     public static bool Covers(P4Practice practice, float time)
-        => time >= Of(practice).Start && time <= RunEnd(practice)
-           && (practice == P4Practice.WholePhase || MechanicAt(time) == practice);
+        => practice == P4Practice.Exatrines
+            ? time >= Of(practice).Start && time < RunEnd(practice)
+            : time >= Of(practice).Start && time <= RunEnd(practice)
+              && (practice == P4Practice.WholePhase || MechanicAt(time) == practice);
 }
