@@ -18,7 +18,7 @@
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 9 / 11 | — 0 / 11 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
 | Criterion dungeon | game8 |
@@ -237,7 +237,7 @@
 | **P3 Titan** | Waking Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-waking-titan-m] | P3 Titan › Waking Titan |
 |  | Woken Titan and Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | P3 Titan › Woken Titan |
 | **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | P4 The Ultima Weapon › Ultimate Predation |
-|  | Ultimate Annihilation | [⬜ Not implemented][uwu-p4-ultimate-annihilation-e] | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | — |
+|  | Ultimate Annihilation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | P4 The Ultima Weapon › Ultimate Annihilation |
 |  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | P4 The Ultima Weapon › Ultimate Suppression |
 |  | Primal Roulette | [⬜ Not implemented][uwu-p4-primal-roulette-e] | [⬜ Not implemented][uwu-p4-primal-roulette-m] | — |
 
