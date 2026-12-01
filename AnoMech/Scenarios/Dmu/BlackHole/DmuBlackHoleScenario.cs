@@ -23,6 +23,11 @@ namespace AnoMech.Scenarios.Dmu.BlackHole;
 
 public sealed class DmuBlackHoleScenario : IScenario
 {
+    // Chaos stays on the arena centre for the whole of Black Hole: its tank works within this
+    // distance of it (centre to centre) and it only turns to face them. How far the tank can go
+    // before Chaos would step after them is UNVERIFIED; retail tanks never went past ~9.2y.
+    public const float ChaosHoldRadius = 12f;
+
     public string Name => "Black Hole";
     public IPhase Phase => DmuZone.P3;
     public bool SupportsMultiplayer => true;
@@ -202,16 +207,22 @@ public sealed class DmuBlackHoleScenario : IScenario
         world.Events.Add(offset - 0.5f, () => enemy?.Follow());
         world.Events.Add(offset - 0.5f, () => enemy?.Face(state.EdictTargets.Get(0)));
         world.Events.Add(offset, () => enemy?.Cast(UmadActions.DamningEdict));
-        world.Events.Add(offset + 6, () => enemy?.Follow(party.Get(state.ChaosTank)));
+        world.Events.Add(offset + 6, () => HoldChaos(enemy));
+    }
+
+    private void HoldChaos(SimEnemy? chaos)
+    {
+        if (chaos is null || party.Get(state.ChaosTank) is not { } tank) return;
+        chaos.Follow(tank, speed: 6f, reach: MathF.Max(0f, ChaosHoldRadius - chaos.HitboxRadius - tank.HitboxRadius));
     }
     
     private void Run_Chaos_4000414D()
     {
-        SimEnemy? chaos_4000414D = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.ChaosP3, NameId: BNpcNameId.Chaos, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.ChaosP3, Placement: new Placement(new Vector3(-8.000f, 0.000f, 0.000f), 0.000f)));
+        SimEnemy? chaos_4000414D = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.ChaosP3, NameId: BNpcNameId.Chaos, Level: 100, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.ChaosP3, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f)));
         state.ScenarioObjects.Chaos = chaos_4000414D;
         world.Events.Add(0.1f, () => chaos_4000414D?.AddStatus(StatusId.EpicVillain));
         world.Events.Add(0.98f, () => chaos_4000414D?.Cast(ActionId.Earthquake, animationLock: 3.1f));
-        world.Events.Add(1f, () => chaos_4000414D?.Follow(party.Get(state.ChaosTank)));
+        world.Events.Add(1f, () => HoldChaos(chaos_4000414D));
         world.Events.Add(12.07f, () => chaos_4000414D?.Cast(UmadActions.AutoAttack, party.Get(state.ChaosTank)));
         world.Events.Add(15.09f, () => chaos_4000414D?.Cast(UmadActions.AutoAttack, party.Get(state.ChaosTank)));
         world.Events.Add(18.13f, () => chaos_4000414D?.Cast(UmadActions.AutoAttack, party.Get(state.ChaosTank)));
