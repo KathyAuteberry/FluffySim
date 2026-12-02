@@ -21,7 +21,7 @@ public sealed class FruLightRampantScenario : IScenario
     public string MenuName => "Light Rampant";
     public IPhase Phase => FruZone.P2;
     public float BgmSecondsAtStart => 124.82f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruLightRampantAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruLightRampantAi(), new FruLightRampantElementalAi()];
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();
     private readonly FruLightRampantSettingsWindow settings = new();

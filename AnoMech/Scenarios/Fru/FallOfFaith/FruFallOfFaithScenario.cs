@@ -19,7 +19,7 @@ public sealed class FruFallOfFaithScenario : IScenario
     public bool SupportsMultiplayer => true;
     public string Name => "Fall of Faith";
     public IPhase Phase => FruZone.P1;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruFallOfFaithAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruFallOfFaithAi(), new FruFallOfFaithElementalAi()];
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();
     public FruFallOfFaithState? LastState { get; private set; }

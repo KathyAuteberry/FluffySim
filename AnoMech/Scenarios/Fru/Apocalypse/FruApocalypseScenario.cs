@@ -24,7 +24,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public bool EnablePhaseBgm=>true;
     public IPhase Phase=>FruZone.P3;
     public float BgmSecondsAtStart=>115.59f;
-    public IReadOnlyList<IScenarioAi> AiStrats=>[new FruApocalypseAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats=>[new FruApocalypseAi(),new FruApocalypseElementalAi()];
     public FruApocalypseStateOverrides Overrides { get; }=new();
     public object SettingsOverrides=>Overrides;
     public FruApocalypseState? LastState { get; private set; }

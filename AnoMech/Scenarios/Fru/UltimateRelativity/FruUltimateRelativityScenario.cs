@@ -19,7 +19,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
     public string DisplayNameOverride => "P3 Ultimate Relativity";
     public IPhase Phase => FruZone.P3;
     public float BgmSecondsAtStart => 32.85f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruUltimateRelativityAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruUltimateRelativityAi(), new FruUltimateRelativityElementalAi()];
     private readonly FruUltimateRelativitySettingsWindow settings = new();
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();

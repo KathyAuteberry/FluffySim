@@ -8,24 +8,35 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.Darklit;
 
-public sealed class DarklitManaAssignments
+public class DarklitManaAssignments
 {
-    private readonly DarklitPattern pattern;
+    protected readonly DarklitPattern pattern;
     private readonly PartyRole[] towers;
     private readonly PartyRole[] initialBaits;
     private readonly PartyRole[] baits;
     public bool WaterAdjusted { get; }
     public PartyRole? WaterPartner { get; }
-    public DarklitManaAssignments(DarklitPattern pattern)
+    public DarklitManaAssignments(DarklitPattern pattern) : this(pattern, null) { }
+    // Mana stands melee west and ranged east, which is what the pattern's West/East DPS describe.
+    protected DarklitManaAssignments(DarklitPattern pattern, Func<PartyRole, bool>? eastDps)
     {
         this.pattern = pattern;
-        towers = [pattern.Healer, pattern.Tank, pattern.EastDps, pattern.WestDps];
-        if (pattern.Shape == DarklitTetherPattern.Box) (towers[1], towers[2]) = (towers[2], towers[1]);
-        if (pattern.Shape == DarklitTetherPattern.Hourglass) (towers[1], towers[3]) = (towers[3], towers[1]);
         var others = FruDarklitState.Roles.Except(pattern.Tethered).ToArray();
         var dps = others.Where(r => r.IsDps()).Order().ToArray();
+        eastDps ??= r => r == pattern.EastDps || r == dps[1];
+        var east = eastDps(pattern.EastDps) ? pattern.EastDps : pattern.WestDps;
+        var west = east == pattern.EastDps ? pattern.WestDps : pattern.EastDps;
+        towers = [pattern.Healer, pattern.Tank, east, west];
+        var ring = pattern.ChainRing.ToList();
+        var tank = ring.IndexOf(pattern.Tank);
+        var tankNeighbours = new[] { ring[(tank + 1) % 4], ring[(tank + 3) % 4] };
+        if (tankNeighbours.Contains(pattern.Healer))
+        {
+            var swap = tankNeighbours.Single(r => r != pattern.Healer) == east ? 2 : 3;
+            (towers[1], towers[swap]) = (towers[swap], towers[1]);
+        }
         initialBaits = [others.Single(r => r is PartyRole.RegenHealer or PartyRole.ShieldHealer),
-            others.Single(r => r.IsTank()), dps[1], dps[0]];
+            others.Single(r => r.IsTank()), dps.Single(eastDps), dps.Single(r => !eastDps(r))];
         baits = (PartyRole[])initialBaits.Clone();
         WaterAdjusted = IsSouth(Array.IndexOf(towers, pattern.TetherWater)) == IsSouth(Array.IndexOf(baits, pattern.UntetherWater));
         if (WaterAdjusted)
@@ -39,7 +50,7 @@ public sealed class DarklitManaAssignments
     private static bool IsSouth(int corner) => corner >= 2;
     public int Corner(PartyRole role, bool beforeWater = false) => Array.IndexOf(pattern.IsTethered(role) ? towers : beforeWater ? initialBaits : baits, role);
     public bool South(PartyRole role) => IsSouth(Corner(role));
-    public Vector3 Lineup(PartyRole role)
+    public virtual Vector3 Lineup(PartyRole role)
     {
         Vector3[] positions = [new(2.12f, 0, -1.91f), new(4.79f, 0, -.085f),
             new(-4.79f, 0, -.085f), new(-2.12f, 0, -1.91f),
@@ -47,7 +58,7 @@ public sealed class DarklitManaAssignments
             new(2.12f, 0, 10.81f), new(4.79f, 0, 8.99f)];
         return positions[(int)role];
     }
-    public Vector3 SideAdjustedLineup(PartyRole role)
+    public virtual Vector3 SideAdjustedLineup(PartyRole role)
         => pattern.RequiresDpsSideSwap && role is PartyRole.MeleeDpsB or PartyRole.PhysRangedDps
             ? Lineup(role == PartyRole.MeleeDpsB ? PartyRole.PhysRangedDps : PartyRole.MeleeDpsB) : Lineup(role);
     public Vector3 Formation(PartyRole role, bool beforeWater = false)
@@ -73,13 +84,14 @@ public sealed class DarklitManaAssignments
     public Vector3 DanceBait(bool eastWing) => new(eastWing ? -15.3f : 15.3f, 0, 0);
 }
 
-public sealed class FruDarklitAi : IScenarioAi<FruDarklitState>
+public class FruDarklitAi : IScenarioAi<FruDarklitState>
 {
-    public string Name => "Mana Nukemaru / Bowtie / 扇前";
-    public string Group => "JP";
+    public virtual string Name => "Mana Nukemaru / Bowtie / 扇前";
+    public virtual string Group => "JP";
+    protected virtual DarklitManaAssignments Assignments(DarklitPattern pattern) => new(pattern);
     public void Run(FruDarklitState state, SimWorld world)
     {
-        var assignment = new DarklitManaAssignments(state.Pattern);
+        var assignment = Assignments(state.Pattern);
         void Move(Func<PartyRole, Vector3> target, float? deadline=null)
         { foreach (var role in FruDarklitState.Roles) world.BotMovement.Move(world.Party.Get(role),target(role),deadline); }
         world.Events.Add(.1f, () => Move(assignment.Lineup,7f));
