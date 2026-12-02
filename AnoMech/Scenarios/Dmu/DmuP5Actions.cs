@@ -24,6 +24,13 @@ public static class DmuP5Actions
         public const uint FellForcesTank = 0xC653;
         public const uint FellForcesHealer = 0xC654;
         public const uint FellForcesDps = 0xC655;
+        public const uint Forsaken = 0xBB35;
+        public const uint ForsakenRaidwide = 0xBB36;
+        public const uint ForsakenGround = 0xBB37;
+        public const uint ForsakenSpot = 0xBB38;
+        public const uint ForsakenBonds = 0xBB39;
+        public const uint ForsakenNull = 0xBB3A;
+        public const uint BlackHoleTouch = 0xC61A;
     }
 
     private const float ShortVuln = 0.96f;
@@ -108,4 +115,43 @@ public static class DmuP5Actions
         ],
         DeathExplanation = "Flare Diffusion: within 25y of its target without an invulnerability",
     };
+
+    public static readonly EnemyAction Forsaken = new(Id.Forsaken)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage()],
+    };
+
+    public static readonly EnemyAction ForsakenRaidwide = new(Id.ForsakenRaidwide)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage()],
+    };
+
+    // Leaves a black hole where it lands.
+    public static readonly EnemyAction ForsakenGround = new(Id.ForsakenGround)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects = [Damage(Severity.Lethal)],
+        DeathExplanation = "Forsaken Ground",
+    };
+
+    public static readonly EnemyAction ForsakenSpot = new(Id.ForsakenSpot)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects = [Damage(Severity.Lethal)],
+        DeathExplanation = "Forsaken: it lands where its stack target stood",
+    };
+
+    // Retail has all eight sharing it; UNVERIFIED: how many it takes to survive.
+    public static readonly EnemyAction ForsakenBonds = new(Id.ForsakenBonds)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects = [Damage(UmadActions.MagicVulns, split: Distribution.Stack(6))],
+        DeathExplanation = "Forsaken Bonds: too few in the stack",
+    };
+
+    public static readonly EnemyAction ForsakenNull = new(Id.ForsakenNull) { Cast = new() { AnimationLock = 0.6f } };
+
+    public static readonly EnemyAction BlackHoleTouch = new(Id.BlackHoleTouch) { Cast = new() { AnimationLock = 0.6f, FaceTarget = false } };
 }

@@ -8,15 +8,15 @@ using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Dmu.Celestriad;
 using AnoMech.Scenarios.Dmu.Exaflares;
 using AnoMech.Scenarios.Dmu.Flood;
+using AnoMech.Scenarios.Dmu.ForsakenNull;
 using AnoMech.Scenarios.Dmu.Orchestra;
 using AnoMech.Scenarios.Dmu.UltimaRepeater;
 using static AnoMech.Scenarios.Umad.UmadConstants;
 
 namespace AnoMech.Scenarios.Dmu.P5;
 
-// Dancing Mad P5 from the first Ultima Repeater to the second Maddening Orchestra, each mechanic's
-// own scenario started where the 2026-11-29 retail clear has it. Forsaken and Forsaken Null are not
-// part of it yet.
+// Dancing Mad P5 from the first Ultima Repeater to Forsaken Null, each mechanic's own scenario
+// started where the 2026-11-29 retail clear has it.
 public sealed class DmuP5Scenario : IScenario
 {
     public string Name => "Full Phase";
@@ -53,6 +53,7 @@ public sealed class DmuP5Scenario : IScenario
         world.Events.Add(81.98f, () => Begin(new DmuUltimaRepeaterScenario { SharedKefka = kefka, Volleys = 2 }, selectedAi));
         world.Events.Add(95.52f, () => Begin(new DmuExaflaresScenario { SharedKefka = kefka, HoldPositionsUntil = 1.7f }, selectedAi));
         world.Events.Add(121.86f, () => Begin(new DmuOrchestraScenario { SharedKefka = kefka, Second = true }, selectedAi));
+        world.Events.Add(146.60f, () => Begin(new DmuForsakenNullScenario { SharedKefka = kefka }, selectedAi));
     }
 
     public void Tick(float delta, float elapsed) => stage?.Tick(delta, elapsed - stageStarted);

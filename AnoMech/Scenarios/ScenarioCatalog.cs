@@ -127,6 +127,7 @@ public sealed class ScenarioCatalog
         new Dmu.Orchestra.DmuOrchestraScenario(),
         new Dmu.Celestriad.DmuCelestriadScenario(),
         new Dmu.Exaflares.DmuExaflaresScenario(),
+        new Dmu.ForsakenNull.DmuForsakenNullScenario(),
         new TopNative.ProgramLoop.TopProgramLoopScenario(),
         new TopNative.Pantokrator.TopPantokratorScenario(),
         new TopNative.PartySynergy.TopPartySynergyScenario(),
