@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Dmu.BlackHole;
 
 public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
 {
-    public string Name => "Selfmark";
+    public string Name => "Mana – Selfmark";
     public string Group => "Mana";
 
     private int TetherSeat(int seat) => state.MarkerSeat(seat);
@@ -56,9 +56,8 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         world.Events.Add(26.2f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
         ScheduleTetherRegrab(26.6f, 28.2f, tetherIndex: 0, playerIndex: 4);
         world.Events.Add(28.2f, () => PullTether(playerIndex: 4, clockwise: false));
-        world.Events.Add(32.35f, () => ReturnToMiddle(playerIndex: 4));
-        world.Events.Add(34.0f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4, dueAt: 32.4f, waited: 0f));
-        world.Events.Add(32.4f, () => GrabNewTether(tetherIndex: 1, playerIndex: 0));
+        world.Events.Add(32.4f, () => GrabNewTether(() => NewTetherNearest(playerIndex: 4), playerIndex: 4));
+        world.Events.Add(32.4f, () => GrabNewTether(() => 1 - NewTetherNearest(playerIndex: 4), playerIndex: 0));
         world.Events.Add(34.4f, () => PullTether(playerIndex: 4));
         world.Events.Add(34.4f, () => PullTether(playerIndex: 0));
         // Follow self-sustains, so no AiMove. Right after the 39.33 Nothingness: MT's pull spot can
@@ -505,6 +504,14 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
     private void ReturnToMiddle(int playerIndex) =>
         state.Roles.Get(TetherSeat(playerIndex))?.MoveTo(new Vector3(0f, 0f, 0f));
 
+    private int NewTetherNearest(int playerIndex)
+    {
+        var player = state.Roles.Get(TetherSeat(playerIndex));
+        var newSet = state.ScenarioObjects.Tethers.Take(2).ToList();
+        if (player is null || newSet.Count < 2 || newSet.Any(t => t.A is null)) return 0;
+        return Vector3.Distance(newSet[0].A!.Position, player.Position) <= Vector3.Distance(newSet[1].A!.Position, player.Position) ? 0 : 1;
+    }
+
     // Look Upon (rect along the KefkaPosition[lookKefkaIndex] axis through centre, 16y
     // wide) split. The tether holder rides the last black hole's tether out to the arena
     // edge, but the hole's bearing may sit in the Look-Upon corridor; nudge it ±45° to the
@@ -584,16 +591,19 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
 
     // A new set's tether, grabbed once this client shows the set: a tether at tetherIndex, and none
     // of a hole an earlier set's grab took.
-    private void GrabNewTether(int tetherIndex, int playerIndex) => GrabNewTether(tetherIndex, playerIndex, world.Events.Elapsed, 0f);
+    private void GrabNewTether(int tetherIndex, int playerIndex) => GrabNewTether(() => tetherIndex, playerIndex);
 
-    private void GrabNewTether(int tetherIndex, int playerIndex, float dueAt, float waited)
+    private void GrabNewTether(Func<int> pickTether, int playerIndex) => GrabNewTether(pickTether, playerIndex, world.Events.Elapsed, 0f);
+
+    private void GrabNewTether(Func<int> pickTether, int playerIndex, float dueAt, float waited)
     {
         var tethers = state.ScenarioObjects.Tethers;
+        var tetherIndex = pickTether();
         var shown = tetherIndex < tethers.Count
                     && !tethers.Any(t => t.A is { } hole && setHoles.TryGetValue(hole, out var at) && at < dueAt);
         if (!shown && waited < NewSetMaxWaitSeconds)
         {
-            world.Events.Add(NewSetPollSeconds, () => GrabNewTether(tetherIndex, playerIndex, dueAt, waited + NewSetPollSeconds));
+            world.Events.Add(NewSetPollSeconds, () => GrabNewTether(pickTether, playerIndex, dueAt, waited + NewSetPollSeconds));
             return;
         }
         if (waited > 0f)

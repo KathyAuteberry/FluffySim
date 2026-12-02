@@ -11,7 +11,8 @@ namespace AnoMech.Scenarios.Dmu.LimitCut;
 
 public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
 {
-    public string Name => "Standard";
+    public string Name => "Mana – Standard";
+    public string Group => "Mana";
 
     private DmuLimitCutState state = null!;
     private SimWorld world = null!;
