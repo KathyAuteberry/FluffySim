@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Uwu.WakingTitan;
 
 public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Vector2 NorthStack = new(0f, -8f);

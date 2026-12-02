@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Tea.P2BjCc;
 
 public sealed class TeaP2BjCcAi : IScenarioAi<TeaP2BjCcState>
 {
-    public string Name => "Healer-first Nisi";
+    public string Name => "Mana – Healer-first Nisi";
     public string Group => "Mana";
 
     private const float EdgeRadius = 17.5f;

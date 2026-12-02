@@ -19,7 +19,7 @@ namespace AnoMech.Scenarios.Umad.P5Celestriad;
 // UmadP5CelestriadScenario.SpawnChoiceOmen): bots already know their side from state directly.
 public sealed class UmadP5CelestriadAi : IScenarioAi<UmadP5CelestriadState>
 {
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private const float MoveSpeed = 6f;
     private const float PairOffset = 1f;

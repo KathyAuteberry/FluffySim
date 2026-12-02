@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dsr.P5Death;
 
 public sealed class DsrP5DeathAi : IScenarioAi<DsrP5DeathState>
 {
-    public string Name => "Dooms North (2-2, anchored)";
+    public string Name => "Elemental – Dooms north (2-2, anchored)";
     public string Group => "Elemental";
 
     private const float D = DsrP5DeathScenario.Death;

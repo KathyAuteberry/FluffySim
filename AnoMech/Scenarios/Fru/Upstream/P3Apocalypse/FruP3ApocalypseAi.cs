@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
 
 public sealed class FruP3ApocalypseAi : IScenarioAi<FruP3ApocalypseState>
 {
-    public string Name => "NA priority / static spreads / ST bait";
+    public string Name => "NA – Priority (static spreads, ST bait)";
     public string Group => "NA";
 
     private const float Scale = 20f / 47.4f;

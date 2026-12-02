@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Uwu.Predation;
 
 public sealed class UwuPredationAi : IScenarioAi<UwuPredationState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private const float RimRadius = 18f;

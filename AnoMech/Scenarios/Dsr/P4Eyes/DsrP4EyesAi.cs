@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dsr.P4Eyes;
 
 public sealed class DsrP4EyesAi : IScenarioAi<DsrP4EyesState>
 {
-    public string Name => "T/H red, DPS blue";
+    public string Name => "Elemental – Colour split (T/H red, DPS blue)";
     public string Group => "Elemental";
 
     public enum Corner { NorthWest, SouthWest, SouthEast, NorthEast }

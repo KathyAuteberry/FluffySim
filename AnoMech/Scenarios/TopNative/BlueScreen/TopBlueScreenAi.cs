@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.TopNative.BlueScreen;
 
 public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] EastNorthToSouth = [PartyRole.OffTank, PartyRole.CasterDps, PartyRole.ShieldHealer, PartyRole.MeleeDpsB];

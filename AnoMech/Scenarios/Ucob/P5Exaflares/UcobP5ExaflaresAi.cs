@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Ucob.P5Exaflares;
 
 public sealed class UcobP5ExaflaresAi : IScenarioAi<UcobP5ExaflaresState>
 {
-    public string Name => "Dodge";
+    public string Name => "NA – Dodge";
 
     private const float BlastClearance = 2f;
     private const float DodgeSpeed = 7f;

@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
 
 public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float StackPartnerOffset = 1f;

@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.TopNative.Transition;
 
 public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] WestToEast =

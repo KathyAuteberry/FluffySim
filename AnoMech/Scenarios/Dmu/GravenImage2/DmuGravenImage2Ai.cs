@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Dmu.GravenImage2;
 
 public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>
 {
-    public string Name => "Yan Flash";
+    public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
 
     private const float StackOffAxis = 0.8f;

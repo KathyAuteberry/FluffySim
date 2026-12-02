@@ -16,7 +16,7 @@ namespace AnoMech.Scenarios.Tea.P4PerfectAlexander;
 
 public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlexanderState>
 {
-    public virtual string Name => "NAUR";
+    public virtual string Name => "NA – NAUR";
     public virtual string? Group => null;
 
     private const float Jitter = 0.25f;

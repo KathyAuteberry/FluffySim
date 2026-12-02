@@ -40,8 +40,8 @@ public sealed class UmadP4KefkaSaysAi(UmadP4KefkaSaysAi.GazeLayout gazeLayout) :
 
     public string Name => gazeLayout switch
     {
-        GazeLayout.SupportsNorthDpsSouth => "Kefka Says, gazes: supports N / DPS S",
-        _ => "Kefka Says",
+        GazeLayout.SupportsNorthDpsSouth => "NA – Standard (gazes: supports north, DPS south)",
+        _ => "NA – Standard",
     };
 
     public void Run(UmadP4KefkaSaysState state, SimWorld world)

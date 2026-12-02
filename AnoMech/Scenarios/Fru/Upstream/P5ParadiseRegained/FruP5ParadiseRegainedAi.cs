@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
 
 public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedState>
 {
-    public string Name => "Nukemaru";
+    public string Name => "Mana – Nukemaru";
     public string Group => "Mana";
 
     private readonly bool polarizingOnly;

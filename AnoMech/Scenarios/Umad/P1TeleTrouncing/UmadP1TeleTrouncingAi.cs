@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Umad.P1TeleTrouncing;
 // Reads state directly (the truth), not Kefka's orbs.
 public sealed class UmadP1TeleTrouncingAi : IScenarioAi<UmadP1TeleTrouncingState>
 {
-    public string Name => "Tele-trouncing";
+    public string Name => "NA – Standard";
 
     private static readonly Vector2 ConfettiStackSupportSpot = new(-6f, -6f);
     private static readonly Vector2 ConfettiSpreadSupportSpot = new(-4f, -4f);

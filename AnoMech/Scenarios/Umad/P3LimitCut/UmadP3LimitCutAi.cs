@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Umad.P3LimitCut;
 
 public sealed class UmadP3LimitCutAi : IScenarioAi<UmadP3LimitCutState>
 {
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private UmadP3LimitCutState state = null!;
     private SimWorld world = null!;

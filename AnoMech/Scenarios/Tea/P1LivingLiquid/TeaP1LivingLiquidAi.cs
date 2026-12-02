@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Tea.P1LivingLiquid;
 
 public sealed class TeaP1LivingLiquidAi : IScenarioAi<TeaP1LivingLiquidState>
 {
-    public string Name => "Doll Skip";
+    public string Name => "Mana – Doll skip";
     public string Group => "Mana";
 
     private TeaP1LivingLiquidState state = null!;

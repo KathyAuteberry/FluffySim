@@ -17,7 +17,7 @@ namespace AnoMech.Scenarios.Fru.Pandora;
 public sealed class FruPandoraSequenceScenario : IScenario
 {
     public bool SupportsMultiplayer => true;
-    public string Name => "Pandora sequence";
+    public string Name => "Full Phase";
     public IPhase Phase => FruZone.P5;
     public float BgmSecondsAtStart => 15.52f;
     public IReadOnlyList<IScenarioAi> AiStrats => [new FruPandoraSequenceAi()];

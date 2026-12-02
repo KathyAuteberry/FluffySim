@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Tea.I1LimitCut;
 
 public sealed class TeaI1LimitCutAi : IScenarioAi<TeaI1LimitCutState>
 {
-    public string Name => "1211";
+    public string Name => "Mana – 1211";
     public string Group => "Mana";
 
     private static readonly float[] WarpAt = [11.55f, 16.16f, 20.80f, 25.50f];

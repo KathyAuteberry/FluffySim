@@ -6,7 +6,7 @@ namespace AnoMech.Scenarios.Fru.Pandora;
 
 public sealed class FruPandorasBoxAi : IScenarioAi
 {
-    public string Name => "Tank LB3";
+    public string Name => "Mana – Nukemaru (tank LB3)";
     public string Group => "Mana";
     public void Run(SimWorld world)
     {

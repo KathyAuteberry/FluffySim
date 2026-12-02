@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Uwu.InfernalNails;
 
 public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public const float BaitRadius = 13f;

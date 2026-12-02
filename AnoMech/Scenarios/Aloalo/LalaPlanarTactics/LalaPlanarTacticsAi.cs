@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Aloalo.LalaPlanarTactics;
 
 public sealed class LalaPlanarTacticsAi : IScenarioAi<LalaPlanarTacticsState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private enum Lane { ThreeDownTheFarColumn, OneAlongTheNearRow, TwoAlongTheMiddleRow, TwoAlongTheFarRow }

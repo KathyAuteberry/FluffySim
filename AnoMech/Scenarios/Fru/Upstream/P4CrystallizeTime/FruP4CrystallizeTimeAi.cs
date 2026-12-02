@@ -17,7 +17,7 @@ internal enum CrystallizeTimeAssignment { AeroWest, IceWest, Eruption, Ice, Dark
 
 public sealed class FruP4CrystallizeTimeAi(bool mana = false) : IScenarioAi<FruP4CrystallizeTimeState>
 {
-    public string Name => mana ? "Nukemaru / 7-1 Akh Morn (ST solo)" : "NA priority / 7-1 Akh Morn (MT solo)";
+    public string Name => mana ? "Mana – Nukemaru (7-1 Akh Morn, ST solo)" : "NA – Priority (7-1 Akh Morn, MT solo)";
     public string Group => mana ? "Mana" : "NA";
 
     private const float RunSpeed = 6f;

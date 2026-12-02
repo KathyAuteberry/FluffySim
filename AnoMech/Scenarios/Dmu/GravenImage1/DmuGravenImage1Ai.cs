@@ -11,7 +11,7 @@ using static AnoMech.Core.Game.Party.PartyRole;
 namespace AnoMech.Scenarios.Dmu.GravenImage1;
 public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>
 {
-    public string Name => "Yan Flash";
+    public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
 
     private static readonly Vector2 PulseWaveStatue = new(0f, -44f);

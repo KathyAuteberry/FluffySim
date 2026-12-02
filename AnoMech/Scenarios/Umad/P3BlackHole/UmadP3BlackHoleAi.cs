@@ -15,8 +15,8 @@ public sealed class UmadP3BlackHoleAi(UmadP3BlackHoleAi.TetherOrder tetherOrder)
 
     public string Name => tetherOrder switch
     {
-        TetherOrder.SupportDpsAccretion => "Black Hole: S>D>A",
-        _ => "Black Hole: D>S>A",
+        TetherOrder.SupportDpsAccretion => "NA – S>D>A",
+        _ => "NA – D>S>A",
     };
 
     // The timeline below is written in D>S>A seats. S>D>A is the same choreography with the

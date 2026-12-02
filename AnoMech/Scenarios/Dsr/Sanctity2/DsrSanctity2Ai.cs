@@ -11,8 +11,8 @@ namespace AnoMech.Scenarios.Dsr.Sanctity2;
 
 public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>
 {
-    public string Name => "Elemental cardinal pairs";
-    public string Group => "JP";
+    public string Name => "Elemental – Cardinal pairs";
+    public string Group => "Elemental";
     private static bool TakesSideTower(DsrSanctity2State state, PartyRole role)
         => state.FirstTowers[(int)role] < 12 && state.FirstTowers[(int)role]%3 != 1;
 

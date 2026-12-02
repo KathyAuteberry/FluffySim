@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.TopNative.HelloWorld;
 
 public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] Priority =

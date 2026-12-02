@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Dmu.Elements;
 
 public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>
 {
-    public string Name => "Yan Flash TLB3";
+    public string Name => "Mana – Yan Flash (TLB3)";
     public string Group => "Mana";
 
     private const float ChaosHold = 12.5f;

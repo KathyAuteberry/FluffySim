@@ -6,8 +6,8 @@ namespace AnoMech.Scenarios.Dsr.Strength2;
 
 public sealed class DsrStrength2Ai : IScenarioAi<DsrStrength2State>
 {
-    public string Name => "Elemental crossed tethers";
-    public string Group => "JP";
+    public string Name => "Elemental – Crossed tethers";
+    public string Group => "Elemental";
     public void Run(DsrStrength2State state, SimWorld world)
     {
         world.Events.Add(3.1f, () =>

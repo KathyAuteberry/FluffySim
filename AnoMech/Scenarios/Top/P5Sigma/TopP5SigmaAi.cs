@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Top.P5Sigma;
 // once choreography matures (named methods, Apply-chained transforms).
 public sealed class TopP5SigmaAi : IScenarioAi<TopP5SigmaState>
 {
-    public string Name => "Standard";
+    public string Name => "NA – Standard";
 
     private TopP5SigmaState state = null!;
     private RoleList markingsOrder = null!;

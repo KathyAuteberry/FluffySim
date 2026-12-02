@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Uwu.WakingGaruda;
 
 public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Vector2 PartyStack = new(0f, 3f);

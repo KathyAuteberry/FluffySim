@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dsr.P3Nidhogg;
 
 public sealed class DsrP3NidhoggAi : IScenarioAi<DsrP3NidhoggState>
 {
-    public string Name => "Easthogg";
+    public string Name => "Elemental – Easthogg";
     public string Group => "Elemental";
 
     private const float FacingEast = MathF.PI / 2f;

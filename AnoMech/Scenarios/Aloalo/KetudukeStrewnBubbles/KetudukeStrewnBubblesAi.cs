@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
 
 public sealed class KetudukeStrewnBubblesAi : IScenarioAi<KetudukeStrewnBubblesState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float BesideTheCentreLine = 2.5f;

@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 
 public sealed class FruP2LightRampantAi : IScenarioAi<FruP2LightRampantState>
 {
-    public string Name => "NA · Conga";
+    public string Name => "NA – Conga";
     public string Group => "NA";
 
     private const float S = 1f / 2.358f;

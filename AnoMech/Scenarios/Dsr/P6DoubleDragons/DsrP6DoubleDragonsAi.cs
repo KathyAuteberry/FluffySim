@@ -13,7 +13,7 @@ namespace AnoMech.Scenarios.Dsr.P6DoubleDragons;
 
 public sealed class DsrP6DoubleDragonsAi : IScenarioAi<DsrP6DoubleDragonsState>
 {
-    public string Name => "Triangle / Elemental Wroth / 5-1";
+    public string Name => "Elemental – Triangle (Elemental Wroth, 5-1)";
     public string Group => "Elemental";
 
     private static readonly PartyRole[] GroupOne = [MainTank, RegenHealer, MeleeDpsA, PhysRangedDps];

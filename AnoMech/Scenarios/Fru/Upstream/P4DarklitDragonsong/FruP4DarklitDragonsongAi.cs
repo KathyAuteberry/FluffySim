@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.Upstream.P4DarklitDragonsong;
 
 public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : IScenarioAi<FruP4DarklitDragonsongState>
 {
-    public string Name => playerBaitsSomberDance ? "NA · you take Somber Dance" : "NA";
+    public string Name => playerBaitsSomberDance ? "NA – Standard (you take Somber Dance)" : "NA – Standard";
     public string Group => "NA";
 
     private const float S = 1f / 2.358f;

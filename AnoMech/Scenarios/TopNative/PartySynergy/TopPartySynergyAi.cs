@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.TopNative.PartySynergy;
 
 public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     public static readonly PartyRole[] LeftLightParty = [PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps];

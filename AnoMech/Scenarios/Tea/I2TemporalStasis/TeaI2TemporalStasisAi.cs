@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Tea.I2TemporalStasis;
 
 public sealed class TeaI2TemporalStasisAi : IScenarioAi<TeaI2TemporalStasisState>
 {
-    public string Name => "Fixed positions";
+    public string Name => "Mana – Fixed positions";
     public string Group => "Mana";
 
     private const float RobotX = 6f;

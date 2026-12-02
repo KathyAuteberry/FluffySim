@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Uwu.Suppression;
 
 public sealed class UwuSuppressionAi : IScenarioAi<UwuSuppressionState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly Placement WestEdge = new(new(-18.5f, 0, 0), Geometry.LookAtCenterRotation[DirectionEnum.W]);

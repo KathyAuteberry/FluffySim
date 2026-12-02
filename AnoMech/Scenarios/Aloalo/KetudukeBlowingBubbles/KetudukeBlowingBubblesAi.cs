@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeBlowingBubbles;
 
 public sealed class KetudukeBlowingBubblesAi : IScenarioAi<KetudukeBlowingBubblesState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private static readonly Vector2[] LeadingPath = [new(0f, -4f), new(-5f, -10f), new(0f, -15f)];

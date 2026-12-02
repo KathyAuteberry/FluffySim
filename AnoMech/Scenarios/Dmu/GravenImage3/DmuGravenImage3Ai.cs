@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dmu.GravenImage3;
 
 public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>
 {
-    public string Name => "Yan Flash";
+    public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
 
     private static readonly Vector3 AveMariaStatue = new(-5f, 0f, -75f);

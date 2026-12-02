@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Uwu.WokenTitan;
 
 public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
 {
-    public string Name => "Elemental";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private const float BesideTitan = 10.5f;

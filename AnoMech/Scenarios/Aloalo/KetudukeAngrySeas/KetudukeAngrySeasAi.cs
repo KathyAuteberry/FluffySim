@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Aloalo.KetudukeAngrySeas;
 
 public sealed class KetudukeAngrySeasAi : IScenarioAi<KetudukeAngrySeasState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float BesideTheLine = 6f;

@@ -13,7 +13,7 @@ namespace AnoMech.Scenarios.Aloalo.StaticeDartboard;
 
 public sealed class StaticeDartboardAi : IScenarioAi<StaticeDartboardState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float ClearOfABurst = 12.8f;

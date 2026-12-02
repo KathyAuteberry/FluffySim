@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Aloalo.StaticeTrickReload;
 
 public sealed class StaticeTrickReloadAi : IScenarioAi<StaticeTrickReloadState>
 {
-    public string Name => "game8";
+    public string Name => "JP – game8";
     public string Group => "JP";
 
     private const float ClearOfABurst = 13f;
