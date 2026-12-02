@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 using Scenario = AnoMech.Scenarios.Uwu.Annihilation.UwuAnnihilationScenario;
 
@@ -11,7 +12,7 @@ namespace AnoMech.Scenarios.Uwu.Annihilation;
 
 public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
 {
-    public string Name => "Standard";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
     private static readonly PartyRole[] NorthDps = [MeleeDpsA, MeleeDpsB, CasterDps];
@@ -27,6 +28,8 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
         var ai = new AiManager(world);
 
         ai.Move(0.5f, () => Everyone(StackSouthWestOfUltima), jitter: 0.3f);
+        ai.UseAction(Scenario.ProvokeAnnouncedAt - 0.3f, MainTank, Enmity.ProvokeActionId,
+            () => world.Children.OfType<SimEnemy>().LastOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.UltimaWeapon));
         ai.Move(Scenario.WeightsAt[0] + 0.4f, () => Everyone(StackSouthEastOfUltima), jitter: 0.3f);
         ai.Move(Scenario.WeightsAt[1] + 0.3f, () => Everyone(StackForFlamingCrush), jitter: 0.3f, arrivalTime: Scenario.FlamingCrushAt - 0.3f);
         ai.Move(Scenario.WeightsAt[2] + 0.1f, Split, jitter: 0.3f, sprint: true);
@@ -49,8 +52,8 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
     // healer's dodge goes to Ifrit's side.
     private Vector2 IfritSide(Vector2 titanWest) => new(titanWest.X * state.Side, titanWest.Y);
 
-    private static readonly Vector2 StackSouthWestOfUltima = new(-6f, -2f);
-    private static readonly Vector2 StackSouthEastOfUltima = new(1.5f, -2.2f);
+    private static readonly Vector2 StackSouthWestOfUltima = new(-4.5f, -5f);
+    private static readonly Vector2 StackSouthEastOfUltima = new(3f, -5.2f);
     private static readonly Vector2 StackForFlamingCrush = new(-5.5f, -3f);
     private static readonly Vector2 OnTheOrb = new(2.5f, -4.6f);
     private static readonly Vector2 NorthBehindUltima = new(0f, -16.6f);

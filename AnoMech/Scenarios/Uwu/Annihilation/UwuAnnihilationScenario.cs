@@ -23,7 +23,8 @@ public sealed class UwuAnnihilationScenario : IScenario
     public const float SuperCycloneAfterMesohigh = 1.0f;
     public static readonly float[] OrbsAt = [A(18.30f), A(24.28f), A(30.29f), A(36.32f)];
     public static readonly float InfernoHowlAt = A(19.07f);
-    public static readonly float[] FeatherRainTargetAt = [A(22.20f), A(39.60f)];
+    // Garuda's shriek marks where the feathers will fall.
+    public static readonly float[] FeatherRainTargetAt = [A(21.13f), A(38.58f)];
     public static readonly float[] FeatherRainAt = [A(23.67f), A(41.05f)];
     public static readonly float CrimsonCycloneAt = A(26.29f);
     public static readonly float[] LandslideAt = [A(27.89f), A(30.15f)];
@@ -38,6 +39,8 @@ public sealed class UwuAnnihilationScenario : IScenario
     private const float OrbContact = 1.5f;
     // UNVERIFIED: an untouched orb bursting on its own.
     private const float OrbBurstsAfter = 5f;
+    // A cast on an orb the client hasn't created yet plays no burst.
+    private const float OrbSettles = 0.8f;
 
     private static float A(float sinceAnnihilation) => AnnihilationAt + sinceAnnihilation;
 
@@ -53,8 +56,9 @@ public sealed class UwuAnnihilationScenario : IScenario
     private UwuAnnihilationState state = null!;
     private SimEnemy? ultima, titan, ifrit, garuda;
     private SimEnemy?[] helpers = [];
-    private readonly List<(SimEnemy? Orb, float BurstsAt)> orbs = [];
+    private readonly List<(SimEnemy? Orb, float SpawnedAt, float BurstsAt)> orbs = [];
     private SimTether? mesohigh;
+    private PartyRole ultimaTank;
 
     public static Vector3 TitanCorner(UwuAnnihilationState state) => new(-13.7f * state.Side, 0f, 13.7f);
     public static Vector3 IfritCorner(UwuAnnihilationState state) => new(13.7f * state.Side, 0f, 13.7f);
@@ -77,6 +81,9 @@ public sealed class UwuAnnihilationScenario : IScenario
         var utils = new UwuUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
 
+        ultimaTank = PartyRole.OffTank;
+        if (ultima != null) ultima.Provoked += TakenOverBy;
+
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuAnnihilationState>)AiStrats[idx]).Run(state, world);
 
@@ -88,6 +95,12 @@ public sealed class UwuAnnihilationScenario : IScenario
             utils.Awaken(garuda, false);
         });
         world.Events.Add(AnnihilationAt, () => ultima?.Cast(ActionId.UltimateAnnihilation, animationLock: 3.1f));
+        world.Events.Add(0.6f, () => ultima?.SetTarget(party.Get(ultimaTank), follow: false));
+        world.Events.Add(ProvokeAnnouncedAt, () =>
+        {
+            if (ultimaTank != PartyRole.MainTank) world.Announce("MT: Provoke Ultima now.");
+        });
+        world.Events.Add(ProvokeDeadline, KillTheMainTankIfUltimaIsStillOnTheOffTank);
 
         world.Events.Add(WeightsAt[0], () => party.Get(state.FlamingCrushTarget)?.AttachLockonVfx(LockonId.FlamingCrush));
         for (var set = 0; set < WeightsAt.Length; set++)
@@ -115,6 +128,7 @@ public sealed class UwuAnnihilationScenario : IScenario
 
         world.Events.Add(IfritCornerShownAt, () => ifrit?.PlayActionTimeline(ActionTimelineId.WarpEnd));
         world.Events.Add(InfernoHowlAt, () => ifritMechanics.SearingWind(ifrit, helpers[11], state.SearingWindHealer, SearingWindSeconds));
+        foreach (var at in FeatherRainTargetAt) world.Events.Add(at, () => garuda?.PlayActionTimeline(ActionTimelineId.WarpStart2));
         for (var k = 0; k < FeatherRainAt.Length; k++)
             utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]],
                 FeatherRainTargetAt[k], FeatherRainAt[k]);
@@ -124,8 +138,26 @@ public sealed class UwuAnnihilationScenario : IScenario
         utils.LandslideLines(() => titan, [() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], LandslideAt[1], LandslideType.Awaken);
         world.Events.Add(TankPurgeAt, () => ultima?.Cast(Actions.TankPurge));
         world.Events.Add(UltimaToCentreAt, () => ultima?.SetPosition(new Placement(new Vector3(0f, 0f, -2.5f), 0)));
-        world.Events.Add(HomingLasersAt, () => ultima?.Cast(Actions.HomingLasers, party.Get(PartyRole.OffTank)));
+        world.Events.Add(HomingLasersAt, () => ultima?.Cast(Actions.HomingLasers, party.Get(ultimaTank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank)));
         world.Events.Add(EndAt, () => { });
+    }
+
+    // The main tank takes Ultima as Annihilation begins. UNVERIFIED: retail kills a main tank who
+    // doesn't; the sim does, at the first Weight of the Land, to make the swap something to practise.
+    public static readonly float ProvokeAnnouncedAt = A(0.5f);
+    private static readonly float ProvokeDeadline = WeightsAt[0];
+
+    private void TakenOverBy(SimCharacter by)
+    {
+        if (by is not ISimPartyMember { Role: PartyRole.MainTank or PartyRole.OffTank } member || !by.IsAlive()) return;
+        ultimaTank = member.Role;
+        ultima?.SetTarget(by, follow: false);
+    }
+
+    private void KillTheMainTankIfUltimaIsStillOnTheOffTank()
+    {
+        if (ultimaTank == PartyRole.MainTank || world.Party.Get(PartyRole.MainTank) is not { } tank || !tank.IsAlive()) return;
+        tank.Die(SimCharacterDeathExtensions.Environment, "Didn't Provoke Ultima as Ultimate Annihilation began");
     }
 
     // Ifrit appears in his corner shortly before Inferno Howl.
@@ -135,8 +167,9 @@ public sealed class UwuAnnihilationScenario : IScenario
     {
         for (var i = orbs.Count - 1; i >= 0; i--)
         {
-            var (orb, burstsAt) = orbs[i];
+            var (orb, spawnedAt, burstsAt) = orbs[i];
             if (orb is null) { orbs.RemoveAt(i); continue; }
+            if (elapsed < spawnedAt + OrbSettles) continue;
             var touched = world.Party.ActiveMembers().Any(m => m.IsAlive() && Vector3.Distance(m.Position, orb.Position) <= OrbContact + orb.HitboxRadius);
             if (!touched && elapsed < burstsAt) continue;
             orb.Cast(Actions.AetheroplasmBurst);
@@ -149,7 +182,7 @@ public sealed class UwuAnnihilationScenario : IScenario
     {
         var orb = UwuSpawn.Add(world, BNpcBaseId.Aetheroplasm, BNpcNameId.Aetheroplasm, BNpcLayoutId.Aetheroplasm,
             new Placement(OrbSpot, 0), targetable: false);
-        orbs.Add((orb, world.Events.Elapsed + OrbBurstsAfter));
+        orbs.Add((orb, world.Events.Elapsed, world.Events.Elapsed + OrbBurstsAfter));
     }
 
     private void ResolveMesohigh()

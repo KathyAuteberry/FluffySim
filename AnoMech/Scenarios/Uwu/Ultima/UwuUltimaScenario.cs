@@ -19,7 +19,7 @@ public sealed class UwuUltimaScenario : IScenario
     // A mechanic's last hits can land after the next one starts.
     private const float StageLinger = 3f;
 
-    public string Name => "Full phase";
+    public string Name => "Full Phase";
     // No recording reaches past Aetheric Boom, so the run stops after Ultimate Suppression.
     public bool IsIncomplete => true;
     public IPhase Phase => UwuNativeZone.Ultima;
@@ -63,6 +63,6 @@ public sealed class UwuUltimaScenario : IScenario
 // Each mechanic runs its own scenario's strat.
 public sealed class UwuUltimaAi : IScenarioAi
 {
-    public string Name => "Standard";
+    public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 }
