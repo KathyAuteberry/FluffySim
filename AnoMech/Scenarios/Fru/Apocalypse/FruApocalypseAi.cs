@@ -57,7 +57,7 @@ public class ApocalypseManaAssignments
 
 public class FruApocalypseAi : IScenarioAi<FruApocalypseState>
 {
-    public virtual string Name=>"Mana Permaswap / Coloured Apocalypse";
+    public virtual string Name=>"Mana – Permaswap (coloured Apocalypse)";
     public virtual string Group=>"JP";
     protected virtual ApocalypseManaAssignments Assignments(FruApocalypseState state)=>new(state);
     public void Run(FruApocalypseState state,SimWorld world)

@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Fru.UltimateRelativity;
 
 public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>
 {
-    public virtual string Name => "Mana 大 / local markers";
+    public virtual string Name => "Mana – 大 (local markers)";
     public virtual string Group => "JP";
     protected FruUltimateRelativityState state = null!;
     private SimWorld world = null!;

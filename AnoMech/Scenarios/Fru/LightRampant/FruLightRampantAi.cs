@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.LightRampant;
 
 public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
 {
-    public virtual string Name => "Mana 4:4 East adjust";
+    public virtual string Name => "Mana – 4:4 (east adjust)";
     public virtual string Group => "JP";
     public static IReadOnlyList<PartyRole> Lineup { get; } =
         [RegenHealer, ShieldHealer, MainTank, OffTank, CasterDps, PhysRangedDps, MeleeDpsB, MeleeDpsA];

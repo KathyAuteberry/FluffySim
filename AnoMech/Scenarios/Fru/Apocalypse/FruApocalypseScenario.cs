@@ -18,7 +18,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private static readonly float[] WaveTimes=[33.28f,35.29f,37.3f,39.31f,41.32f,43.33f];
     private const float ExplosionShownSeconds=.3f;
     public bool SupportsMultiplayer => true;
-    public string Name=>"Apocalypse (Mana)";
+    public string Name=>"Apocalypse";
     public string DisplayNameOverride=>"P3 Apocalypse";
     public bool IsIncomplete=>true;
     public bool EnablePhaseBgm=>true;

@@ -7,18 +7,19 @@ namespace AnoMech.Scenarios.Fru.UltimateRelativity;
 
 public sealed class FruUltimateRelativityElementalAi : FruUltimateRelativityAi
 {
-    public override string Name => "Run Y (Y north)";
+    public override string Name => "Elemental – Kanabin (run Y, Y north)";
     public override string Group => "Elemental";
     private static readonly PartyRole[] Priority = [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
 
     // The scenario frame puts the first-laser hourglasses at clocks 0, 3 and 5, so the Y points to 4.
+    // Clocks run clockwise; the earlier role in the H1 H2 MT ST / D1 D2 D3 D4 order takes the west spot.
     protected override int Clock(PartyRole role) => state.Assignment(role) switch
     {
         RelativityAssignment.ShortSupport => 4,
         RelativityAssignment.LongSupport1 or RelativityAssignment.LongSupport2 => FirstOfPair(role) ? 3 : 5,
         RelativityAssignment.MidSupport => 2,
         RelativityAssignment.MidDps => 6,
-        RelativityAssignment.ShortDps1 or RelativityAssignment.ShortDps2 => FirstOfPair(role) ? 7 : 1,
+        RelativityAssignment.ShortDps1 or RelativityAssignment.ShortDps2 => FirstOfPair(role) ? 1 : 7,
         _ => 0,
     };
 

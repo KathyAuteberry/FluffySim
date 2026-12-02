@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Fru.DiamondDust;
 // the knockback the groups go on as upstream's partner swap, which is the same strat.
 public sealed class FruDiamondDustElementalAi : IScenarioAi<FruDiamondDustState>
 {
-    public string Name => "Kanabin colour pairs";
+    public string Name => "Elemental – Kanabin (colour pairs)";
     public string Group => "Elemental";
     private SimWorld world = null!;
     private FruDiamondDustState state = null!;

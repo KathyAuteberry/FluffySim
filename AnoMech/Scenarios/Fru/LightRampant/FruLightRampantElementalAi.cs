@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Fru.LightRampant;
 
 public sealed class FruLightRampantElementalAi : FruLightRampantAi
 {
-    public override string Name => "Evansith 4:4 East/West";
+    public override string Name => "Elemental – Evansith (4:4 east and west)";
     public override string Group => "Elemental";
     protected override IReadOnlyList<PartyRole> Ring { get; } =
         [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];

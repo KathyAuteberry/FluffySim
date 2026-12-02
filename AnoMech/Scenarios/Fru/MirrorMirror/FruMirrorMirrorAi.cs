@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Fru.MirrorMirror;
 
 public class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
 {
-    public virtual string Name => "Nukemaru";
+    public virtual string Name => "Mana – Nukemaru";
     public virtual string Group => "Mana";
     public static bool MeleeGroup(PartyRole role) => role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;
     public static int MeleeRed(FruMirrorMirrorState state)

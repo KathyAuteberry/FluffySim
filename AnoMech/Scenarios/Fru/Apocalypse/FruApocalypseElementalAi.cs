@@ -5,7 +5,7 @@ namespace AnoMech.Scenarios.Fru.Apocalypse;
 
 public sealed class FruApocalypseElementalAi : FruApocalypseAi
 {
-    public override string Name => "Evansith Permaswap";
+    public override string Name => "Elemental – Evansith (permaswap)";
     public override string Group => "Elemental";
     protected override ApocalypseManaAssignments Assignments(FruApocalypseState state) => new EvansithAssignments(state);
 

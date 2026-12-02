@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Fru.FallOfFaith;
 // baits lightning west, the south-most east.
 public sealed class FruFallOfFaithElementalAi : IScenarioAi<FruFallOfFaithState>
 {
-    public string Name => "Kanabin north-to-south conga";
+    public string Name => "Elemental – Kanabin (north-to-south conga)";
     public string Group => "Elemental";
 
     private static Vector3 NorthSouth(Vector3 mana) => new(mana.Z, 0, mana.X);

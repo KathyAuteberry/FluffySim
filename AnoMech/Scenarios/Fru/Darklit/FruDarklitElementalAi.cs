@@ -6,7 +6,7 @@ namespace AnoMech.Scenarios.Fru.Darklit;
 
 public sealed class FruDarklitElementalAi : FruDarklitAi
 {
-    public override string Name => "Evansith healer anchor";
+    public override string Name => "Elemental – Evansith (healer anchor)";
     public override string Group => "Elemental";
     protected override DarklitManaAssignments Assignments(DarklitPattern pattern) => new EvansithAssignments(pattern);
 

@@ -6,7 +6,7 @@ namespace AnoMech.Scenarios.Fru.MirrorMirror;
 
 public sealed class FruMirrorMirrorElementalAi : FruMirrorMirrorAi
 {
-    public override string Name => "Evansith";
+    public override string Name => "Elemental – Evansith";
     public override string Group => "Elemental";
 
     protected override Vector3 BanishPosition(FruMirrorMirrorState state, PartyRole role)

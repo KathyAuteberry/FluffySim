@@ -86,7 +86,7 @@ public class DarklitManaAssignments
 
 public class FruDarklitAi : IScenarioAi<FruDarklitState>
 {
-    public virtual string Name => "Mana Nukemaru / Bowtie / 扇前";
+    public virtual string Name => "Mana – Nukemaru (bowtie, 扇前)";
     public virtual string Group => "JP";
     protected virtual DarklitManaAssignments Assignments(DarklitPattern pattern) => new(pattern);
     public void Run(FruDarklitState state, SimWorld world)
