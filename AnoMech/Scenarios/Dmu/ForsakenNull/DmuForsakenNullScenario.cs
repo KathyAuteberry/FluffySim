@@ -29,10 +29,9 @@ public sealed class DmuForsakenNullScenario : IScenario
     public static readonly float NullAt = A(44.57f);
     private const float NullCastSeconds = 25.7f;
     private const float NullMarkersAfterCast = 0.8f;
-    // A player caught 7.0 y from a black hole's centre; the party held 9.2 y out unharmed.
-    public const float PoolRadius = 7f;
+    // UNVERIFIED: the strategy crosses the line where two holes 13.5 y apart meet, so about half that.
+    private const float PoolRadius = 6.75f;
     private const float PoolKillsAfter = 2.19f;
-    private const float LatticeStep = DmuForsakenNullState.GridStep / 2f;
 
     private const uint MapEffectAppear = 0x00200010;
     private const uint MapEffectNullStart = 0x00100008;
@@ -61,6 +60,7 @@ public sealed class DmuForsakenNullScenario : IScenario
             ((IScenarioAi<DmuForsakenNullState>)AiStrats[idx]).Run(state, world);
 
         var party = world.Party;
+        var spots = new Vector2[DmuForsakenNullState.Rounds];
         var kefka = SharedKefka ?? world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5, NameId: BNpcNameId.Kefka, Level: 100, Targetable: true,
             EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible,
@@ -78,14 +78,14 @@ public sealed class DmuForsakenNullScenario : IScenario
             {
                 if (r > 0) kefka?.Cast(DmuP5Actions.ForsakenRaidwide);
                 party.Get(target)?.AttachLockonVfx(StackLockon, BondsAfterStart);
-                state.Spots[r] = party.Get(target) is { } marked ? Snap(new Vector2(marked.Position.X, marked.Position.Z)) : Vector2.Zero;
+                spots[r] = state.ForsakenSpot(r, party.Get(target) is { } marked ? Planar.Flat(marked.Position) : Vector2.Zero);
             });
             world.Events.Add(start + GroundsAfterStart, () =>
             {
                 var grounds = state.Grounds[r];
                 for (var i = 0; i < grounds.Count; i++)
                     CastFrom(helpers[i], DmuP5Actions.ForsakenGround, DmuForsakenNullState.Position(grounds[i]));
-                CastFrom(helpers[2], DmuP5Actions.ForsakenSpot, state.Spots[r] ?? Vector2.Zero);
+                CastFrom(helpers[2], DmuP5Actions.ForsakenSpot, spots[r]);
             });
             world.Events.Add(start + MarkerAfterStart, () => world.Map.AddEffect(MapEffectAppear, (byte)(FirstRoundMarker + r)));
             world.Events.Add(start + BondsAfterStart, () => helpers[3]?.Cast(DmuP5Actions.ForsakenBonds, party.Get(target)));
@@ -126,9 +126,6 @@ public sealed class DmuForsakenNullScenario : IScenario
         helper?.SetPosition(new Placement(new Vector3(at.X, 0f, at.Y), 0f));
         helper?.Cast(action);
     }
-
-    // Forsaken lands on the 6.75 y lattice point nearest its stack target.
-    private static Vector2 Snap(Vector2 at) => new(MathF.Round(at.X / LatticeStep) * LatticeStep, MathF.Round(at.Y / LatticeStep) * LatticeStep);
 
     private static byte PoolMapEffect(int octant) => octant switch
     {
