@@ -41,8 +41,8 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
 
     public string Name => gazeLayout switch
     {
-        GazeLayout.SupportsNorthDpsSouth => "Supports N / DPS S",
-        _ => "Centre lane",
+        GazeLayout.SupportsNorthDpsSouth => "Mana – Supports north, DPS south",
+        _ => "Mana – Centre lane",
     };
     public string Group => "Mana";
 

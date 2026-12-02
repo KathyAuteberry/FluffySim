@@ -13,7 +13,7 @@ namespace AnoMech.Scenarios.Dmu.Flood;
 // outside debug-bot control.
 public sealed class DmuFloodAi : IScenarioAi<DmuFloodState>
 {
-    public string Name => "Rotate";
+    public string Name => "Mana – Rotate";
     public string Group => "Mana";
 
     private const float ArriveBeforeFirstWave = 0.5f;

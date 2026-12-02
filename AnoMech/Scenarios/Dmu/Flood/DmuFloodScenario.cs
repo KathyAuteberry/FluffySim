@@ -301,7 +301,7 @@ public sealed class DmuFloodScenario : IMultiplayerReplayable
 
     private void DespawnAll()
     {
-        kefka?.Despawn();
+        if (SharedKefka is null) kefka?.Despawn();
         chaoticFloodCaster?.Despawn();
         chaoticFloodCaster = null;
         for (var i = 0; i < TickCount; i++)

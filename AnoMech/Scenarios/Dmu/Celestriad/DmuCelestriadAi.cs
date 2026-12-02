@@ -20,7 +20,7 @@ namespace AnoMech.Scenarios.Dmu.Celestriad;
 // DmuCelestriadScenario.SpawnChoiceOmen): bots already know their side from state directly.
 public sealed class DmuCelestriadAi : IScenarioAi<DmuCelestriadState>
 {
-    public string Name => "Standard";
+    public string Name => "Mana – Standard";
     public string Group => "Mana";
 
     private const float MoveSpeed = 6f;

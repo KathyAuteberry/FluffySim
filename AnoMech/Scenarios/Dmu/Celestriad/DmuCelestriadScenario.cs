@@ -213,7 +213,7 @@ public sealed class DmuCelestriadScenario : IMultiplayerReplayable
         foreach (var helper in towerHelpers.SelectMany(h => h).Distinct()) helper?.Despawn();
         foreach (var helpers in towerHelpers) helpers.Clear();
         choiceHelper?.Despawn();
-        kefka?.Despawn();
+        if (SharedKefka is null) kefka?.Despawn();
     }
 
     public MpMessage? BuildReplayStateMessage()

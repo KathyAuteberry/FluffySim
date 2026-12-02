@@ -19,7 +19,7 @@ namespace AnoMech.Scenarios.Dmu.P5;
 // part of it yet.
 public sealed class DmuP5Scenario : IScenario
 {
-    public string Name => "Full phase";
+    public string Name => "Full Phase";
     public IPhase Phase => DmuZone.P5;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;

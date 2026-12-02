@@ -8,7 +8,7 @@ namespace AnoMech.Scenarios.Dmu.UltimaRepeater;
 
 public sealed class DmuUltimaRepeaterAi : IScenarioAi<DmuUltimaRepeaterState>
 {
-    public string Name => "Role stacks";
+    public string Name => "Mana – Role stacks";
     public string Group => "Mana";
 
     public void Run(DmuUltimaRepeaterState state, SimWorld world)

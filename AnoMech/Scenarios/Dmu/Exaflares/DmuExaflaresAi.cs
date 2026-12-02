@@ -39,7 +39,7 @@ namespace AnoMech.Scenarios.Dmu.Exaflares;
 // fight already spread and each solves its first lane from a distinct spot instead of the shared huddle.
 public sealed class DmuExaflaresAi : IScenarioAi<DmuExaflaresState>
 {
-    public string Name => "Spread";
+    public string Name => "Mana – Spread";
     public string Group => "Mana";
 
     // --- dodge geometry ---

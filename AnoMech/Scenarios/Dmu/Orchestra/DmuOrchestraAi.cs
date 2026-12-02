@@ -9,7 +9,7 @@ namespace AnoMech.Scenarios.Dmu.Orchestra;
 
 public sealed class DmuOrchestraAi : IScenarioAi<DmuOrchestraState>
 {
-    public string Name => "Ring, then north edge";
+    public string Name => "Mana – Ring, then north edge";
     public string Group => "Mana";
 
     public void Run(DmuOrchestraState state, SimWorld world)
