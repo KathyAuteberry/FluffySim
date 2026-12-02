@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Dsr.P7DragonKing;
 
 public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
 {
-    public string Name => "Static south exaflares, all 3-3-2";
+    public string Name => "Elemental – Static south exaflares (all 3-3-2)";
     public string Group => "Elemental";
 
     private static readonly PartyRole[][] TrinityPairs = [[MeleeDpsA, MeleeDpsB], [PhysRangedDps, CasterDps], [RegenHealer, ShieldHealer]];
@@ -35,6 +35,9 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
     private const float GigaflareRadius = 10f;
     private const float StepAfterHit = 0.25f;
     private const float AfterTrinity = 0.3f;
+    private const float RoundTheSideX = 8.5f;
+    private const float RoundTheSideZ = 2f;
+    private const float RoundTheSideSeconds = 1.4f;
 
     private DsrP7DragonKingState state = null!;
     private SimWorld world = null!;
@@ -60,7 +63,9 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
             Move(ai, firstHit + StepAfterHit, () => AiMove.Create(ExaflarePoints(c, Cluster(State.Spot(EdgeSpot.Tanks), Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
             Move(ai, firstHit + State.ExaflareDelays[1] + 0.1f, () => AiMove.Create(ExaflarePoints(c, Cluster(State.SouthOfTheExaflares, Everyone))).NaturalOrder(), jitter: 0f, sprint: true);
             Move(ai, firstHit + State.BaitStepInDelay, () => AiMove.Create(ExaflarePoints(c, FirstBaitStepsIntoTheSouthExaflare(exaflarePair))).NaturalOrder(), jitter: 0f);
-            Move(ai, firstHit + State.ExaflareDelays[^1] + 0.2f, () => AiMove.Create(TrinitySpots(exaflarePair, 1)).NaturalOrder(), jitter: 0f);
+            var exaflaresDone = firstHit + State.ExaflareDelays[^1] + 0.2f;
+            Move(ai, exaflaresDone, () => AiMove.Create(TanksRoundTheSide(TrinitySpots(exaflarePair, 1))).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, exaflaresDone + RoundTheSideSeconds, () => AiMove.Create(TrinitySpots(exaflarePair, 1)).NaturalOrder(), jitter: 0f);
 
             Move(ai, Scenario.TrinityHits[2 * exaflarePair + 1] + AfterTrinity, () => AiMove.Create(HoldAggroNorth(AkhMornSpots(c))).NaturalOrder(), jitter: 0f);
             Move(ai, Scenario.AkhMornCasts[c] + .1f, () => AiMove.Create(AkhMornSpots(c)).NaturalOrder(), jitter: 0f);
@@ -136,6 +141,17 @@ public sealed class DsrP7DragonKingAi : IScenarioAi<DsrP7DragonKingState>
         spots[(int)bait] = UnderTheDragonKing;
         spots[(int)AggroTank(pair)] = AggroTankNorth;
         spots[(int)OtherTank(pair)] = OtherTankOnHisRight;
+        return spots;
+    }
+
+    private Vector2?[] TanksRoundTheSide(Vector2?[] spots)
+    {
+        foreach (var role in new[] { MainTank, OffTank })
+        {
+            var x = world.Party.Get(role)?.Position.X ?? 0f;
+            var side = MathF.Abs(x) > 1f ? MathF.Sign(x) : spots[(int)role]?.X > 0f ? 1 : -1;
+            spots[(int)role] = new Vector2(side * RoundTheSideX, RoundTheSideZ);
+        }
         return spots;
     }
 

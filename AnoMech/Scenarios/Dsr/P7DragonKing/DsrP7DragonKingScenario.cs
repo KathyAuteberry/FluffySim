@@ -17,7 +17,7 @@ namespace AnoMech.Scenarios.Dsr.P7DragonKing;
 public sealed class DsrP7DragonKingScenario : IScenario
 {
     public string DisplayNameOverride => $"P7 {DsrP7DragonKingPractice.Of(fixedPractice ?? DsrP7Practice.WholePhase).Label}";
-    public string Name => fixedPractice is { } practice ? $"{DsrP7DragonKingPractice.Of(practice).Label} (Elemental)" : "Dragon-king Thordan (Elemental)";
+    public string Name => fixedPractice is { } practice ? $"{DsrP7DragonKingPractice.Of(practice).Label} (Elemental)" : "Full Phase";
     private readonly DsrP7Practice? fixedPractice;
 
     public DsrP7DragonKingScenario() { }
