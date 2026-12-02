@@ -178,17 +178,10 @@ presentation detail added since October still awaits an in-game check. The highe
   - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.
-  - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR) strats are extrapolated from the slides and
-    the macro; only the Mirror, Mirror Banish III spots and the Apocalypse start boxes were read off
-    retail pulls. Guesses to check in game:
-    - Light Rampant: puddle side when both puddles sit on the same half and share a role (the
-      counter-clockwise one goes west), and the L-shaped puddle path, which was bent inward until
-      tower soakers and centre-tower runners stop clipping it.
-    - Apocalypse: which half takes north when both safe spots are north/south (supports, from the
-      raidplan's "A and C leaning left"). The rest reuses the Mana coloured logic.
-    - Darklit: with both DPS tethers on one role, group 1's DPS (M1, R1) change sides.
-    - Ultimate Relativity: 30 s supports and 10 s DPS split by Light Rampant priority (H1 west,
-      D1 east of their pair).
+  - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR): the owner checked P1 and P2 in game on
+    2026-12-02. UR pairs follow Kana B's chart (H1 H2 MT ST / D1 D2 D3 D4, the earlier one west);
+    Apocalypse groups follow the A-1-D-4 / B-2-C-3 waymarks; Darklit matches the Evansith deck.
+    P3 and P4 still need an in-game check.
   - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
@@ -229,6 +222,9 @@ presentation detail added since October still awaits an in-game check. The highe
     P1 buster facing, Limit Cut outward facing, P3 baits, P4 Motion visibility.
   - Reproducibility: `tools/tea_evidence.py` does not regenerate `docs/tea/evidence-summary.json`;
     part of it came from scratch scripts (recovered, see `tools.md` §3).
+  - P3 music (track 725) carries two stereo layers. Entries that start mid-track (Wormhole) play only
+    the first layer through FluffySim's own player; which layer retail plays at that point is
+    UNVERIFIED.
 - **DMU**
   - P2 Forsaken (native, Mana/Yan): checked on 2026-11-21 against the 2026-11-20 session (ACT
     `Network_30305_20261120.log`, ten Forsaken pulls; RaidTraces `20261120-120759` and `-144808`).
@@ -293,6 +289,11 @@ presentation detail added since October still awaits an in-game check. The highe
     second hit on the same tank, through Lightning Resistance Down II, on Rampart and a 40% cooldown (52%). Retail
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
+- **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
+  shirks) within about 3 s of Annihilation in 7 of 7 pulls, and Homing Lasers lands on the other tank.
+  The sim kills a main tank who hasn't provoked by the first Weight of the Land; that retail kills them
+  is UNVERIFIED. The opening stacks were moved closer to Ultima on the owner's say-so, not from
+  retail positions.
 - **TOP (native Elemental, P1–P4)**: built 2026-11-18 from a friend's Elemental lockouts on 2026-11-17
   (ACT log, two RaidTraces, two replays in `~/Stažené/top`); evidence, simplifications and the in-game
   checklist are in `docs/encounters/top/elemental-p1-p3.md`. Owner's first in-game pass 2026-11-18:

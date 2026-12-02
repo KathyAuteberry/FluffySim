@@ -14,10 +14,10 @@
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 6 / 15 |
-| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | 🧪 7 / 12 | ✅ 12 / 12 |
+| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 3 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
+| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
 
@@ -38,11 +38,11 @@
 |  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
 |  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | 🧪 Alpha | P4 › Kefka Says |
-| **P5** | Ultima Repeater | [⬜ Not implemented][dmu-p5-ultima-repeater-e] | 🧪 Alpha | P5 › Ultima Repeater, P5 › Full phase |
-|  | Flood | [⬜ Not implemented][dmu-p5-flood-e] | 🧪 Alpha | P5 › Flood, P5 › Full phase |
-|  | Maddening Orchestra | [⬜ Not implemented][dmu-p5-maddening-orchestra-e] | 🧪 Alpha | P5 › Maddening Orchestra, P5 › Full phase |
-|  | Celestriad | [⬜ Not implemented][dmu-p5-celestriad-e] | 🧪 Alpha | P5 › Celestriad, P5 › Full phase |
-|  | Exaflares | [⬜ Not implemented][dmu-p5-exaflares-e] | 🧪 Alpha | P5 › Exaflares, P5 › Full phase |
+| **P5** | Ultima Repeater | [⬜ Not implemented][dmu-p5-ultima-repeater-e] | 🧪 Alpha | P5 › Ultima Repeater, P5 › Full Phase |
+|  | Flood | [⬜ Not implemented][dmu-p5-flood-e] | 🧪 Alpha | P5 › Flood, P5 › Full Phase |
+|  | Maddening Orchestra | [⬜ Not implemented][dmu-p5-maddening-orchestra-e] | 🧪 Alpha | P5 › Maddening Orchestra, P5 › Full Phase |
+|  | Celestriad | [⬜ Not implemented][dmu-p5-celestriad-e] | 🧪 Alpha | P5 › Celestriad, P5 › Full Phase |
+|  | Exaflares | [⬜ Not implemented][dmu-p5-exaflares-e] | 🧪 Alpha | P5 › Exaflares, P5 › Full Phase |
 |  | Forsaken Null | [⬜ Not implemented][dmu-p5-forsaken-null-e] | [⬜ Not implemented][dmu-p5-forsaken-null-m] | — |
 
 [dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
@@ -69,18 +69,18 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Fatebreaker** | Fall of Faith | 🧪 Alpha | ✅ Verified | P1 › Fall of Faith |
-| **P2 Usurper of Frost** | Diamond Dust | 🧪 Alpha | ✅ Verified | P2 › Diamond Dust |
-|  | Mirror, Mirror | 🧪 Alpha | ✅ Verified | P2 › Mirror, Mirror |
-|  | Light Rampant | 🧪 Alpha | ✅ Verified | P2 › Light Rampant |
+| **P1 Fatebreaker** | Fall of Faith | ✅ Verified | ✅ Verified | P1 › Fall of Faith |
+| **P2 Usurper of Frost** | Diamond Dust | 🟢 Playable | ✅ Verified | P2 › Diamond Dust |
+|  | Mirror, Mirror | 🟢 Playable | ✅ Verified | P2 › Mirror, Mirror |
+|  | Light Rampant | 🟢 Playable | ✅ Verified | P2 › Light Rampant |
 | **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
 |  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
 |  | Crystallize Time | [⬜ Not implemented][fru-p4-crystallize-time-e] | ✅ Verified | P4 › Crystallize Time |
-| **P5 Pandora** | Fulgent Blade | [⬜ Not implemented][fru-p5-fulgent-blade-e] | ✅ Verified | P5 › Fulgent Blade |
-|  | Paradise Regained | [⬜ Not implemented][fru-p5-paradise-regained-e] | ✅ Verified | P5 › Paradise Regained |
-|  | Polarizing Strikes | [⬜ Not implemented][fru-p5-polarizing-strikes-e] | ✅ Verified | P5 › Polarizing Strikes |
-|  | Pandora's Box (enrage) | [⬜ Not implemented][fru-p5-pandora-s-box-enrage-e] | ✅ Verified | P5 › Pandora's Box |
+| **P5 Pandora** | Fulgent Blade | [⬜ Not implemented][fru-p5-fulgent-blade-e] | ✅ Verified | P5 › Fulgent Blade, P5 › Full Phase |
+|  | Paradise Regained | [⬜ Not implemented][fru-p5-paradise-regained-e] | ✅ Verified | P5 › Paradise Regained, P5 › Full Phase |
+|  | Polarizing Strikes | [⬜ Not implemented][fru-p5-polarizing-strikes-e] | ✅ Verified | P5 › Polarizing Strikes, P5 › Full Phase |
+|  | Pandora's Box (enrage) | [⬜ Not implemented][fru-p5-pandora-s-box-enrage-e] | ✅ Verified | P5 › Pandora's Box, P5 › Full Phase |
 
 [fru-p4-crystallize-time-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P4%20Crystallize%20Time%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P4%20Crystallize%20Time&strategy=Elemental%3A%20
 [fru-p5-fulgent-blade-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Fulgent%20Blade%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Fulgent%20Blade&strategy=Elemental%3A%20
@@ -157,10 +157,10 @@
 |  | Akh Afah and Hallowed Wings 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-akh-afah-and-hallowed-wings-2-m] | P6 › Hallowed Wings 2 to Cauterize |
 |  | Wyrmsbreath 2 | ✅ Verified | [⬜ Not implemented][dsr-p6-wyrmsbreath-2-m] | P6 › Hallowed Wings 2 to Cauterize |
 |  | Cauterize | ✅ Verified | [⬜ Not implemented][dsr-p6-cauterize-m] | P6 › Hallowed Wings 2 to Cauterize |
-| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Exaflare's Edge, P7 › Dragon-king Thordan |
-|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Akh Morn's Edge, P7 › Dragon-king Thordan |
-|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Gigaflare's Edge, P7 › Dragon-king Thordan |
-|  | Morn Afah's Edge | 🧪 Alpha | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Morn Afah's Edge, P7 › Dragon-king Thordan |
+| **P7 Dragon-king Thordan** | Exaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-exaflare-s-edge-m] | P7 › Exaflare's Edge, P7 › Full Phase |
+|  | Akh Morn's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-akh-morn-s-edge-m] | P7 › Akh Morn's Edge, P7 › Full Phase |
+|  | Gigaflare's Edge | ✅ Verified | [⬜ Not implemented][dsr-p7-gigaflare-s-edge-m] | P7 › Gigaflare's Edge, P7 › Full Phase |
+|  | Morn Afah's Edge | 🧪 Alpha | [⬜ Not implemented][dsr-p7-morn-afah-s-edge-m] | P7 › Morn Afah's Edge, P7 › Full Phase |
 
 [dsr-p1-hyperdimensional-slash-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DSR%20P1%20Hyperdimensional%20Slash%20%28Mana%29&duty=Dragonsong%27s%20Reprise%20%28Ultimate%29&phases=P1%20Hyperdimensional%20Slash&strategy=Mana%3A%20
 [dsr-p1-playstation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DSR%20P1%20Playstation%20%28Mana%29&duty=Dragonsong%27s%20Reprise%20%28Ultimate%29&phases=P1%20Playstation&strategy=Mana%3A%20
@@ -197,12 +197,11 @@
 | **Intermission 2** | Temporal Stasis | [⬜ Not implemented][tea-intermission-2-temporal-stasis-e] | ✅ Verified | I2 › Temporal Stasis |
 | **P3 Alexander Prime** | Inception Formation | [⬜ Not implemented][tea-p3-inception-formation-e] | ✅ Verified | P3 › Inception |
 |  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Wormhole |
-|  | J Waves | [⬜ Not implemented][tea-p3-j-waves-e] | ✅ Verified | P3 › J-Waves |
-| **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Perfect Alexander |
-|  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Perfect Alexander |
-|  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Perfect Alexander |
-|  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Perfect Alexander |
-|  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Perfect Alexander |
+| **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Full Phase |
+|  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Full Phase |
+|  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Full Phase |
+|  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Full Phase |
+|  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Full Phase |
 
 [tea-p1-jagd-dolls-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Jagd%20Dolls%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Jagd%20Dolls&strategy=Elemental%3A%20
 [tea-p1-protean-waves-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Protean%20Waves%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Protean%20Waves&strategy=Elemental%3A%20
@@ -211,7 +210,6 @@
 [tea-intermission-2-temporal-stasis-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20Intermission%202%20Temporal%20Stasis%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=Intermission%202%20Temporal%20Stasis&strategy=Elemental%3A%20
 [tea-p3-inception-formation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20Inception%20Formation%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20Inception%20Formation&strategy=Elemental%3A%20
 [tea-p3-wormhole-formation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20Wormhole%20Formation%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20Wormhole%20Formation&strategy=Elemental%3A%20
-[tea-p3-j-waves-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20J%20Waves%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20J%20Waves&strategy=Elemental%3A%20
 [tea-p4-forced-march-final-word-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Forced%20March%20%28Final%20Word%29%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Forced%20March%20%28Final%20Word%29&strategy=Elemental%3A%20
 [tea-p4-fate-calibration-alpha-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B1%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B1&strategy=Elemental%3A%20
 [tea-p4-fate-calibration-beta-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B2%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B2&strategy=Elemental%3A%20
@@ -229,9 +227,9 @@
 | **P2 Ifrit** | Infernal Nails and both Crimson Cyclones | 🧪 Alpha | [⬜ Not implemented][uwu-p2-infernal-nails-m] | P2 Ifrit › Nails and Crimson Cyclones |
 | **P3 Titan** | Waking Titan | 🧪 Alpha | [⬜ Not implemented][uwu-p3-waking-titan-m] | P3 Titan › Waking Titan |
 |  | Woken Titan and Mario Kart | 🧪 Alpha | [⬜ Not implemented][uwu-p3-woken-titan-m] | P3 Titan › Woken Titan |
-| **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | P4 The Ultima Weapon › Ultimate Predation |
-|  | Ultimate Annihilation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | P4 The Ultima Weapon › Ultimate Annihilation |
-|  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | P4 The Ultima Weapon › Ultimate Suppression |
+| **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | P4 The Ultima Weapon › Ultimate Predation, P4 The Ultima Weapon › Full Phase |
+|  | Ultimate Annihilation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | P4 The Ultima Weapon › Ultimate Annihilation, P4 The Ultima Weapon › Full Phase |
+|  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | P4 The Ultima Weapon › Ultimate Suppression, P4 The Ultima Weapon › Full Phase |
 |  | Primal Roulette | [⬜ Not implemented][uwu-p4-primal-roulette-e] | [⬜ Not implemented][uwu-p4-primal-roulette-m] | — |
 
 [uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume%20and%20Friction&strategy=Mana%3A%20
