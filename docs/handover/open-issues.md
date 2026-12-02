@@ -290,10 +290,23 @@ presentation detail added since October still awaits an in-game check. The highe
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
-  shirks) within about 3 s of Annihilation in 7 of 7 pulls, and Homing Lasers lands on the other tank.
+  shirks) within about 3 s of Annihilation in 6 of 7 pulls (4 provokes, 2 shirks, one neither), and Homing Lasers lands on the other tank.
   The sim kills a main tank who hasn't provoked by the first Weight of the Land; that retail kills them
   is UNVERIFIED. The opening stacks were moved closer to Ultima on the owner's say-so, not from
   retail positions.
+- **DMU P5 Forsaken and Forsaken Null** (2026-12-02, three recorded layouts: the 2026-11-28 and
+  2026-11-29 traces and upstream's log):
+  - Holes: centre + a number, two numbers, the last number + a cardinal, two cardinals; which ones is
+    random. An earlier rule fitted to two pulls was disproved by the 2026-11-28 pull.
+  - Forsaken lands on the gap or hole-free cardinal nearest its stack target (8 of 8 recorded landings).
+  - Source conflict: Yan stacks in the gaps, NE then 90° clockwise per marker, last into the safe side.
+    The recorded parties took other spots. The bots follow Yan. When the third round's hole blocks the
+    way north the bots turn back to SW; Yan does not say what to do there.
+  - UNVERIFIED: hole radius (6.75 y). Yan crosses where two holes 13.5 y apart meet; the one recorded
+    victim was hit between 8.3 y and 5.7 y from the centre; survivors came no closer than 8.16 y.
+  - UNVERIFIED: Forsaken Bonds needing six people (a recorded one was shared by seven).
+  - Forsaken Null lands 26.0 s after its cast starts for about 9.9 million each (2026-11-28). The sim
+    ends at the cast bar instead.
 - **TOP (native Elemental, P1–P4)**: built 2026-11-18 from a friend's Elemental lockouts on 2026-11-17
   (ACT log, two RaidTraces, two replays in `~/Stažené/top`); evidence, simplifications and the in-game
   checklist are in `docs/encounters/top/elemental-p1-p3.md`. Owner's first in-game pass 2026-11-18:

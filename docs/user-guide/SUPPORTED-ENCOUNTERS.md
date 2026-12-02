@@ -13,7 +13,7 @@
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
-| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 6 / 15 |
+| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 3 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
@@ -43,7 +43,7 @@
 |  | Maddening Orchestra | [⬜ Not implemented][dmu-p5-maddening-orchestra-e] | 🧪 Alpha | P5 › Maddening Orchestra, P5 › Full Phase |
 |  | Celestriad | [⬜ Not implemented][dmu-p5-celestriad-e] | 🧪 Alpha | P5 › Celestriad, P5 › Full Phase |
 |  | Exaflares | [⬜ Not implemented][dmu-p5-exaflares-e] | 🧪 Alpha | P5 › Exaflares, P5 › Full Phase |
-|  | Forsaken Null | [⬜ Not implemented][dmu-p5-forsaken-null-e] | [⬜ Not implemented][dmu-p5-forsaken-null-m] | — |
+|  | Forsaken and Forsaken Null | [⬜ Not implemented][dmu-p5-forsaken-null-e] | 🧪 Alpha | P5 › Forsaken Null, P5 › Full Phase |
 
 [dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
 [dmu-p1-graven-image-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%202%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%202&strategy=Elemental%3A%20
@@ -63,7 +63,6 @@
 [dmu-p5-exaflares-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P5%20Exaflares%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P5%20Exaflares&strategy=Elemental%3A%20
 [dmu-p5-exaflares-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P5%20Exaflares%20%28Mana%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P5%20Exaflares&strategy=Mana%3A%20
 [dmu-p5-forsaken-null-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P5%20Forsaken%20Null%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P5%20Forsaken%20Null&strategy=Elemental%3A%20
-[dmu-p5-forsaken-null-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P5%20Forsaken%20Null%20%28Mana%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P5%20Forsaken%20Null&strategy=Mana%3A%20
 
 ## Futures Rewritten (Ultimate)
 
