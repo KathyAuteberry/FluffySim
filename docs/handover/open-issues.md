@@ -178,6 +178,17 @@ presentation detail added since October still awaits an in-game check. The highe
   - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.
+  - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR) strats are extrapolated from the slides and
+    the macro; only the Mirror, Mirror Banish III spots and the Apocalypse start boxes were read off
+    retail pulls. Guesses to check in game:
+    - Light Rampant: puddle side when both puddles sit on the same half and share a role (the
+      counter-clockwise one goes west), and the L-shaped puddle path, which was bent inward until
+      tower soakers and centre-tower runners stop clipping it.
+    - Apocalypse: which half takes north when both safe spots are north/south (supports, from the
+      raidplan's "A and C leaning left"). The rest reuses the Mana coloured logic.
+    - Darklit: with both DPS tethers on one role, group 1's DPS (M1, R1) change sides.
+    - Ultimate Relativity: 30 s supports and 10 s DPS split by Light Rampant priority (H1 west,
+      D1 east of their pair).
   - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):

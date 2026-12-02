@@ -14,7 +14,7 @@
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 6 / 15 |
-| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | — 0 / 12 | ✅ 12 / 12 |
+| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | 🧪 7 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 13 | ✅ 13 / 13 |
@@ -69,26 +69,19 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Fatebreaker** | Fall of Faith | [⬜ Not implemented][fru-p1-fall-of-faith-e] | ✅ Verified | P1 › Fall of Faith |
-| **P2 Usurper of Frost** | Diamond Dust | [⬜ Not implemented][fru-p2-diamond-dust-e] | ✅ Verified | P2 › Diamond Dust |
-|  | Mirror, Mirror | [⬜ Not implemented][fru-p2-mirror-mirror-e] | ✅ Verified | P2 › Mirror, Mirror |
-|  | Light Rampant | [⬜ Not implemented][fru-p2-light-rampant-e] | ✅ Verified | P2 › Light Rampant |
-| **P3 Oracle of Darkness** | Ultimate Relativity | [⬜ Not implemented][fru-p3-ultimate-relativity-e] | ✅ Verified | P3 › Ultimate Relativity |
-|  | Apocalypse | [⬜ Not implemented][fru-p3-apocalypse-e] | ✅ Verified | P3 › Apocalypse |
-| **P4 Gaia and Shiva** | Darklit Dragonsong | [⬜ Not implemented][fru-p4-darklit-dragonsong-e] | ✅ Verified | P4 › Darklit Dragonsong |
+| **P1 Fatebreaker** | Fall of Faith | 🧪 Alpha | ✅ Verified | P1 › Fall of Faith |
+| **P2 Usurper of Frost** | Diamond Dust | 🧪 Alpha | ✅ Verified | P2 › Diamond Dust |
+|  | Mirror, Mirror | 🧪 Alpha | ✅ Verified | P2 › Mirror, Mirror |
+|  | Light Rampant | 🧪 Alpha | ✅ Verified | P2 › Light Rampant |
+| **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
+|  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
+| **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
 |  | Crystallize Time | [⬜ Not implemented][fru-p4-crystallize-time-e] | ✅ Verified | P4 › Crystallize Time |
 | **P5 Pandora** | Fulgent Blade | [⬜ Not implemented][fru-p5-fulgent-blade-e] | ✅ Verified | P5 › Fulgent Blade |
 |  | Paradise Regained | [⬜ Not implemented][fru-p5-paradise-regained-e] | ✅ Verified | P5 › Paradise Regained |
 |  | Polarizing Strikes | [⬜ Not implemented][fru-p5-polarizing-strikes-e] | ✅ Verified | P5 › Polarizing Strikes |
 |  | Pandora's Box (enrage) | [⬜ Not implemented][fru-p5-pandora-s-box-enrage-e] | ✅ Verified | P5 › Pandora's Box |
 
-[fru-p1-fall-of-faith-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P1%20Fall%20of%20Faith%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P1%20Fall%20of%20Faith&strategy=Elemental%3A%20
-[fru-p2-diamond-dust-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P2%20Diamond%20Dust%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P2%20Diamond%20Dust&strategy=Elemental%3A%20
-[fru-p2-mirror-mirror-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P2%20Mirror%2C%20Mirror%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P2%20Mirror%2C%20Mirror&strategy=Elemental%3A%20
-[fru-p2-light-rampant-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P2%20Light%20Rampant%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P2%20Light%20Rampant&strategy=Elemental%3A%20
-[fru-p3-ultimate-relativity-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P3%20Ultimate%20Relativity%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P3%20Ultimate%20Relativity&strategy=Elemental%3A%20
-[fru-p3-apocalypse-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P3%20Apocalypse%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P3%20Apocalypse&strategy=Elemental%3A%20
-[fru-p4-darklit-dragonsong-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P4%20Darklit%20Dragonsong%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P4%20Darklit%20Dragonsong&strategy=Elemental%3A%20
 [fru-p4-crystallize-time-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P4%20Crystallize%20Time%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P4%20Crystallize%20Time&strategy=Elemental%3A%20
 [fru-p5-fulgent-blade-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Fulgent%20Blade%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Fulgent%20Blade&strategy=Elemental%3A%20
 [fru-p5-paradise-regained-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Paradise%20Regained%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Paradise%20Regained&strategy=Elemental%3A%20
