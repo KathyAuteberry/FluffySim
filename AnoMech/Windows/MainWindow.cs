@@ -110,11 +110,7 @@ public unsafe class MainWindow : Window, IDisposable
         : base(TitleWithVersion())
     {
         var uiScale = ImGuiHelpers.GlobalScale;
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(220, 80) * uiScale,
-            MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
-        };
+        SizeConstraints = MainWindowConstraints;
         Flags |= ImGuiWindowFlags.AlwaysAutoResize;
 
         this.plugin = plugin;
@@ -279,12 +275,17 @@ public unsafe class MainWindow : Window, IDisposable
             ? StyleColor(ImGuiCol.Text)
             : StyleColor(ImGuiCol.TextDisabled);
 
-        SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new Vector2(220f, 80f),
-            MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
-        };
+        SizeConstraints = MainWindowConstraints;
     }
+
+    // A portrait golden rectangle, so the scenario list beside the window, which takes the
+    // window's height, stays usable. Dalamud applies the UI scale.
+    private const float MinimumWidth = 380f;
+    private static readonly WindowSizeConstraints MainWindowConstraints = new()
+    {
+        MinimumSize = new Vector2(MinimumWidth, MinimumWidth * 1.618034f),
+        MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
+    };
 
     public override void PostDraw()
     {
@@ -424,17 +425,15 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void RestoreSelectedScenario()
     {
-        if (string.IsNullOrEmpty(Plugin.Config.LastSelectedScenario)) return;
-        foreach (var scenario in Plugin.Game.Catalog.Scenarios)
-        {
-            if (!string.Equals(
-                    scenario.FullName(),
-                    Plugin.Config.LastSelectedScenario,
-                    StringComparison.Ordinal))
-                continue;
-            SelectScenario(scenario, persist: false);
-            return;
-        }
+        var catalog = Plugin.Game.Catalog;
+        var saved = catalog.Scenarios.FirstOrDefault(scenario =>
+            string.Equals(scenario.FullName(), Plugin.Config.LastSelectedScenario, StringComparison.Ordinal));
+        var first = catalog.SidebarSections.SelectMany(section => section.Duties)
+            .SelectMany(duty => duty.Zones)
+            .SelectMany(catalog.PhasesOf)
+            .SelectMany(catalog.ScenariosOf)
+            .FirstOrDefault();
+        if ((saved ?? first) is { } scenario) SelectScenario(scenario, persist: false);
     }
 
     // Select a scenario and reset its per-scenario UI state (strat, waymark, remembered region).
