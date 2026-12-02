@@ -5,7 +5,6 @@ public enum P3Practice
     WholePhase,
     Inception,
     Wormhole,
-    JWaves,
 }
 
 public sealed record P3PracticeEntry(P3Practice Practice, string Label, float Start, string Covers);
@@ -22,8 +21,10 @@ public static class TeaP3AlexanderPrimePractice
         new(P3Practice.Wormhole, "Wormhole", 91.6f,
             "Chastening Heat and Divine Spear, then Limit Cut, the chakrams and wormholes, Sacrament, Apocalyptic Ray, Enumeration, "
             + "Mega Holy."),
-        new(P3Practice.JWaves, "J-Waves", 183f, "Summon Alexander, Divine Judgment and the J-Waves until the robots are down."),
     ];
+
+    // Summon Alexander, Divine Judgment and the J-Waves: nothing there to practise on its own.
+    private const float JWavesStart = 183f;
 
     public static P3PracticeEntry Of(P3Practice practice) => All[(int)practice];
 
@@ -31,7 +32,7 @@ public static class TeaP3AlexanderPrimePractice
     public static float RunEnd(P3Practice practice) => practice switch
     {
         P3Practice.Inception => Of(P3Practice.Wormhole).Start,
-        P3Practice.Wormhole => Of(P3Practice.JWaves).Start,
+        P3Practice.Wormhole => JWavesStart,
         _ => float.MaxValue,
     };
 

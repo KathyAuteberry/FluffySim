@@ -115,7 +115,8 @@ public sealed class TeaP3AlexanderPrimeScenario : IMultiplayerReplayable
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();
     public object SettingsOverrides => settingsWindow.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settingsWindow.Overrides.Validate().Problems;
-    public float BgmSecondsAtStart => Practiced.Start;
+    // P3's track starts as time moves again, 0.82s into the scenario.
+    public float BgmSecondsAtStart => MathF.Max(0f, Practiced.Start - 0.82f);
 
     private readonly TeaP3AlexanderPrimeSettingsWindow settingsWindow = new();
     private P3PracticeEntry Practiced => TeaP3AlexanderPrimePractice.Of(settingsWindow.Overrides.Practice);

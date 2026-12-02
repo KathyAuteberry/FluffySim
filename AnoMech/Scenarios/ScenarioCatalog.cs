@@ -158,7 +158,6 @@ public sealed class ScenarioCatalog
         new TeaI2TemporalStasisScenario(),
         new TeaP3AlexanderPrimeScenario(P3Practice.Inception),
         new TeaP3AlexanderPrimeScenario(P3Practice.Wormhole),
-        new TeaP3AlexanderPrimeScenario(P3Practice.JWaves),
         new TeaP4PerfectAlexanderScenario(),
         new TeaP4PerfectAlexanderScenario(P4Practice.FateCalibrationAlpha),
         new TeaP4PerfectAlexanderScenario(P4Practice.FateCalibrationBeta),

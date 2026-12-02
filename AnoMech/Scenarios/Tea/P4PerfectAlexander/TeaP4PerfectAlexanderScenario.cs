@@ -142,7 +142,7 @@ public class TeaP4PerfectAlexanderScenario : IMultiplayerReplayable
         (1378, "mon_sp/gimmick/monster_hanyou_hitclip_nomi_saisoku"),
     ];
 
-    public string Name => fixedPractice is { } practice ? TeaP4PerfectAlexanderPractice.Of(practice).Label : "Perfect Alexander";
+    public string Name => fixedPractice is { } practice ? TeaP4PerfectAlexanderPractice.Of(practice).Label : "Full Phase";
     private readonly P4Practice? fixedPractice;
     public IPhase Phase => TeaZone.P4;
     public bool SupportsMultiplayer => true;
