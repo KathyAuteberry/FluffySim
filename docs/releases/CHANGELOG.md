@@ -1,3 +1,34 @@
+# FluffySim 3.5.2.0 — release prepared
+
+## Added
+
+- **Futures Rewritten, Elemental strategies.** Fall of Faith, Diamond Dust, Mirror, Mirror, Light Rampant, Ultimate Relativity, Apocalypse and Darklit Dragonsong now offer the Elemental party finder strategy (Kanabin, Evansith) beside Mana's. Fall of Faith is verified and all of P2 is playable; P3 and P4 are alphas.
+- **Dancing Mad P4 and P5, Mana alpha.** Kefka Says, Ultima Repeater, Flood, Maddening Orchestra, Celestriad and Exaflares are now FluffySim Native scenarios timed to a retail clear. P5 also has a Full Phase.
+- **Dancing Mad P5 Forsaken Null.** Practise the black-hole dodge before the enrage. The bots follow Yan Flash, stepping clockwise on each stack marker. The run ends when Forsaken Null's cast bar fills.
+- **UWU Ultimate Annihilation, Elemental alpha.** Built from seven retail pulls. A Full Phase plays Ultimate Predation, Annihilation and Suppression in a row.
+- **DSR P7, one Edge at a time.** Exaflare's, Akh Morn's, Gigaflare's and Morn Afah's Edge each have their own entry. Morn Afah's Edge now plays out its towers instead of ending the run.
+- **TEA mechanics in the scenario list.** Alexander Prime is split into Inception and Wormhole; Perfect Alexander adds Fate Calibration α, Fate Calibration β and Exatrines. They replace the Practice dropdown.
+
+## Changed
+
+- **One format for strategy names.** Every strategy reads data centre – author or strategy (details). Your saved strategy choices reset once.
+- **Full Phase.** The run through a whole last phase is now always called Full Phase and comes first in its phase.
+- **Dancing Mad waymarks.** The Yan Flash preset now uses the 13.5 y markers.
+- **Main window.** A scenario is always selected, and the window can no longer shrink until the scenario list is unusable.
+
+## Fixed
+
+- **Dancing Mad P3 Black Hole.** After the first tether, its holder takes the black hole right beside them instead of running across the arena. Exdeath also holds the centre, as in retail.
+- **DSR P7 tanks.** After Exaflare's Edge the tank bots run around the side, so Trinity no longer hits the player baiting in the middle.
+- **TEA Wormhole music.** Two layers of the track no longer play at once.
+
+## Known issues
+
+- Dancing Mad P4 and P5 and most of the FRU Elemental P3 and P4 bots have had little or no testing in game. Forsaken Null has had none.
+- In Forsaken Null, the size of the black holes and how many players the stack needs are estimates.
+- In UWU Ultimate Annihilation, a main tank who doesn't Provoke Ultima dies; we don't know that retail does this, and the off tank's Shirk doesn't count as a swap.
+- Which layer of the TEA Wormhole music retail plays there is unconfirmed.
+
 # FluffySim 3.5.1.0 — release prepared
 
 ## Changed
