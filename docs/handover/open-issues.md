@@ -17,7 +17,7 @@ one silently.
 | C16 | **UWU Crimson Cyclone #2: which Ifrit is real** | Tuufless's example has the blue (real) Ifrit dash fourth and says it can be any of the four. Retail 2026-11-28 (3 of 3 pulls reaching it): the real Ifrit always dashed first; the order always followed the nails' destruction order | `UwuCrimsonCyclone2Scenario`: real Ifrit first, the rest in nail order | Any retail pull where the real Ifrit dashes second or later |
 | C17 | **UWU Titan arena shrink** | BossMod (`UWU/P3Geocrush.cs`): after the jumping Geocrush the outer ring beyond 16 y, then beyond 12 y ("TODO: verify second radius"), is an AoE. Tuufless: "the arena shrinks again". Retail 2026-11-28 has every player inside 16 y after the first jump and inside 12 y after the second, and the arena ring EObj (layout 7372736) gets PlayBeat 1/2 at the first jump and 16/32 at the second; no log shows what standing outside does | Waking Titan and Woken Titan enforce 16 y and then 12 y as lethal boundaries and replay the ring's beats | A pull where someone stands outside the shrunken ring |
 | C18 | **Aloalo Statice Present Box: missile spots in the two "hard" patterns** (lit east with south-west, or south-east with west) | BossMod (`C033Statice/Fireworks.cs`): missile spots 150° apart on the rim (30° and −120°, mirrored −30° and 120°), only 36.7 y apart at 19 y. Retail 2026-11-27 (6 pulls with those patterns): the pulls whose missile players stood about 180° apart broke the chains, while one at 37 y and one at 32 y failed | `StaticePresentBoxState.Patterns`: 50° and −130° (mirrored −50° and 130°), 38 y apart, still outside every ring and burst; the other six patterns use BossMod's spots, which retail matches | The exact Burning Chains break distance (retail breaks came at 36–39 y; `ChainsBreakAt` = 37 y is UNVERIFIED) |
-| C21 | **DMU P3 Limit Cut: where Exdeath stands for Thunder III and the Decisive Battle** | Retail 2026-11-29 (clear, and an earlier wipe at Limit Cut): the party stays on its Ultima Blaster charge spots through Thunder III and Exdeath ends up with the tank on an east charge spot (~11 y east) in both pulls, whichever crystal layout; both bosses are ~9–11 y east for the Decisive Battle. Cast timings already match | `DmuLimitCutAi.ClearForThunder` (bystander tank on the layout diagonal, party clumped 4 y opposite); extrapolated past the 37 s of 2026-11-27 evidence | Yan Flash's text for the Limit Cut Thunder III positions, or more retail pulls showing which tank/charge number carries Exdeath east |
+| C21 | **DMU P3 Limit Cut: where Exdeath stands for Thunder III and the Decisive Battle** | Retail 2026-11-29 (clear, and an earlier wipe at Limit Cut): the party stays on its Ultima Blaster charge spots through Thunder III and Exdeath ends up with the tank on an east charge spot (~11 y east) in both pulls (a third pull on 2026-12-02 shows the same: Exdeath about 11.5 y east), whichever crystal layout; both bosses are ~9–11 y east for the Decisive Battle. Cast timings already match | `DmuLimitCutAi.ClearForThunder` (bystander tank on the layout diagonal, party clumped 4 y opposite); extrapolated past the 37 s of 2026-11-27 evidence | Yan Flash's text for the Limit Cut Thunder III positions, or more retail pulls showing which tank/charge number carries Exdeath east |
 
 The 2026-11-19/25 contributor Duty Recorder replays (build 14251429) are the first retail P3–P7
 evidence: P3 in 10 pulls, P4 in 9, P5 in 8, P6 in 7, P7 in 2 (one through Morn Afah's Edge). Every
@@ -182,6 +182,12 @@ presentation detail added since October still awaits an in-game check. The highe
     2026-12-02. UR pairs follow Kana B's chart (H1 H2 MT ST / D1 D2 D3 D4, the earlier one west);
     Apocalypse groups follow the A-1-D-4 / B-2-C-3 waymarks; Darklit matches the Evansith deck.
     P3 and P4 still need an in-game check.
+    Crystallize Time and P5 (2026-12-02, from the macro's Evansith decks and one retail Elemental clear): party
+    finder order for the red debuffs, fixed cleanses, role-based Spirit Taker spread, fixed Paradise towers.
+    The recorded party stood where these say, except that it took Crystallize Time's Akh Morn 7-1 (the macro
+    allows that for reclears; the bots use its default, 4-4). Darklit, which ends before Akh Morn, is unaffected.
+    Cleanse number markers are hidden for this strategy. The party's Fulgent Blade pocket and Polarizing Strikes
+    order match Mana's, so the bots share those movements.
   - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
@@ -197,6 +203,9 @@ presentation detail added since October still awaits an in-game check. The highe
 - **DSR**
   - Strength P2: secondary Bash cone geometry is unknown (visual only); no verified Lightning head-marker ID.
   - Sanctity P1: jump falloff is a practice model.
+  - P5 Death meteors: Ancient Quaga starts 21.3 to 25.0 s after the Heavensflame cast in nine retail pulls
+    (2026-12-03), about 2.2 s after the last meteor dies; the sim uses the median, 22.9 s. UNVERIFIED: the
+    meteors' own deadline (no pull let one through), so the sim allows until just before Quaga.
   - Meteors:
     - Retail hazard cutoff, activation frames and comet capture time are inferred.
     - The fire visual lead (5.5 s) is provisional.
@@ -243,7 +252,7 @@ presentation detail added since October still awaits an in-game check. The highe
     (pulls at 22:27, 22:42 and 23:56 JST on 2026-11-20). Observed: the seven telegraph positions never
     change (six outer triangles alternating direction plus a centre one), waves of 3/1/3 triangles burst
     15.87/17.88/19.88 s after Trine's cast starts, the centre triangle bursts in wave 3 and points either
-    way, Wings of Destruction (left, Kefka facing north) resolves at 10.11 s, the closest and farthest
+    way, Wings of Destruction (either wing, about equally often) resolves at 10.11 s, the closest and farthest
     players take r7 busters at 20.37 s, Ultimate Embrace follows at 22.55 s. Bots follow BossMod Reborn's
     and the owner's rule: party to the first wave-1 triangle clockwise from north, tanks to the first one
     counter-clockwise from north-west, off-tank at the edge. Main tank (owner, 2026-11-25): out from Kefka
@@ -255,7 +264,7 @@ presentation detail added since October still awaits an in-game check. The highe
       3), the main tank takes the next direction counter-clockwise; the owner's rule names only the
       first direction, and no retail pull has shown this pattern.
     - UNVERIFIED: the wave distribution (any split is rolled; three pulls showed three different ones),
-      the right-wing cleave (only the left was seen), Ultimate Embrace's damage split, and the arena
+      Ultimate Embrace's damage split, and the arena
       map-effect states before Trine (slot 0x13 turns off 6.5 s before Trine in retail; not reproduced).
     - Native presentation needs an in-game look: the telegraph EObjs (2015154/2015155) and their beats,
       Kefka's wing animation state (ActorControl 0x3E 0/2/3), burst VFX.
@@ -298,7 +307,7 @@ presentation detail added since October still awaits an in-game check. The highe
   2026-11-29 traces and upstream's log):
   - Holes: centre + a number, two numbers, the last number + a cardinal, two cardinals; which ones is
     random. An earlier rule fitted to two pulls was disproved by the 2026-11-28 pull.
-  - Forsaken lands on the gap or hole-free cardinal nearest its stack target (8 of 8 recorded landings).
+  - Forsaken lands on the gap or hole-free cardinal nearest its stack target (12 of 12 recorded landings).
   - Source conflict: Yan stacks in the gaps, NE then 90° clockwise per marker, last into the safe side.
     The recorded parties took other spots. The bots follow Yan. When the third round's hole blocks the
     way north the bots turn back to SW; Yan does not say what to do there.

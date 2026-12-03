@@ -18,7 +18,7 @@ Seven bots/all eight human slots, Easy/Hard, pause, God Mode, restarts and world
 - Removed an unverified restriction forbidding all four Dooms in one light party; primary strategy describes four random players. Gaze sources are constrained to 135/180 degrees apart.
 - Circles select the farthest **pair of Doom players**, using their actual positions; they are not simply the two players farthest from center. Circle holders move inward after baiting symbols. Cross priority follows conga order.
 - Liquid Heaven pools persist and punish Magic Vulnerability, unlike the reference's cosmetic-only pool. Native effect helpers are pre-spawned before use.
-- Meteors do not auto-fade as success. Bot caster/ranged LB2 destroys a three-meteor arc, bounded bot DPS clears the remaining five, and surviving meteors fail at the deadline. Human caster must supply LB2 or enough targeted actions. This is a qualitative practice budget, not a potency/DPS simulation.
+- Meteors do not auto-fade as success. Bot caster/ranged LB2 destroys a three-meteor arc, bounded bot DPS clears the remaining five, and surviving meteors fail at the deadline. Human caster must supply LB2 or enough targeted actions. The deadline and Quaga follow retail (see open-issues.md); bots finish the meteors 12 to 20 s after the Heavensflame cast, as the recorded parties did. This is a qualitative practice budget, not a potency/DPS simulation.
 
 ## Arena and evidence limitations
 
