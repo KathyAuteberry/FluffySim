@@ -289,6 +289,22 @@ presentation detail added since October still awaits an in-game check. The highe
     second hit on the same tank, through Lightning Resistance Down II, on Rampart and a 40% cooldown (52%). Retail
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
+- **UCoB, native scenarios** (2026-12-04; evidence: the 2026-12-03 Duty Recorder replay and ACT log, which end
+  during Tenstrike Trio). Nothing has been checked in game yet. UNVERIFIED:
+  - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
+  - P1: how far a Twister throws the players around its victim; the distance at which Liquid Hell picks its target.
+  - Heavensfall: how wide the lethal pillar is. Nael: how few players survive a shared Thermionic Beam.
+  - Nael's lines are printed in chat, not as native speech bubbles.
+  - Fellruin: Lunar Dynamo and Meteor Stream timing is measured; the boss layout beyond the three Neurolinks is not.
+  - Blackfire: the mirrored boss layout was never seen, so it is never rolled.
+  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
+  - Tenstrike: everything from the first Earth Shakers on. Timings come from BossMod, positions from the guide.
+  - Grand Octet: the whole attack. Timings come from BossMod, the order and the running direction from the guide. The
+    four tower spots are invented. The bots choose a running pace that clears each layout (at least about 1 y to
+    spare); the guide gives no exact pace.
+  - Grand Octet ends with the guide's version without a tank limit break.
+- **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
+  did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
   shirks) within about 3 s of Annihilation in 6 of 7 pulls (4 provokes, 2 shirks, one neither), and Homing Lasers lands on the other tank.
   The sim kills a main tank who hasn't provoked by the first Weight of the Land; that retail kills them

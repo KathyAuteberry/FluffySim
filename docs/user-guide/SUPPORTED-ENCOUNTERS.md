@@ -19,7 +19,7 @@
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
-| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | — 0 / 14 | — 0 / 14 |
+| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 12 / 15 | — 0 / 15 |
 
 | Criterion dungeon | game8 |
 | --- | --- |
@@ -249,44 +249,35 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Twintania** | Twisters and Fireball | [⬜ Not implemented][ucob-p1-twisters-and-fireball-e] | [⬜ Not implemented][ucob-p1-twisters-and-fireball-m] | — |
-|  | Liquid Hell and Hatch | [⬜ Not implemented][ucob-p1-liquid-hell-and-hatch-e] | [⬜ Not implemented][ucob-p1-liquid-hell-and-hatch-m] | — |
-|  | Heavensfall | [⬜ Not implemented][ucob-p1-heavensfall-e] | [⬜ Not implemented][ucob-p1-heavensfall-m] | — |
-| **P2 Nael deus Darnus** | Quotes | [⬜ Not implemented][ucob-p2-quotes-e] | [⬜ Not implemented][ucob-p2-quotes-m] | — |
-|  | Bahamut's Favor | [⬜ Not implemented][ucob-p2-bahamut-s-favor-e] | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | — |
+| **P1 Twintania** | Twisters and Fireball | 🧪 Alpha | [⬜ Not implemented][ucob-p1-twisters-and-fireball-m] | P1 Twintania › Full Phase |
+|  | Liquid Hell and Hatch | 🧪 Alpha | [⬜ Not implemented][ucob-p1-liquid-hell-and-hatch-m] | P1 Twintania › Full Phase |
+|  | Heavensfall | 🧪 Alpha | [⬜ Not implemented][ucob-p1-heavensfall-m] | I1 › Heavensfall |
+| **P2 Nael deus Darnus** | Quotes | 🧪 Alpha | [⬜ Not implemented][ucob-p2-quotes-m] | P2 Nael › Lines 1–3 |
+|  | Bahamut's Favor | 🧪 Alpha | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | P2 Nael › Lines 1–3 |
+|  | Divebombs | 🧪 Alpha | [⬜ Not implemented][ucob-p2-divebombs-m] | P2 Nael › Divebombs |
 |  | Seventh Umbral Era | [⬜ Not implemented][ucob-p2-seventh-umbral-era-e] | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | — |
-| **P3 Bahamut Prime** | Quickmarch Trio | [⬜ Not implemented][ucob-p3-quickmarch-trio-e] | [⬜ Not implemented][ucob-p3-quickmarch-trio-m] | — |
-|  | Blackfire Trio | [⬜ Not implemented][ucob-p3-blackfire-trio-e] | [⬜ Not implemented][ucob-p3-blackfire-trio-m] | — |
-|  | Fellruin Trio | [⬜ Not implemented][ucob-p3-fellruin-trio-e] | [⬜ Not implemented][ucob-p3-fellruin-trio-m] | — |
-|  | Heavensfall Trio | [⬜ Not implemented][ucob-p3-heavensfall-trio-e] | [⬜ Not implemented][ucob-p3-heavensfall-trio-m] | — |
-|  | Tenstrike Trio | [⬜ Not implemented][ucob-p3-tenstrike-trio-e] | [⬜ Not implemented][ucob-p3-tenstrike-trio-m] | — |
-|  | Grand Octet | [⬜ Not implemented][ucob-p3-grand-octet-e] | [⬜ Not implemented][ucob-p3-grand-octet-m] | — |
+| **P3 Bahamut Prime** | Quickmarch Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-quickmarch-trio-m] | P3 Bahamut › Quickmarch Trio |
+|  | Blackfire Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-blackfire-trio-m] | P3 Bahamut › Blackfire Trio |
+|  | Fellruin Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-fellruin-trio-m] | P3 Bahamut › Fellruin Trio |
+|  | Heavensfall Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-heavensfall-trio-m] | P3 Bahamut › Heavensfall Trio |
+|  | Tenstrike Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-tenstrike-trio-m] | P3 Bahamut › Tenstrike Trio |
+|  | Grand Octet | 🧪 Alpha | [⬜ Not implemented][ucob-p3-grand-octet-m] | P3 Bahamut › Grand Octet |
 | **P4 Adds** | Twintania and Nael | [⬜ Not implemented][ucob-p4-twintania-and-nael-e] | [⬜ Not implemented][ucob-p4-twintania-and-nael-m] | — |
 | **P5 Golden Bahamut** | Exaflares, Akh Morn and Morn Afah | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-e] | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-m] | — |
 
-[ucob-p1-twisters-and-fireball-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Twisters%20and%20Fireball%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Twisters%20and%20Fireball&strategy=Elemental%3A%20
 [ucob-p1-twisters-and-fireball-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Twisters%20and%20Fireball%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Twisters%20and%20Fireball&strategy=Mana%3A%20
-[ucob-p1-liquid-hell-and-hatch-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Liquid%20Hell%20and%20Hatch%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Liquid%20Hell%20and%20Hatch&strategy=Elemental%3A%20
 [ucob-p1-liquid-hell-and-hatch-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Liquid%20Hell%20and%20Hatch%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Liquid%20Hell%20and%20Hatch&strategy=Mana%3A%20
-[ucob-p1-heavensfall-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Heavensfall%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Heavensfall&strategy=Elemental%3A%20
 [ucob-p1-heavensfall-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Heavensfall%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Heavensfall&strategy=Mana%3A%20
-[ucob-p2-quotes-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Quotes%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Quotes&strategy=Elemental%3A%20
 [ucob-p2-quotes-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Quotes%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Quotes&strategy=Mana%3A%20
-[ucob-p2-bahamut-s-favor-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Bahamut%27s%20Favor%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Bahamut%27s%20Favor&strategy=Elemental%3A%20
 [ucob-p2-bahamut-s-favor-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Bahamut%27s%20Favor%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Bahamut%27s%20Favor&strategy=Mana%3A%20
+[ucob-p2-divebombs-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Divebombs%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Divebombs&strategy=Mana%3A%20
 [ucob-p2-seventh-umbral-era-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Elemental%3A%20
 [ucob-p2-seventh-umbral-era-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Mana%3A%20
-[ucob-p3-quickmarch-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Quickmarch%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Quickmarch%20Trio&strategy=Elemental%3A%20
 [ucob-p3-quickmarch-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Quickmarch%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Quickmarch%20Trio&strategy=Mana%3A%20
-[ucob-p3-blackfire-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Blackfire%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Blackfire%20Trio&strategy=Elemental%3A%20
 [ucob-p3-blackfire-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Blackfire%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Blackfire%20Trio&strategy=Mana%3A%20
-[ucob-p3-fellruin-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Fellruin%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Fellruin%20Trio&strategy=Elemental%3A%20
 [ucob-p3-fellruin-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Fellruin%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Fellruin%20Trio&strategy=Mana%3A%20
-[ucob-p3-heavensfall-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Heavensfall%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Heavensfall%20Trio&strategy=Elemental%3A%20
 [ucob-p3-heavensfall-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Heavensfall%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Heavensfall%20Trio&strategy=Mana%3A%20
-[ucob-p3-tenstrike-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Tenstrike%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Tenstrike%20Trio&strategy=Elemental%3A%20
 [ucob-p3-tenstrike-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Tenstrike%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Tenstrike%20Trio&strategy=Mana%3A%20
-[ucob-p3-grand-octet-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Grand%20Octet%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Grand%20Octet&strategy=Elemental%3A%20
 [ucob-p3-grand-octet-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Grand%20Octet%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Grand%20Octet&strategy=Mana%3A%20
 [ucob-p4-twintania-and-nael-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Elemental%3A%20
 [ucob-p4-twintania-and-nael-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Mana%3A%20

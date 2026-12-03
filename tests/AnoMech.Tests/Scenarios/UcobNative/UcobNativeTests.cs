@@ -1,0 +1,144 @@
+using System.Numerics;
+using AnoMech.Core.Game.Party;
+using AnoMech.Scenarios.UcobNative;
+using AnoMech.Scenarios.UcobNative.Blackfire;
+using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GrandOctet;
+using AnoMech.Scenarios.UcobNative.HeavensfallIntermission;
+using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
+using AnoMech.Scenarios.UcobNative.NaelDivebombs;
+using AnoMech.Scenarios.UcobNative.NaelLines;
+using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.Tenstrike;
+using AnoMech.Scenarios.UcobNative.Twintania;
+using static AnoMech.Core.Game.Party.PartyRole;
+using static AnoMech.Scenarios.UcobNative.UcobNativeConstants;
+using static AnoMech.Tests.NegativeRun;
+
+namespace AnoMech.Tests;
+
+public class UcobNativeTests
+{
+    [Test]
+    public void AnOrbTakenOutsideANeurolinkKillsItsPlayer()
+        => Negative<UcobTwintaniaScenario>(MeleeDpsA)
+            .Overrides<UcobTwintaniaStateOverrides>(o => o.FirstHatch = MeleeDpsA)
+            .TeleportAt(UcobTwintaniaScenario.FirstHatchSpawns + 4.4f, to: new(10f, -6f))
+            .ShouldKillSomeone(ActionId.DeepHatch);
+
+    [Test]
+    public void AThermionicBurstKillsWhoeverStandsInIt()
+        => Negative<UcobHeavensfallScenario>(MeleeDpsA)
+            .Overrides<UcobHeavensfallStateOverrides>(o => o.FirstBurstOnTheCardinals = true)
+            .TeleportAt(UcobHeavensfallScenario.FirstBurstAt + 2.5f, to: new(0f, 14f))
+            .ShouldKill(ActionId.ThermionicBurst, MeleeDpsA);
+
+    [Test]
+    public void IronChariotKillsWhoeverStaysUnderNael()
+        => Negative<UcobNaelLinesScenario>(MeleeDpsA)
+            .Overrides<UcobNaelLinesStateOverrides>(o => o.FirstLineChariot = true)
+            .TeleportAt(UcobNaelLinesScenario.FirstLineEndsAt - 0.5f, to: new(0f, 2f))
+            .ShouldKill(ActionId.IronChariot, MeleeDpsA);
+
+    [Test]
+    public void LunarDynamoKillsWhoeverStaysFarFromNael()
+        => Negative<UcobNaelLinesScenario>(MeleeDpsA)
+            .TeleportAt(UcobNaelLinesScenario.DynamoAt - 0.3f, to: new(0f, 12f))
+            .ShouldKill(ActionId.LunarDynamo, MeleeDpsA);
+
+    [Test]
+    public void StandingInTheMiddleOfTheQuickmarchDivesKills()
+        => Negative<UcobQuickmarchScenario>(MeleeDpsA)
+            .Overrides<UcobQuickmarchStateOverrides>(o => o.Bearing = 0)
+            .TeleportAt(UcobQuickmarchScenario.DivesHitAt - 0.5f, to: new(0f, 0f))
+            .ShouldKill(ActionId.MegaflareDive, MeleeDpsA);
+
+    [Test]
+    public void StayingOnTheTwisterSpotKills()
+        => Negative<UcobQuickmarchScenario>(MeleeDpsA)
+            .FreezeAt(UcobQuickmarchScenario.DivesHitAt)
+            .Seed(TwisterOnMeleeSeed)
+            .ShouldKillSomeone(ActionId.TwisterExplosion);
+
+    private static int TwisterOnMeleeSeed => Enumerable.Range(1, 500)
+        .First(s => new UcobQuickmarchState(new AnoMech.Scenarios.Rng(s), new()).Twisters.Take(4).Contains(MeleeDpsA));
+
+    [Test]
+    public void AnEmptyBlackfireTowerKillsTheParty()
+        => Negative<UcobBlackfireScenario>(OffTank)
+            .Overrides<UcobBlackfireStateOverrides>(o => o.MainTankMarked = true)
+            .TeleportAt(UcobBlackfireScenario.TowersAt + 7f, to: new(0f, 0f))
+            .ShouldKillSomeone(ActionId.MegaflareStrike);
+
+    [Test]
+    public void AethericProfusionKillsOutsideTheNeurolinks()
+        => Negative<UcobFellruinScenario>(MeleeDpsA)
+            .TeleportAt(UcobFellruinScenario.ProfusionHitsAt - 0.5f, to: new(0f, 0f))
+            .ShouldKill(ActionId.AethericProfusion, MeleeDpsA);
+
+    [Test]
+    public void TheHeavensfallTrioConesKill()
+    {
+        var seed = 11;
+        var first = new UcobHeavensfallTrioState(new AnoMech.Scenarios.Rng(seed), new()).FirstBurst;
+        var spot = UcobNativeSpawn.Polar2(first, 14f);
+        Negative<UcobHeavensfallTrioScenario>(MeleeDpsA)
+            .Seed(seed)
+            .TeleportAt(UcobHeavensfallTrioScenario.FirstBurstAt + 2.5f, to: spot)
+            .ShouldKill(ActionId.ThermionicBurst, MeleeDpsA);
+    }
+
+    [Test]
+    public void AnEmptyHeavensfallTowerKillsTheParty()
+        => Negative<UcobHeavensfallTrioScenario>(MeleeDpsA)
+            .TeleportAt(UcobHeavensfallTrioScenario.TowersAt + 7f, to: new(0f, 13f))
+            .ShouldKillSomeone(ActionId.MegaflareStrike);
+
+    [Test]
+    public void TwoEarthShakersOnOnePlayerKill()
+        => Negative<UcobTenstrikeScenario>(MeleeDpsA)
+            .Overrides<UcobTenstrikeStateOverrides>(o => o.FirstEarthShaker = MeleeDpsA)
+            .TeleportAt(UcobTenstrikeScenario.FirstEarthShakersAt - 0.3f, to: new(0f, 15f))
+            .MoveBotAt(UcobTenstrikeScenario.FirstEarthShakersAt - 2f, OffTank, new(1f, 15f))
+            .ShouldKillSomeone(ActionId.EarthShaker);
+
+    [Test]
+    public void StandingInFrontOfADivingDragonKills()
+    {
+        const int seed = 3;
+        var dragon = new UcobNaelDivebombsState(new AnoMech.Scenarios.Rng(seed), new()).Dragons[0];
+        Negative<UcobNaelDivebombsScenario>(OffTank)
+            .Seed(seed)
+            .TeleportAt(UcobNaelDivebombsScenario.DivesAt[0] + 3.6f, to: UcobNativeSpawn.Polar2(dragon.Bearing, 22f))
+            .ShouldKillSomeone((uint)(ActionId.CauterizeFirehorn + (int)dragon.Dragon));
+    }
+
+    [Test]
+    public void GrandOctetDragonsDiveAwayFromACardinalBahamutCounterClockwise()
+    {
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var state = new UcobGrandOctetState(new AnoMech.Scenarios.Rng(seed), new());
+            var turns = state.Dragons.Select(d => (state.DiveDirection * (d.Bearing - state.BahamutBearing) + 360) % 360).ToArray();
+            Assert.That(turns, Is.Ordered);
+            Assert.That(state.DiveDirection, Is.EqualTo(state.BahamutBearing % 90 == 0 ? -1 : 1));
+        }
+    }
+
+    private static IEnumerable<TestCaseData> OctetLayouts() =>
+        from bahamut in UcobNativeSettings.Bearings
+        select new TestCaseData(bahamut.Item1);
+
+    [TestCaseSource(nameof(OctetLayouts))]
+    public void BotsClearGrandOctetFromEveryBahamutSpot(int bahamut)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGrandOctetScenario), 0, Random.Shared.Next(), new()
+            {
+                Overrides = o => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut,
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+}
