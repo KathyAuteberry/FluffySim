@@ -40,6 +40,7 @@ MAGIC3 = b'RAIDTRACE'
 FORMATS = (2, 3)
 BLOCK = b'RTBK'
 INDEX = b'RTIX'
+PULL_MARK = b'RTRW'
 CODEC_ZSTD = 2
 U8, U16, U32, U64, F32, STR, BYTES, GROUP = 0, 1, 2, 3, 4, 5, 6, 8
 METADATA_KIND = 1
@@ -174,7 +175,7 @@ def iter_blocks(buf: bytes, start: int) -> Iterator[bytes]:
         tag = buf[i:i + 4]
         if tag == INDEX:
             return
-        if tag != BLOCK:
+        if tag not in (BLOCK, PULL_MARK):
             raise TraceError(f'expected block at {i}, found {tag!r}')
         length, crc = struct.unpack_from('<II', buf, i + 4)
         body = buf[i + 12:i + 12 + length]
@@ -182,7 +183,8 @@ def iter_blocks(buf: bytes, start: int) -> Iterator[bytes]:
             raise TraceError(f'truncated block at {i}')
         if zlib.crc32(body) != crc:
             raise TraceError(f'CRC mismatch in block at {i}')
-        yield inflate(body)
+        if tag == BLOCK:
+            yield inflate(body)
         i += 12 + length
 
 

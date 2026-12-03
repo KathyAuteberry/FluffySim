@@ -53,6 +53,8 @@ internal sealed class FakeBattleChara(FakeBattleCharas owner, int slot) : IBattl
         if (slot >= 0) Actor?.StartGlide(position, rotation);
     }
 
+    public void NpcYell(uint nameId, ushort yellId) => Record("npc_yell", id: yellId.ToString(), detail: $"speaker={nameId}");
+
     public float HitboxRadius => Actor?.HitboxRadius ?? 0f;
 
     // ── Model ────────────────────────────────────────────────────────────────

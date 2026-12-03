@@ -3,8 +3,8 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.FulgentBlade;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 
 namespace AnoMech.Tests;
 
@@ -21,38 +21,38 @@ public class FruPandoraTests
     [TestCaseSource(nameof(TowerPatterns))]
     public void ManaTowersAndFourPolarizingRoundsClear(int rotation, bool eastSecond, bool darkFirst, PartyRole role, BotDifficulty difficulty)
     {
-        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 0, 72 + (int)role, new()
+        var run = ScenarioRun.Execute(typeof(FruParadiseRegainedScenario), 0, 72 + (int)role, new()
         {
             PlayerRole = role, BotDifficulty = difficulty,
             Overrides = o =>
             {
-                var settings = (FruP5ParadiseRegainedStateOverrides)o;
+                var settings = (FruParadiseRegainedStateOverrides)o;
                 settings.Rotation = rotation;
                 settings.EastSecond = eastSecond;
                 settings.DarkFirst = darkFirst;
             },
             Probe = p =>
             {
-                var state = ((FruP5ParadiseRegainedScenario)p.Game.ActiveScenario!).LastState!;
+                var state = ((FruParadiseRegainedScenario)p.Game.ActiveScenario!).LastState!;
                 for (var tower = 0; tower < 3; tower++)
                 {
-                    if (p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(tower) + .8f))
+                    if (p.Crossed(FruParadiseRegainedState.TowerHitAt(tower) + .8f))
                     {
                         var effects = p.World.Children.OfType<SimEnemy>()
                             .SelectMany(e => ((FakeBattleChara)e.Proxy!).EffectSourceSnapshots)
                             .Where(e => e.Effect.ActionId == 40320).ToArray();
                         Assert.That(effects, Has.Length.EqualTo(tower + 1));
-                        var expectedIds = Enum.GetValues<PartyRole>().Where(r => FruP5ParadiseRegainedAi.AssignedTower(state, r) == tower)
+                        var expectedIds = Enum.GetValues<PartyRole>().Where(r => FruParadiseRegainedAi.AssignedTower(state, r) == tower)
                             .Select(r => p.Member(r)!.GameObjectId);
                         Assert.That(effects[^1].Effect.Targets!.Select(t => t.Id), Is.EquivalentTo(expectedIds));
                     }
-                    if (!p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(tower))) continue;
+                    if (!p.Crossed(FruParadiseRegainedState.TowerHitAt(tower))) continue;
                     var occupants = p.World.Party.ActiveMembers()
-                        .Where(m => Vector3.Distance(m.Position, state.TowerPosition(tower)) < FruP5ParadiseRegainedState.TowerRadius)
+                        .Where(m => Vector3.Distance(m.Position, state.TowerPosition(tower)) < FruParadiseRegainedState.TowerRadius)
                         .Select(m => ((ISimPartyMember)m).Role).ToArray();
-                    var expected = Enum.GetValues<PartyRole>().Where(r => FruP5ParadiseRegainedAi.AssignedTower(state, r) == tower).ToArray();
+                    var expected = Enum.GetValues<PartyRole>().Where(r => FruParadiseRegainedAi.AssignedTower(state, r) == tower).ToArray();
                     Assert.That(occupants, Is.EquivalentTo(expected), $"Tower {tower}, dark={darkFirst}, eastSecond={eastSecond}");
-                    if (!role.IsTank()) Assert.That(FruP5ParadiseRegainedAi.AssignedTower(state, role), Is.Not.Null);
+                    if (!role.IsTank()) Assert.That(FruParadiseRegainedAi.AssignedTower(state, role), Is.Not.Null);
                 }
             },
         });
@@ -74,12 +74,12 @@ public class FruPandoraTests
             : darkFirst ? new Vector2(-1, 1) : new Vector2(10, 10);
         var second = role == PartyRole.MainTank ? new Vector2(0, darkFirst ? -14 : -1)
             : new Vector2(darkFirst ? -6.0622f : 6.0622f, 3.5f);
-        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 0, 72, new()
+        var run = ScenarioRun.Execute(typeof(FruParadiseRegainedScenario), 0, 72, new()
         {
             PlayerRole = role, BotDifficulty = difficulty, StopAt = 23f,
             Overrides = o =>
             {
-                var settings = (FruP5ParadiseRegainedStateOverrides)o;
+                var settings = (FruParadiseRegainedStateOverrides)o;
                 settings.Rotation = rotation;
                 settings.EastSecond = eastSecond;
                 settings.DarkFirst = darkFirst;
@@ -108,12 +108,12 @@ public class FruPandoraTests
     [TestCase(true)]
     public void DpsStealingWingTetherDiesToTheBuster(bool darkFirst)
     {
-        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 0, 72, new()
+        var run = ScenarioRun.Execute(typeof(FruParadiseRegainedScenario), 0, 72, new()
         {
             PlayerRole = PartyRole.MeleeDpsA, StopAt = 18f, WriteArtifactsOnFailure = false,
             Overrides = o =>
             {
-                var settings = (FruP5ParadiseRegainedStateOverrides)o;
+                var settings = (FruParadiseRegainedStateOverrides)o;
                 settings.Rotation = 0;
                 settings.DarkFirst = darkFirst;
             },
@@ -126,12 +126,12 @@ public class FruPandoraTests
     [TestCase(true)]
     public void HumanMainTankAtRelativeNorthDoesNotKillParty(bool darkFirst)
     {
-        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 0, 72, new()
+        var run = ScenarioRun.Execute(typeof(FruParadiseRegainedScenario), 0, 72, new()
         {
             PlayerRole = PartyRole.MainTank, StopAt = 17.1f, WriteArtifactsOnFailure = false,
             Overrides = o =>
             {
-                var settings = (FruP5ParadiseRegainedStateOverrides)o;
+                var settings = (FruParadiseRegainedStateOverrides)o;
                 settings.Rotation = 0;
                 settings.DarkFirst = darkFirst;
             },
@@ -149,12 +149,12 @@ public class FruPandoraTests
         {
             var p = position;
             var r = rotation;
-            var run = ScenarioRun.Execute(typeof(FruP5FulgentBladeScenario), 0, position * 4 + rotation, new()
+            var run = ScenarioRun.Execute(typeof(FruFulgentBladeScenario), 0, position * 4 + rotation, new()
             {
                 BotDifficulty = BotDifficulty.Hard,
                 Overrides = o =>
                 {
-                    var settings = (FruP5FulgentBladeStateOverrides)o;
+                    var settings = (FruFulgentBladeStateOverrides)o;
                     settings.PositionIndex = p;
                     settings.RotationIndex = r;
                     settings.Mirrored = mirrored;
@@ -236,10 +236,10 @@ public class FruPandoraTests
     [Test]
     public void LeavingAParadiseTowerEmptyFailsTheSoak()
     {
-        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 0, 8, new()
+        var run = ScenarioRun.Execute(typeof(FruParadiseRegainedScenario), 0, 8, new()
         {
             PlayerRole = PartyRole.RegenHealer, StopAt = 17f, WriteArtifactsOnFailure = false,
-            Overrides = o => ((FruP5ParadiseRegainedStateOverrides)o).Rotation = 0,
+            Overrides = o => ((FruParadiseRegainedStateOverrides)o).Rotation = 0,
             Takeovers = [new(15f, new Vector2(0f, 15f))],
         });
         Assert.That(run.Deaths.Any(d => d.ActionId == 40321), Is.True, run.ToString);

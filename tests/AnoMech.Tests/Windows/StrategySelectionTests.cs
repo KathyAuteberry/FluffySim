@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 using AnoMech.Windows;
 using Newtonsoft.Json;
 
@@ -31,13 +31,13 @@ public class StrategySelectionTests
     public void FreshAndLegacyConfigurationsSelectJpMana(string json)
     {
         var window = Window(JsonConvert.DeserializeObject<Configuration>(json)!);
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var scenario = new FruCrystallizeTimeScenario();
         Select(window, scenario);
         Assert.That(Get<string>(window, "_selectedStratGroup"), Is.EqualTo("JP"));
         Assert.That(scenario.AiStrats[Get<int>(window, "_selectedStrat")].Group, Is.EqualTo("Mana"));
         var groups = (IReadOnlyList<string>)typeof(MainWindow).GetMethod("StratGroups", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, [scenario])!;
-        Assert.That(groups, Is.EqualTo(new[] { "JP", "NA" }));
-        Assert.That(scenario.AiStrats[1].SelectionLabel, Does.StartWith("Mana"));
+        Assert.That(groups, Is.EqualTo(new[] { "JP" }));
+        Assert.That(scenario.AiStrats[0].SelectionLabel, Does.StartWith("Mana"));
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class StrategySelectionTests
     [Test]
     public void ExplicitNaPreferenceSurvivesSerializationAndScenarioSwitches()
     {
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var scenario = new AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime.FruP4CrystallizeTimeScenario();
         var na = scenario.AiStrats[0];
         var config = new Configuration();
         config.ScenarioStrategies[scenario.FullName()] = $"{na.Group}\n{na.Name}";

@@ -50,15 +50,15 @@ public class LocalProvokeRoutingTests
         var restarted = false;
         TankSwapSequence? first = null;
         TankSwapSequence Sequence() => (wrath ? ((DsrP5WrathScenario)scenario).TankSwap : ((DsrP5DeathScenario)scenario).TankSwap)!;
-        var heel = wrath ? 71.84f : 61f;
-        var last = wrath ? 82.24f : 71.3f;
+        var heel = wrath ? 71.84f : 67.25f;
+        var last = wrath ? 82.24f : 77.67f;
         ScenarioRun run;
         try
         {
             run = ScenarioRun.Execute(scenario.GetType(), 0, 0, new()
             {
                 ScenarioFactory = () => scenario, PlayerRole = PartyRole.OffTank, UserActionsEnabled = true,
-                StopAt = wrath ? 89 : 85,
+                StopAt = wrath ? 89 : 90,
                 ConfigureNative = f => native = f,
                 BeforeStart = (_, f) =>
                 {
@@ -113,8 +113,8 @@ public class LocalProvokeRoutingTests
         FakeGame native = null!;
         UserActions? actions = null;
         TankSwapSequence Sequence() => (wrath ? ((DsrP5WrathScenario)scenario).TankSwap : ((DsrP5DeathScenario)scenario).TankSwap)!;
-        var heel = wrath ? 71.84f : 61f;
-        var cleave = wrath ? 78.94f : 68f;
+        var heel = wrath ? 71.84f : 67.25f;
+        var cleave = wrath ? 78.94f : 74.37f;
         var pressAt = press switch { "early" => heel - .2f, "after" => cleave - .4f, "late" => cleave + .4f, _ => heel + .6f };
         var observed = 0;
         var provoked = 0;
@@ -126,7 +126,7 @@ public class LocalProvokeRoutingTests
             run = ScenarioRun.Execute(scenario.GetType(), 0, 0, new()
             {
                 ScenarioFactory = () => scenario, PlayerRole = PartyRole.OffTank,
-                UserActionsEnabled = true, StopAt = wrath ? 89 : 85,
+                UserActionsEnabled = true, StopAt = wrath ? 89 : 90,
                 ConfigureNative = f => { native = f; f.BattleCharas.Player.ClassJob = (byte)job; },
                 BeforeStart = (_, f) =>
                 {

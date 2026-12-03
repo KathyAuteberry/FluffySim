@@ -143,6 +143,19 @@ internal sealed unsafe class BattleCharaProxy : IBattleCharaProxy
         PacketDispatcherPointers.HandleNpcKnockbackPacket(obj->EntityId, &packet);
     }
 
+    public void NpcYell(uint nameId, ushort yellId)
+    {
+        var obj = Ptr;
+        if (obj == null || Slot < 0) return;
+        if (PacketDispatcherPointers.HandleNpcYellPacket is not { } handle)
+        {
+            DiagnosticLog.Warn($"[BattleCharaProxy.NpcYell] signature not found -- yell {yellId} not shown.");
+            return;
+        }
+        var packet = new NpcYellPacket { SpeakerId = obj->EntityId, NameId = nameId, YellId = yellId };
+        handle(&packet);
+    }
+
     public float HitboxRadius
     {
         get

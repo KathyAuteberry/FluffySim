@@ -1,6 +1,6 @@
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
@@ -17,14 +17,14 @@ public class FruCrystallizeCommunityTests
     public void HumanNonTankNeedsAntiKnockbackButNoPersonalReduction(PartyRole role, CrystallizeCorner corner, bool strict)
     {
         System.Numerics.Vector3 recorded = default;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = role, UserActionsEnabled = true, StopAt = 61,
             Configure = c => c.EnableTankMitigation = true,
             Takeovers = [new(50, null)],
             Overrides = o =>
             {
-                var x = (FruP4CrystallizeTimeStateOverrides)o;
+                var x = (FruCrystallizeTimeStateOverrides)o;
                 x.Corner = corner;
                 x.RequireTankMitigation = strict;
             },
@@ -64,7 +64,7 @@ public class FruCrystallizeCommunityTests
     public void WrongFrontOrderOrRepeatedVulnerableHitRemainsLethal(bool strict, bool vulnerable)
     {
         var checkedFailure = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.MeleeDpsA, UserActionsEnabled = true, StopAt = 1,
             Takeovers = [new(0, null)],
@@ -74,7 +74,7 @@ public class FruCrystallizeCommunityTests
                 var player = p.World.Party.Player!;
                 var tank = p.Member(PartyRole.MainTank)!;
                 if (vulnerable) player.AddStatus(2941, 6);
-                var action = FruP4CrystallizeTimeActions.Wings(strict);
+                var action = FruCrystallizeTimeActions.Wings(strict);
                 var context = new AnoMech.Core.EnemyActions.EnemyActionContext(action, tank, player,
                     tank.Placement(), p.World.Party, 0, p.World.Events);
                 action.Effects[0].Apply(context, vulnerable ? [tank, player] : [player, tank]);
@@ -91,11 +91,11 @@ public class FruCrystallizeCommunityTests
     [TestCase(PartyRole.RegenHealer, false)] [TestCase(PartyRole.ShieldHealer, true)]
     public void MissingOrExpiredAntiKnockbackStillFails(PartyRole role, bool expired)
     {
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = role, UserActionsEnabled = true, StopAt = 61,
             Takeovers = [new(50, null)],
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NE,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NE,
             Probe = p =>
             {
                 if (expired && p.Crossed(46f)) p.Member(role)!.AddStatus(1209, 6);

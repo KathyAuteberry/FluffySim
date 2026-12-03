@@ -18,10 +18,10 @@ using AnoMech.Scenarios.Aloalo.StaticeTrickReload;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
 using AnoMech.Scenarios.Fru.Upstream.P3UltimateRelativity;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 using AnoMech.Scenarios.Fru.Upstream.P4DarklitDragonsong;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.FulgentBlade;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 using AnoMech.Scenarios.Top.P2PartySynergy;
 using AnoMech.Scenarios.Top.P5Delta;
 using AnoMech.Scenarios.Top.P5Omega;
@@ -34,6 +34,14 @@ using AnoMech.Scenarios.Tea.P3AlexanderPrime;
 using AnoMech.Scenarios.Tea.P4PerfectAlexander;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
+using AnoMech.Scenarios.UcobNative.Blackfire;
+using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.HeavensfallIntermission;
+using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
+using AnoMech.Scenarios.UcobNative.NaelDivebombs;
+using AnoMech.Scenarios.UcobNative.NaelLines;
+using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.Twintania;
 using AnoMech.Scenarios.Umad;
 using AnoMech.Scenarios.Umad.P1TeleTrouncing;
 using AnoMech.Scenarios.Umad.P2Forsaken;
@@ -157,10 +165,13 @@ public sealed class ScenarioCatalog
         new FruP3UltimateRelativityScenario(),
         new FruP3ApocalypseScenario(),
         new FruP4DarklitDragonsongScenario(),
-        new FruP4CrystallizeTimeScenario(),
+        new Fru.Upstream.P4CrystallizeTime.FruP4CrystallizeTimeScenario(),
+        new Fru.Upstream.P5FulgentBlade.FruP5FulgentBladeScenario(),
+        new Fru.Upstream.P5ParadiseRegained.FruP5ParadiseRegainedScenario(),
+        new FruCrystallizeTimeScenario(),
         new Fru.Pandora.FruPandoraSequenceScenario(),
-        new FruP5FulgentBladeScenario(),
-        new FruP5ParadiseRegainedScenario(),
+        new FruFulgentBladeScenario(),
+        new FruParadiseRegainedScenario(),
         new Fru.Pandora.FruPolarizingStrikesScenario(),
         new Fru.Pandora.FruPandorasBoxScenario(),
         new TopP2PartySynergyScenario(),
@@ -191,6 +202,14 @@ public sealed class ScenarioCatalog
         new Uwu.Suppression.UwuSuppressionScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
+        new UcobTwintaniaScenario(),
+        new UcobHeavensfallScenario(),
+        new UcobNaelLinesScenario(),
+        new UcobNaelDivebombsScenario(),
+        new UcobQuickmarchScenario(),
+        new UcobBlackfireScenario(),
+        new UcobFellruinScenario(),
+        new UcobHeavensfallTrioScenario(),
         new UcobP5ExaflaresScenario(),
         new KetudukeFlukeGaleScenario(),
         new KetudukeBlowingBubblesScenario(),

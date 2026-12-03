@@ -1,7 +1,7 @@
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
@@ -11,7 +11,7 @@ public class EnemyActionHandlerTests
     public void ZeroCastOverrideSendsTheActionEffectAtOnce()
     {
         var sentAtOnce = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.PhysRangedDps, Takeovers = [new(0, null)], StopAt = 1,
             Probe = p =>
@@ -21,7 +21,7 @@ public class EnemyActionHandlerTests
                 var caster = p.World.Children.OfType<SimEnemy>().First();
                 var proxy = (FakeBattleChara)caster.Proxy!;
                 var before = proxy.ReceivedEffects.Count;
-                caster.Cast(FruP4CrystallizeTimeActions.Wings(false) with
+                caster.Cast(FruCrystallizeTimeActions.Wings(false) with
                 {
                     Cast = new() { CastSecondsOverride = 0 },
                     Effects = [],

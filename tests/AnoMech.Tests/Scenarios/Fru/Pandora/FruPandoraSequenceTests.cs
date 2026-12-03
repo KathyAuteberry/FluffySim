@@ -2,7 +2,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
+using AnoMech.Scenarios.Fru.FulgentBlade;
 
 namespace AnoMech.Tests;
 
@@ -32,7 +32,7 @@ public class FruPandoraSequenceTests
                 .Select(row => (float.Parse(row["t"], System.Globalization.CultureInfo.InvariantCulture), row["id"])).ToList();
         }
 
-        var isolated = Exalines(typeof(FruP5FulgentBladeScenario));
+        var isolated = Exalines(typeof(FruFulgentBladeScenario));
         var continuous = Exalines(typeof(FruPandoraSequenceScenario));
         Assert.That(isolated.Any(effect => effect.Time > 37.35f), Is.True);
         Assert.That(continuous.Select(effect => effect.Action), Is.EqualTo(isolated.Select(effect => effect.Action)));

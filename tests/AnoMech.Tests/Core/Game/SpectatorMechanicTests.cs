@@ -5,7 +5,7 @@ using AnoMech.Scenarios.Dsr.P5Wrath;
 using AnoMech.Scenarios.Dsr.P5Death;
 using AnoMech.Scenarios.Dsr.P4Eyes;
 using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 
 namespace AnoMech.Tests;
 
@@ -31,7 +31,7 @@ public class SpectatorMechanicTests
     [TestCase(false)] [TestCase(true)]
     public void StrictParadiseUsesRealBotInvulnerabilityAcrossTheWholeSequence(bool continuous)
     {
-        var scenario = continuous ? (AnoMech.Scenarios.IScenario)new FruPandoraSequenceScenario() : new FruP5ParadiseRegainedScenario();
+        var scenario = continuous ? (AnoMech.Scenarios.IScenario)new FruPandoraSequenceScenario() : new FruParadiseRegainedScenario();
         var checks = 0;
         var run = ScenarioRun.Execute(scenario.GetType(), 0, 7391, new()
         {
@@ -39,7 +39,7 @@ public class SpectatorMechanicTests
             Overrides = o =>
             {
                 if (o is FruPandoraSequenceOverrides sequence) sequence.RequireInvulnerability = true;
-                else ((FruP5ParadiseRegainedStateOverrides)o).RequireInvulnerability = true;
+                else ((FruParadiseRegainedStateOverrides)o).RequireInvulnerability = true;
             },
             Probe = p =>
             {

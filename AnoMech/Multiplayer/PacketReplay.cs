@@ -193,6 +193,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         SetPosPacket p => p.Actor,
         MovePacket p => p.Actor,
         NpcKnockbackPacket p => p.Actor,
+        NpcYellPacket p => p.Actor,
         CastPacket p => p.Actor,
         EffectPacket p => p.Actor,
         EffectResultPacket p => p.Actor,
@@ -381,6 +382,9 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
             case NpcKnockbackPacket p when NetGuard.TryPosition(p.X, p.Y, p.Z, out var position):
                 Character(p.Actor)?.NpcKnockback(position, NetGuard.Rotation(p.Rotation), NetGuard.Clamp(p.DurationSeconds, 0f, 10f));
                 Follow(p.Actor, position, NetGuard.Rotation(p.Rotation));
+                break;
+            case NpcYellPacket p when SimAssets.Allow(SimAssetKind.NpcYell, p.YellId, "NpcYell") && Natives.Data.BNpcName(p.NameId) != null:
+                Character(p.Actor)?.NpcYell(p.NameId, p.YellId);
                 break;
             case CastPacket p: Cast(p); break;
             case EffectPacket p: Effect(p); break;

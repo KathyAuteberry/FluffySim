@@ -9,7 +9,7 @@ namespace AnoMech.Tests;
 
 public class DsrDeathPresentationTests
 {
-    [TestCase(0, 85)] [TestCase(5, 85)] [TestCase(19, 85)] [TestCase(5, 21)]
+    [TestCase(0, 90)] [TestCase(5, 90)] [TestCase(19, 90)] [TestCase(5, 21)]
     public void UntargetableDragonIsListedAndCastsBeforeDiveWithDelayedSpawn(int delay, int stop)
     {
         var scenario = new DsrP5DeathScenario();

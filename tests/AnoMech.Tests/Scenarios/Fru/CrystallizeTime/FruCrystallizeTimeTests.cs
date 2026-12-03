@@ -8,11 +8,11 @@ using AnoMech.Core.EnemyActions;
 using AnoMech.Scenarios.Fru.Upstream;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
-public class FruP4CrystallizeTimeTests
+public class FruCrystallizeTimeTests
 {
     private static IEnumerable<TestCaseData> ManaPatterns()
         => from role in Enum.GetValues<PartyRole>()
@@ -25,15 +25,15 @@ public class FruP4CrystallizeTimeTests
     public void ManaClearsEveryRoleAndWavePattern(PartyRole role, CrystallizeCorner corner, bool slow, BotDifficulty difficulty)
     {
         var recorded = false;
-        var scenario = new FruP4CrystallizeTimeScenario();
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 47 + (int)role, new()
+        var scenario = new FruCrystallizeTimeScenario();
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 47 + (int)role, new()
         {
             PlayerRole = role,
             ScenarioFactory = () => scenario,
             BotDifficulty = difficulty,
             Probe = p =>
             {
-                if (!p.Crossed(FruP4CrystallizeTimeState.ReturnSavedAt)) return;
+                if (!p.Crossed(FruCrystallizeTimeState.ReturnSavedAt)) return;
                 recorded = true;
                 var state = scenario.LastState;
                 var puddles = state.AllDragonPuddles.OrderByDescending(puddle => puddle.Value.X).ToArray();
@@ -54,7 +54,7 @@ public class FruP4CrystallizeTimeTests
             },
             Overrides = o =>
             {
-                var settings = (FruP4CrystallizeTimeStateOverrides)o;
+                var settings = (FruCrystallizeTimeStateOverrides)o;
                 settings.Corner = corner;
                 settings.SlowNorthwest = slow;
             },
@@ -70,13 +70,13 @@ public class FruP4CrystallizeTimeTests
         foreach (var role in Enum.GetValues<PartyRole>())
         foreach (var wanted in Enum.GetValues<CrystallizeDebuff>())
         {
-            var settings = new FruP4CrystallizeTimeStateOverrides { PlayerDebuffs = [wanted] };
-            var state = new FruP4CrystallizeTimeState(new Rng(seed), role, settings);
-            var same = new FruP4CrystallizeTimeState(new Rng(seed), role, settings);
+            var settings = new FruCrystallizeTimeStateOverrides { PlayerDebuffs = [wanted] };
+            var state = new FruCrystallizeTimeState(new Rng(seed), role, settings);
+            var same = new FruCrystallizeTimeState(new Rng(seed), role, settings);
             Assert.That(state.Debuff(role), Is.EqualTo(wanted));
             Assert.That(state.Holders(CrystallizeDebuff.RedAero).Count(), Is.EqualTo(2));
             Assert.That(state.Holders(CrystallizeDebuff.RedIce).Count(), Is.EqualTo(2));
-            foreach (var blue in Enum.GetValues<CrystallizeDebuff>().Where(d => !FruP4CrystallizeTimeState.IsRed(d)))
+            foreach (var blue in Enum.GetValues<CrystallizeDebuff>().Where(d => !FruCrystallizeTimeState.IsRed(d)))
                 Assert.That(state.Holders(blue).Count(), Is.EqualTo(1));
             Assert.That(state.Quietus.Distinct().Count(), Is.EqualTo(3));
             Assert.That(Enum.GetValues<PartyRole>().Select(state.Debuff), Is.EqualTo(Enum.GetValues<PartyRole>().Select(same.Debuff)));
@@ -85,7 +85,7 @@ public class FruP4CrystallizeTimeTests
 
     [Test]
     public void ManaPriorityUsesHealersAtOppositeEnds()
-        => Assert.That(FruP4CrystallizeTimeAi.ManaPriority, Is.EqualTo(new[]
+        => Assert.That(FruCrystallizeTimeAi.ManaPriority, Is.EqualTo(new[]
         {
             PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA,
             PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.ShieldHealer,
@@ -97,7 +97,7 @@ public class FruP4CrystallizeTimeTests
         foreach (var partner in Enum.GetValues<PartyRole>().Where(r => r != PartyRole.ShieldHealer))
         {
             var redIce = new[] {partner, PartyRole.ShieldHealer};
-            var west = FruP4CrystallizeTimeAi.ManaPriority.First(redIce.Contains);
+            var west = FruCrystallizeTimeAi.ManaPriority.First(redIce.Contains);
             Assert.That(west, Is.EqualTo(partner));
         }
     }
@@ -109,13 +109,13 @@ public class FruP4CrystallizeTimeTests
         var firstSource = new Vector3(east ? 20 : -20, 0, 0);
         var secondSource = new Vector3(0, 0, north ? -20 : 20);
         PartyRole[] Front(Vector3 source) => roles.OrderBy(r => Vector3.DistanceSquared(source,
-            FruP4CrystallizeTimeAi.ManaRewindSpot(r, east, north))).Take(4).ToArray();
+            FruCrystallizeTimeAi.ManaRewindSpot(r, east, north))).Take(4).ToArray();
         var first = Front(firstSource);
         var second = Front(secondSource);
         Assert.That(first[0].IsTank(), Is.True);
         Assert.That(second[0].IsTank(), Is.True);
         Assert.That(first.Intersect(second).All(r => r.IsTank()), Is.True);
-        Assert.That(roles.Where(r => !r.IsTank()).All(r => FruP4CrystallizeTimeAi.ManaRewindSpot(r, east, north).Length() < 2), Is.True);
+        Assert.That(roles.Where(r => !r.IsTank()).All(r => FruCrystallizeTimeAi.ManaRewindSpot(r, east, north).Length() < 2), Is.True);
     }
 
     [TestCase(PartyRole.OffTank, true, false, true)]
@@ -127,7 +127,7 @@ public class FruP4CrystallizeTimeTests
     public void VulnerableWingRequiresTankAndConfiguredMitigation(PartyRole role, bool checks, bool mitigated, bool lethal)
     {
         bool? killed = null;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = role,
             UserActionsEnabled = true,
@@ -143,7 +143,7 @@ public class FruP4CrystallizeTimeTests
                 member.AddStatus(FruConstants.StatusId.MagicVulnerabilityUp, 6f);
                 if (mitigated)
                     foreach (ushort status in new ushort[] { 3829, 1191, 1193 }) member.AddStatus(status, 6f);
-                var action = FruP4CrystallizeTimeActions.Wings(checks);
+                var action = FruCrystallizeTimeActions.Wings(checks);
                 var context = new EnemyActionContext(action, member, member, new(member.Position, 0), p.World.Party, 0, p.World.Events);
                 action.Effects[0].Apply(context, role == PartyRole.OffTank ? [p.Member(PartyRole.MainTank)!, member] : [member]);
                 killed = context.IsKilled(member);
@@ -157,7 +157,7 @@ public class FruP4CrystallizeTimeTests
     public void WarriorWingChecksActualActionOrderAndBotPartyMitigation(bool consumeDamnation)
     {
         bool? killed = null;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.MainTank, UserActionsEnabled = true,
             Configure = c => c.EnableTankMitigation = true,
@@ -183,7 +183,7 @@ public class FruP4CrystallizeTimeTests
                 foreach (ushort status in new ushort[] {3985, 2711, 1934})
                     Assert.That(member.HasStatus(status), Is.True, $"missing party reduction {status}");
                 member.AddStatus(FruConstants.StatusId.MagicVulnerabilityUp, 6f);
-                var action = FruP4CrystallizeTimeActions.HallowedWingsKnockback;
+                var action = FruCrystallizeTimeActions.HallowedWingsKnockback;
                 var context = new EnemyActionContext(action, member, member, new(member.Position, 0), p.World.Party, 0, p.World.Events);
                 action.Effects[0].Apply(context, [member]);
                 killed = context.IsKilled(member);
@@ -197,11 +197,11 @@ public class FruP4CrystallizeTimeTests
     public void HumanAntiKnockbackSuppressesOnlyTheFirstWing(bool timely)
     {
         bool? firstPush = null, secondPush = null;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 53, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 53, new()
         {
             PlayerRole = PartyRole.RegenHealer,
             StopAt = 59.1f,
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NE,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NE,
             Takeovers = [new Takeover(49f, null)],
             Probe = p =>
             {
@@ -214,7 +214,7 @@ public class FruP4CrystallizeTimeTests
                 bool Pushes()
                 {
                     var member = p.Member(PartyRole.RegenHealer)!;
-                    var action = FruP4CrystallizeTimeActions.HallowedWingsKnockback;
+                    var action = FruCrystallizeTimeActions.HallowedWingsKnockback;
                     var context = new EnemyActionContext(action, member, member, new(member.Position, 0), p.World.Party, 0, p.World.Events);
                     action.Effects[2].Apply(context, [member]);
                     return context.Outcomes.Any(o => o.Push is not null);
@@ -236,7 +236,7 @@ public class FruP4CrystallizeTimeTests
         var distances = new List<float>();
         foreach (var difficulty in new[] { BotDifficulty.Easy, BotDifficulty.Hard })
         {
-            var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 47, new()
+            var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 47, new()
             {
                 PlayerRole = PartyRole.MainTank,
                 BotDifficulty = difficulty,
@@ -255,9 +255,9 @@ public class FruP4CrystallizeTimeTests
     [Test]
     public void UnhandledRedDragonAssignmentFails()
     {
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 57, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 57, new()
         {
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).PlayerDebuffs = [CrystallizeDebuff.RedIce],
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).PlayerDebuffs = [CrystallizeDebuff.RedIce],
             Takeovers = [new Takeover(12f, new Vector2(0, 8))],
             WriteArtifactsOnFailure = false,
         });

@@ -17,6 +17,7 @@ public sealed class DmuOrchestraAi : IScenarioAi<DmuOrchestraState>
         var ai = new AiManager(world);
         ai.Move(0.5f, SpreadOnTheRing, arrivalTime: DmuOrchestraScenario.FirstWave - 0.5f);
         world.Events.Add(DmuOrchestraScenario.SecondWave + 0.5f, () => BotActions.UseInvulnerability(world, state.InvulnTank));
+        ai.Move(DmuOrchestraScenario.FirstWave + 0.4f, TanksShareChaoticFlare, arrivalTime: DmuOrchestraScenario.SecondWave - 0.5f);
         ai.Move(DmuOrchestraScenario.SecondWave + 0.1f, () => DiffusionTankNorthPartySouth(state), sprint: true,
             arrivalTime: DmuOrchestraScenario.FinalWave - 0.4f);
         ai.Move(DmuOrchestraScenario.FinalWave + 0.3f, RoleStacks, arrivalTime: DmuOrchestraScenario.FirstTell + 0.6f);
@@ -28,11 +29,18 @@ public sealed class DmuOrchestraAi : IScenarioAi<DmuOrchestraState>
         return new Vector2(radius * MathF.Sin(b), -radius * MathF.Cos(b));
     }
 
-    // Tanks share the Flare north; the others spread 40 degrees apart so no two Holies overlap.
     private static IAiMove SpreadOnTheRing() => AiMove.Create(
-        OnRing(-4f, 9f), OnRing(4f, 9f),
+        OnRing(-22f, 9.5f), OnRing(22f, 9.5f),
         OnRing(290f, 11f), OnRing(250f, 11f),
         OnRing(210f, 11f), OnRing(150f, 11f), OnRing(110f, 11f), OnRing(70f, 11f)).NaturalOrder();
+
+    private static IAiMove TanksShareChaoticFlare()
+    {
+        var coords = new Vector2?[8];
+        coords[(int)PartyRole.MainTank] = OnRing(-3f, 9f);
+        coords[(int)PartyRole.OffTank] = OnRing(3f, 9f);
+        return AiMove.Create(coords).NaturalOrder();
+    }
 
     private static IAiMove DiffusionTankNorthPartySouth(DmuOrchestraState state)
     {

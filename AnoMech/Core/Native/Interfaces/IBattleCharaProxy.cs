@@ -88,6 +88,10 @@ public interface IBattleCharaProxy
     // Ends the forced move and halts the player where they stand. Self-only.
     void StopForcedMove();
 
+    // The server's NpcYell: this character says NpcYell row yellId in a speech bubble, in chat, or
+    // both, as the row asks, under BNpcName nameId.
+    void NpcYell(uint nameId, ushort yellId);
+
     // ── Combat state ─────────────────────────────────────────────────────────
 
     uint Health { get; }

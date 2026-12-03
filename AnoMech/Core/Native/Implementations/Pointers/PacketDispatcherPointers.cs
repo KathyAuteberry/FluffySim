@@ -73,6 +73,15 @@ public struct NpcKnockbackPacket
     [FieldOffset(0x0E)] public ushort PositionZ; // Quantized Position
 }
 
+[StructLayout(LayoutKind.Explicit, Size = 0x20)]
+public struct NpcYellPacket
+{
+    [FieldOffset(0x00)] public ulong SpeakerId;
+    [FieldOffset(0x08)] public uint NameId;
+    [FieldOffset(0x0C)] public ushort YellId;
+    // Four u32 text parameters follow at 0x10.
+}
+
 [StructLayout(LayoutKind.Explicit, Size = 0x1)]
 public partial struct DespawnCharacterPacket
 {
@@ -383,6 +392,13 @@ internal unsafe class PacketDispatcherPointers
     public delegate void HandleBattleTalkPacketDelegate(
         EventFramework* framework, uint directorId, ulong speakerEntityId, byte speakerKind, uint speakerNameId,
         uint textId, uint durationMs, uint unknown1, uint unknown2, uint* textArgs, byte textArgCount);
+
+    // Queues the line in the client's NpcYell manager, which opens the bubble and prints to chat.
+    // Nullable so a patch that moves it costs the lines, not the plugin.
+    [Signature("48 83 EC 68 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 0F 10 41 10", UseFlags = SignatureUseFlags.Pointer, ScanType = ScanType.Text)]
+    public static HandleNpcYellPacketDelegate? HandleNpcYellPacket { get; private set; }
+
+    public delegate void HandleNpcYellPacketDelegate(NpcYellPacket* packet);
 
     public const string HandleUpdateRecastTimesPacketSignature = "48 89 5C 24 08 57 48 83 EC 20 48 8B DA 33 FF 90 F3 0F 10 9B 40 01 00 00";
 

@@ -305,6 +305,8 @@ internal sealed class PeerProxy(IBattleCharaProxy inner, PeerSeat seat) : IBattl
 
     public void NpcKnockback(Vector3 position, float rotation, float durationSeconds) { }
 
+    public void NpcYell(uint nameId, ushort yellId) { }
+
     // Our player's own presses reach the client without coming through here.
     public void ReceiveActorCast(ActorCastData cast) { }
 

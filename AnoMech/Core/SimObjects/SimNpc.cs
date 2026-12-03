@@ -44,6 +44,9 @@ public class SimNpc : SimCharacter
     }
 
     // The sim-side settings a spawn packet doesn't carry go on here.
+    // Says an NpcYell row, in this client's language, under BNpcName nameId.
+    public void Yell(uint nameId, ushort yellId) => Proxy?.NpcYell(nameId, yellId);
+
     protected virtual void OnPacketSpawned(IBattleCharaProxy chara) { }
 
     private void ProbePacketSpawn()

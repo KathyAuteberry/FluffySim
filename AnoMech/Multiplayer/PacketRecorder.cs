@@ -445,6 +445,16 @@ internal sealed class PacketRecorder
             inner.NpcKnockback(position, rotation, durationSeconds);
         }
 
+        public void NpcYell(uint nameId, ushort yellId)
+        {
+            recorder.Record(this, Delivery.Everyone, (actor, _) =>
+            {
+                SimAssets.WarnIfUnknown(SimAssetKind.NpcYell, yellId, "NpcYell");
+                return new NpcYellPacket(actor, nameId, yellId);
+            });
+            inner.NpcYell(nameId, yellId);
+        }
+
         public void ReceiveActorCast(ActorCastData cast)
         {
             recorder.RecordCast(this, cast);

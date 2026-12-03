@@ -10,13 +10,10 @@ public sealed class FruLightRampantElementalAi : FruLightRampantAi
 {
     public override string Name => "Elemental – Evansith (4:4 east and west)";
     public override string Group => "Elemental";
-    protected override IReadOnlyList<PartyRole> Ring { get; } =
-        [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
-
     private static readonly int[] HexagonNwClockwiseToTower = [2, 1, 0, 5, 4, 3];
     private static readonly Vector3[] WestPuddleDrops =
         [new(-19f, 0f, 0f), new(-12.6f, 0f, 0f), new(-6.4f, 0f, 2f), new(-6.5f, 0f, -4.5f), new(-6f, 0f, -11f)];
-    private static readonly HashSet<PartyRole> WestHalf = [RegenHealer, ShieldHealer, PhysRangedDps, CasterDps];
+    private static readonly HashSet<PartyRole> WestHalf = [RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB];
 
     protected override IReadOnlyDictionary<PartyRole, int> AssignTowers(IReadOnlyList<PartyRole> puddleTargets)
     {

@@ -263,6 +263,19 @@ class RTraceTests(unittest.TestCase):
         with self.assertRaises(rtrace.TraceError):
             list(rtrace.Trace(path).records())
 
+    def marked(self, crc_error=0):
+        blob = build([(6, 1, {'by_player': 0})])
+        at, body = blob.index(rtrace.INDEX), b'pull mark'
+        mark = rtrace.PULL_MARK + struct.pack('<II', len(body), zlib.crc32(body) ^ crc_error) + body
+        return self.write(blob[:at] + mark + blob[at:])
+
+    def test_pull_marks_are_skipped(self):
+        self.assertEqual(len(list(rtrace.Trace(self.marked()).records())), 1)
+
+    def test_corrupt_pull_mark_is_rejected(self):
+        with self.assertRaises(rtrace.TraceError):
+            list(rtrace.Trace(self.marked(crc_error=1)).records())
+
     def test_non_trace_file_is_rejected(self):
         with self.assertRaises(rtrace.TraceError):
             rtrace.parse_schema(b'FFXIVREPLAY')

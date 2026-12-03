@@ -20,10 +20,10 @@ public sealed class FruP4CrystallizeTimeScenario : IScenario
 {
     public bool SupportsMultiplayer => true;
     public string Name => "Crystallize Time";
-    public IPhase Phase => global::AnoMech.Scenarios.Fru.FruZone.P4;
+    public IPhase Phase => FruZone.P4;
 
     public IReadOnlyList<IScenarioAi> AiStrats => strats;
-    private readonly IReadOnlyList<IScenarioAi> strats = [new FruP4CrystallizeTimeAi(), new FruP4CrystallizeTimeAi(mana: true)];
+    private readonly IReadOnlyList<IScenarioAi> strats = [new FruP4CrystallizeTimeAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;

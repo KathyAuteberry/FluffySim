@@ -7,9 +7,9 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
+using AnoMech.Scenarios.Fru.FulgentBlade;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 
 namespace AnoMech.Tests;
 
@@ -19,10 +19,10 @@ public class FruPracticeLifecycleTests
     {
         yield return new(typeof(AnoMech.Scenarios.Fru.DiamondDust.FruDiamondDustScenario), 0, 42f);
         yield return new(typeof(AnoMech.Scenarios.Fru.MirrorMirror.FruMirrorMirrorScenario), 0, 20f);
-        yield return new(typeof(FruP4CrystallizeTimeScenario), 1, 12f);
-        yield return new(typeof(FruP4CrystallizeTimeScenario), 1, 35f);
-        yield return new(typeof(FruP5FulgentBladeScenario), 0, 20f);
-        yield return new(typeof(FruP5ParadiseRegainedScenario), 0, 15f);
+        yield return new(typeof(FruCrystallizeTimeScenario), 0, 12f);
+        yield return new(typeof(FruCrystallizeTimeScenario), 0, 35f);
+        yield return new(typeof(FruFulgentBladeScenario), 0, 20f);
+        yield return new(typeof(FruParadiseRegainedScenario), 0, 15f);
         yield return new(typeof(FruPolarizingStrikesScenario), 0, 10f);
         yield return new(typeof(FruPandorasBoxScenario), 0, 10.5f);
         yield return new(typeof(FruPandoraSequenceScenario), 0, 115f);
@@ -80,7 +80,7 @@ public class FruPracticeLifecycleTests
                 }
                 if (!p.Crossed(resetAt)) return;
                 restarted = true;
-                if (type == typeof(FruP4CrystallizeTimeScenario)) Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));
+                if (type == typeof(FruCrystallizeTimeScenario)) Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));
                 for (var repeat = 0; repeat < 2; repeat++)
                 {
                     p.Game.Reset();
@@ -99,14 +99,14 @@ public class FruPracticeLifecycleTests
                     Assert.That(Actors(p.World), Is.EqualTo(baseline));
                     Assert.That(p.World.Party.AllMembers().Count(), Is.EqualTo(8));
                     Assert.That(p.World.Party.LimitBreak.FilledBars, Is.EqualTo(gauge));
-                    if (type == typeof(FruP5ParadiseRegainedScenario))
+                    if (type == typeof(FruParadiseRegainedScenario))
                     {
                         while (p.Game.EventClockNow < 5.8f) native.Frame(ScenarioRun.FrameSeconds, p.Game.Tick);
                         Assert.That(native.MapEffects.Applied.Skip(mapEffectStart)
                             .Where(effect => effect.Index >= 51 && effect.Index <= 53 && effect.Flags != 0x00040004), Is.Empty,
                             "Old tower occupancy must not be emitted before new towers spawn");
                     }
-                    if (type == typeof(FruP4CrystallizeTimeScenario))
+                    if (type == typeof(FruCrystallizeTimeScenario))
                     {
                         while (p.Game.EventClockNow < 12f) native.Frame(ScenarioRun.FrameSeconds, p.Game.Tick);
                         Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));

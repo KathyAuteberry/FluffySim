@@ -48,13 +48,13 @@ public class DsrP5TankSwapTests
     {
         IScenario scenario = previous ?? (wrath ? new DsrP5WrathScenario() : new DsrP5DeathScenario());
         TankSwapSequence Sequence() => (wrath ? ((DsrP5WrathScenario)scenario).TankSwap : ((DsrP5DeathScenario)scenario).TankSwap)!;
-        var begin = wrath ? 72f : 61.1f;
-        var swap = wrath ? 77f : 66f;
+        var begin = wrath ? 72f : 67.35f;
+        var swap = wrath ? 77f : 72.25f;
         var notified = false;
         var run = ScenarioRun.Execute(scenario.GetType(), 0, 0, new()
         {
             PlayerRole = human, UserActionsEnabled = true, ScenarioFactory = () => scenario,
-            StopAt = wrath ? 89 : 72,
+            StopAt = wrath ? 89 : 78,
             ConfigureNative = f => f.BattleCharas.Player.ClassJob = (byte)job,
             Takeovers = human == PartyRole.MainTank
                 ? [new(begin, new Vector2(-2, 4)), new(swap, new Vector2(-6, 0))]
@@ -62,7 +62,7 @@ public class DsrP5TankSwapTests
             Probe = p =>
             {
                 if (p.Crossed(begin + .1f)) p.World.Party.Player!.AddStatus(1191, mitigate ? 20 : .1f);
-                if (reclaim && p.Crossed(wrath ? 79.2f : 68.2f))
+                if (reclaim && p.Crossed(wrath ? 79.2f : 74.57f))
                 {
                     var boss = p.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == DsrP5Constants.BNpcBaseId.DarkThordan);
                     new LocalProvokeHandler().OnAction(ActionType.Action, 7533, boss.GameObjectId.ObjectId);

@@ -25,7 +25,8 @@ public sealed class FruZone : IZone
             [MapEffect.OracleFloor] = 0x1,
             [MapEffect.FragmentOfFate] = 0x1,
         });
-    public static readonly Phase P5 = global::AnoMech.Scenarios.Fru.FruZone.P5;
+    public static readonly Phase P5 = new(Instance, "P5", WeatherId.Pandora, BgmId.Pandora,
+        arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.PandoraArena] = 0x1 });
 
     public string DisplayName => "Futures Rewritten (upstream)";
     public string Name => "Futures Rewritten (Upstream)";

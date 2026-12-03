@@ -16,7 +16,7 @@ public sealed class FruPandorasBoxScenario : IScenario
     public string Name => "Pandora's Box";
     public IPhase Phase => FruZone.P5;
     public float BgmSecondsAtStart => 110.87f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruPandorasBoxAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruPandorasBoxAi(), new FruPandorasBoxElementalAi()];
     public const float CastAt = 1f;
     public const float BotLimitBreakAt = 10f;
     public const uint ActionId = 40326;

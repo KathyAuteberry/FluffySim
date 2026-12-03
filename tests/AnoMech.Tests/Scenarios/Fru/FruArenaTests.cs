@@ -29,6 +29,6 @@ public class FruArenaTests
             (2, 20134), (35, 20135), (105, 20105), (105, 20137), (108, 20099),
         }));
         Assert.That(FruZone.P5.Zone, Is.SameAs(FruZone.Instance));
-        Assert.That(AnoMech.Scenarios.Fru.Upstream.FruZone.P5, Is.SameAs(FruZone.P5));
+        Assert.That(AnoMech.Scenarios.Fru.Upstream.FruZone.P5.Zone, Is.SameAs(AnoMech.Scenarios.Fru.Upstream.FruZone.Instance));
     }
 }
