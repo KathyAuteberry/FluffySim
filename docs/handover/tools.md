@@ -18,7 +18,7 @@ repository root (`python -B tools/<tool>.py …`). Nothing here writes to its in
 | `dsr_meteors_evidence.py` | Codex | `TOOL LOG` (JSON on stdout) | Short Meteors inventory |
 | `dsr_meteors_reconstruction.py` | Codex | `TOOL LOG --output OUT.json` | Produced `docs/encounters/dsr-sanctity-meteors-events.json` (from `Logy/Network_30303_20261016.log`) |
 | `fru_native_audit.py` | Codex | `TOOL LOG --native-replay DAT [--native-replay DAT] --output OUT.json` | FRU cast/MapEffect receive-time audit (→ `docs/research/fru-native-audit-2026-10-24.md`) |
-| `rtrace.py` | Claude (2026-11-12) | `rtrace.py TRACE` prints a summary (tracer metadata, run territory/content, duration, record counts); `--schema` prints the embedded schema; `--kind NAME [--kind …] [--limit N]` emits JSON lines (`clock_s`, format 3 `bundle`/`repeats` when non-zero, plus fields). Player names and account/content IDs are redacted unless `--no-redact`. Library: `Trace(path).records()` → `Record(kind, name, clock, values, bundle, repeats)`; reads tracer 0.3.x and 0.4.0.0 captures. Needs the `zstd` CLI or the `zstandard` module | `.rtrace` → decoded records. Output is identifying without redaction; never commit it |
+| `rtrace.py` | Claude (2026-11-12) | `rtrace.py TRACE` prints a summary (tracer metadata, run territory/content, duration, record counts); `--schema` prints the embedded schema; `--kind NAME [--kind …] [--limit N]` emits JSON lines (`clock_s`, format 3 `bundle`/`repeats` when non-zero, plus fields). Player names and account/content IDs are redacted unless `--no-redact`. Library: `Trace(path).records()` → `Record(kind, name, clock, values, bundle, repeats)`; reads tracer 0.3.x, 0.4.0.0 and 0.4.1.0 captures. Needs the `zstd` CLI or the `zstandard` module | `.rtrace` → decoded records. Output is identifying without redaction; never commit it |
 | `tea_evidence.py` | Codex | `TOOL LOG --replay DAT --replay DAT --output OUT.json` | TEA (territory 887, build 14155597): pulls, NPC IDs, events, numbered motion, replay casts/waymarks/alignment. **Does not regenerate `docs/tea/evidence-summary.json` verbatim**; that summary was post-processed by scratch scripts (§3) |
 | `package_release.py`, `release_notes.py` | Codex | Used by CI and the release procedure only | Do not run or change without release authorization |
 | `tools/tests/` | Codex | `python -m unittest discover -s tools/tests` | Regression tests for the tools above. Fixture `tests/fixtures/dsr_meteors_complete_failed.log` |
@@ -99,7 +99,8 @@ the `rea` MCP server, which inspected `Lumina.dll` types twice for DSR P7.
   schema). None of them is ACT format, and `parser.py` silently returns nothing on them.
 - **RaidTrace `.rtrace`** (RaidtraceTracer 0.3.1 and 0.4.0.0, uploads to raidtrace.com when enabled):
   magic `RAIDTRCE` (file format 2, tracer 0.3.x) or `RAIDTRACE` plus a format byte `0x03` (file format 3,
-  tracer 0.4.0.0, captures from 2026-11-24 on), then a self-describing schema (record types with typed
+  tracer 0.4.0.0, captures from 2026-11-24 on; tracer 0.4.1.0 also writes `RTRW` pull-mark blocks, framed and CRC-checked
+  like data blocks, which `rtrace.py` checks and skips), then a self-describing schema (record types with typed
   fields), then records.
   Record types: `action` (server_time, caster, animation target, action ID/variation/animation,
   global/source sequence, **facing, animation_lock, position**, targets, effects), `effect_result`
