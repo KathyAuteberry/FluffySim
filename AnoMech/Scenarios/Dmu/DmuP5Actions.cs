@@ -66,11 +66,20 @@ public static class DmuP5Actions
     public static readonly EnemyAction MaddeningOrchestra = new(Id.MaddeningOrchestra) { Cast = new() { AnimationLock = 3.1f } };
     public static readonly EnemyAction MaddeningOrchestraSecond = new(Id.MaddeningOrchestraSecond) { Cast = new() { AnimationLock = 1.1f } };
 
-    // Shared by both tanks.
-    public static readonly EnemyAction Flare = TankFlare(Id.Flare);
-    public static readonly EnemyAction ChaoticFlare = TankFlare(Id.ChaoticFlare);
+    // One on each tank, who stand apart for it.
+    public static readonly EnemyAction Flare = new(Id.Flare)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects =
+        [
+            Damage(UmadActions.MagicVulns, Severity.TankBuster),
+            ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, ShortVuln),
+        ],
+        DeathExplanation = "Flare: one on each tank, and they overlapped",
+    };
 
-    private static EnemyAction TankFlare(uint id) => new(id)
+    // Shared by both tanks.
+    public static readonly EnemyAction ChaoticFlare = new(Id.ChaoticFlare)
     {
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects =
@@ -78,7 +87,7 @@ public static class DmuP5Actions
             Damage(UmadActions.MagicVulns, Severity.TankBuster, Distribution.Stack(2)),
             ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, ShortVuln),
         ],
-        DeathExplanation = "Flare: both tanks share it",
+        DeathExplanation = "Chaotic Flare: both tanks share it",
     };
 
     public static readonly EnemyAction Holy = new(Id.Holy)
