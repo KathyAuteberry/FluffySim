@@ -30,6 +30,8 @@ public sealed class DsrP5DeathScenario : IScenario
     public const float LightningLands = 24.17f;
     public const float SymbolsMarked = 32.05f;
     public const float Knockback = 37.23f;
+    // UNVERIFIED: how long meteors may live; the slowest retail party killed the last one here.
+    public const float MeteorDeadline = 54.9f;
     public static readonly float[] Earthquakes = [22.11f, 24.03f, 25.90f, 27.78f, 29.65f];
     private SimWorld world = null!;
     private DsrP5DeathState state = null!;
@@ -114,15 +116,15 @@ public sealed class DsrP5DeathScenario : IScenario
         world.Events.Add(40.62f, DoomFalls);
         world.Events.Add(41.23f, SpawnMeteors);
         world.Events.Add(42f, BotLimitBreak);
-        for (var at = 43f; at <= 47; at++) world.Events.Add(at, BotMeteorDamage);
-        world.Events.Add(49f, ResolveMeteors);
-        world.Events.Add(50f, () => { boss.SetPosition(Vector3.Zero); boss.SetTargetable(true); boss.Cast(new EnemyAction(ActionId.AncientQuaga) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }); });
-        world.Events.Add(61f, () => TankSwap!.Heel());
-        foreach (var at in new[] { 68f, 69.65f, 71.30f }) world.Events.Add(at, () => TankSwap!.Cleave());
-        world.Events.Add(74.4f, () => boss.Cast(Instant(ActionId.ThordanAttack, OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))) with { Area = new() { Size = MathF.PI / 4 } }, world.Party.Get(TankSwap!.Holder)));
-        world.Events.Add(78f, () => boss.Cast(27528));
-        world.Events.Add(81f, () => { boss.CancelCast(CastCancelReason.Interrupted); boss.SetHealthFraction(.029f); boss.SetTargetable(false); });
-        world.Events.Add(84f, () => { ClearTwisters(); foreach (var actor in actors) actor.Despawn(); foreach (var p in puddles) p.Obj?.Despawn(); Completed = !failed; });
+        for (var at = 44f; at <= 52; at += 2) world.Events.Add(at, BotMeteorDamage);
+        world.Events.Add(MeteorDeadline, ResolveMeteors);
+        world.Events.Add(55f, () => { boss.SetPosition(Vector3.Zero); boss.SetTargetable(true); boss.Cast(new EnemyAction(ActionId.AncientQuaga) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }); });
+        world.Events.Add(67.25f, () => TankSwap!.Heel());
+        foreach (var at in new[] { 74.37f, 76.02f, 77.67f }) world.Events.Add(at, () => TankSwap!.Cleave());
+        world.Events.Add(80.8f, () => boss.Cast(Instant(ActionId.ThordanAttack, OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))) with { Area = new() { Size = MathF.PI / 4 } }, world.Party.Get(TankSwap!.Holder)));
+        world.Events.Add(82.8f, () => boss.Cast(27528));
+        world.Events.Add(85.8f, () => { boss.CancelCast(CastCancelReason.Interrupted); boss.SetHealthFraction(.029f); boss.SetTargetable(false); });
+        world.Events.Add(88.8f, () => { ClearTwisters(); foreach (var actor in actors) actor.Despawn(); foreach (var p in puddles) p.Obj?.Despawn(); Completed = !failed; });
         if (selectedAi is { } aiIndex) ((IScenarioAi<DsrP5DeathState>)AiStrats[aiIndex]).Run(state, world);
     }
 
@@ -262,7 +264,7 @@ public sealed class DsrP5DeathScenario : IScenario
     }
     private void OnAction(SimCharacter actor, uint id, ulong target)
     {
-        if (world.Events.Elapsed < 41.23f || world.Events.Elapsed > 49) return;
+        if (world.Events.Elapsed < 41.23f || world.Events.Elapsed > MeteorDeadline) return;
         if ((actor as ISimPartyMember)?.Role is PartyRole.CasterDps or PartyRole.PhysRangedDps && world.Party.LimitBreak.FilledBars == 2 && Core.Native.Interfaces.Natives.Data.Action(id)?.ActionCategory == 9) DestroyMeteorArc();
         else meteors.FirstOrDefault(m => (ulong)m.GameObjectId == target && !m.Dead)?.Defeat();
     }

@@ -216,11 +216,11 @@ public class LocalLatencyTests
                 Configure = c => c.SimulatedPingRttMs = rtt,
                 ConfigureNative = f => { native = f; f.BattleCharas.Player.ClassJob = 19; },
                 BeforeStart = (_, f) => actions = new UserActions(f.PlayerInput),
-                Takeovers = [new(61.1f, new Vector2(2, 4))], StopAt = 69,
+                Takeovers = [new(67.35f, new Vector2(2, 4))], StopAt = 76,
                 Probe = p =>
                 {
-                    if (p.Crossed(62)) p.World.Party.Player!.AddStatus(1191, 20);
-                    if (!p.Crossed(68 - lead)) return;
+                    if (p.Crossed(68)) p.World.Party.Player!.AddStatus(1191, 20);
+                    if (!p.Crossed(74.37f - lead)) return;
                     var boss = p.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == DsrP5Constants.BNpcBaseId.DarkThordan);
                     native.PlayerInput.ReportNativeExecution(ActionType.Action, 7533, boss.GameObjectId.ObjectId, 1);
                     native.PlayerInput.ReportNativeExecution(ActionType.Action, 7533, boss.GameObjectId.ObjectId, 1);

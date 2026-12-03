@@ -16,7 +16,7 @@ public class DsrP5DeathTests
         }
     }
 
-    [TestCase(0f)] [TestCase(24f)] [TestCase(38f)] [TestCase(56f)] [TestCase(85f)]
+    [TestCase(0f)] [TestCase(24f)] [TestCase(38f)] [TestCase(60f)] [TestCase(88f)]
     public void RestartReusesTheScenarioAndReleasesNativeObjects(float stop)
     {
         var scenario = new DsrP5DeathScenario();
@@ -71,7 +71,7 @@ public class DsrP5DeathTests
         FakeGame native = null!;
         var run = ScenarioRun.Execute(typeof(DsrP5DeathScenario), 0, 0, new()
         {
-            PlayerRole = PartyRole.CasterDps, StopAt = 50,
+            PlayerRole = PartyRole.CasterDps, StopAt = 60,
             ConfigureNative = f => native = f,
             Takeovers = [new(41.5f, null)], WriteArtifactsOnFailure = false,
             Probe = p =>
