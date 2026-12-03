@@ -31,7 +31,6 @@ public static class DmuTrineActions
         DeathExplanation = "on the cleaved half of Wings of Destruction",
     };
 
-    // UNVERIFIED: only the left cleave has been seen in retail.
     public static readonly EnemyAction WingsRight = WingsLeft with
     {
         ActionId = ActionId.WingsOfDestructionRight,
