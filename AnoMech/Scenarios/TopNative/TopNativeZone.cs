@@ -16,6 +16,8 @@ public sealed class TopNativeZone : IZone
     public static readonly Phase P3 = new(Instance, "P3", WeatherId.P3, Bgm.P3);
     public static readonly Phase P4 = new(Instance, "P4", WeatherId.P4, Bgm.P3,
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.P4Arena] = MapEffect.Shown });
+    public static readonly Phase P5 = new(Instance, "P5", WeatherId.P5, Bgm.P5);
+    public static readonly Phase P6 = new(Instance, "P6", WeatherId.P6, Bgm.P6);
 
     public bool IsFluffySimNative => true;
     public string DisplayName => "The Omega Protocol";

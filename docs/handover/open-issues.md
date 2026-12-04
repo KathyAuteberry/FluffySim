@@ -325,6 +325,39 @@ presentation detail added since October still awaits an in-game check. The highe
     continuing.
   - UNVERIFIED: Flame Thrower and Ballistic Impact damage, the Sagittarius Arrow aiming at the closest
     player at cast start, Bladedance width (C13), and every native presentation detail.
+- **TOP P5–P6 Elemental (native), added 2026-12-05** from Falenas' batch 2 (TOP log of
+  2026-12-02, RaidTrace `20261202-152624-duty908`). Delta was reached in 4 pulls; Sigma, Omega and P6
+  in one pull each. The native scenarios (`Scenarios/TopNative/Delta`, `Sigma`, `Omega`, `WaveCannon2`)
+  started as copies of the upstream ones, with the boss timelines unchanged and one "Elemental – Tuufless"
+  strat each. They still read the upstream `TopConstants`, `TopActions` and `HelloWorld` helpers and
+  reuse the upstream multiplayer replay messages, without editing them.
+  - Boss timing: Delta, Sigma, Omega and P6 events land within 0.1–0.25 s of the recorded pull. One
+    exception: P6's Wild Charge stack hits 25.0 s after the second Cosmo Arrow cast in retail, about
+    0.5 s before the sim's. Not changed: one sample.
+  - Delta (re-audited 2026-12-06 against every guide diagram): blue tethers split inner to the middle,
+    outer to the beetle-side arms; green inner to the side arms, outer to the final-side arms. For
+    Hello, World, Near stands on the cardinal three rings out, Distant on the edge, and the spare blue
+    three notches towards the beetle. The greens resolve by which of them is on the safe side. The
+    recorded pull matches.
+  - Sigma (re-audited 2026-12-06): the lineup is by stroke count (circle, cross, triangle, square)
+    away from Omega-M. Players then take the tower named after the waymark they stood beside. In
+    Remote Glitch they stand at the tower's outer edge, each on the side away from their partner. The
+    recorded pull matches every tower and side.
+    The three players by Omega-F follow H1 MT ST D1 D2 D3 D4 H2, skip the Hello, World holders,
+    and take at most one player without a Dynamis stack. Tanks with a stack bait the arms first. The
+    strat ignores the settings window's pinned hand baits and jump order.
+  - Omega (re-audited 2026-12-06): the first Near World holder steps north, away from Distant. After
+    the second set's tethers resolve, the tether holders step in and Distant moves towards the centre
+    (guide step 8). In the first Hello, World the Distant World player stands one ring in, just south of
+    the centre. The guide and the recorded pull agree on this; upstream puts them north.
+  - Markers in Sigma and Omega follow the guide's automarker pictures (attack for arm baits or monitor
+    and tether takers, ignore for the far edges, bind for the Near World jumps).
+  - P6 Cosmo Arrow and Wave Cannon: pairs MT+D3 NW, H2+D4 NE, H1+D1 SW, ST+D2 SE; D3, H2, H1 and ST step
+    clockwise onto the cardinals for the beams; the stack is east with tanks in front. The recorded
+    party matched this exactly. The dodge timing is upstream's, mirrored.
+  - Simplification: Delta only puts the eye north or south; retail also puts it east or west.
+  - Not built yet: P6 Cosmo Memory, the first Cosmo Arrow and Cosmo Dive, Unlimited Wave Cannon, Cosmo
+    Meteor and Magic Number. The one P6 pull wiped soon after the second Unlimited Wave Cannon.
 - **Zone-in arena flicker (FRU, native TOP), open since 2026-11-18.** Every phase's arena shows and flashes
   for a second or two after zone-in. The cause is not confirmed.
   - Measured on TOP (two stays, Dalamud log of 2026-11-18): layout ready at +0.7 s, run start at +2.7 s, and

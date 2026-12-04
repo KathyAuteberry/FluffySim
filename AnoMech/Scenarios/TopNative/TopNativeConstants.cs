@@ -52,6 +52,8 @@ public static class TopNativeConstants
         public const ushort P1 = 962;
         public const ushort P2 = 963;
         public const ushort P3 = 950;
+        public const ushort P5 = 964;
+        public const ushort P6 = 951;
     }
 
     public static class WeatherId
@@ -60,6 +62,8 @@ public static class TopNativeConstants
         public const byte P2 = 78;
         public const byte P3 = 79;
         public const byte P4 = 89;
+        public const byte P5 = 174;
+        public const byte P6 = 175;
         public const byte HelloWorld = 176;
     }
 

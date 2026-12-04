@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 3 / 12 | ✅ 12 / 12 |
-| [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
+| [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
@@ -99,12 +99,13 @@
 |  | Hello, World | ✅ Verified | [⬜ Not implemented][top-p3-hello-world-m] | P3 › Hello World |
 |  | Oversampled Wave Cannon | ✅ Verified | [⬜ Not implemented][top-p3-oversampled-wave-cannon-m] | P3 › Oversampled Wave Cannon |
 | **P4 Blue Screen** | Blue Screen | ✅ Verified | [⬜ Not implemented][top-p4-blue-screen-m] | P4 › Blue Screen |
-| **P5 Run: Dynamis** | Delta | [⬜ Not implemented][top-p5-delta-e] | [⬜ Not implemented][top-p5-delta-m] | — |
-|  | Sigma | [⬜ Not implemented][top-p5-sigma-e] | [⬜ Not implemented][top-p5-sigma-m] | — |
-|  | Omega | [⬜ Not implemented][top-p5-omega-e] | [⬜ Not implemented][top-p5-omega-m] | — |
+| **P5 Run: Dynamis** | Delta | 🧪 Alpha | [⬜ Not implemented][top-p5-delta-m] | P5 › Delta |
+|  | Sigma | 🧪 Alpha | [⬜ Not implemented][top-p5-sigma-m] | P5 › Sigma |
+|  | Omega | 🧪 Alpha | [⬜ Not implemented][top-p5-omega-m] | P5 › Omega |
 | **P6 Alpha Omega** | Cosmo Memory | [⬜ Not implemented][top-p6-cosmo-memory-e] | [⬜ Not implemented][top-p6-cosmo-memory-m] | — |
 |  | Cosmo Arrow and Cosmo Dive | [⬜ Not implemented][top-p6-cosmo-arrow-and-cosmo-dive-e] | [⬜ Not implemented][top-p6-cosmo-arrow-and-cosmo-dive-m] | — |
 |  | Unlimited Wave Cannon and Wave Cannon | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-e] | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-m] | — |
+|  | Cosmo Arrow and Wave Cannon | 🧪 Alpha | [⬜ Not implemented][top-p6-cosmo-arrow-and-wave-cannon-m] | P6 › Exasquares/WC2 |
 |  | Cosmo Meteor | [⬜ Not implemented][top-p6-cosmo-meteor-e] | [⬜ Not implemented][top-p6-cosmo-meteor-m] | — |
 |  | Magic Number | [⬜ Not implemented][top-p6-magic-number-e] | [⬜ Not implemented][top-p6-magic-number-m] | — |
 
@@ -116,11 +117,8 @@
 [top-p3-hello-world-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P3%20Hello%2C%20World%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P3%20Hello%2C%20World&strategy=Mana%3A%20
 [top-p3-oversampled-wave-cannon-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P3%20Oversampled%20Wave%20Cannon%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P3%20Oversampled%20Wave%20Cannon&strategy=Mana%3A%20
 [top-p4-blue-screen-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P4%20Blue%20Screen%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P4%20Blue%20Screen&strategy=Mana%3A%20
-[top-p5-delta-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Delta%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Delta&strategy=Elemental%3A%20
 [top-p5-delta-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Delta%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Delta&strategy=Mana%3A%20
-[top-p5-sigma-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Sigma%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Sigma&strategy=Elemental%3A%20
 [top-p5-sigma-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Sigma%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Sigma&strategy=Mana%3A%20
-[top-p5-omega-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Omega%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Omega&strategy=Elemental%3A%20
 [top-p5-omega-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P5%20Omega%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P5%20Omega&strategy=Mana%3A%20
 [top-p6-cosmo-memory-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Memory%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Memory&strategy=Elemental%3A%20
 [top-p6-cosmo-memory-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Memory%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Memory&strategy=Mana%3A%20
@@ -128,6 +126,7 @@
 [top-p6-cosmo-arrow-and-cosmo-dive-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Arrow%20and%20Cosmo%20Dive%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Arrow%20and%20Cosmo%20Dive&strategy=Mana%3A%20
 [top-p6-unlimited-wave-cannon-and-wave-cannon-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Unlimited%20Wave%20Cannon%20and%20Wave%20Cannon%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Unlimited%20Wave%20Cannon%20and%20Wave%20Cannon&strategy=Elemental%3A%20
 [top-p6-unlimited-wave-cannon-and-wave-cannon-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Unlimited%20Wave%20Cannon%20and%20Wave%20Cannon%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Unlimited%20Wave%20Cannon%20and%20Wave%20Cannon&strategy=Mana%3A%20
+[top-p6-cosmo-arrow-and-wave-cannon-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Arrow%20and%20Wave%20Cannon%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Arrow%20and%20Wave%20Cannon&strategy=Mana%3A%20
 [top-p6-cosmo-meteor-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Meteor%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Meteor&strategy=Elemental%3A%20
 [top-p6-cosmo-meteor-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Cosmo%20Meteor%20%28Mana%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Cosmo%20Meteor&strategy=Mana%3A%20
 [top-p6-magic-number-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TOP%20P6%20Magic%20Number%20%28Elemental%29&duty=The%20Omega%20Protocol%20%28Ultimate%29&phases=P6%20Magic%20Number&strategy=Elemental%3A%20
