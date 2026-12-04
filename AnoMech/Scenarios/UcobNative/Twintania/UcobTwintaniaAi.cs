@@ -40,8 +40,8 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         [MeleeDpsB] = new(-5f, 6f), [PhysRangedDps] = new(-15f, 5f), [CasterDps] = new(-7.5f, 10f),
     };
 
-    private static readonly Vector2[] SouthToWest = [new(-4f, 18f), new(-11f, 14.5f), new(-16f, 9f), new(-18.3f, 2f), new(-18f, -2f)];
-    private static readonly Vector2[] WestToNorth = [new(-16f, -9f), new(-12f, -14f), new(-5.5f, -17.5f), new(1f, -18.5f), new(7f, -19.5f)];
+    private static readonly Vector2[] NorthWestToWest = [new(-14.5f, -14f), new(-17f, -10f), new(-18.5f, -6f), new(-19f, -2.5f), new(-19f, 0.5f)];
+    private static readonly Vector2[] WestToSouth = [new(-17f, 9f), new(-14f, 13f), new(-10f, 16f), new(-6f, 18f), new(-2f, 19f)];
     private static readonly Vector2[] WestToNorthEarly = [new(-18.5f, -3f), new(-17f, -9f), new(-12f, -14f), new(-5.5f, -17.5f), new(1f, -18.5f)];
     private static readonly Vector2[] NorthToEast = [new(0f, -18.5f), new(7f, -17f), new(13f, -13f), new(17f, -7f), new(18.5f, -2f)];
 
@@ -57,9 +57,9 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         SpreadBehindTwintaniaOnTheNorthWestLink();
         DodgeTwistersIntoTheFirstFireballStack();
         FollowTwintaniaToTheNorthEastLink();
-        BaitLiquidHells(BaitedLiquidHells[0], SouthToWest, new(-16f, -9f), PhysRangedDps);
+        BaitLiquidHells(BaitedLiquidHells[0], NorthWestToWest, new(-16.5f, 9f), PhysRangedDps);
         TakeTheFirstHatchInTheNorthWestLink();
-        BaitLiquidHells(BaitedLiquidHells[1], WestToNorth, new(14f, -14f), state.FirstHatch == PhysRangedDps ? CasterDps : PhysRangedDps);
+        BaitLiquidHells(BaitedLiquidHells[1], WestToSouth, new(6.5f, 15f), state.FirstHatch == PhysRangedDps ? CasterDps : PhysRangedDps);
         SwapTanks(DeathSentences[1], SecondFront, SecondSide);
         GatherAgainBesideTheNorthEastLink();
         BaitTheSecondTwistersBeforeTheHatch();

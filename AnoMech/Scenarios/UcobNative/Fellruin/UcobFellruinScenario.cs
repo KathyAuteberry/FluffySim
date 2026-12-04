@@ -43,7 +43,7 @@ public sealed class UcobFellruinScenario : IScenario
         run.AppearAt(BossesAppearAt, run.Bahamut, () => UcobNativeSpawn.FacingCentre(UcobNativeSpawn.Polar(state.BahamutBearing, BossDistance)));
         run.AppearAt(BossesAppearAt, run.Nael, () => UcobNativeSpawn.FacingCentre(UcobNativeSpawn.Polar(state.NaelBearing, BossDistance)));
         run.AppearAt(BossesAppearAt, run.Twintania, () => UcobNativeSpawn.FacingCentre(UcobNativeSpawn.Polar(state.TwintaniaBearing, BossDistance)));
-        world.Events.Add(QuoteAt, () => UcobQuotes.Say(world, state.RavenFirst ? UcobQuotes.RavenThenDynamoThenMeteor : UcobQuotes.DynamoThenRavenThenMeteor));
+        world.Events.Add(QuoteAt, () => run.Nael?.Yell(BNpcNameId.Nael, state.RavenFirst ? NpcYellId.RavenThenDynamoThenMeteor : NpcYellId.DynamoThenRavenThenMeteor));
         run.TempestWings(TethersAt, CastAt + 19.48f, TempestWingHitsAt, state.Tethers);
         RavenDive(state.RavenFirst ? FirstAt : SecondAt);
         world.Events.Add(state.RavenFirst ? SecondAt : FirstAt, () => run.Nael?.Cast(Actions.LunarDynamo));

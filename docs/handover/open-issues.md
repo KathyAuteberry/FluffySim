@@ -292,17 +292,19 @@ presentation detail added since October still awaits an in-game check. The highe
 - **UCoB, native scenarios** (2026-12-04; evidence: the 2026-12-03 Duty Recorder replay and ACT log, which end
   during Tenstrike Trio). Nothing has been checked in game yet. UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
-  - P1: how far a Twister throws the players around its victim; the distance at which Liquid Hell picks its target.
+  - P1: Liquid Hell's bait distance is 18 y to within about a yalm. Source conflict: Tuufless says 15 y, but
+    recorded players at 16.9 y were never picked in over ten puddles and one at 18.6 y was. The sim follows the recording. Each puddle of a baited set picks a random player past
+    it, not the farthest (seen in the recorded hits; clees agrees). The set during the second Fireball stays on one player.
+    Twister's 50 y knockback is Knockback row 111, which the log names; thrown players stopped 24.5 y out.
   - Heavensfall: how wide the lethal pillar is. Nael: how few players survive a shared Thermionic Beam.
-  - Nael's lines are printed in chat, not as native speech bubbles.
+  - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
   - Fellruin: Lunar Dynamo and Meteor Stream timing is measured; the boss layout beyond the three Neurolinks is not.
-  - Blackfire: the mirrored boss layout was never seen, so it is never rolled.
+  - Blackfire: the boss triangle had one shape in all four recorded pulls, turned to a different side each time. Tuufless
+    says Nael is always clockwise from Bahamut, which rules out a mirror, so the sim only turns it (8 ways). The owner
+    remembers a mirror or three layouts; a layout with another boss at the point of the triangle was never recorded.
   - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
-  - Tenstrike: everything from the first Earth Shakers on. Timings come from BossMod, positions from the guide.
-  - Grand Octet: the whole attack. Timings come from BossMod, the order and the running direction from the guide. The
-    four tower spots are invented. The bots choose a running pace that clears each layout (at least about 1 y to
-    spare); the guide gives no exact pace.
-  - Grand Octet ends with the guide's version without a tank limit break.
+  - Tenstrike Trio and Grand Octet were removed on 2026-12-04 for lack of a recording; the first version is in the history
+    ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet").
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank

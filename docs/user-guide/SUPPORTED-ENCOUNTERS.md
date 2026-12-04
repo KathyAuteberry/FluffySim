@@ -19,7 +19,7 @@
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
-| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 12 / 15 | — 0 / 15 |
+| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 10 / 15 | — 0 / 15 |
 
 | Criterion dungeon | game8 |
 | --- | --- |
@@ -260,8 +260,8 @@
 |  | Blackfire Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-blackfire-trio-m] | P3 Bahamut › Blackfire Trio |
 |  | Fellruin Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-fellruin-trio-m] | P3 Bahamut › Fellruin Trio |
 |  | Heavensfall Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-heavensfall-trio-m] | P3 Bahamut › Heavensfall Trio |
-|  | Tenstrike Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-tenstrike-trio-m] | P3 Bahamut › Tenstrike Trio |
-|  | Grand Octet | 🧪 Alpha | [⬜ Not implemented][ucob-p3-grand-octet-m] | P3 Bahamut › Grand Octet |
+|  | Tenstrike Trio | [⬜ Not implemented][ucob-p3-tenstrike-trio-e] | [⬜ Not implemented][ucob-p3-tenstrike-trio-m] | — |
+|  | Grand Octet | [⬜ Not implemented][ucob-p3-grand-octet-e] | [⬜ Not implemented][ucob-p3-grand-octet-m] | — |
 | **P4 Adds** | Twintania and Nael | [⬜ Not implemented][ucob-p4-twintania-and-nael-e] | [⬜ Not implemented][ucob-p4-twintania-and-nael-m] | — |
 | **P5 Golden Bahamut** | Exaflares, Akh Morn and Morn Afah | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-e] | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-m] | — |
 
@@ -277,7 +277,9 @@
 [ucob-p3-blackfire-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Blackfire%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Blackfire%20Trio&strategy=Mana%3A%20
 [ucob-p3-fellruin-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Fellruin%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Fellruin%20Trio&strategy=Mana%3A%20
 [ucob-p3-heavensfall-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Heavensfall%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Heavensfall%20Trio&strategy=Mana%3A%20
+[ucob-p3-tenstrike-trio-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Tenstrike%20Trio%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Tenstrike%20Trio&strategy=Elemental%3A%20
 [ucob-p3-tenstrike-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Tenstrike%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Tenstrike%20Trio&strategy=Mana%3A%20
+[ucob-p3-grand-octet-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Grand%20Octet%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Grand%20Octet&strategy=Elemental%3A%20
 [ucob-p3-grand-octet-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Grand%20Octet%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Grand%20Octet&strategy=Mana%3A%20
 [ucob-p4-twintania-and-nael-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Elemental%3A%20
 [ucob-p4-twintania-and-nael-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Mana%3A%20

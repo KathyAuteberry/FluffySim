@@ -40,8 +40,8 @@ public sealed class UcobTwintaniaScenario : IScenario
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;
 
-    // UNVERIFIED: that it counts from the edge of her hitbox; a Neurolink is about this far from her centre.
-    private const float BaitDistance = 15f;
+    // UNVERIFIED to the yalm: players at 16.9 were passed over and one at 18.6 was picked.
+    private const float BaitDistance = 18f;
 
     private readonly UcobTwintaniaSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -91,7 +91,7 @@ public sealed class UcobTwintaniaScenario : IScenario
         BaitedLiquidHell(BaitedLiquidHells[2]);
         Generate(FirstPairSpawns, state.FirstHatchPair);
         Fireball(92.77f, SecondFireballHits, state.SecondFireball);
-        LiquidHells(RandomLiquidHellAt, () => hazards.Living(state.RandomLiquidHell));
+        RandomLiquidHell(RandomLiquidHellAt, () => hazards.Living(state.RandomLiquidHell));
         Attacks(101.0f, 104.0f);
         DeathSentence(DeathSentences[2]);
         Cleave(112.33f);
@@ -157,14 +157,27 @@ public sealed class UcobTwintaniaScenario : IScenario
         world.Events.Add(spawnsAt + 0.14f, () => twintania?.Cast(Actions.Generate));
     }
 
-    // The whole set follows one player who stood far enough out when it began, or anyone if nobody did.
-    private void BaitedLiquidHell(float at) => LiquidHells(at, () =>
+    // Each puddle picks anyone far enough out again, not the farthest, or anyone if nobody is.
+    private void BaitedLiquidHell(float at)
     {
-        var order = state.LiquidHellOrder.Where(r => r != HolderAt(world.Events.Elapsed)).Select(hazards.Living).OfType<SimCharacter>().ToList();
-        return order.FirstOrDefault(m => twintania is { } boss && UcobHazards.Flat(m.Position, boss.Position) > BaitDistance + boss.HitboxRadius) ?? order.FirstOrDefault();
-    });
+        for (var i = 0; i < LiquidHellCount; i++)
+        {
+            var puddle = i;
+            world.Events.Add(at + i * LiquidHellEvery, () =>
+            {
+                if (LiquidHellBaiter(puddle) is { } target) hazards.LiquidHell(twintania, target.Position);
+            });
+        }
+    }
 
-    private void LiquidHells(float at, System.Func<SimCharacter?> pick)
+    private SimCharacter? LiquidHellBaiter(int puddle)
+    {
+        var order = state.LiquidHellOrders[puddle].Where(r => r != HolderAt(world.Events.Elapsed)).Select(hazards.Living).OfType<SimCharacter>().ToList();
+        return order.FirstOrDefault(m => twintania is { } boss && UcobHazards.Flat(m.Position, boss.Position) > BaitDistance) ?? order.FirstOrDefault();
+    }
+
+    // The whole set follows one player wherever they stand.
+    private void RandomLiquidHell(float at, System.Func<SimCharacter?> pick)
     {
         SimCharacter? target = null;
         for (var i = 0; i < LiquidHellCount; i++)

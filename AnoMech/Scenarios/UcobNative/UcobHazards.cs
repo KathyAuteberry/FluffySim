@@ -154,6 +154,7 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
 
     public void Tick()
     {
+        if (!world.Map.IsInInstance) return;
         var now = world.Events.Elapsed;
         foreach (var member in world.Party.ActiveMembers().Where(m => m.IsAlive()).ToList())
         {

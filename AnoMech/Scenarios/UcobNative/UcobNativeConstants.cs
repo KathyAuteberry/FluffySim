@@ -44,6 +44,21 @@ public static class UcobNativeConstants
         public const uint Helper = 6358;
     }
 
+    // Nael's lines, each naming the attacks that follow.
+    public static class NpcYellId
+    {
+        public const ushort DynamoThenChariot = 6492;
+        public const ushort DynamoThenBeam = 6493;
+        public const ushort BeamThenChariot = 6494;
+        public const ushort BeamThenDynamo = 6495;
+        public const ushort RavenThenChariot = 6496;
+        public const ushort RavenThenDynamo = 6497;
+        public const ushort MeteorThenDalamud = 6500;
+        public const ushort DalamudThenBeam = 6501;
+        public const ushort RavenThenDynamoThenMeteor = 6502;
+        public const ushort DynamoThenRavenThenMeteor = 6503;
+    }
+
     public static class BNpcNameId
     {
         public const uint Twintania = 1482;

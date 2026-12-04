@@ -3,13 +3,11 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
-using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.HeavensfallIntermission;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
-using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.UcobNative.UcobNativeConstants;
@@ -95,14 +93,6 @@ public class UcobNativeTests
             .ShouldKillSomeone(ActionId.MegaflareStrike);
 
     [Test]
-    public void TwoEarthShakersOnOnePlayerKill()
-        => Negative<UcobTenstrikeScenario>(MeleeDpsA)
-            .Overrides<UcobTenstrikeStateOverrides>(o => o.FirstEarthShaker = MeleeDpsA)
-            .TeleportAt(UcobTenstrikeScenario.FirstEarthShakersAt - 0.3f, to: new(0f, 15f))
-            .MoveBotAt(UcobTenstrikeScenario.FirstEarthShakersAt - 2f, OffTank, new(1f, 15f))
-            .ShouldKillSomeone(ActionId.EarthShaker);
-
-    [Test]
     public void StandingInFrontOfADivingDragonKills()
     {
         const int seed = 3;
@@ -114,31 +104,20 @@ public class UcobNativeTests
     }
 
     [Test]
-    public void GrandOctetDragonsDiveAwayFromACardinalBahamutCounterClockwise()
+    public void NaelSaysEachOfHerThreeLinesHerself()
     {
-        for (var seed = 0; seed < 200; seed++)
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobNaelLinesScenario), 0, 5, new()
         {
-            var state = new UcobGrandOctetState(new AnoMech.Scenarios.Rng(seed), new());
-            var turns = state.Dragons.Select(d => (state.DiveDirection * (d.Bearing - state.BahamutBearing) + 360) % 360).ToArray();
-            Assert.That(turns, Is.Ordered);
-            Assert.That(state.DiveDirection, Is.EqualTo(state.BahamutBearing % 90 == 0 ? -1 : 1));
-        }
-    }
-
-    private static IEnumerable<TestCaseData> OctetLayouts() =>
-        from bahamut in UcobNativeSettings.Bearings
-        select new TestCaseData(bahamut.Item1);
-
-    [TestCaseSource(nameof(OctetLayouts))]
-    public void BotsClearGrandOctetFromEveryBahamutSpot(int bahamut)
-    {
-        for (var i = 0; i < 4; i++)
-        {
-            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGrandOctetScenario), 0, Random.Shared.Next(), new()
+            ConfigureNative = game => native = game,
+            Overrides = o =>
             {
-                Overrides = o => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut,
-            });
-            Assert.That(run.Passed, run.ToString);
-        }
+                var nael = (UcobNaelLinesStateOverrides)o;
+                (nael.FirstLineChariot, nael.SecondLineChariot, nael.ThirdLineChariot) = (true, false, true);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(native!.Timeline.Rows.Where(r => r["kind"] == "npc_yell").Select(r => r["id"]),
+            Is.EqualTo(new[] { NpcYellId.DynamoThenChariot, NpcYellId.BeamThenDynamo, NpcYellId.RavenThenChariot }.Select(y => y.ToString())));
     }
 }

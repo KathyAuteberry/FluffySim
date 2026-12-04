@@ -30,7 +30,8 @@ public sealed class UcobTwintaniaState
     public PartyRole RandomLiquidHell { get; }
     // The first four living players of each order get the Twisters.
     public IReadOnlyList<IReadOnlyList<PartyRole>> Twisters { get; }
-    public IReadOnlyList<PartyRole> LiquidHellOrder { get; }
+    // One order per puddle of a baited set: the first who is far enough out gets it.
+    public IReadOnlyList<IReadOnlyList<PartyRole>> LiquidHellOrders { get; }
 
     public UcobTwintaniaState(Rng rng, UcobTwintaniaStateOverrides overrides)
     {
@@ -42,7 +43,7 @@ public sealed class UcobTwintaniaState
         SecondHatchPair = rng.Shuffle(Dps).Take(2).ToArray();
         RandomLiquidHell = overrides.RandomLiquidHell ?? rng.NextObj(PerRole.All.Where(r => r != MainTank).ToArray());
         Twisters = Enumerable.Range(0, 3).Select(_ => rng.Shuffle(PerRole.All)).ToArray();
-        LiquidHellOrder = rng.Shuffle(PerRole.All);
+        LiquidHellOrders = Enumerable.Range(0, 5).Select(_ => rng.Shuffle(PerRole.All)).ToArray();
         DiagnosticLog.Info($"[UcobTwintania] Fireballs {FirstFireball}, {SecondFireball}; Hatches {FirstHatch}, {SecondHatch}, {string.Join("+", FirstHatchPair)}, {string.Join("+", SecondHatchPair)}; random Liquid Hell {RandomLiquidHell}.");
     }
 }

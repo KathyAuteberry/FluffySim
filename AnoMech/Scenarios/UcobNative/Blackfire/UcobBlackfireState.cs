@@ -18,7 +18,7 @@ public sealed class UcobBlackfireState
     private static readonly PartyRole[] Dps = [MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
 
     public int NaelBearing { get; }
-    // Nael is always clockwise from Bahamut and counter-clockwise from Twintania.
+    // The triangle only turns: Nael is always clockwise from Bahamut and counter-clockwise from Twintania.
     public int BahamutBearing => (NaelBearing + 225) % 360;
     public int TwintaniaBearing => (NaelBearing + 90) % 360;
     public PartyRole Dive { get; }

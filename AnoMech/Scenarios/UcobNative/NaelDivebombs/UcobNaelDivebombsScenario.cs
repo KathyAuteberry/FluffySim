@@ -65,7 +65,7 @@ public sealed class UcobNaelDivebombsScenario : IScenario
         {
             foreach (var dragon in dragons) dragon?.ActorControl.PopIn();
         });
-        world.Events.Add(QuoteAt, () => UcobQuotes.Say(world, state.MeteorFirst ? UcobQuotes.MeteorThenDalamud : UcobQuotes.DalamudThenBeam));
+        world.Events.Add(QuoteAt, () => nael?.Yell(BNpcNameId.Nael, state.MeteorFirst ? NpcYellId.MeteorThenDalamud : NpcYellId.DalamudThenBeam));
         for (var i = 0; i < 3; i++) Bait(i);
         for (var i = 0; i < HypernovasAt.Length; i++)
             foreach (var at in HypernovasAt[i]) Hypernova(at, state.Baits[i]);

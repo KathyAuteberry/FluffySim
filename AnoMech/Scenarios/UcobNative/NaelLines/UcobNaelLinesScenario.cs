@@ -102,17 +102,17 @@ public sealed class UcobNaelLinesScenario : IScenario
         }
         foreach (var at in Claws) world.Events.Add(FavorAt + at, () => nael?.Cast(Actions.BahamutsClaw, MainTank));
 
-        Quote(FirstQuoteAt, state.FirstLineChariot ? UcobQuotes.DynamoThenChariot : UcobQuotes.DynamoThenBeam);
+        Quote(FirstQuoteAt, state.FirstLineChariot ? NpcYellId.DynamoThenChariot : NpcYellId.DynamoThenBeam);
         Dynamo(DynamoAt);
         if (state.FirstLineChariot) Chariot(FirstLineEndsAt);
         else Beam(FirstLineEndsAt, state.Beams[0]);
 
-        Quote(SecondQuoteAt, state.SecondLineChariot ? UcobQuotes.BeamThenChariot : UcobQuotes.BeamThenDynamo);
+        Quote(SecondQuoteAt, state.SecondLineChariot ? NpcYellId.BeamThenChariot : NpcYellId.BeamThenDynamo);
         Beam(BeamAt, state.Beams[1]);
         if (state.SecondLineChariot) Chariot(SecondLineEndsAt);
         else Dynamo(SecondLineEndsAt);
 
-        Quote(ThirdQuoteAt, state.ThirdLineChariot ? UcobQuotes.RavenThenChariot : UcobQuotes.RavenThenDynamo);
+        Quote(ThirdQuoteAt, state.ThirdLineChariot ? NpcYellId.RavenThenChariot : NpcYellId.RavenThenDynamo);
         world.Events.Add(RavenDiveAt, RavenDive);
         if (state.ThirdLineChariot) Chariot(ThirdLineEndsAt);
         else Dynamo(ThirdLineEndsAt);
@@ -125,7 +125,7 @@ public sealed class UcobNaelLinesScenario : IScenario
 
     private SimCharacter? MainTank => hazards.Living(PartyRole.MainTank);
 
-    private void Quote(float at, string line) => world.Events.Add(at, () => UcobQuotes.Say(world, line));
+    private void Quote(float at, ushort yellId) => world.Events.Add(at, () => nael?.Yell(BNpcNameId.Nael, yellId));
 
     private void Dynamo(float at) => world.Events.Add(at, () => nael?.Cast(Actions.LunarDynamo));
 

@@ -58,14 +58,13 @@ public static class UcobNativeActions
         foreach (var hit in ctx.Hits.Where(h => !h.HasStatus(StatusId.Neurolink))) ctx.Kill(hit, "stood outside a Neurolink");
     }));
 
-    // UNVERIFIED: how far the blast throws the players around the one who set it off.
-    private const float TwisterPush = 15f;
+    private const uint TwisterKnockback = 111;
 
     public static EnemyAction TwisterExplosion(SimCharacter victim) => new(ActionId.TwisterExplosion)
     {
         Cast = new() { AnimationLock = 0.1f },
         Area = new() { CastTypeOverride = CastType.Circle },
-        Effects = [OnOnly(victim, Damage(Lethal)), OnAllBut(victim, Damage(), Push(TwisterPush, 20f, 0.2f))],
+        Effects = [OnOnly(victim, Damage(Lethal)), OnAllBut(victim, Damage(), Knockback(TwisterKnockback, 0.6f))],
         Timing = new() { DamageDelay = 0.2f },
         DeathExplanation = "touched a Twister",
     };
