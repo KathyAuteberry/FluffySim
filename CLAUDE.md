@@ -25,6 +25,11 @@ Development moved from Codex to Claude Code on 2026-11-11. Read these before enc
 - **Write only inside this repository.** Treat everything else as read-only, including the
   third-party reference repositories under `~/Projekty/` (all except `KathyAuteberry/*`), logs,
   replays, Dalamud and plugin configuration. Ask before writing anywhere else.
+- **FluffySim Native (FSN) scenarios only.** Create and edit only FSN scenarios. Never add
+  strategies to, fix, or otherwise change upstream (AnoMech) scenarios or their `*Ai`. Use an
+  upstream scenario only as a template: copy its code into a new FSN scenario and convert it.
+  When an FSN scenario for a fight already exists (e.g. with a Mana strategy), add the new
+  strategy there. If unsure whether a scenario is FSN or upstream, ask the owner.
 - **Japanese strategies first.** Mana for FRU/TEA and Elemental for DSR are the selected strategies;
   never substitute another region's strategy silently.
 
