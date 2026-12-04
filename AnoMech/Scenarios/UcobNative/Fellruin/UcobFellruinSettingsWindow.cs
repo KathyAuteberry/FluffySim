@@ -14,7 +14,7 @@ public sealed class UcobFellruinSettingsWindow
         if (!SettingsGrid.Begin("##ucobfellruin")) return;
         UwuSettings.ChoiceRow("Line:", "##ucobfellruinl", Overrides.RavenFirst, v => Overrides.RavenFirst = v,
             [(true, "Spread → In → Spread"), (false, "In → Spread → Spread")]);
-        UwuSettings.ChoiceRow("Nael:", "##ucobfellruinn", Overrides.NaelBearing, v => Overrides.NaelBearing = v, [(300, "NW"), (60, "NE"), (180, "S")]);
+        UwuSettings.ChoiceRow("Nael:", "##ucobfellruinn", Overrides.NaelBearing, v => Overrides.NaelBearing = v, [(300, "NW"), (60, "NE")]);
         UwuSettings.ChoiceRow("Raven Dive:", "##ucobfellruinr", Overrides.RavenDive, v => Overrides.RavenDive = v, Anyone);
         SettingsGrid.End();
     }

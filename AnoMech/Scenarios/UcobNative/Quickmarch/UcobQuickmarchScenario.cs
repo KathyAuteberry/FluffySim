@@ -48,10 +48,9 @@ public sealed class UcobQuickmarchScenario : IScenario
             return new Placement(new Vector3(spot.X, 0f, spot.Y), UcobNativeSpawn.RotationFor(state.Bearing + 180f));
         }
 
-        var naelSide = state.NaelOnTheLeft ? -BossGap : BossGap;
         trio.AppearAt(BossesAppearAt, trio.Bahamut, () => Beside(0f));
-        trio.AppearAt(BossesAppearAt, trio.Nael, () => Beside(naelSide));
-        trio.AppearAt(BossesAppearAt, trio.Twintania, () => Beside(-naelSide));
+        trio.AppearAt(BossesAppearAt, trio.Nael, () => Beside(BossGap));
+        trio.AppearAt(BossesAppearAt, trio.Twintania, () => Beside(-BossGap));
         trio.Dive(DivesAt, trio.Bahamut, Actions.MegaflareDive);
         trio.Dive(DivesAt, trio.Nael, Actions.LunarDive);
         trio.Dive(DivesAt, trio.Twintania, Actions.TwistingDive);

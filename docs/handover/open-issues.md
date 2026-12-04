@@ -289,20 +289,30 @@ presentation detail added since October still awaits an in-game check. The highe
     second hit on the same tank, through Lightning Resistance Down II, on Rampart and a 40% cooldown (52%). Retail
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
-- **UCoB, native scenarios** (2026-12-04; evidence: the 2026-12-03 Duty Recorder replay and ACT log, which end
-  during Tenstrike Trio). Nothing has been checked in game yet. UNVERIFIED:
+- **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
+  32 pulls, one of which reached Tenstrike Trio). Nothing has been checked in game yet.
+  Measured, and followed by the sim:
+  - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
+    never picked while someone else was past 18 y. The one set nobody can bait never picked a tank (23 of 23).
+    Twisters go off from 0.67 s after they are placed. The push off the second Neurolink came before the second Hatch
+    in 4 pulls, before the second Twister in 16 and after it in 7; the sim rolls the three evenly.
+  - Nael: Dooms, Lightnings and Wings of Salvation each go once round the party, and the four Fireballs to four
+    different players. The Iceball order is rolled once and repeated. All eight two-part lines have been recorded.
+    Divebomb dragons dive clockwise from north, two, one, two (10 of 10).
+  - Heavensfall: the two cone sets are rolled separately (the second repeated the first in 11 of 20).
+  - Quickmarch: Nael is clockwise from Bahamut (8 of 8); the Megaflare spreads are both healers and two DPS.
+    Tempest Wing tethers can start on tanks.
+  - Blackfire: the boss triangle had one shape in all six pulls, only turned. A mirror or a layout with another boss at
+    the point was never recorded.
+  UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
-  - P1: Liquid Hell's bait distance is 18 y to within about a yalm. Source conflict: Tuufless says 15 y, but
-    recorded players at 16.9 y were never picked in over ten puddles and one at 18.6 y was. The sim follows the recording. Each puddle of a baited set picks a random player past
-    it, not the farthest (seen in the recorded hits; clees agrees). The set during the second Fireball stays on one player.
-    Twister's 50 y knockback is Knockback row 111, which the log names; thrown players stopped 24.5 y out.
-  - Heavensfall: how wide the lethal pillar is. Nael: how few players survive a shared Thermionic Beam.
+  - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
+    was recorded closer, so the sim kills inside 3.4 y. Nael: how few players survive a shared Thermionic Beam.
   - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
-  - Fellruin: Lunar Dynamo and Meteor Stream timing is measured; the boss layout beyond the three Neurolinks is not.
-  - Blackfire: the boss triangle had one shape in all four recorded pulls, turned to a different side each time. Tuufless
-    says Nael is always clockwise from Bahamut, which rules out a mirror, so the sim only turns it (8 ways). The owner
-    remembers a mirror or three layouts; a layout with another boss at the point of the triangle was never recorded.
+  - Fellruin: Twintania stood on the south Neurolink in 4 of 4, with Nael and Bahamut trading the other two. The sim
+    keeps that; it may be chance.
   - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
+  - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
   - Tenstrike Trio and Grand Octet were removed on 2026-12-04 for lack of a recording; the first version is in the history
     ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet").
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party

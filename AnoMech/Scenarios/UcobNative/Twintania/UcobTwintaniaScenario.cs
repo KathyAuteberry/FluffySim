@@ -10,7 +10,7 @@ using Actions = AnoMech.Scenarios.UcobNative.UcobNativeActions;
 
 namespace AnoMech.Scenarios.UcobNative.Twintania;
 
-// Fight time 0 is the pull. The pushes are those of a party that skips the second round of each part.
+// Fight time 0 is the pull, and every time is that of a party that pushes after the second Twister.
 public sealed class UcobTwintaniaScenario : IScenario
 {
     public static readonly Vector3 NorthWest = new(-7.9f, 0f, -3.96f);
@@ -32,6 +32,7 @@ public sealed class UcobTwintaniaScenario : IScenario
     public const float SecondPairSpawns = 116.43f;
     public const float FirstMove = 28.6f;
     public const float SecondMove = 73.4f;
+    public const float SecondPushFrom = 70f;
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.Twintania;
@@ -49,10 +50,6 @@ public sealed class UcobTwintaniaScenario : IScenario
     private UcobHazards hazards = null!;
     private UcobHatches hatches = null!;
     private SimEnemy? twintania;
-
-    // Who holds Twintania: the tanks swap after each Death Sentence.
-    public static PartyRole HolderAt(float time)
-        => DeathSentences.Count(d => time >= d + 5f) % 2 == 0 ? PartyRole.MainTank : PartyRole.OffTank;
 
     public void RunLeadIn(SimWorld worldParam)
         => twintania = UcobNativeSpawn.Twintania(worldParam, new Placement(NorthWest, float.DegreesToRadians(135f)));
@@ -76,17 +73,17 @@ public sealed class UcobTwintaniaScenario : IScenario
         Twister(0);
         DeathSentence(DeathSentences[0]);
         Push(26.43f, 27.81f);
-        world.Events.Add(FirstMove, () => twintania?.MoveTo(NorthEast, 4f));
+        At(FirstMove, () => twintania?.MoveTo(NorthEast, 4f));
 
         Attacks(36.0f, 41.0f);
         BaitedLiquidHell(BaitedLiquidHells[0]);
         Generate(FirstHatchSpawns, [state.FirstHatch]);
         BaitedLiquidHell(BaitedLiquidHells[1]);
         DeathSentence(DeathSentences[1]);
-        Generate(SecondHatchSpawns, [state.SecondHatch]);
-        Twister(1);
+        if (state.SecondPush != UcobSecondPush.BeforeTheHatch) Generate(SecondHatchSpawns, [state.SecondHatch]);
+        if (state.SecondPush == UcobSecondPush.AfterTheTwister) Twister(1);
         Push(71.26f, 72.32f);
-        world.Events.Add(SecondMove, () => twintania?.MoveTo(South, 4f));
+        At(SecondMove, () => twintania?.MoveTo(South, 4f));
 
         BaitedLiquidHell(BaitedLiquidHells[2]);
         Generate(FirstPairSpawns, state.FirstHatchPair);
@@ -99,10 +96,10 @@ public sealed class UcobTwintaniaScenario : IScenario
         Twister(2);
         Cleave(127.71f);
         BaitedLiquidHell(BaitedLiquidHells[3]);
-        world.Events.Add(135.81f, () => twintania?.SetTargetable(false));
+        At(135.81f, () => twintania?.SetTargetable(false));
         Push(135.90f, 137.28f);
-        world.Events.Add(140.00f, () => twintania?.PlayActionTimeline(TimelineId.TwintaniaVanish));
-        world.Events.Add(143.0f, () => { });
+        At(140.00f, () => twintania?.PlayActionTimeline(TimelineId.TwintaniaVanish));
+        At(143.0f, () => { });
     }
 
     public void Tick(float delta, float elapsed)
@@ -111,9 +108,11 @@ public sealed class UcobTwintaniaScenario : IScenario
         hatches?.Tick();
     }
 
-    private SimCharacter? Holder => hazards.Living(HolderAt(world.Events.Elapsed));
+    private void At(float time, System.Action action) => world.Events.Add(state.At(time), action);
 
-    private void Hold(float at) => world.Events.Add(at, () =>
+    private SimCharacter? Holder => hazards.Living(state.HolderAt(world.Events.Elapsed));
+
+    private void Hold(float at) => At(at, () =>
     {
         twintania?.SetTarget(Holder, follow: false);
         twintania?.KeepFacing(Holder);
@@ -121,22 +120,22 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     private void Attacks(float from, float to)
     {
-        for (var at = from; at <= to; at += 3.03f) world.Events.Add(at, () => twintania?.Cast(Actions.TwintaniaAttack, Holder));
+        for (var at = from; at <= to; at += 3.03f) At(at, () => twintania?.Cast(Actions.TwintaniaAttack, Holder));
     }
 
-    private void Cleave(float at) => world.Events.Add(at, () => twintania?.Cast(Actions.Plummet, Holder));
+    private void Cleave(float at) => At(at, () => twintania?.Cast(Actions.Plummet, Holder));
 
-    private void DeathSentence(float at) => world.Events.Add(at, () => twintania?.Cast(Actions.DeathSentence, Holder));
+    private void DeathSentence(float at) => At(at, () => twintania?.Cast(Actions.DeathSentence, Holder));
 
     private void Fireball(float iconAt, float hitAt, PartyRole role)
     {
         SimCharacter? target = null;
-        world.Events.Add(iconAt, () =>
+        At(iconAt, () =>
         {
             target = hazards.Living(role);
             target?.AttachLockonVfx(LockonId.Fireball);
         });
-        world.Events.Add(hitAt, () =>
+        At(hitAt, () =>
         {
             if (target.IsAlive()) twintania?.Cast(Actions.TwintaniaFireball, target);
         });
@@ -144,17 +143,17 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     private void Twister(int index)
     {
-        world.Events.Add(TwisterCasts[index], () => twintania?.Cast(Actions.Twister));
-        hazards.Twisters(TwisterCasts[index] + TwisterHitsAfter, state.Twisters[index]);
+        At(TwisterCasts[index], () => twintania?.Cast(Actions.Twister));
+        hazards.Twisters(state.At(TwisterCasts[index]) + TwisterHitsAfter, state.Twisters[index]);
     }
 
     private void Generate(float spawnsAt, IReadOnlyList<PartyRole> targets)
     {
-        world.Events.Add(spawnsAt, () =>
+        At(spawnsAt, () =>
         {
             foreach (var target in targets.Select(hazards.Living).OfType<SimCharacter>()) hatches.Spawn(twintania, target);
         });
-        world.Events.Add(spawnsAt + 0.14f, () => twintania?.Cast(Actions.Generate));
+        At(spawnsAt + 0.14f, () => twintania?.Cast(Actions.Generate));
     }
 
     // Each puddle picks anyone far enough out again, not the farthest, or anyone if nobody is.
@@ -163,7 +162,7 @@ public sealed class UcobTwintaniaScenario : IScenario
         for (var i = 0; i < LiquidHellCount; i++)
         {
             var puddle = i;
-            world.Events.Add(at + i * LiquidHellEvery, () =>
+            At(at + i * LiquidHellEvery, () =>
             {
                 if (LiquidHellBaiter(puddle) is { } target) hazards.LiquidHell(twintania, target.Position);
             });
@@ -172,7 +171,7 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     private SimCharacter? LiquidHellBaiter(int puddle)
     {
-        var order = state.LiquidHellOrders[puddle].Where(r => r != HolderAt(world.Events.Elapsed)).Select(hazards.Living).OfType<SimCharacter>().ToList();
+        var order = state.LiquidHellOrders[puddle].Where(r => r != state.HolderAt(world.Events.Elapsed)).Select(hazards.Living).OfType<SimCharacter>().ToList();
         return order.FirstOrDefault(m => twintania is { } boss && UcobHazards.Flat(m.Position, boss.Position) > BaitDistance) ?? order.FirstOrDefault();
     }
 
@@ -183,7 +182,7 @@ public sealed class UcobTwintaniaScenario : IScenario
         for (var i = 0; i < LiquidHellCount; i++)
         {
             var first = i == 0;
-            world.Events.Add(at + i * LiquidHellEvery, () =>
+            At(at + i * LiquidHellEvery, () =>
             {
                 if (first) target = pick();
                 if (target.IsAlive()) hazards.LiquidHell(twintania, target!.Position);
@@ -193,8 +192,8 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     private void Push(float animationAt, float neurolinkAt)
     {
-        world.Events.Add(animationAt, () => twintania?.PlayActionTimeline(TimelineId.NeurolinkDrop));
-        world.Events.Add(neurolinkAt, () =>
+        At(animationAt, () => twintania?.PlayActionTimeline(TimelineId.NeurolinkDrop));
+        At(neurolinkAt, () =>
         {
             if (twintania is { } boss) hazards.AddNeurolink(boss.Position);
         });

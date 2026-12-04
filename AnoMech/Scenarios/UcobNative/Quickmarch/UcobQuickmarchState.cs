@@ -18,7 +18,6 @@ public sealed class UcobQuickmarchState
 
     // Where Bahamut stands between the other two, as a compass bearing.
     public int Bearing { get; }
-    public bool NaelOnTheLeft { get; }
     public PartyRole UnmarkedDps { get; }
     public IReadOnlyList<PartyRole> Stack => Dps.Where(r => r != UnmarkedDps).ToArray();
     public PartyRole StackTarget { get; }
@@ -31,12 +30,11 @@ public sealed class UcobQuickmarchState
     public UcobQuickmarchState(Rng rng, UcobQuickmarchStateOverrides overrides)
     {
         Bearing = overrides.Bearing ?? 45 * rng.Next(8);
-        NaelOnTheLeft = rng.NextBool();
         UnmarkedDps = overrides.UnmarkedDps ?? rng.NextObj(Dps);
         StackTarget = rng.NextObj(Stack.ToArray());
         Puddles = rng.Shuffle(PerRole.All).Take(4).ToArray();
-        Spreads = rng.Shuffle(PerRole.All).Take(4).ToArray();
-        Tethers = rng.Shuffle(PerRole.All.Where(r => r is not (MainTank or OffTank))).Take(2).ToArray();
+        Spreads = [RegenHealer, ShieldHealer, .. rng.Shuffle(Dps).Take(2)];
+        Tethers = rng.Shuffle(PerRole.All).Take(2).ToArray();
         Twisters = rng.Shuffle(PerRole.All);
         DiagnosticLog.Info($"[UcobQuickmarch] bosses at {Bearing}; unmarked {UnmarkedDps}; tethers {string.Join(", ", Tethers)}.");
     }

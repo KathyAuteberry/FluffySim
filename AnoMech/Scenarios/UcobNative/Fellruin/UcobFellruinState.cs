@@ -15,12 +15,12 @@ public sealed class UcobFellruinStateOverrides
 
 public sealed class UcobFellruinState
 {
-    // The three Neurolinks, as compass bearings.
-    public static readonly int[] Links = [60, 180, 300];
+    public static readonly int[] Links = [60, 300];
 
+    // Nael and Bahamut trade places; Twintania was always on the south link.
     public int NaelBearing { get; }
     public int BahamutBearing { get; }
-    public int TwintaniaBearing { get; }
+    public int TwintaniaBearing => 180;
     public bool RavenFirst { get; }
     public PartyRole RavenDive { get; }
     public IReadOnlyList<PartyRole> Tethers { get; }
@@ -29,12 +29,10 @@ public sealed class UcobFellruinState
     public UcobFellruinState(Rng rng, UcobFellruinStateOverrides overrides)
     {
         NaelBearing = overrides.NaelBearing ?? rng.NextObj(Links);
-        var others = rng.Shuffle(Links.Where(l => l != NaelBearing)).ToArray();
-        BahamutBearing = others[0];
-        TwintaniaBearing = others[1];
+        BahamutBearing = Links.First(l => l != NaelBearing);
         RavenFirst = overrides.RavenFirst ?? rng.NextBool();
         RavenDive = overrides.RavenDive ?? rng.NextObj(PerRole.All);
-        Tethers = rng.Shuffle(PerRole.All.Where(r => r is not (MainTank or OffTank))).Take(2).ToArray();
+        Tethers = rng.Shuffle(PerRole.All).Take(2).ToArray();
         Meteors = rng.Shuffle(PerRole.All).Take(4).ToArray();
         DiagnosticLog.Info($"[UcobFellruin] Nael {NaelBearing}, Bahamut {BahamutBearing}, Twintania {TwintaniaBearing}; {(RavenFirst ? "Raven Dive first" : "Dynamo first")} on {RavenDive}; tethers {string.Join(", ", Tethers)}.");
     }

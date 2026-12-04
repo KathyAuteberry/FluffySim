@@ -54,7 +54,7 @@ public sealed class UcobHeavensfallScenario : IScenario
         world.Events.Add(HitAt, () => hazards.HelperAt(Vector3.Zero)?.Cast(Actions.Heavensfall));
         Burst(FirstBurstAt, state.FirstBurstOnTheCardinals ? 0f : 22.5f);
         Meteors(FirstMeteorsAt, state.FirstMeteors);
-        Burst(SecondBurstAt, state.FirstBurstOnTheCardinals ? 22.5f : 0f);
+        Burst(SecondBurstAt, state.SecondBurstOnTheCardinals ? 0f : 22.5f);
         Meteors(SecondMeteorsAt, state.SecondMeteors);
         world.Events.Add(DalamudDiveAt - 0.09f, () =>
         {

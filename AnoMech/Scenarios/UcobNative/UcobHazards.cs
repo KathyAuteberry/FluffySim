@@ -18,6 +18,7 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
     // invisible for a moment after that, and go off under anyone who touches them from then on.
     public const float TwisterSnapshotAfterHit = 0.04f;
     public const float TwisterAppearsAfterSnapshot = 0.38f;
+    public const float TwisterArmsAfterSnapshot = 0.67f;
     private const float TwisterTriggerRadius = 1.2f;
     private const float TwisterLifetime = 6f;
     public const int TwisterCount = 4;
@@ -36,11 +37,11 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
 
     private static readonly uint[] TwisterArgs = [0x430003, 0x420003, 0x410003, 0x400003];
 
-    private const float PillarHalfWidth = 5f;
+    private const float PillarRadius = 3.4f;
     private const float PillarSolidAfter = 1.2f;
 
     private sealed record Puddle(Vector3 Position, float Radius, float Until, uint ActionId, PeriodicExposure<SimCharacter> Exposure);
-    private sealed record Twister(Vector3 Position, SimEventObject? Object, float Until);
+    private sealed record Twister(Vector3 Position, SimEventObject? Object, float ArmsAt, float Until);
     private sealed record Salvation(Vector3 Position, SimEventObject? Object, float Until);
 
     private readonly SimEnemy?[] helpers = UcobNativeSpawn.Helpers(world, helperCount);
@@ -79,11 +80,12 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
         foreach (var victim in FirstLiving(order, TwisterCount).ToList())
         {
             var spot = victim.Position with { Y = 0f };
+            var armsAt = world.Events.Elapsed + TwisterArmsAfterSnapshot;
             world.Events.Add(TwisterAppearsAfterSnapshot, () =>
             {
                 var arg = TwisterArgs[nextTwisterArg++ % TwisterArgs.Length];
                 var shown = UcobNativeSpawn.GroundObject(world, EObjId.Twister, spot, arg, state: 4);
-                twisters.Add(new Twister(spot, shown, world.Events.Elapsed + TwisterLifetime));
+                twisters.Add(new Twister(spot, shown, armsAt, world.Events.Elapsed + TwisterLifetime));
             });
         }
     });
@@ -161,7 +163,7 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
             TrackNeurolink(member);
             TouchSalvation(member);
             TouchTwister(member, now);
-            if (pillar && MathF.Abs(member.Position.X) < PillarHalfWidth && MathF.Abs(member.Position.Z) < PillarHalfWidth)
+            if (pillar && Flat(member.Position, Vector3.Zero) < PillarRadius)
                 member.Die(ActionId.Heavensfall, "touched the pillar");
             foreach (var puddle in puddles)
             {
@@ -194,7 +196,7 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
 
     private void TouchTwister(SimCharacter member, float now)
     {
-        if (twisters.FirstOrDefault(t => now < t.Until && Flat(t.Position, member.Position) <= TwisterTriggerRadius) is not { } touched) return;
+        if (twisters.FirstOrDefault(t => now >= t.ArmsAt && now < t.Until && Flat(t.Position, member.Position) <= TwisterTriggerRadius) is not { } touched) return;
         Remove(touched);
         HelperAt(touched.Position)?.Cast(Actions.TwisterExplosion(member));
     }

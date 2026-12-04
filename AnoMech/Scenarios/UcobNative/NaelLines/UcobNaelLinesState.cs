@@ -23,10 +23,13 @@ public sealed class UcobNaelLinesState
     public bool FirstLineChariot { get; }
     public bool SecondLineChariot { get; }
     public bool ThirdLineChariot { get; }
+    // Nobody is picked twice for a Fire, a Lightning, a Doom or a Wing.
     public IReadOnlyList<PartyRole> Fires { get; }
     public IReadOnlyList<IReadOnlyList<PartyRole>> Lightnings { get; }
     // Each set in the order its Dooms run out.
     public IReadOnlyList<IReadOnlyList<PartyRole>> Dooms { get; }
+    // One order, gone through three times.
+    public IReadOnlyList<PartyRole> Iceballs { get; }
     public IReadOnlyList<PartyRole> Wings { get; }
     public IReadOnlyList<PartyRole> Beams { get; }
     public PartyRole RavenDive { get; }
@@ -40,13 +43,15 @@ public sealed class UcobNaelLinesState
         FirstLineChariot = overrides.FirstLineChariot ?? rng.NextBool();
         SecondLineChariot = overrides.SecondLineChariot ?? rng.NextBool();
         ThirdLineChariot = overrides.ThirdLineChariot ?? rng.NextBool();
-        var second = overrides.SecondFire ?? rng.NextObj(PerRole.All);
-        // The second Fire's player keeps out of the third one, so it cannot be theirs.
-        Fires = [overrides.FirstFire ?? rng.NextObj(PerRole.All), second,
-            rng.NextObj(PerRole.All.Where(r => r != second).ToArray()), rng.NextObj(PerRole.All)];
-        Lightnings = Enumerable.Range(0, 4).Select(_ => (IReadOnlyList<PartyRole>)rng.Shuffle(PerRole.All).Take(2).ToArray()).ToArray();
-        Dooms = new[] { 2, 3, 3 }.Select(n => (IReadOnlyList<PartyRole>)rng.Shuffle(PerRole.All).Take(n).ToArray()).ToArray();
-        Wings = Enumerable.Range(0, 8).Select(_ => rng.NextObj(PerRole.All)).ToArray();
+        var first = overrides.FirstFire ?? rng.NextObj(PerRole.All.Where(r => r != overrides.SecondFire).ToArray());
+        var second = overrides.SecondFire is { } forced && forced != first ? forced : rng.NextObj(PerRole.All.Where(r => r != first).ToArray());
+        Fires = [first, second, .. rng.Shuffle(PerRole.All.Where(r => r != first && r != second)).Take(2)];
+        var lightnings = rng.Shuffle(PerRole.All).ToArray();
+        Lightnings = [lightnings[..2], lightnings[2..4], lightnings[4..6], lightnings[6..]];
+        var dooms = rng.Shuffle(PerRole.All).ToArray();
+        Dooms = [dooms[..2], dooms[2..5], dooms[5..]];
+        Wings = rng.Shuffle(PerRole.All).ToArray();
+        Iceballs = rng.Shuffle(PerRole.All).ToArray();
         Beams = Enumerable.Range(0, 2).Select(_ => rng.NextObj(PerRole.All)).ToArray();
         RavenDive = overrides.RavenDive ?? rng.NextObj(PerRole.All);
         DragonBearings = rng.Shuffle(Enumerable.Range(0, 8).Select(i => i * 45)).Take(5).ToArray();

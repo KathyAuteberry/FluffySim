@@ -1,4 +1,5 @@
 using System.Numerics;
+using AnoMech.Scenarios;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.Blackfire;
@@ -119,5 +120,33 @@ public class UcobNativeTests
         Assert.That(run.Passed, run.ToString);
         Assert.That(native!.Timeline.Rows.Where(r => r["kind"] == "npc_yell").Select(r => r["id"]),
             Is.EqualTo(new[] { NpcYellId.DynamoThenChariot, NpcYellId.BeamThenDynamo, NpcYellId.RavenThenChariot }.Select(y => y.ToString())));
+    }
+
+    [Test]
+    public void NaelPicksNobodyTwiceForADoomALightningAWingOrAFire([Range(1, 20)] int seed)
+    {
+        var state = new UcobNaelLinesState(new AnoMech.Scenarios.Rng(seed), new());
+        Assert.Multiple(() =>
+        {
+            Assert.That(state.Dooms.SelectMany(d => d), Is.EquivalentTo(PerRole.All));
+            Assert.That(state.Lightnings.SelectMany(l => l), Is.EquivalentTo(PerRole.All));
+            Assert.That(state.Wings, Is.EquivalentTo(PerRole.All));
+            Assert.That(state.Fires, Is.Unique.And.Count.EqualTo(4));
+        });
+    }
+
+    [TestCase(UcobSecondPush.BeforeTheHatch, 2)]
+    [TestCase(UcobSecondPush.BeforeTheTwister, 2)]
+    [TestCase(UcobSecondPush.AfterTheTwister, 3)]
+    public void TwintaniaClearsForEverySecondPush(UcobSecondPush push, int twisters)
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobTwintaniaScenario), 0, 7, new()
+        {
+            ConfigureNative = game => native = game,
+            Overrides = o => ((UcobTwintaniaStateOverrides)o).SecondPush = push,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(native!.Timeline.Rows.Count(r => r["kind"] == "cast" && r["id"] == ActionId.Twister.ToString()), Is.EqualTo(twisters));
     }
 }

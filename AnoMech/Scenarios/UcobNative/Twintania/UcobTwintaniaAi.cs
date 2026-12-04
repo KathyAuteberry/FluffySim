@@ -80,11 +80,11 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
     private static readonly Vector2 ThirdFront = new(0f, 13.5f);
     private static readonly Vector2 ThirdSide = new(7.5f, 10f);
 
-    private static (PartyRole, Vector2)[] Tanks(float at, Vector2 front, Vector2 side)
-        => HolderAt(at) == MainTank ? [(MainTank, front), (OffTank, side)] : [(OffTank, front), (MainTank, side)];
+    private (PartyRole, Vector2)[] Tanks(float at, Vector2 front, Vector2 side)
+        => state.HolderAt(state.At(at)) == MainTank ? [(MainTank, front), (OffTank, side)] : [(OffTank, front), (MainTank, side)];
 
     private void Place(float at, IEnumerable<(PartyRole, Vector2)> spots, float? arrival = null, float jitter = 0.2f)
-        => ai.Move(at, () => AiMove.ByRole(spots.ToArray()), jitter: jitter, arrivalTime: arrival);
+        => ai.Move(state.At(at), () => AiMove.ByRole(spots.ToArray()), jitter: jitter, arrivalTime: arrival is { } a ? state.At(a) : null);
 
     private static IEnumerable<(PartyRole, Vector2)> All(Dictionary<PartyRole, Vector2> spots, params PartyRole[] but)
         => spots.Where(s => !but.Contains(s.Key)).Select(s => (s.Key, s.Value));
@@ -138,11 +138,17 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
     private void BaitTheSecondTwistersBeforeTheHatch()
     {
         var target = state.SecondHatch;
+        if (state.SecondPush == UcobSecondPush.BeforeTheHatch) return;
+        if (state.SecondPush == UcobSecondPush.BeforeTheTwister)
+        {
+            Place(SecondHatchSpawns + 0.6f, [(target, NorthWestLink)], jitter: 0f);
+            return;
+        }
         Place(SecondHatchSpawns + 0.6f, [(target, JustOutside(NorthWestLink, NorthEast))], jitter: 0f);
         Place(Dodge(1), [(target, NorthWestLink),
-            .. Shifted([.. All(SecondSpots, target), .. Tanks(TwisterCasts[1], SecondFront, SecondSide).Where(t => t.Item1 != HolderAt(TwisterCasts[1]))],
+            .. Shifted([.. All(SecondSpots, target), .. Tanks(TwisterCasts[1], SecondFront, SecondSide).Where(t => t.Item1 != state.HolderAt(state.At(TwisterCasts[1])))],
                 new Vector2(0f, 2.6f)),
-            (HolderAt(TwisterCasts[1]), SecondFront + new Vector2(2.6f, 0f))], jitter: 0f);
+            (state.HolderAt(state.At(TwisterCasts[1])), SecondFront + new Vector2(2.6f, 0f))], jitter: 0f);
     }
 
     private void FollowTwintaniaToTheSouthLink()
@@ -180,7 +186,7 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         var runner = state.RandomLiquidHell;
         Vector2[] route = [];
         var hatched = state.FirstHatchPair.Contains(runner);
-        world.Events.Add(RandomLiquidHellAt + 0.1f, () =>
+        world.Events.Add(state.At(RandomLiquidHellAt) + 0.1f, () =>
         {
             if (world.Party.Get(runner) is { } m) route = LiquidHellRoute(new Vector2(m.Position.X, m.Position.Z));
         });
@@ -188,14 +194,14 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         Run(1, RandomLiquidHellAt + LiquidHellEvery + (hatched ? 0.9f : 0.5f));
         Run(2, RandomLiquidHellAt + 2 * LiquidHellEvery + 0.5f);
         Run(3, RandomLiquidHellAt + 3 * LiquidHellEvery + 0.4f);
-        var stacking = PerRole.All.Where(r => r != HolderAt(RandomLiquidHellAt) && r != runner).ToArray();
+        var stacking = PerRole.All.Where(r => r != state.HolderAt(state.At(RandomLiquidHellAt)) && r != runner).ToArray();
         Place(RandomLiquidHellAt + 0.9f, stacking.Where(r => !state.FirstHatchPair.Contains(r)).Select(r => (r, SecondStack)));
         Place(RandomLiquidHellAt + 1.4f, stacking.Where(state.FirstHatchPair.Contains).Select(r => (r, SecondStack)));
-        ai.Move(RandomLiquidHellAt + 4 * LiquidHellEvery + 0.15f, () => AiMove.ByRole(route.Length > 4
+        ai.Move(state.At(RandomLiquidHellAt) + 4 * LiquidHellEvery + 0.15f, () => AiMove.ByRole(route.Length > 4
             ? [(runner, runner == state.SecondFireball ? SecondStack : route[4])] : []), jitter: 0f);
         Place(SecondFireballHits + 11.0f, All(ThirdSpots));
 
-        void Run(int leg, float at) => ai.Move(at, () => AiMove.ByRole(route.Length > leg ? [(runner, route[leg])] : []), jitter: 0f);
+        void Run(int leg, float at) => ai.Move(state.At(at), () => AiMove.ByRole(route.Length > leg ? [(runner, route[leg])] : []), jitter: 0f);
     }
 
     private void WalkAroundTheTwistersToTheNorth()

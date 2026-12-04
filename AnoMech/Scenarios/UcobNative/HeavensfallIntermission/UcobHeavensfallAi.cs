@@ -35,7 +35,7 @@ public sealed class UcobHeavensfallAi : IScenarioAi<UcobHeavensfallState>
         ai = new AiManager(world);
         StackSouthTanksNorth();
         FanOutBetweenTheFirstCones();
-        RotateAwayFromSouthForTheSecondCones();
+        RotateAwayFromSouthIfTheSecondConesDiffer();
         LeaveTheOffTankAloneInTheNorth();
     }
 
@@ -50,7 +50,7 @@ public sealed class UcobHeavensfallAi : IScenarioAi<UcobHeavensfallState>
     private void FanOutBetweenTheFirstCones() => ai.Move(HitAt + 1.2f, () => AiMove.ByRole(Fan.Select(f =>
         (f.Key, UcobNativeSpawn.Polar2(f.Value.Bearing, f.Value.Radius))).ToArray()), jitter: 0.2f);
 
-    private void RotateAwayFromSouthForTheSecondCones() => ai.Move(FirstBurstAt + BurstHitsAfter + 0.1f, () => AiMove.ByRole(Fan.Select(f =>
+    private void RotateAwayFromSouthIfTheSecondConesDiffer() => ai.Move(SecondBurstAt + 0.4f, () => AiMove.ByRole(Fan.Where(_ => state.FirstBurstOnTheCardinals != state.SecondBurstOnTheCardinals).Select(f =>
         (f.Key, UcobNativeSpawn.Polar2(AwayFromSouth(f.Key, f.Value.Bearing), f.Value.Radius))).ToArray()), jitter: 0.2f);
 
     private void LeaveTheOffTankAloneInTheNorth() => ai.Move(SecondBurstAt + BurstHitsAfter + 0.1f, () => AiMove.ByRole(PerRole.All

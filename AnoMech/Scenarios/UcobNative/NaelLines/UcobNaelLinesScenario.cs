@@ -87,7 +87,7 @@ public sealed class UcobNaelLinesScenario : IScenario
 
         for (var i = 0; i < Iceballs.Length; i++)
         {
-            var role = PerRole.All[i % PerRole.All.Length];
+            var role = state.Iceballs[i % state.Iceballs.Count];
             world.Events.Add(FavorAt + Iceballs[i], () =>
             {
                 if (hazards.Living(role) is { } target) dragons[UcobDragon.Iceclaw]?.Cast(Actions.Iceball, target);
