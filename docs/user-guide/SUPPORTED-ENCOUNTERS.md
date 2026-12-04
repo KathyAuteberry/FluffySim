@@ -14,7 +14,7 @@
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
-| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 3 / 12 | ✅ 12 / 12 |
+| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 4 · 🧪 3 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
@@ -69,9 +69,9 @@
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
 | **P1 Fatebreaker** | Fall of Faith | ✅ Verified | ✅ Verified | P1 › Fall of Faith |
-| **P2 Usurper of Frost** | Diamond Dust | 🟢 Playable | ✅ Verified | P2 › Diamond Dust |
-|  | Mirror, Mirror | 🟢 Playable | ✅ Verified | P2 › Mirror, Mirror |
-|  | Light Rampant | 🟢 Playable | ✅ Verified | P2 › Light Rampant |
+| **P2 Usurper of Frost** | Diamond Dust | ✅ Verified | ✅ Verified | P2 › Diamond Dust |
+|  | Mirror, Mirror | ✅ Verified | ✅ Verified | P2 › Mirror, Mirror |
+|  | Light Rampant | ✅ Verified | ✅ Verified | P2 › Light Rampant |
 | **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
 |  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |

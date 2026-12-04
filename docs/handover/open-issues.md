@@ -180,8 +180,19 @@ presentation detail added since October still awaits an in-game check. The highe
     Fragment memory poses are unresolved. Native cones are validated.
   - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR): the owner checked P1 and P2 in game on
     2026-12-02. UR pairs follow Kana B's chart (H1 H2 MT ST / D1 D2 D3 D4, the earlier one west);
-    Apocalypse groups follow the A-1-D-4 / B-2-C-3 waymarks; Darklit matches the Evansith deck.
+    Apocalypse groups follow the A-1-D-4 / B-2-C-3 waymarks.
     P3 and P4 still need an in-game check.
+    Checked against one retail Elemental clear (2026-12-04): Diamond Dust, UR and Apocalypse match.
+    Mirror, Mirror matches except one ranged player; the bots keep the guide.
+    - Lineup, **conflict between sources**: the Evansith Light Rampant deck draws ranged west and
+      melee east ("H/R West – T/M East"). The Kanabin PF macro (`H1H2MTST / D1D2D3D4`, reused for
+      UR and Darklit) and the recorded party put melee west: D1 D2 D3 D4 west to east. The bots now
+      follow the macro in Light Rampant and Darklit. Earlier they followed the deck.
+      - Light Rampant: chains link players in standing order, so the lineup decides who is chained
+        to whom. With the macro's lineup, the recorded clear matches on every chain link, tower and
+        puddle side (puddles on D1 and D3: D4 takes the north tower, the D1 puddle goes west).
+      - Darklit: with the macro's lineup, the bots' corners match the recorded pull (healer NW,
+        D1 NE, tank SE, D2 SW).
   - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
