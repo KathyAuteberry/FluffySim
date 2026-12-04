@@ -3,7 +3,7 @@ using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
@@ -27,7 +27,7 @@ public class FruCrystallizeDamageTests
     public void NormalPracticeSuppliesOnlyTheMissingTankCooldown()
     {
         var checkedDamage = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.MainTank, UserActionsEnabled = true, Takeovers = [new(0, null)], StopAt = 1,
             ConfigureNative = f => f.BattleCharas.Player.Health = f.BattleCharas.Player.MaxHealth = 225000,
@@ -37,7 +37,7 @@ public class FruCrystallizeDamageTests
                 var tank = p.World.Party.Player!;
                 uint Hit(bool strict)
                 {
-                    var action = FruP4CrystallizeTimeActions.Wings(strict);
+                    var action = FruCrystallizeTimeActions.Wings(strict);
                     var context = new EnemyActionContext(action, tank, tank, new(tank.Position, 0), p.World.Party, 0, p.World.Events);
                     action.Effects[0].Apply(context, [tank]);
                     return context.Outcomes.Single().Damage!.Value.Amount;
@@ -58,10 +58,10 @@ public class FruCrystallizeDamageTests
     {
         var away = Vector3.Zero;
         var checkedRange = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.PhysRangedDps, StopAt = 49, Takeovers = [new(48.52f, new(-14, 0))],
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NW,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).Corner = CrystallizeCorner.NW,
             Probe = p =>
             {
                 var tank = p.Member(PartyRole.MainTank)!;
@@ -80,11 +80,11 @@ public class FruCrystallizeDamageTests
     [TestCase(54f)] [TestCase(60.5f)]
     public void RepeatedEntryResetsWingBudgetAndNativeHealth(float stop)
     {
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var scenario = new FruCrystallizeTimeScenario();
         for (var repeat = 0; repeat < 2; repeat++)
         {
             FakeGame native = null!;
-            var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+            var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
             {
                 PlayerRole = PartyRole.PhysRangedDps, ScenarioFactory = () => scenario, StopAt = stop,
                 ConfigureNative = f => native = f, Takeovers = [new(50, null)],
@@ -105,13 +105,13 @@ public class FruCrystallizeDamageTests
         var before = 0u;
         var after = 0u;
         var saved = frontAgain ? new Vector2(-.03f, north ? -1.9f : 1.9f) : (Vector2?)null;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.PhysRangedDps, UserActionsEnabled = true, BotDifficulty = difficulty, StopAt = 61,
             ConfigureNative = f => f.BattleCharas.Player.Health = f.BattleCharas.Player.MaxHealth = 157_000,
             BeforeStart = (_, f) => f.BattleCharas.Player.ClassJob = 31,
             Takeovers = saved is { } spot ? [new(44.6f, spot)] : [new(50, null)],
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).Corner = north ? CrystallizeCorner.NW : CrystallizeCorner.SW,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).Corner = north ? CrystallizeCorner.NW : CrystallizeCorner.SW,
             Probe = p =>
             {
                 var player = p.World.Party.Player!;

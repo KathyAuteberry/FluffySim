@@ -18,10 +18,10 @@ using AnoMech.Scenarios.Aloalo.StaticeTrickReload;
 using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
 using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
 using AnoMech.Scenarios.Fru.Upstream.P3UltimateRelativity;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 using AnoMech.Scenarios.Fru.Upstream.P4DarklitDragonsong;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.FulgentBlade;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 using AnoMech.Scenarios.Top.P2PartySynergy;
 using AnoMech.Scenarios.Top.P5Delta;
 using AnoMech.Scenarios.Top.P5Omega;
@@ -153,10 +153,13 @@ public sealed class ScenarioCatalog
         new FruP3UltimateRelativityScenario(),
         new FruP3ApocalypseScenario(),
         new FruP4DarklitDragonsongScenario(),
-        new FruP4CrystallizeTimeScenario(),
+        new Fru.Upstream.P4CrystallizeTime.FruP4CrystallizeTimeScenario(),
+        new Fru.Upstream.P5FulgentBlade.FruP5FulgentBladeScenario(),
+        new Fru.Upstream.P5ParadiseRegained.FruP5ParadiseRegainedScenario(),
+        new FruCrystallizeTimeScenario(),
         new Fru.Pandora.FruPandoraSequenceScenario(),
-        new FruP5FulgentBladeScenario(),
-        new FruP5ParadiseRegainedScenario(),
+        new FruFulgentBladeScenario(),
+        new FruParadiseRegainedScenario(),
         new Fru.Pandora.FruPolarizingStrikesScenario(),
         new Fru.Pandora.FruPandorasBoxScenario(),
         new TopP2PartySynergyScenario(),

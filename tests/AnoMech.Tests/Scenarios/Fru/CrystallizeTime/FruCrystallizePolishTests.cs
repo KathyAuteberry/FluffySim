@@ -7,7 +7,7 @@ using AnoMech.Core.SimObjects;
 using FruIds = AnoMech.Scenarios.Fru.Upstream.FruConstants;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
@@ -19,10 +19,10 @@ public class FruCrystallizePolishTests
         foreach (var role in Enum.GetValues<PartyRole>())
         for (var seed = 0; seed < 4; seed++)
         {
-            var a = new FruP4CrystallizeTimeState(new Rng(seed), role, new());
-            var b = new FruP4CrystallizeTimeState(new Rng(seed), role, new());
+            var a = new FruCrystallizeTimeState(new Rng(seed), role, new());
+            var b = new FruCrystallizeTimeState(new Rng(seed), role, new());
             Assert.That(a.CleanseNumbers.Values.Order(), Is.EqualTo(new[] {1, 2, 3, 4}));
-            Assert.That(a.CleanseNumbers.Keys.All(r => !FruP4CrystallizeTimeState.IsRed(a.Debuff(r))), Is.True);
+            Assert.That(a.CleanseNumbers.Keys.All(r => !FruCrystallizeTimeState.IsRed(a.Debuff(r))), Is.True);
             Assert.That(a.CleanseNumbers, Is.EqualTo(b.CleanseNumbers));
             Assert.That(a.RequireTankMitigation, Is.False);
         }
@@ -33,17 +33,17 @@ public class FruCrystallizePolishTests
     public void NumberedPlayersCleanseTheirActualEastToWestPuddles(int seat, bool north)
     {
         var role = (PartyRole)seat;
-        var settings = new FruP4CrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
+        var settings = new FruCrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
         var number = seat % 4 + 1;
-        var seed = Enumerable.Range(0, 128).First(s => new FruP4CrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == number);
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var seed = Enumerable.Range(0, 128).First(s => new FruCrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == number);
+        var scenario = new FruCrystallizeTimeScenario();
         var markersChecked = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, seed, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, seed, new()
         {
             PlayerRole = role, ScenarioFactory = () => scenario,
             Overrides = o =>
             {
-                var x = (FruP4CrystallizeTimeStateOverrides)o;
+                var x = (FruCrystallizeTimeStateOverrides)o;
                 x.PlayerDebuffs = settings.PlayerDebuffs;
                 x.Corner = north ? CrystallizeCorner.NE : CrystallizeCorner.SE;
             },
@@ -69,25 +69,25 @@ public class FruCrystallizePolishTests
     public void BotsReserveTheHumanPuddleUntilTheHumanCollectsIt(int number, bool collect)
     {
         var role = (PartyRole)(number - 1);
-        var settings = new FruP4CrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
-        var seed = Enumerable.Range(0, 128).First(s => new FruP4CrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == number);
+        var settings = new FruCrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
+        var seed = Enumerable.Range(0, 128).First(s => new FruCrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == number);
         var poses = new Dictionary<int, Vector3>();
         void Configure(object o)
         {
-            var x = (FruP4CrystallizeTimeStateOverrides)o;
+            var x = (FruCrystallizeTimeStateOverrides)o;
             x.PlayerDebuffs = settings.PlayerDebuffs;
             x.Corner = number % 2 == 0 ? CrystallizeCorner.NE : CrystallizeCorner.SE;
         }
-        var reference = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, seed, new()
+        var reference = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, seed, new()
         {
             PlayerRole = role, StopAt = collect ? 41.05f : 52f, Overrides = Configure,
             Probe = p => poses[(int)MathF.Round(p.World.Events.Elapsed * 60)] = p.Member(role)!.Position,
         });
         Assert.That(reference.Passed, reference.ToString);
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var scenario = new FruCrystallizeTimeScenario();
         SimWorld? world = null;
         var checkedPuddle = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, seed, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, seed, new()
         {
             PlayerRole = role, ScenarioFactory = () => scenario, StopAt = collect ? 41.05f : 52f,
             Takeovers = [new Takeover(29.65f, null)],
@@ -119,10 +119,10 @@ public class FruCrystallizePolishTests
                 }
                 if (p.Crossed(41f))
                     Assert.That(p.Member(role)!.HasStatus(FruIds.StatusId.Wyrmfang), Is.EqualTo(!collect));
-                if (p.Crossed(FruP4CrystallizeTimeState.ReturnSavedAt))
+                if (p.Crossed(FruCrystallizeTimeState.ReturnSavedAt))
                     foreach (var tank in new[] {PartyRole.MainTank, PartyRole.OffTank})
                         Assert.That(Vector3.Distance(p.Member(tank)!.Position,
-                            FruP4CrystallizeTimeAi.ManaRewindSpot(tank, scenario.LastState.East, scenario.LastState.North)), Is.LessThan(.1f));
+                            FruCrystallizeTimeAi.ManaRewindSpot(tank, scenario.LastState.East, scenario.LastState.North)), Is.LessThan(.1f));
             },
             WriteArtifactsOnFailure = false,
         });
@@ -136,9 +136,9 @@ public class FruCrystallizePolishTests
     public void StrictStartRestoresOnlyTheCurrentJobsTankDefensives(int job)
     {
         FakeGame? native = null;
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var scenario = new FruCrystallizeTimeScenario();
         var restarted = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 0, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 0, new()
         {
             StopAt = 1f, ScenarioFactory = () => scenario,
             Probe = p =>
@@ -153,7 +153,7 @@ public class FruCrystallizePolishTests
             },
             ConfigureNative = f => native = f,
             BeforeStart = (_, f) => f.BattleCharas.Player.ClassJob = (byte)job,
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).RequireTankMitigation = true,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).RequireTankMitigation = true,
         });
         Assert.That(run.Passed, run.ToString);
         foreach (var action in TankMitigationPractice.ActionsForJob((byte)job))
@@ -168,14 +168,14 @@ public class FruCrystallizePolishTests
     public void WrongNumberedPuddleDetourStillFailsTheActiveHourglass()
     {
         var role = PartyRole.MainTank;
-        var settings = new FruP4CrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
-        var seed = Enumerable.Range(0, 128).First(s => new FruP4CrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == 1);
-        var scenario = new FruP4CrystallizeTimeScenario();
+        var settings = new FruCrystallizeTimeStateOverrides {PlayerDebuffs = [CrystallizeDebuff.BlueIce]};
+        var seed = Enumerable.Range(0, 128).First(s => new FruCrystallizeTimeState(new Rng(s), role, settings).CleanseNumbers[role] == 1);
+        var scenario = new FruCrystallizeTimeScenario();
         var stole = false;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, seed, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, seed, new()
         {
             PlayerRole = role, ScenarioFactory = () => scenario, StopAt = 52f,
-            Overrides = o => ((FruP4CrystallizeTimeStateOverrides)o).PlayerDebuffs = settings.PlayerDebuffs,
+            Overrides = o => ((FruCrystallizeTimeStateOverrides)o).PlayerDebuffs = settings.PlayerDebuffs,
             Probe = p =>
             {
                 if (p.Crossed(33f))
@@ -198,7 +198,7 @@ public class FruCrystallizePolishTests
     [TestCase(false)] [TestCase(true)]
     public void OptionalMitigationChangesActualWingSurvivalWithoutChangingKnockbackPractice(bool strict)
     {
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, 9, new()
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, 9, new()
         {
             PlayerRole = PartyRole.MainTank, UserActionsEnabled = true, StopAt = 61f,
             Configure = c => c.EnableTankMitigation = true,
@@ -206,7 +206,7 @@ public class FruCrystallizePolishTests
             Takeovers = [new Takeover(50f, null)],
             Overrides = o =>
             {
-                var x = (FruP4CrystallizeTimeStateOverrides)o;
+                var x = (FruCrystallizeTimeStateOverrides)o;
                 x.RequireTankMitigation = strict;
                 x.Corner = CrystallizeCorner.NW;
             },

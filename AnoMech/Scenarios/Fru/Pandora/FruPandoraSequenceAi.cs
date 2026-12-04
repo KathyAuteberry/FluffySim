@@ -4,8 +4,14 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.Pandora;
 
-public sealed class FruPandoraSequenceAi : IScenarioAi
+public class FruPandoraSequenceAi : IScenarioAi
 {
-    public string Name => "Mana – Nukemaru";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Nukemaru";
+    public virtual string Group => "Mana";
+}
+
+public sealed class FruPandoraSequenceElementalAi : FruPandoraSequenceAi
+{
+    public override string Name => "Elemental – Evansith";
+    public override string Group => "Elemental";
 }

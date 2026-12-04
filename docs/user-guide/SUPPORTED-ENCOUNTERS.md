@@ -14,7 +14,7 @@
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
 | [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
-| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 3 / 12 | ✅ 12 / 12 |
+| [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 1 · 🟢 3 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 / 16 | — 0 / 16 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
@@ -75,17 +75,11 @@
 | **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
 |  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
-|  | Crystallize Time | [⬜ Not implemented][fru-p4-crystallize-time-e] | ✅ Verified | P4 › Crystallize Time |
-| **P5 Pandora** | Fulgent Blade | [⬜ Not implemented][fru-p5-fulgent-blade-e] | ✅ Verified | P5 › Fulgent Blade, P5 › Full Phase |
-|  | Paradise Regained | [⬜ Not implemented][fru-p5-paradise-regained-e] | ✅ Verified | P5 › Paradise Regained, P5 › Full Phase |
-|  | Polarizing Strikes | [⬜ Not implemented][fru-p5-polarizing-strikes-e] | ✅ Verified | P5 › Polarizing Strikes, P5 › Full Phase |
-|  | Pandora's Box (enrage) | [⬜ Not implemented][fru-p5-pandora-s-box-enrage-e] | ✅ Verified | P5 › Pandora's Box, P5 › Full Phase |
-
-[fru-p4-crystallize-time-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P4%20Crystallize%20Time%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P4%20Crystallize%20Time&strategy=Elemental%3A%20
-[fru-p5-fulgent-blade-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Fulgent%20Blade%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Fulgent%20Blade&strategy=Elemental%3A%20
-[fru-p5-paradise-regained-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Paradise%20Regained%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Paradise%20Regained&strategy=Elemental%3A%20
-[fru-p5-polarizing-strikes-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Polarizing%20Strikes%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Polarizing%20Strikes&strategy=Elemental%3A%20
-[fru-p5-pandora-s-box-enrage-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20FRU%20P5%20Pandora%27s%20Box%20%28enrage%29%20%28Elemental%29&duty=Futures%20Rewritten%20%28Ultimate%29&phases=P5%20Pandora%27s%20Box%20%28enrage%29&strategy=Elemental%3A%20
+|  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time |
+| **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade, P5 › Full Phase |
+|  | Paradise Regained | 🧪 Alpha | ✅ Verified | P5 › Paradise Regained, P5 › Full Phase |
+|  | Polarizing Strikes | 🧪 Alpha | ✅ Verified | P5 › Polarizing Strikes, P5 › Full Phase |
+|  | Pandora's Box (enrage) | 🧪 Alpha | ✅ Verified | P5 › Pandora's Box, P5 › Full Phase |
 
 ## The Omega Protocol (Ultimate)
 
@@ -335,6 +329,9 @@
 |  | P3 | Ultimate Relativity | NA |
 |  | P3 | Apocalypse | NA priority, static spreads, ST bait |
 |  | P4 | Darklit Dragonsong | NA, optionally with you taking Somber Dance |
+|  | P4 | Crystallize Time | NA priority, 7-1 Akh Morn (MT solo) |
+|  | P5 | Fulgent Blade | Mana – Nukemaru |
+|  | P5 | Paradise Regained | Mana – Nukemaru |
 | The Omega Protocol | P2 | Party Synergy | NA PF, LPDU |
 |  | P5 | Delta | Standard |
 |  | P5 | Sigma | Standard |

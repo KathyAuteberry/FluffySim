@@ -5,7 +5,7 @@ using AnoMech.Multiplayer;
 using AnoMech.Scenarios.Dmu.Forsaken;
 using AnoMech.Scenarios.Dsr.P6DoubleDragons;
 using AnoMech.Scenarios.Fru.UltimateRelativity;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
@@ -17,7 +17,7 @@ public class SoftMarkerSyncTests
     [TestCase(typeof(DmuForsakenScenario))]
     [TestCase(typeof(FruUltimateRelativityScenario))]
     [TestCase(typeof(DsrP6DoubleDragonsScenario))]
-    [TestCase(typeof(FruP4CrystallizeTimeScenario))]
+    [TestCase(typeof(FruCrystallizeTimeScenario))]
     public void PeersShowEveryMarkerTheHostShows(Type scenarioType)
     {
         var seen = new Dictionary<string, List<string>>();

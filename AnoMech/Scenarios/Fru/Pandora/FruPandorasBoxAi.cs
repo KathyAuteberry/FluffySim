@@ -4,10 +4,10 @@ using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.Pandora;
 
-public sealed class FruPandorasBoxAi : IScenarioAi
+public class FruPandorasBoxAi : IScenarioAi
 {
-    public string Name => "Mana – Nukemaru (tank LB3)";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Nukemaru (tank LB3)";
+    public virtual string Group => "Mana";
     public void Run(SimWorld world)
     {
         new AiManager(world).Move(0f, () => AiMove.Create(
@@ -19,4 +19,10 @@ public sealed class FruPandorasBoxAi : IScenarioAi
             world.Party.UseLimitBreak(role);
         });
     }
+}
+
+public sealed class FruPandorasBoxElementalAi : FruPandorasBoxAi
+{
+    public override string Name => "Elemental – Evansith (tank LB3)";
+    public override string Group => "Elemental";
 }

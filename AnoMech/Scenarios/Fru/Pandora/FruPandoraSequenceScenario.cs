@@ -6,8 +6,8 @@ using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.FulgentBlade;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 using Dalamud.Bindings.ImGui;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
 using Constants = AnoMech.Scenarios.Fru.Upstream.FruConstants;
@@ -20,7 +20,7 @@ public sealed class FruPandoraSequenceScenario : IScenario
     public string Name => "Full Phase";
     public IPhase Phase => FruZone.P5;
     public float BgmSecondsAtStart => 15.52f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruPandoraSequenceAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruPandoraSequenceAi(), new FruPandoraSequenceElementalAi()];
     public object SettingsOverrides => Overrides;
     public FruPandoraSequenceOverrides Overrides { get; } = new();
     public const float EnrageCastAt = 246.32f;
@@ -61,22 +61,22 @@ public sealed class FruPandoraSequenceScenario : IScenario
                 BNpcBaseId: Constants.BNpcBaseId.Pandora, NameId: Constants.BNpcNameId.Pandora,
                 Level: 100, Targetable: true, EnemyList: EnemyListMode.Always,
                 Placement: new Placement(Vector3.Zero, MathF.PI), LayoutId: Constants.LayoutId.PandoraP5));
-            Begin(new FruP5FulgentBladeScenario { SharedPandora = pandora }, selectedAi);
+            Begin(new FruFulgentBladeScenario { SharedPandora = pandora }, selectedAi);
         });
         world.Events.Add(37.35f, () => Begin(Paradise(), selectedAi));
         world.Events.Add(95.35f, () => Begin(new FruPandorasBoxScenario { SharedPandora = pandora }, selectedAi));
-        world.Events.Add(113.03f, () => Begin(new FruP5FulgentBladeScenario { SharedPandora = pandora }, selectedAi));
+        world.Events.Add(113.03f, () => Begin(new FruFulgentBladeScenario { SharedPandora = pandora }, selectedAi));
         world.Events.Add(154.46f, () => Begin(Paradise(-5.35f), selectedAi));
-        world.Events.Add(203.55f, () => Begin(new FruP5FulgentBladeScenario { SharedPandora = pandora }, selectedAi));
+        world.Events.Add(203.55f, () => Begin(new FruFulgentBladeScenario { SharedPandora = pandora }, selectedAi));
         world.Events.Add(EnrageCastAt, BeginEnrage);
     }
 
     public void Tick(float delta, float elapsed) => stage?.Tick(delta, elapsed - stageStarted);
 
-    private FruP5ParadiseRegainedScenario Paradise(float offset = 0f)
+    private FruParadiseRegainedScenario Paradise(float offset = 0f)
     {
-        var scenario = new FruP5ParadiseRegainedScenario { SharedPandora = pandora, PolarizingOffset = offset };
-        ((FruP5ParadiseRegainedStateOverrides)scenario.SettingsOverrides).RequireInvulnerability = Overrides.RequireInvulnerability;
+        var scenario = new FruParadiseRegainedScenario { SharedPandora = pandora, PolarizingOffset = offset };
+        ((FruParadiseRegainedStateOverrides)scenario.SettingsOverrides).RequireInvulnerability = Overrides.RequireInvulnerability;
         return scenario;
     }
 
@@ -101,8 +101,8 @@ public sealed class FruPandoraSequenceScenario : IScenario
             foreach (var child in children) child.Despawn();
         }
         // Fulgent's remaining strips keep rolling after the first Paradise cast begins.
-        var remaining = stage is FruP5FulgentBladeScenario
-            ? stageStarted + FruP5FulgentBladeScenario.ExalinesCompleteAt - world.Events.Elapsed
+        var remaining = stage is FruFulgentBladeScenario
+            ? stageStarted + FruFulgentBladeScenario.ExalinesCompleteAt - world.Events.Elapsed
             : 0f;
         if (remaining > 0f) world.Events.Add(remaining, Despawn);
         else Despawn();

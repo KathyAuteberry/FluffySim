@@ -1,7 +1,7 @@
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Fru.Upstream.P5FulgentBlade;
+using AnoMech.Scenarios.Fru.FulgentBlade;
 
 namespace AnoMech.Tests;
 
@@ -19,7 +19,7 @@ public class FruAkhMornTests
     {
         for (var seed = 0; seed < 8; seed++)
         {
-            var run = ScenarioRun.Execute(typeof(FruP5FulgentBladeScenario), 0, seed,
+            var run = ScenarioRun.Execute(typeof(FruFulgentBladeScenario), 0, seed,
                 new ScenarioRunOptions { PlayerRole = role, BotDifficulty = difficulty });
             Assert.That(run.Passed, run.ToString);
         }
@@ -28,7 +28,7 @@ public class FruAkhMornTests
     [Test]
     public void LeavingYourLightPartyFailsAkhMorn()
     {
-        var run = ScenarioRun.Execute(typeof(FruP5FulgentBladeScenario), 0, 0, new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(FruFulgentBladeScenario), 0, 0, new ScenarioRunOptions
         {
             PlayerRole = PartyRole.MeleeDpsA,
             Takeovers = [new Takeover(33f, new(0, 0))],

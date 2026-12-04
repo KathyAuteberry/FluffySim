@@ -1,13 +1,13 @@
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru.Darklit;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.Fru.CrystallizeTime;
 
 namespace AnoMech.Tests;
 
 public class FruP4PresentationTests
 {
     [TestCase(typeof(FruDarklitScenario), 0)]
-    [TestCase(typeof(FruP4CrystallizeTimeScenario), 1)]
+    [TestCase(typeof(FruCrystallizeTimeScenario), 0)]
     public void BothP4DrillsRegisterCrystalAndBothVisionActors(Type type, int strat)
     {
         var checkedActors = false;

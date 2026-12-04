@@ -193,6 +193,14 @@ presentation detail added since October still awaits an in-game check. The highe
       (the one applied at 34.8 s); the scenario has the same end times on the opposite applications.
       Display only.
   - P5: no full threat swaps, mitigation budgets, exaline resistance or DPS race.
+  - Crystallize Time, Fulgent Blade and Paradise Regained are native copies (`Fru/CrystallizeTime`,
+    `FulgentBlade`, `ParadiseRegained`) of the upstream scenarios, offering Mana and Elemental only.
+    They still read the upstream `FruConstants` and `FruActions`. The upstream copies stay in the
+    upstream FRU duty: Crystallize Time with NA only on the upstream P4, Fulgent Blade and Paradise
+    Regained on the upstream P5 (which no longer aliases the native P5).
+  - Elemental Crystallize Time and P5 (Evansith decks, Kanabin macro) are unverified in game:
+    Crystallize Time red debuffs follow H1 H2 MT ST D1 D2 D3 D4, no number markers, 4-4 Akh Morn;
+    Paradise towers are fixed (healers first, ranged left, melee right).
   - Native particles keep animating during Pause (logical time is frozen).
 - **DSR**
   - Strength P2: secondary Bash cone geometry is unknown (visual only); no verified Lightning head-marker ID.

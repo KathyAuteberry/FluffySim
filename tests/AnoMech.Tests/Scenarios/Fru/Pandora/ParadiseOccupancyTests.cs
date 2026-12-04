@@ -4,7 +4,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.Upstream.P5ParadiseRegained;
+using AnoMech.Scenarios.Fru.ParadiseRegained;
 
 namespace AnoMech.Tests;
 
@@ -26,12 +26,12 @@ public class ParadiseOccupancyTests
                 foreach (var start in new[] { 37.35f, 154.7f })
                 for (var tower = 0; tower < 3; tower++)
                 {
-                    if (!p.Crossed(start + FruP5ParadiseRegainedState.TowerHitAt(tower) + .04f)) continue;
-                    var state = ((FruP5ParadiseRegainedScenario)stageField.GetValue(scenario)!).LastState!;
+                    if (!p.Crossed(start + FruParadiseRegainedState.TowerHitAt(tower) + .04f)) continue;
+                    var state = ((FruParadiseRegainedScenario)stageField.GetValue(scenario)!).LastState!;
                     var occupants = p.World.Party.ActiveMembers()
                         .Where(m => Vector3.Distance(m.Position, state.TowerPosition(tower)) < 3)
                         .Select(m => ((ISimPartyMember)m).Role).ToArray();
-                    Assert.That(occupants, Is.EquivalentTo(Enum.GetValues<PartyRole>().Where(r => FruP5ParadiseRegainedAi.AssignedTower(state, r) == tower)));
+                    Assert.That(occupants, Is.EquivalentTo(Enum.GetValues<PartyRole>().Where(r => FruParadiseRegainedAi.AssignedTower(state, r) == tower)));
                     inspected++;
                 }
             },
