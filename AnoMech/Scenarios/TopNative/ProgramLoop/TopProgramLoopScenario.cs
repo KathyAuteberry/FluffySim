@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -33,6 +34,18 @@ public sealed class TopProgramLoopScenario : IMultiplayerReplayable
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopProgramLoopState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(NumbersAt, "Numbers"),
+        new(TethersAt, "Tethers"),
+        new(TowerTimes[0], "Towers 1"),
+        new(TowerTimes[1], "Towers 2"),
+        new(TowerTimes[2], "Towers 3"),
+        new(TowerTimes[3], "Towers 4"),
+    ];
 
     private readonly TopProgramLoopSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -47,6 +60,7 @@ public sealed class TopProgramLoopScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopProgramLoopState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopProgramLoopLearnSheet.Build(state, world.Party.PlayerRole);
         Array.Clear(tethers);
         tetherNumber = TetherNumber(0);
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)

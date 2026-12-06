@@ -42,7 +42,7 @@ public sealed class AiManager
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         var label = GuidanceText.Label(order);
-        var due = arrivalTime ?? hardArrivalTime ?? deadline;
+        var due = deadline ?? arrivalTime ?? hardArrivalTime;
         if (previewAt is { } preview && preview < time && world.Guidance is not null)
             world.Events.Add(preview, () =>
             {

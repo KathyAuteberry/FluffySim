@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.TopNative.ProgramLoop.TopProgramLoopScenario;
@@ -10,7 +11,7 @@ using static AnoMech.Scenarios.TopNative.ProgramLoop.TopProgramLoopState;
 
 namespace AnoMech.Scenarios.TopNative.ProgramLoop;
 
-public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
+public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>, ILearnTexts
 {
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
@@ -46,10 +47,37 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
         ai = new AiManager(world);
         plan.Clear();
         grabPlans.Clear();
+        orders.Clear();
         GatherSouth();
         ThreesStepInFront();
         FirstSet();
         for (var set = 1; set < 4; set++) LaterSet(set);
+        ScheduleOrdersDueByTheNextOne(world.Party.PlayerRole);
+    }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["GatherSouth"] = "Gather south: {where}",
+        ["ThreesStepInFront"] = "Threes step in front for the first tethers: {where}",
+        ["TakeYourTower"] = "Soak your tower: {where}",
+        ["WaitForYourTurn"] = "Wait clear of the towers: {where}",
+        ["WaitToGrabTheTether"] = "Wait to grab a tether: {where}",
+        ["CarryTheTetherOut"] = "Carry your tether out to the empty side: {where}",
+        ["GrabTheTetherAndCarryItOut"] = "Grab the tether and carry it out: {where}",
+    };
+
+    private readonly List<(float At, PartyRole Role, Func<Vector2?> To, string Label, float? Due, bool ArriveJustInTime)> orders = [];
+
+    private void ScheduleOrdersDueByTheNextOne(PartyRole player)
+    {
+        foreach (var order in orders)
+        {
+            var next = orders.Where(o => o.Role == order.Role && o.At > order.At && o.Label != order.Label).Select(o => o.At)
+                .DefaultIfEmpty(TowerTimes[^1] + 1f).Min();
+            var deadline = order.Due ?? (order.Role == player && next - order.At > 1f ? next - 0.1f : next + 0.05f);
+            var (role, to) = (order.Role, order.To);
+            ai.Move(order.At, () => AiMove.Single(role, to()), jitter: 0f, arrivalTime: order.ArriveJustInTime ? deadline - 0.4f : null, deadline: deadline, order: order.Label);
+        }
     }
 
     private static Vector2 Polar(float bearing, float radius)
@@ -63,13 +91,13 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
     private void GatherSouth()
     {
         for (var i = 0; i < Priority.Length; i++)
-            Go(1f, Priority[i], Polar(176f + i, StackRadius + (i % 2) * 0.6f));
+            Go(1f, Priority[i], Polar(176f + i, StackRadius + (i % 2) * 0.6f), nameof(GatherSouth));
     }
 
     private void ThreesStepInFront()
     {
         var threes = state.Numbers.WithNumber(3, Priority);
-        for (var i = 0; i < threes.Count; i++) Go(NumbersAt + 0.3f, threes[i], Polar(i == 0 ? 174f : 186f, FrontRadius));
+        for (var i = 0; i < threes.Count; i++) Go(NumbersAt + 0.3f, threes[i], Polar(i == 0 ? 174f : 186f, FrontRadius), nameof(ThreesStepInFront));
     }
 
     private IReadOnlyList<PartyRole> TowerTakers(int set) => state.Numbers.WithNumber(set + 1, Priority);
@@ -92,8 +120,8 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
         var spots = state.TowerSets[0];
         var start = TowerSpawnTimes[0] + 0.4f;
         var takers = TowerTakers(0);
-        for (var i = 0; i < 2; i++) Route(start, takers[i], TowerSpot(spots[i]));
-        AssignWaiting(0, TowerTakers(1).ToList(), (role, spot) => Route(start, role, spot));
+        for (var i = 0; i < 2; i++) TakeYourTower(0, start, takers[i], TowerSpot(spots[i]));
+        AssignWaiting(0, TowerTakers(1).ToList(), (role, spot) => WaitForYourTurn(start, role, spot));
         WaitBetweenTowersForTether(1, start);
 
         var holders = TetherTakers(0);
@@ -102,8 +130,7 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
         {
             var role = holders[i];
             var to = TetherSpot(empties[i]);
-            ai.Move(start + 6.8f, () => AiMove.Single(role, to), jitter: 0f, arrivalTime: TowerTimes[0] - 0.5f);
-            plan[role] = to;
+            CarryTheTetherOut(start + 6.8f, role, to);
         }
     }
 
@@ -115,19 +142,19 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
         {
             var to = TetherSpot(destination);
             for (var t = 0.1f; t <= InterceptFor; t += InterceptStep)
-                ai.Move(previous + BlasterAfterTower + t, () => AiMove.Single(role, InterceptOrCarry(role, source, to, grabbers)), jitter: 0f);
+                GrabTheTetherAndCarryItOut(previous + BlasterAfterTower + t, role, () => InterceptOrCarry(role, source, to, grabbers), TowerTimes[set] - 0.3f);
             plan[role] = to;
         }
 
         var start = previous + BlasterAfterTower + 0.25f;
         var takers = TowerTakers(set);
         var spots = state.TowerSets[set];
-        for (var i = 0; i < 2; i++) Route(start, takers[i], TowerSpot(spots[i]));
+        for (var i = 0; i < 2; i++) TakeYourTower(set, start, takers[i], TowerSpot(spots[i]));
         var oldHolders = TetherTakers(set - 1);
         var waiting = oldHolders.ToList();
         if (set < 3) WaitBetweenTowersForTether(set + 1, start);
         else waiting.AddRange(TowerTakers(set - 1));
-        AssignWaiting(set, waiting, (role, spot) => Route(oldHolders.Contains(role) ? previous + BlasterAfterTower + 0.5f : start, role, spot));
+        AssignWaiting(set, waiting, (role, spot) => WaitForYourTurn(oldHolders.Contains(role) ? previous + BlasterAfterTower + 0.5f : start, role, spot));
     }
 
     private void WaitBetweenTowersForTether(int set, float at)
@@ -144,7 +171,7 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
             var source = oldCardinals[swapped ? 1 - i : i];
             var side = SideCardinal(source, oldCardinals[swapped ? i : 1 - i], plan[role]);
             grabs[i] = (role, source, side, newCardinals[i]);
-            Route(at, role, IdleSpotForGrabber(set - 1, source, side));
+            WaitToGrabTheTether(at, role, IdleSpotForGrabber(set - 1, source, side));
         }
         grabPlans[set] = grabs;
     }
@@ -196,15 +223,17 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>
         }
     }
 
-    private void Route(float start, PartyRole role, Vector2 to)
-    {
-        ai.Move(start, () => AiMove.Single(role, to), jitter: 0f);
-        plan[role] = to;
-    }
+    private void TakeYourTower(int set, float at, PartyRole role, Vector2 to) => Go(at, role, to, nameof(TakeYourTower), TowerTimes[set] - 0.1f);
+    private void WaitForYourTurn(float at, PartyRole role, Vector2 to) => Go(at, role, to, nameof(WaitForYourTurn));
+    private void WaitToGrabTheTether(float at, PartyRole role, Vector2 to) => Go(at, role, to, nameof(WaitToGrabTheTether));
+    private void CarryTheTetherOut(float at, PartyRole role, Vector2 to) => Go(at, role, to, nameof(CarryTheTetherOut), TowerTimes[0] - 0.1f, arriveJustInTime: true);
 
-    private void Go(float at, PartyRole role, Vector2 to)
+    private void GrabTheTetherAndCarryItOut(float at, PartyRole role, Func<Vector2?> to, float due)
+        => orders.Add((at, role, to, nameof(GrabTheTetherAndCarryItOut), due, false));
+
+    private void Go(float at, PartyRole role, Vector2 to, string label, float? due = null, bool arriveJustInTime = false)
     {
-        ai.Move(at, () => AiMove.Single(role, to), jitter: 0f);
+        orders.Add((at, role, () => to, label, due, arriveJustInTime));
         plan[role] = to;
     }
 
