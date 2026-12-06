@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.TopNative.BlueScreen.TopBlueScreenScenario;
 
 namespace AnoMech.Scenarios.TopNative.BlueScreen;
 
-public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>
+public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTexts
 {
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
@@ -34,7 +35,8 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>
     {
         ai = new AiManager(world);
         plan.Clear();
-        foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(0.5f, role, SpreadSpot(role));
+        orders.Clear();
+        foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(0.5f, role, SpreadSpot(role), "TakeYourSpreadSpot");
 
         for (var wave = 0; wave < TopBlueScreenState.Waves; wave++)
         {
@@ -51,6 +53,35 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>
             }
             if (wave < 2) ReturnToSpreads(StacksAt[wave] + 0.2f);
             else GatherInsideTheRings(WaveRepeaterCasts[1] + RingOffsets[0] + 0.15f, east);
+        }
+        ScheduleOrdersDueByTheNextOne();
+    }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["TakeYourSpreadSpot"] = "Take your spread spot for the proteans: {where}",
+        ["GatherAtStacks"] = "Gather at your side's stack: {where}",
+        ["GatherInsideTheRings"] = "Gather inside the rings: {where}",
+        ["ReturnToSpreads"] = "Back to your spread spot: {where}",
+    };
+
+    private static readonly float[] Resolves = LinesAt.Select(t => t + ProteansAfterLines).Concat(StacksAt)
+        .Concat(WaveRepeaterCasts.SelectMany(cast => RingOffsets.Select(offset => cast + offset))).Order().ToArray();
+
+    private readonly List<(float At, PartyRole Role, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
+
+    private void ScheduleOrdersDueByTheNextOne()
+    {
+        foreach (var order in orders)
+        {
+            var next = orders.Where(o => o.Role == order.Role && o.At > order.At).Select(o => o.At).DefaultIfEmpty(BlueScreenCast).Min();
+            var arrival = order.Arrival;
+            var resolve = Resolves.Where(t => t > arrival - 0.3f).DefaultIfEmpty(BlueScreenCast).Min();
+            var due = MathF.Min(next - 0.1f, resolve - 0.2f);
+            var deadline = arrival + 0.3f <= due ? due : next + 0.05f;
+            var role = order.Role;
+            foreach (var (time, point) in order.Path)
+                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label);
         }
     }
 
@@ -89,32 +120,34 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>
 
     private void GatherAtStacks(float at, HashSet<PartyRole> east)
     {
-        foreach (var (role, bearing, rank) in StackPlaces(east)) Go(at, role, Polar(bearing, StackRadius + StackDepth[rank]));
+        foreach (var (role, bearing, rank) in StackPlaces(east)) Go(at, role, Polar(bearing, StackRadius + StackDepth[rank]), nameof(GatherAtStacks));
     }
 
     private void GatherInsideTheRings(float at, HashSet<PartyRole> east)
     {
-        foreach (var (role, bearing, _) in StackPlaces(east)) Go(at, role, Polar(bearing, InsideRingsRadius));
+        foreach (var (role, bearing, _) in StackPlaces(east)) Go(at, role, Polar(bearing, InsideRingsRadius), nameof(GatherInsideTheRings));
     }
 
     private void ReturnToSpreads(float at)
     {
-        foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(at, role, SpreadSpot(role));
+        foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(at, role, SpreadSpot(role), nameof(ReturnToSpreads));
     }
 
-    private void Go(float at, PartyRole role, Vector2 to)
+    private void Go(float at, PartyRole role, Vector2 to, string label)
     {
+        var start = at;
+        var path = new List<(float, Vector2)>();
         if (plan.TryGetValue(role, out var from) && DistanceFromCentre(from, to) < AvoidCentreWithin)
         {
             var detour = Polar(Bisector(Bearing(from), Bearing(to)), DetourRadius);
-            Move(at, role, detour);
+            path.Add((at, detour));
             at += Vector2.Distance(from, detour) / AiManager.RunSpeed + 0.05f;
         }
-        Move(at, role, to);
+        path.Add((at, to));
+        var arrival = at + Vector2.Distance(path.Count > 1 ? path[0].Item2 : plan.GetValueOrDefault(role, to), to) / AiManager.RunSpeed;
         plan[role] = to;
+        orders.Add((start, role, path, arrival, label));
     }
-
-    private void Move(float at, PartyRole role, Vector2 to) => ai.Move(at, () => AiMove.Single(role, to), jitter: 0f);
 
     private static float DistanceFromCentre(Vector2 a, Vector2 b)
     {

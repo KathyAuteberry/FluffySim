@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -35,6 +36,19 @@ public sealed class TopBlueScreenScenario : IMultiplayerReplayable
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopBlueScreenState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(LinesAt[0] + ProteansAfterLines, "Proteans 1"),
+        new(StacksAt[0], "Stacks 1"),
+        new(LinesAt[1] + ProteansAfterLines, "Proteans 2"),
+        new(StacksAt[1], "Stacks 2"),
+        new(LinesAt[2] + ProteansAfterLines, "Proteans 3"),
+        new(StacksAt[2], "Stacks 3"),
+        new(BlueScreenCast, "Blue Screen"),
+    ];
 
     private readonly TopBlueScreenSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -49,6 +63,7 @@ public sealed class TopBlueScreenScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopBlueScreenState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopBlueScreenLearnSheet.Build(state, world.Party.PlayerRole);
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)
             ((IScenarioAi<TopBlueScreenState>)AiStrats[idx]).Run(state, world);
 

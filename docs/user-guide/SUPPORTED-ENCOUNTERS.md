@@ -92,7 +92,7 @@
 | **P3 Omega Reconfigured** | Transition | ✅ Verified | [⬜ Not implemented][top-p3-transition-m] | P3 › Transition (Normal Practice, Learn Mode) |
 |  | Hello, World | ✅ Verified | [⬜ Not implemented][top-p3-hello-world-m] | P3 › Hello World (Normal Practice, Learn Mode) |
 |  | Oversampled Wave Cannon | ✅ Verified | [⬜ Not implemented][top-p3-oversampled-wave-cannon-m] | P3 › Oversampled Wave Cannon (Normal Practice, Learn Mode) |
-| **P4 Blue Screen** | Blue Screen | ✅ Verified | [⬜ Not implemented][top-p4-blue-screen-m] | P4 › Blue Screen |
+| **P4 Blue Screen** | Blue Screen | ✅ Verified | [⬜ Not implemented][top-p4-blue-screen-m] | P4 › Blue Screen (Normal Practice, Learn Mode) |
 | **P5 Run: Dynamis** | Delta | 🧪 Alpha | [⬜ Not implemented][top-p5-delta-m] | P5 › Delta |
 |  | Sigma | 🧪 Alpha | [⬜ Not implemented][top-p5-sigma-m] | P5 › Sigma |
 |  | Omega | 🧪 Alpha | [⬜ Not implemented][top-p5-omega-m] | P5 › Omega |
