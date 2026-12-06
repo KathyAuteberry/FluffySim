@@ -7,7 +7,8 @@ namespace AnoMech.Tests;
 
 public class FruCrystallizeTimeLearnTests
 {
-    private static (ScenarioRun Run, PlayerGuidance? Guidance, FruCrystallizeTimeScenario Scenario) Learn(int strat, int seed, PartyRole? seat = null, Takeover[]? takeovers = null)
+    private static (ScenarioRun Run, PlayerGuidance? Guidance, FruCrystallizeTimeScenario Scenario) Learn(int strat, int seed, PartyRole? seat = null, Takeover[]? takeovers = null,
+        System.Action<FruCrystallizeTimeStateOverrides>? overrides = null)
     {
         PlayerGuidance? guidance = null;
         var scenario = new FruCrystallizeTimeScenario();
@@ -18,6 +19,7 @@ public class FruCrystallizeTimeLearnTests
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
             ScenarioFactory = () => scenario,
+            Overrides = o => overrides?.Invoke((FruCrystallizeTimeStateOverrides)o),
             Probe = p => guidance ??= p.World.Guidance,
         });
         return (run, guidance, scenario);
@@ -58,6 +60,44 @@ public class FruCrystallizeTimeLearnTests
         Assert.That(sheet.Rows, Has.All.Matches<LearnSheetRow>(r => r.GivenAt < r.ResolvesAt && r.Cells.Count == sheet.Columns.Count));
         Assert.That(sheet.Rows.Single(r => r.Cells[0] == "Cleanse").Cells[1],
             Is.EqualTo(FruCrystallizeTimeState.IsRed(debuff) ? "Wyrmclaw" : "Wyrmfang"));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ARedIceWithNobodyNorthSprintsNorthToTheDragonAfterTheFirstHourglasses(bool slowNorthwest)
+    {
+        var (run, guidance, scenario) = Learn(0, seed: 71, PartyRole.CasterDps, overrides: o =>
+        {
+            o.PlayerDebuffs = [CrystallizeDebuff.RedIce];
+            o.SlowNorthwest = slowNorthwest;
+        });
+        var state = scenario.LastState;
+        var east = state.Holders(CrystallizeDebuff.RedIce).First() != PartyRole.CasterDps;
+
+        Assert.That(run.Passed, run.ToString);
+        var sprint = guidance!.Steps.SingleOrDefault(s => s.Kind == GuidanceKind.Action && s.ActionId == 3);
+        var chase = guidance.Steps.SingleOrDefault(s => s.Label == "SprintNorthToMeetTheDragon");
+        if (east != slowNorthwest)
+        {
+            Assert.That(sprint, Is.Null, Describe(guidance));
+            Assert.That(chase, Is.Null, Describe(guidance));
+            return;
+        }
+        Assert.That(sprint?.Grade, Is.EqualTo(StepGrade.OnTime), Describe(guidance));
+        Assert.That(chase?.Grade, Is.EqualTo(StepGrade.OnTime), Describe(guidance));
+        Assert.That(chase!.Deadline, Is.LessThan(25f));
+        Assert.That(chase.Spot.Z, Is.LessThan(-4f));
+    }
+
+    [Test]
+    public void ATankIsToldToPressItsFortyPercentBeforeTheStun()
+    {
+        var (_, guidance, _) = Learn(0, seed: 72, PartyRole.MainTank);
+        var job = AnoMech.Core.Native.Interfaces.Natives.BattleCharas.LocalPlayer.ClassJob;
+        var expected = AnoMech.Core.UserActions.TankMitigationPractice.ActionsForJob(job);
+        Assume.That(expected, Is.Not.Empty, $"job {job}");
+        var press = guidance!.Steps.SingleOrDefault(s => s.Kind == GuidanceKind.Action && s.ActionId == expected[0]);
+        Assert.That(press?.Deadline, Is.LessThan(FruCrystallizeTimeState.StunAt + 0.1f), Describe(guidance));
     }
 
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();

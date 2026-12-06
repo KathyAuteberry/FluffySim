@@ -25,12 +25,18 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
     private const float AeroKnockbackEndsAt = 27.45f;
     private const float StopCleansingAt = 41.1f;
     private const float ArrivalMargin = 0.25f;
+    private const uint SprintActionId = 3;
+    private const float FirstHourglassesExplodeAt = 23f;
+    private const float InterceptMargin = 0.4f;
+    private const float SprintSeconds = 10f;
+    private const float LonelyPuddleInset = 2f;
 
     protected virtual IReadOnlyList<PartyRole> Priority => ManaPriority;
     protected virtual bool UsesNumberMarkers => true;
     protected virtual Vector3? FixedSpreadSpot(PartyRole role) => ManaSpreadSpot(role);
     protected virtual bool TanksWaitAtTheRecordingArms => true;
     protected virtual bool BotsAreKnockbackImmuneForTheRewind => true;
+    protected virtual bool LonelyIceSprintsForTheDragon => true;
 
     internal static readonly PartyRole[] ManaPriority =
         [PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA,
@@ -74,6 +80,11 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         world.Events.Add(53.3f, HealAndShieldWings);
         world.Events.Add(57.3f, HealAndShieldWings);
         ai.Order(15.5f, 22.7f, () => SetUpForTheFirstHourglasses());
+        if (LonelyIceSprintsForTheDragon)
+        {
+            if (world.Guidance is not null && RoleOf(LonelyIce) == player) ai.UseAction(FirstHourglassesExplodeAt, player, SprintActionId);
+            ai.Order(FirstHourglassesExplodeAt, DragonInterceptTime() + InterceptMargin, () => SprintNorthToMeetTheDragon());
+        }
         ai.Order(23.3f, 25.9f, () => MoveOnAfterTheFirstHourglasses());
         world.Events.Add(25.9f, RememberWhoAeroKnocksBack);
         ai.Order(26f, 26.75f, () => DodgeTheDarkWaterPuddles());
@@ -98,13 +109,46 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
             });
             if (world.Guidance is not null) ai.UseAction(50.5f, player, KnockbackImmunity.ActionId);
         }
+        if (world.Guidance is not null && player.IsTank()) ai.UseAction(50.5f, player, FortyPercentMitigation);
         ai.Order(61.7f, 68.9f, () => TakeYourAkhMornSpot());
         ai.Order(73f, 79.5f, () => BackToTheMiddle());
     }
 
     private AiManager ai = null!;
 
-    private void SetUpForTheFirstHourglasses() => FollowRoute(state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE, arriveBy: 22.7f);
+    private void SetUpForTheFirstHourglasses()
+        => FollowRoute((state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE)
+            .Select(kv => LonelyIceSprintsForTheDragon && kv.Key == LonelyIce ? KeyValuePair.Create(kv.Key, LonelyIceWaitingSpot) : kv), arriveBy: 22.7f);
+
+    private CrystallizeTimeAssignment LonelyIce => state.SlowNorthwest ? CrystallizeTimeAssignment.IceEast : CrystallizeTimeAssignment.IceWest;
+
+    private CrystallizeTimeDestination LonelyIceWaitingSpot => JustNorthOfTheWaymark(east: state.SlowNorthwest);
+
+    private float DragonInterceptTime()
+    {
+        var from = LonelyIceWaitingSpot.Position;
+        var t = FirstHourglassesExplodeAt;
+        while (t < DragonsReachSouthAt && Planar(from, DragonPosition(LonelyIceSide, t)) > AiManager.SprintSpeed * (t - FirstHourglassesExplodeAt))
+            t += 0.05f;
+        return t;
+    }
+
+    private int LonelyIceSide => state.SlowNorthwest ? 1 : 0;
+
+    private void SprintNorthToMeetTheDragon()
+    {
+        var role = RoleOf(LonelyIce);
+        if (world.Party.Get(role) is not { } bot || !bot.IsAlive() || !bot.HasStatus(StatusId.Wyrmclaw) || !(world.Party.IsBotDriven(bot) || bot is SimPlayer)) return;
+        CancelPendingMove(role);
+        var meet = DragonPosition(LonelyIceSide, DragonInterceptTime());
+        if (bot is ISimPartyMember member) member.UseSprint(SprintSeconds);
+        bot.MoveTo(meet, AiManager.SprintSpeed);
+    }
+
+    private static uint FortyPercentMitigation(byte job) => TankMitigationPractice.ActionsForJob(job) is [var fortyPercent, ..] ? fortyPercent : 0u;
+
+    private static float Planar(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
+
     private void MoveOnAfterTheFirstHourglasses() => FollowRoute(state.SlowNorthwest ? POST_HG_1_NW : POST_HG_1_NE, arriveBy: 25.9f);
     private void DodgeTheDarkWaterPuddles() => FollowRoute(PUDDLE_DODGE);
     private void RegroupAfterTheAeroKnockback() => FollowRoute(state.SlowNorthwest ? POST_KB_NW : POST_KB_NE, arriveBy: 28.2f);
@@ -231,7 +275,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
 
     private readonly Dictionary<PartyRole, GuidedOrder?> puddleOrders = new();
 
-    private void FollowRoute(IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> route, float? arriveBy = null)
+    private void FollowRoute(IEnumerable<KeyValuePair<CrystallizeTimeAssignment, CrystallizeTimeDestination>> route, float? arriveBy = null)
     {
         foreach (var (assignment, destination) in route)
         {
@@ -320,7 +364,14 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
     {
         var holds = bot.HasStatus(StatusId.Wyrmclaw);
         if (holds) { holdingClaw.Add(role); return; }
-        if (!holdingClaw.Remove(role) || state.Debuff(role) != CrystallizeDebuff.RedAero) return;
+        if (!holdingClaw.Remove(role)) return;
+        if (LonelyIceSprintsForTheDragon && assignments[role] == LonelyIce && elapsed < AeroKnockbackEndsAt)
+        {
+            var clear = PUDDLE_DODGE[LonelyIce].Position;
+            ai.Guide("StepOutOfTheDragonsPath", elapsed + TravelTime(bot, clear), () => MoveNow(bot, role, clear));
+            return;
+        }
+        if (state.Debuff(role) != CrystallizeDebuff.RedAero) return;
         var escape = (state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W)[assignments[role]].Position;
         ai.Guide("EscapeAfterTheClaw", elapsed + TravelTime(bot, escape), () => MoveNow(bot, role, escape));
     }
@@ -330,9 +381,15 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         var holds = bot.HasStatus(StatusId.Wyrmfang);
         if (holds) { holdingFang.Add(role); return; }
         if (!holdingFang.Remove(role) || elapsed >= StopCleansingAt) return;
+        var cleansedInTheLonelyPuddle = puddleTargets.TryGetValue(role, out var source) && LonelyIceSprintsForTheDragon && source == LonelyIce;
         puddleTargets.Remove(role);
         if (AfterCleanse.TryGetValue(assignments[role], out var next))
             ai.Guide("MoveOnAfterCleansing", elapsed + TravelTime(bot, next.Position), () => MoveNow(bot, role, next.Position));
+        else if (cleansedInTheLonelyPuddle)
+        {
+            var waymark = PRE_HG_1_NW[LonelyIce].Position;
+            ai.Guide("WaitAtTheWaymark", elapsed + TravelTime(bot, waymark), () => MoveNow(bot, role, waymark));
+        }
     }
 
     private IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> AfterCleanse => state.Corner switch
@@ -364,11 +421,17 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
                 var key = (role, catcher);
                 if (!puddleObstacles.TryGetValue(key, out var obstacle))
                     puddleObstacles[key] = obstacle = new CircleObstacle(new Vector2(position.X, position.Z), 1.6f);
-                obstacle.Center = new Vector2(position.X, position.Z);
+                (obstacle.Center, obstacle.Radius) = PuddleObstacle(catcher, new Vector2(position.X, position.Z));
                 field.Add(obstacle);
             }
             bot.SetMovementObstacles(field);
         }
+    }
+
+    private (Vector2 Center, float Radius) PuddleObstacle(PartyRole catcher, Vector2 puddle)
+    {
+        if (!LonelyIceSprintsForTheDragon || assignments[catcher] != LonelyIce || puddle.Length() < 1f) return (puddle, 1.6f);
+        return (puddle - Vector2.Normalize(puddle) * LonelyPuddleInset, 1.6f + LonelyPuddleInset);
     }
 
     private void ChasePuddles()

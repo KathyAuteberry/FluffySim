@@ -15,6 +15,8 @@ internal static class FruCrystallizeTimeRoutes
     private static CrystallizeTimeDestination At(float north, float east) => new(new(east * ReferenceScale, 0, -north * ReferenceScale));
     private static CrystallizeTimeDestination Puddle(CrystallizeTimeAssignment source) => new(default, source);
 
+    public static CrystallizeTimeDestination JustNorthOfTheWaymark(bool east) => At(2f, east ? 30f : -30f);
+
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> PRE_HG_1_NW = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>
     {
         [CrystallizeTimeAssignment.AeroWest] = At(-36.3f, -28.4f),
