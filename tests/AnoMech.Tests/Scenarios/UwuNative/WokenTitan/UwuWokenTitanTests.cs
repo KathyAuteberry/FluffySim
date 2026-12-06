@@ -59,27 +59,33 @@ public class UwuWokenTitanTests
             .TeleportAt(UwuWokenTitanScenario.JumpAt, to: new(0f, -8f))
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
 
-    [TestCase(0, 90)]
-    [TestCase(90, 270)]
-    [TestCase(180, 0)]
-    [TestCase(270, 180)]
-    public void ThePartyGathersNorthWestBeforeTheJump(int landing, int jump)
+    [TestCase(0)]
+    [TestCase(90)]
+    [TestCase(180)]
+    [TestCase(270)]
+    public void ThePartyStacksNorthWestOfTitanAsIfHeStoodNorth(int landing)
     {
         var spread = new List<float>();
         var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, 7, new()
         {
-            Overrides = o => { var w = (UwuWokenTitanStateOverrides)o; w.Landing = landing; w.Jump = jump; },
+            Overrides = o => ((UwuWokenTitanStateOverrides)o).Landing = landing,
             Probe = p =>
             {
-                if (!p.Crossed(UwuWokenTitanScenario.JumpAt - 0.1f)) return;
-                var northWest = UwuSpawn.Polar(315f, 8f);
-                foreach (var role in PerRole.All)
-                    if (p.Member(role) is { } member) spread.Add(System.Numerics.Vector3.Distance(member.Position, northWest));
+                if (!p.Crossed(UwuWokenTitanScenario.WeightOfTheLandAt[0] - 0.05f)) return;
+                var frame = new UwuTitanFrame(landing, 1);
+                var titan = frame.Titan;
+                foreach (var role in PerRole.All.Where(r => r != OffTank))
+                    if (p.Member(role) is { } member)
+                    {
+                        var rel = member.Position - titan;
+                        var westOfTitan = frame.World(-1f, -UwuTitanFrame.LandingRadius) - titan;
+                        spread.Add(System.Numerics.Vector3.Dot(rel, westOfTitan));
+                    }
             },
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(spread, Has.Count.EqualTo(8));
-        Assert.That(spread, Has.All.LessThan(1.5f));
+        Assert.That(spread, Has.Count.EqualTo(7));
+        Assert.That(spread, Has.All.GreaterThan(5f), string.Join(", ", spread));
     }
 
     [TestCase(RegenHealer)]

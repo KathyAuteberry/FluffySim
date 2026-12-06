@@ -349,8 +349,11 @@ presentation detail added since October still awaits an in-game check. The highe
   is UNVERIFIED. The opening stacks were moved closer to Ultima on the owner's say-so, not from
   retail positions.
 - **UWU Woken Titan** (2026-12-06): a player's feedback, confirmed by the owner, has the party gather
-  north-west before the jump and the gaoled healer wait on waymark 1 (the centre). Tuufless only says
-  "stacked on Titan's left"; the 2026-11-28 pull with Titan north stacked north-west, which fits both.
+  north-west of Titan, reading Titan as north, for the woken Weights of the Land, and the gaoled healer
+  wait on waymark 1 (the centre). Tuufless says "stacked on Titan's left"; the 2026-11-28 pull with Titan
+  north stacked north-west of him, which fits both. Tuufless's Mario Kart picture puts Titan near the
+  north edge for the second Landslides, while that pull has him within 2.6 y of the centre; the sim
+  follows the pull, and the bots step out of each Landslide set by reading where Titan faces.
   Its two later pulls jailed the healer at the centre and broke the gaol 6.5 s and 8.7 s after it spawned.
   The sim breaks it 6.0 s after spawning, as the Landslide cast starts, so the freed healer still clears it.
   That is the owner's request, not a retail measurement.

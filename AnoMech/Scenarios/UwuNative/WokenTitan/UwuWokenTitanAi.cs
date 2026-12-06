@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Uwu;
 using static AnoMech.Core.Game.Party.PartyRole;
-using static AnoMech.Scenarios.Uwu.UwuConstants;
 using static AnoMech.Scenarios.UwuNative.WokenTitan.UwuWokenTitanScenario;
 
 namespace AnoMech.Scenarios.UwuNative.WokenTitan;
@@ -14,10 +15,10 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
-    private const float BesideTitan = 10.5f;
+    private const float BesideTitan = 7.5f;
+    private const float BesideTitanAngle = 68f;
     private const float AroundTheCentre = 9f;
-    private const float NorthWest = 315f;
-    private const float GatherRadius = 8f;
+    private const float FirstArenaRadius = 16f;
 
     private AiManager ai = null!;
     private SimWorld world = null!;
@@ -28,16 +29,15 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
         state = stateParam;
         world = worldParam;
         ai = new AiManager(world);
-        StackOnTitansSideOffTankInFront();
-        SidestepBothWeightsOfTheLand();
-        OffTankLeavesTheFrontLane(FirstLandslideAt, Frame.FromTitan(-22.5f, BesideTitan));
-        StepIntoTheFirstLandslides();
-        GatherNorthWest();
+        StackNorthWestOfTitanOffTankInFront();
+        CrossToTitansEastSideForTheSecondWeights();
+        DropDownTheEastSideAfterTheSecondWeights();
+        DodgeBothLandslideSets(FirstLandslideAt, FirstArenaRadius);
+        GatherBesideTitan();
         RunOppositeTheJump();
-        OffTankBringsTitanToTheCentre();
+        PartyBehindTheGaolOffTankInFront();
         GaoledHealerWaitsOnMarkerOne();
-        StepIntoTheSecondLandslides();
-        FreedHealerDodgesBothLandslides();
+        DodgeBothLandslideSets(SecondLandslideAt, SecondShrunkArenaRadius);
         ClearTheBustersCone();
     }
 
@@ -51,62 +51,54 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
         return new Vector2(p.X, p.Z);
     }
 
-    private void PlaceBesideTitan(float at, float partyAngle, float tankAngle, float tankReach, float? arrival = null) => ai.Move(at, () => AiMove.ByRole(
-        PerRole.All.Select(r => (r, r == OffTank ? Frame.FromTitan(tankAngle, tankReach) : Frame.FromTitan(partyAngle, BesideTitan))).ToArray()),
-        jitter: 0.2f, arrivalTime: arrival);
+    private void Place(float at, Vector2 party, Vector2 offTank, float? arrival = null, PartyRole? except = null) => ai.Move(at, () => AiMove.ByRole(
+        PerRole.All.Where(r => r != except).Select(r => (r, r == OffTank ? offTank : party)).ToArray()), jitter: 0.2f, arrivalTime: arrival);
 
-    private void PlaceAroundTheCentre(float at, float partyOffset, float tankOffset, float? arrival = null) => ai.Move(at, () => AiMove.ByRole(
-        PerRole.All.Select(r => (r, r == OffTank ? Spot(TankBearing + tankOffset, AroundTheCentre) : Spot(TankBearing + partyOffset, AroundTheCentre))).ToArray()),
-        jitter: 0.2f, arrivalTime: arrival);
+    private void PlaceAroundTheCentre(float at, float partyOffset, float tankOffset, float? arrival = null, PartyRole? except = null)
+        => Place(at, Spot(TankBearing + partyOffset, AroundTheCentre), Spot(TankBearing + tankOffset, AroundTheCentre), arrival, except);
 
-    private void StackOnTitansSideOffTankInFront() => PlaceBesideTitan(0f, 22.5f, 0f, 8f, WeightOfTheLandAt[0] - 0.3f);
+    private void StackNorthWestOfTitanOffTankInFront()
+        => Place(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), Frame.FromTitan(0f, 8f), WeightOfTheLandAt[0] - 0.3f);
 
-    private void SidestepBothWeightsOfTheLand()
-    {
-        PlaceBesideTitan(WeightOfTheLandAt[0] + 0.05f, 60f, -45f, 9f);
-        PlaceBesideTitan(WeightOfTheLandAt[1] + 0.05f, 22.5f, 0f, 8f);
-    }
+    private void CrossToTitansEastSideForTheSecondWeights()
+        => Place(WeightOfTheLandAt[0] + 0.05f, Frame.FromTitan(BesideTitanAngle, BesideTitan), Frame.FromTitan(0f, 15f));
 
-    private void OffTankLeavesTheFrontLane(float landslideAt, Vector2 aside) => ai.Move(landslideAt + 0.06f, () => AiMove.ByRole((OffTank, aside)), jitter: 0f);
+    private void DropDownTheEastSideAfterTheSecondWeights()
+        => Place(WeightOfTheLandAt[1] + 0.05f, Frame.FromTitan(33f, 13f), Frame.FromTitan(0f, 8f));
 
-    private void StepIntoTheFirstLandslides() => PlaceBesideTitan(FirstLandslideAt + UwuTitanLandslides.FirstResolves + 0.06f, 45f, -45f, BesideTitan);
-
-    private void GatherNorthWest() => ai.Move(17.0f, () => AiMove.All(Spot(NorthWest, GatherRadius)), arrivalTime: JumpAt);
+    private void GatherBesideTitan() => ai.Move(17.0f, () => AiMove.All(Spot(Frame.Cardinal + 90f, 8f)), arrivalTime: JumpAt);
 
     private void RunOppositeTheJump() => ai.Move(JumpAt + 0.05f, () => AiMove.All(Spot(TankBearing, 10.5f)), jitter: 0.2f, sprint: true);
 
-    private void OffTankBringsTitanToTheCentre()
-    {
-        PlaceAroundTheCentre(JumpLandsAt + 0.3f, 22.5f, 0f);
-        OffTankLeavesTheFrontLane(SecondLandslideAt, Spot(TankBearing - 22.5f, AroundTheCentre));
-    }
+    private void PartyBehindTheGaolOffTankInFront() => PlaceAroundTheCentre(JumpLandsAt + 0.3f, 22.5f, 0f, arrival: GaolAt - 0.5f, except: state.GaolHealer);
 
     private void GaoledHealerWaitsOnMarkerOne()
-        => ai.Move(RockThrowAt + 0.3f, () => AiMove.ByRole((state.GaolHealer, Vector2.Zero)), jitter: 0f);
+        => ai.Move(RockThrowAt + 0.3f, () => AiMove.ByRole((state.GaolHealer, Vector2.Zero)), jitter: 0f, arrivalTime: GaolAt - 0.3f);
 
-    private void FreedHealerDodgesBothLandslides()
+    private void DodgeBothLandslideSets(float castAt, float arenaRadius)
     {
-        ai.Move(GaolBrokenAt + 0.05f, () => HealerClearOf(Geometry.TitanLandslideOffsets.ToArray()), jitter: 0f);
-        ai.Move(SecondLandslideAt + UwuTitanLandslides.FirstResolves + 0.08f, () => HealerClearOf(Geometry.TitanLandslideAwakenOffsets.ToArray()), jitter: 0f);
+        var first = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
+        var second = UwuConstants.Geometry.TitanLandslideAwakenOffsets.ToArray();
+        foreach (var reaction in new[] { 0.1f, 0.5f, 1.2f })
+            ai.Move(castAt + reaction, () => AiMove.ByRole(StepOutOf(first, arenaRadius)), jitter: 0f, sprint: true);
+        foreach (var reaction in new[] { 0.06f, 0.6f })
+            ai.Move(castAt + UwuTitanLandslides.FirstResolves + reaction, () => AiMove.ByRole(StepOutOf(second, arenaRadius)), jitter: 0f, sprint: true);
     }
 
-    private IAiMove HealerClearOf(float[] offsets)
+    private (PartyRole Role, Vector2 Spot)[] StepOutOf(float[] offsets, float arenaRadius)
     {
-        var healer = world.Party.Get(state.GaolHealer);
-        var from = healer is null ? Vector2.Zero : new Vector2(healer.Position.X, healer.Position.Z);
-        return AiMove.ByRole((state.GaolHealer, UwuTitanLandslides.NearestClearSpot(from, Vector2.Zero, TitanFacingTheOffTank, offsets, SecondShrunkArenaRadius)));
+        if (world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.Titan) is not { } titan) return [];
+        var titanAt = Flat(titan.Position);
+        return PerRole.All
+            .Select(r => (Role: r, Member: world.Party.Get(r)))
+            .Where(m => m.Member is { } member && member.IsAlive() && !member.MovementLocked)
+            .Select(m => (m.Role, At: Flat(m.Member!.MoveDestination ?? m.Member.Position)))
+            .Select(m => (m.Role, Spot: UwuTitanLandslides.NearestClearSpot(m.At, titanAt, titan.Rotation, offsets, arenaRadius), m.At))
+            .Where(m => m.Spot != m.At)
+            .Select(m => (m.Role, m.Spot)).ToArray();
     }
 
-    private float TitanFacingTheOffTank
-    {
-        get
-        {
-            var tank = Spot(TankBearing, AroundTheCentre);
-            return new Placement(Vector3.Zero, 0f).Face(new Vector3(tank.X, 0f, tank.Y)).Rotation;
-        }
-    }
-
-    private void StepIntoTheSecondLandslides() => PlaceAroundTheCentre(SecondLandslideAt + UwuTitanLandslides.FirstResolves + 0.06f, 45f, -45f);
+    private static Vector2 Flat(Vector3 at) => new(at.X, at.Z);
 
     private void ClearTheBustersCone() => PlaceAroundTheCentre(SecondLandslideAt + UwuTitanLandslides.SecondAt + UwuTitanLandslides.SecondResolves + 0.3f, 90f, 0f);
 }
