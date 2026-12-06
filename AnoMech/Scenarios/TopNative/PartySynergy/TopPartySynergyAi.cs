@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Top;
 
 namespace AnoMech.Scenarios.TopNative.PartySynergy;
 
-public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>
+public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>, ILearnTexts
 {
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
@@ -35,12 +36,21 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>
         state = s;
         FormGroups();
         var ai = new AiManager(world);
-        ai.Move(1f, LineUpByLightParty, jitter: 0.3f);
-        ai.Move(11f, DodgeCloneAttacks, arrivalTime: 14.8f);
-        ai.Move(16f, SpreadForGlitch, arrivalTime: 21.5f, jitter: 0.2f);
-        ai.Move(23f, KnockbackSpots, arrivalTime: 28.4f, jitter: 0.2f);
-        ai.Move(30f, StackSpots, arrivalTime: 33f, jitter: 0.2f);
+        ai.Move(1f, () => LineUpByLightParty(), jitter: 0.3f, deadline: 10.9f);
+        ai.Move(11f, () => DodgeTheCloneAttacks(), arrivalTime: 14.8f);
+        ai.Move(16f, () => SpreadForTheGlitch(), arrivalTime: 21.5f, jitter: 0.2f);
+        ai.Move(23f, () => TakeYourKnockbackSpot(), arrivalTime: 28.4f, jitter: 0.2f);
+        ai.Move(30f, () => StackWithYourGroup(), arrivalTime: 33f, jitter: 0.2f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["LineUpByLightParty"] = "Line up with your light party: {where}",
+        ["DodgeTheCloneAttacks"] = "Read the clones and dodge both attacks: {where}",
+        ["SpreadForTheGlitch"] = "Spread by symbol for your glitch: {where}",
+        ["TakeYourKnockbackSpot"] = "Take your knockback spot: {where}",
+        ["StackWithYourGroup"] = "Stack with your group: {where}",
+    };
 
     private int Symbol(PartyRole role) => Array.IndexOf(state.Order.List, role) / 2;
 
@@ -103,7 +113,7 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>
         return Spots(spots.ToArray());
     }
 
-    private IAiMove DodgeCloneAttacks()
+    private IAiMove DodgeTheCloneAttacks()
     {
         float distance;
         if (state.AttackF == OmegaAttack.Legs)
@@ -113,19 +123,19 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>
         return AiMove.All(new(0, -distance)).ApplyPositions(state.AttackDir.Rotate(1).Apply);
     }
 
-    private IAiMove SpreadForGlitch()
+    private IAiMove SpreadForTheGlitch()
         => Spots(left.Select(r => (r, Local(SpreadSpot(r, true))))
                 .Concat(right.Select(r => (r, Local(SpreadSpot(r, false))))).ToArray())
             .ApplyPositions(state.NewNorthA.Apply);
 
     private Vector2 RightGroupDirection => state.Glitch == GlitchType.Far ? new(1f, 0f) : new(0f, -1f);
 
-    private IAiMove KnockbackSpots()
+    private IAiMove TakeYourKnockbackSpot()
         => Spots(knockbackLeft.Select(r => (r, Local(new Vector2(-3f, 0f))))
                 .Concat(knockbackRight.Select(r => (r, Local(RightGroupDirection * 3f)))).ToArray())
             .ApplyPositions(state.NewNorthB.Apply);
 
-    private IAiMove StackSpots()
+    private IAiMove StackWithYourGroup()
     {
         var distance = state.Glitch == GlitchType.Far ? 19f : 16f;
         return Spots(knockbackLeft.Select(r => (r, Local(new Vector2(-distance, 0f))))

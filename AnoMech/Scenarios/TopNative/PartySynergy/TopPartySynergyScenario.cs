@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -37,6 +38,17 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
     // Exposed so MultiplayerManager can read the AI-relevant subset after a host Start and
     // broadcast it -- see UmadP3BlackHoleScenario.LastState for the pattern.
     public TopPartySynergyState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(TopPartySynergyLearnSheet.SymbolsAt, "Symbols"),
+        new(14.8f, "Clone attacks"),
+        new(TopPartySynergyLearnSheet.OpticalLaserAt, "Optical Laser"),
+        new(28.93f, "Discharger"),
+        new(TopPartySynergyLearnSheet.StacksAt, "Stacks"),
+    ];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -44,6 +56,7 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
         party = worldParam.Party;
         state = new TopPartySynergyState(world.Rng, world.Party, settingsWindow.Overrides);
         LastState = state;
+        LearnSheet = TopPartySynergyLearnSheet.Build(state, world.Party.PlayerRole);
         var solo = selectedAi is null;
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<TopPartySynergyState>)AiStrats[idx]).Run(state, world);

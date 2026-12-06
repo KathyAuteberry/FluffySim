@@ -87,7 +87,7 @@
 | --- | --- | --- | --- | --- |
 | **P1 Omega** | Program Loop | ✅ Verified | [⬜ Not implemented][top-p1-program-loop-m] | P1 › Program Loop (Normal Practice, Learn Mode) |
 |  | Pantokrator | ✅ Verified | [⬜ Not implemented][top-p1-pantokrator-m] | P1 › Pantokrator (Normal Practice, Learn Mode) |
-| **P2 Omega-M/F** | Party Synergy | ✅ Verified | [⬜ Not implemented][top-p2-party-synergy-m] | P2 › Party Synergy |
+| **P2 Omega-M/F** | Party Synergy | ✅ Verified | [⬜ Not implemented][top-p2-party-synergy-m] | P2 › Party Synergy (Normal Practice, Learn Mode) |
 |  | Limitless Synergy | ✅ Verified | [⬜ Not implemented][top-p2-limitless-synergy-m] | P2 › Limitless Synergy |
 | **P3 Omega Reconfigured** | Transition | ✅ Verified | [⬜ Not implemented][top-p3-transition-m] | P3 › Transition |
 |  | Hello, World | ✅ Verified | [⬜ Not implemented][top-p3-hello-world-m] | P3 › Hello World |
