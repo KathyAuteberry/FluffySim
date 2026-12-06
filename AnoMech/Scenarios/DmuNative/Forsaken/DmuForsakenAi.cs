@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -10,7 +11,7 @@ using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
 namespace AnoMech.Scenarios.DmuNative.Forsaken;
 
-public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>
+public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
 {
     public string Name => "Mana – Yan";
     public string Group => "Mana";
@@ -57,23 +58,32 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>
         FormGroupsFromStackColumns();
         var ai = new AiManager(world);
 
-        ai.Move(1f, LineUpInColumnsSouthOfKefka);
-        ai.Move(10.16f, () => TowerSpots(0), jitter: 0f, arrivalTime: 22.16f);
-        ai.Move(25.17f, () => TowerSpots(1), jitter: 0f, arrivalTime: 32.16f);
-        ai.Move(33.3f, BaitAllThingsEnding(0, 2), arrivalTime: 37f);
-        ai.Move(39.21f, () => TowerSpots(2), jitter: 0f, arrivalTime: 43.21f);
+        ai.Move(1f, LineUpInColumnsSouthOfKefka, deadline: 10.06f);
+        ai.Move(10.16f, () => TowerSpots(0), jitter: 0f, arrivalTime: 22.16f, deadline: 22.5f);
+        ai.Move(25.17f, () => TowerSpots(1), jitter: 0f, arrivalTime: 32.16f, deadline: 32.15f);
+        ai.Move(33.3f, BaitAllThingsEnding(0, 2), arrivalTime: 37f, deadline: 37f);
+        ai.Move(39.21f, () => TowerSpots(2), jitter: 0f, arrivalTime: 43.21f, deadline: 43.3f);
         world.Events.Add(45.5f, SelfMarkFinalTowerSpells);
-        ai.Move(47.22f, () => TowerSpots(3), jitter: 0f, arrivalTime: 53.22f);
-        ai.Move(54.35f, BaitAllThingsEnding(1, 4), arrivalTime: 57f);
-        ai.Move(59.26f, () => TowerSpots(4), jitter: 0f, arrivalTime: 63.86f);
-        ai.Move(66.4f, () => TowerSpots(5), jitter: 0f, arrivalTime: 73.27f);
-        ai.Move(75.4f, BaitAllThingsEnding(2, 6), arrivalTime: 78f);
-        ai.Move(81.31f, () => TowerSpots(6), jitter: 0f, arrivalTime: 85.8f);
-        ai.Move(90.32f, () => TowerSpots(FinalTower), jitter: 0f, arrivalTime: 94.32f);
+        ai.Move(47.22f, () => TowerSpots(3), jitter: 0f, arrivalTime: 53.22f, deadline: 53.3f);
+        ai.Move(54.35f, BaitAllThingsEnding(1, 4), arrivalTime: 57f, deadline: 57f);
+        ai.Move(59.26f, () => TowerSpots(4), jitter: 0f, arrivalTime: 63.86f, deadline: 64.5f);
+        ai.Move(66.4f, () => TowerSpots(5), jitter: 0f, arrivalTime: 73.27f, deadline: 74.3f);
+        ai.Move(75.4f, BaitAllThingsEnding(2, 6), arrivalTime: 78f, deadline: 78f);
+        ai.Move(81.31f, () => TowerSpots(6), jitter: 0f, arrivalTime: 85.8f, deadline: 85.6f);
+        ai.Move(90.32f, () => TowerSpots(FinalTower), jitter: 0f, arrivalTime: 94.32f, deadline: 95.35f);
         world.Events.Add(97f, ClearSelfMarks);
-        ai.Move(96.45f, GatherAtA, arrivalTime: 98f);
-        ai.Move(101.16f, BaitLastEndAtA, arrivalTime: 105f);
+        ai.Move(96.45f, GatherAtA, arrivalTime: 98f, deadline: 100f);
+        ai.Move(101.16f, BaitLastEndAtA, arrivalTime: 105f, deadline: 105f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["LineUpInColumnsSouthOfKefka"] = "Line up in your column south of Kefka ({where})",
+        ["TowerSpots"] = "Take your spot for this tower set: {where}",
+        ["BaitAllThingsEnding"] = "Bait Kefka's End: {where}",
+        ["GatherAtA"] = "Gather at A ({where})",
+        ["BaitLastEndAtA"] = "Bait the last End at A: {where}",
+    };
 
     private static IAiMove LineUpInColumnsSouthOfKefka() => AiMove.Create(
         new(-7.0f, 3.8f),

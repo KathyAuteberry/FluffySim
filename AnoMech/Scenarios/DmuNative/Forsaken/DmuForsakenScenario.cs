@@ -6,6 +6,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -29,6 +30,22 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuForsakenAi()];
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(9.17f, "Forsaken"),
+        new(TowerTimes[0], "Towers 1"),
+        new(TowerTimes[1], "Towers 2"),
+        new(TowerTimes[2], "Towers 3"),
+        new(TowerTimes[3], "Towers 4"),
+        new(TowerTimes[4], "Towers 5"),
+        new(TowerTimes[5], "Towers 6"),
+        new(TowerTimes[6], "Towers 7"),
+        new(TowerTimes[7], "Towers 8"),
+        new(115.54f, "Light of Judgment"),
+    ];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 
@@ -49,6 +66,7 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
         party = world.Party;
         state = new DmuForsakenState(world.Rng, settingsWindow.Overrides);
         LastState = state;
+        LearnSheet = DmuForsakenLearnSheet.Build(state, KefkaEndTimes);
         lastBroadcastLockons = null;
         endAttackTargets = [];
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)

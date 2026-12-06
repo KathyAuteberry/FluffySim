@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.DmuNative.DmuConstants;
@@ -22,6 +23,19 @@ public sealed class DmuTrineScenario : IScenario
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuTrineAi()];
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(TrineStart + 4.1f, "Triangles"),
+        new(12.87f, "Wings"),
+        new(18.88f, "Burst 1"),
+        new(20.88f, "Burst 2"),
+        new(22.88f, "Burst 3"),
+        new(23.38f, "Wing busters"),
+        new(30.28f, "Ultimate Embrace"),
+    ];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
     public float BgmSecondsAtStart => 147f;
@@ -41,6 +55,7 @@ public sealed class DmuTrineScenario : IScenario
         world = worldParam;
         state = new DmuTrineState(world.Rng, settingsWindow.Overrides);
         LastState = state;
+        LearnSheet = DmuTrineLearnSheet.Build(state);
         helpers.Clear();
         nextHelper = 0;
         nextTriangleArg = 1;

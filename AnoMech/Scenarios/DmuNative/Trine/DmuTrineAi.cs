@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.Trine;
 
-public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>
+public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
 {
     public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
@@ -27,13 +28,23 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>
     {
         state = stateParam;
         var ai = new AiManager(world);
-        ai.Move(0.2f, NorthTankSouthParty);
-        ai.Move(9.4f, WingsSafeHalfBesideKefka, arrivalTime: 11.5f);
-        ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22.3f);
-        ai.Move(18.95f, MainTankWaitsBesideKefka);
-        ai.Move(20.95f, MainTankToBusterSpot, arrivalTime: 22.7f);
-        ai.Move(24.0f, OffTankJoinsMainTankForEmbrace, arrivalTime: 26.8f);
+        ai.Move(0.2f, NorthTankSouthParty, deadline: 9.3f);
+        ai.Move(9.4f, WingsSafeHalfBesideKefka, arrivalTime: 11.5f, deadline: 12.7f);
+        ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22.3f, deadline: 22.7f, previewAt: 13f);
+        ai.Move(18.95f, MainTankWaitsBesideKefka, deadline: 20.85f, previewAt: 13f);
+        ai.Move(20.95f, MainTankToBusterSpot, arrivalTime: 22.7f, deadline: 23.2f);
+        ai.Move(24.0f, OffTankJoinsMainTankForEmbrace, arrivalTime: 26.8f, deadline: 28f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["NorthTankSouthParty"] = "Start: main tank north of Kefka, everyone else just south ({where})",
+        ["WingsSafeHalfBesideKefka"] = "Hug Kefka on the half his wings leave safe ({dir})",
+        ["FirstTrineSpots"] = "Go to your Trine spot: {where}",
+        ["MainTankWaitsBesideKefka"] = "Wait beside Kefka, facing your buster spot ({dir})",
+        ["MainTankToBusterSpot"] = "Take the near wing buster: {where}",
+        ["OffTankJoinsMainTankForEmbrace"] = "Join the main tank to share Ultimate Embrace ({where})",
+    };
 
     private static IAiMove NorthTankSouthParty() => AiMove.ByRole(
         (MainTank, new(0f, -6.5f)), (OffTank, new(-1.5f, 2.5f)),
