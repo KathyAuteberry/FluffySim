@@ -59,13 +59,13 @@ public class TeaP3AlexanderPrimeScenarioTests
     }
 
     private static NegativeRun<TeaP3AlexanderPrimeScenario> AlexanderPrime(PartyRole player)
-        => Negative<TeaP3AlexanderPrimeScenario>(player).WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi())).Overrides<TeaP3AlexanderPrimeStateOverrides>(Pin);
+        => Negative<TeaP3AlexanderPrimeScenario>(player).WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi())).Overrides<TeaP3AlexanderPrimeStateOverrides>(Pin);
 
     private static ScenarioRun Run(PartyRole player, float? stopAt = null, Action<ScenarioProbe>? probe = null, bool alexanderPrimeNorth = false,
         params Takeover[] takeovers)
         => ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = player,
             StopAt = stopAt,
             Overrides = o =>
@@ -137,7 +137,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = OffTank,
             StopAt = 21f,
             UserActionsEnabled = true,
@@ -331,7 +331,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = MainTank,
             StopAt = 44f,
             Overrides = o =>
@@ -512,7 +512,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = PhysRangedDps,
             StopAt = 86f,
             Overrides = o =>
@@ -568,7 +568,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = PhysRangedDps,
             StopAt = 73f,
             Overrides = o =>
@@ -642,7 +642,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = OffTank,
             StopAt = 57f,
             UserActionsEnabled = mitigationChecks,
@@ -779,7 +779,7 @@ public class TeaP3AlexanderPrimeScenarioTests
         var left = Geometry.OnCompass(22.5f + 45f * spot - 90f, 16.5f);
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = MeleeDpsB,
             StopAt = 81.5f,
             Overrides = o =>
@@ -1007,7 +1007,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     [Test]
     public void CruiseChaserSurvivingEternalDarknessWipes()
         => Negative<TeaP3AlexanderPrimeScenario>(MainTank)
-            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()))
+            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()))
             .Overrides<TeaP3AlexanderPrimeStateOverrides>(o =>
             {
                 Pin(o);
@@ -1018,7 +1018,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     [Test]
     public void AlexanderPrimeSurvivingDivineJudgmentWipes()
         => Negative<TeaP3AlexanderPrimeScenario>(MainTank)
-            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()))
+            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()))
             .Overrides<TeaP3AlexanderPrimeStateOverrides>(o =>
             {
                 Pin(o);
@@ -1031,7 +1031,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     [Test]
     public void StayingOnYourCrystalAtATickBleedsOut()
         => Negative<TeaP3AlexanderPrimeScenario>(RegenHealer)
-            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()))
+            .WithScenario(() => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()))
             .Overrides<TeaP3AlexanderPrimeStateOverrides>(o =>
             {
                 Pin(o);
@@ -1060,7 +1060,7 @@ public class TeaP3AlexanderPrimeScenarioTests
         string? mainTank = null;
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = RegenHealer,
             UserActionsEnabled = true,
             StopAt = 290f,
@@ -1105,7 +1105,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     {
         var run = ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             PlayerRole = MainTank,
             UserActionsEnabled = true,
             StopAt = 290f,
@@ -1283,7 +1283,7 @@ public class TeaP3AlexanderPrimeScenarioTests
     private static ScenarioRun Practise(P3Practice practice, int seed, float? stopAt = null, Action<ScenarioProbe>? probe = null)
         => ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, seed, new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             StopAt = stopAt,
             Overrides = o => ((TeaP3AlexanderPrimeStateOverrides)o).Practice = practice,
             Probe = probe,
@@ -1348,7 +1348,7 @@ public class TeaP3AlexanderPrimeScenarioTests
         TeaP3AlexanderPrimeState? replayed = null;
         ScenarioRun.Execute(typeof(TeaP3AlexanderPrimeScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeAi()),
+            ScenarioFactory = () => new TeaP3AlexanderPrimeScenario(new TeaP3AlexanderPrimeLegacyAi()),
             StopAt = 1f,
             Probe = probe =>
             {

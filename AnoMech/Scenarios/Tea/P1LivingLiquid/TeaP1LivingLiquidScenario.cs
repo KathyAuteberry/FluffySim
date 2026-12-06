@@ -42,17 +42,14 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
     // A doll fed at this HP or more sets off a lethal Reducible Complexity.
     private const float DollFeedHp = 0.25f;
 
-    private readonly bool dollSkip;
-
-    public TeaP1LivingLiquidScenario() : this(true) { }
-
-    protected TeaP1LivingLiquidScenario(bool dollSkip) => this.dollSkip = dollSkip;
-
     public string Name => "Living Liquid";
     public IPhase Phase => TeaZone.P1;
     public bool SupportsMultiplayer => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => dollSkip ? [new TeaP1LivingLiquidAi()] : [new TeaP1LivingLiquidAptAi()];
-    public void DrawSettings() => settingsWindow.Draw(!dollSkip);
+    private readonly IScenarioAi strategy;
+    public TeaP1LivingLiquidScenario() : this(new TeaP1LivingLiquidAi()) { }
+    protected TeaP1LivingLiquidScenario(IScenarioAi strategy) => this.strategy = strategy;
+    public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
+    public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 
     private readonly TeaP1LivingLiquidSettingsWindow settingsWindow = new();
@@ -61,28 +58,21 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
     private TeaP1LivingLiquidState state = null!;
     private Rng autoVariation = null!;
     private Rng dollHitSizes = null!;
-    private Rng drainageStandIns = null!;
 
     private readonly SimEnemy?[] firstRages = new SimEnemy?[3];
-    private readonly SimEnemy?[] secondRages = new SimEnemy?[3];
     private readonly SimEventObject?[] firstVoidzones = new SimEventObject?[3];
-    private readonly SimEventObject?[] secondVoidzones = new SimEventObject?[3];
     private readonly CircleObstacle?[] puddleObstacles = new CircleObstacle?[3];
     private readonly SimEnemy?[] tornadoHelpers = new SimEnemy?[3];
-    private readonly SimEnemy?[] bossHelpers = new SimEnemy?[8];
     private readonly SimEnemy?[] dolls = new SimEnemy?[4];
     private readonly SimTether?[] dollFixates = new SimTether?[4];
     private readonly bool[] dollFed = new bool[4];
     private readonly PartyRole?[] dollTakers = new PartyRole?[4];
     private bool dollsChase;
-    private readonly SimTether?[] drainageTethers = new SimTether?[2];
     private readonly Dictionary<SimCharacter, float> dropsy = [];
-    private readonly Dictionary<SimCharacter, SimStatus> throttles = [];
     private PartyRole livingLiquidTank = PartyRole.MainTank;
     private PartyRole liquidHandTank = PartyRole.OffTank;
     private bool liquidHandWalks;
     private byte handMechanic;
-    private float bossProteanFacing;
     private bool outburst;
     private bool livingLiquidDead;
     private bool dollsFeedable;
@@ -97,32 +87,27 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         LastState = state;
         autoVariation = world.Stream("tea-p1-autos");
         dollHitSizes = world.Stream("tea-p1-doll-hits");
-        drainageStandIns = world.Stream("tea-p1-drainage-stand-ins");
         Array.Clear(dollFed);
         Array.Clear(dollTakers);
         dollsChase = false;
         dropsy.Clear();
-        throttles.Clear();
         livingLiquidTank = PartyRole.MainTank;
         liquidHandTank = PartyRole.OffTank;
         liquidHandWalks = false;
         outburst = false;
         livingLiquidDead = false;
         dollsFeedable = false;
-        DiagnosticLog.Info($"[TeaP1LivingLiquid] Roll: tornadoes open {state.FirstTornadoes.OpenSide} then {state.SecondTornadoes.OpenSide}, "
-                           + $"calm {state.FirstCalmTornado}/{state.SecondCalmTornado}, Hand orb from earlier {state.FirstHandOrbFromEarlier}/{state.SecondHandOrbFromEarlier}, "
-                           + $"untethered {state.UntetheredTornado}, MT earlier tether {state.MainTankHoldsEarlierTether}, Throttle on {string.Join(" ", state.Throttled)}, "
-                           + $"doll paces {string.Join(" ", state.DollRolls.Select(r => r.Pace.ToString("F2")))}.");
+        DiagnosticLog.Info($"[TeaP1LivingLiquid] Roll: tornadoes open {state.FirstTornadoes.OpenSide}, calm {state.FirstCalmTornado}, "
+                           + $"Hand orb from earlier {state.FirstHandOrbFromEarlier}, doll paces {string.Join(" ", state.DollRolls.Select(r => r.Pace.ToString("F2")))}.");
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<TeaP1LivingLiquidState>)AiStrats[idx]).Run(state, world);
 
         world.Events.Add(0f, SpawnLivingLiquidAndHelpers);
         world.Events.Add(0.17f, () => state.Objects.LivingLiquid?.Follow(LivingOrNext(livingLiquidTank), LivingLiquidSpeed, Geometry.EnemyReach));
-        foreach (var t in (float[])[3.07f, 6.08f, 9.14f, 12.17f, 19.20f, 22.22f, 25.21f, 28.23f, 31.31f, 34.34f, 37.35f, 40.36f,
-                     43.32f, 46.39f, 49.43f, 52.49f, 55.56f, 58.52f, 61.56f, 64.60f, 76.94f, 79.96f, 83.00f, 86.07f, 93.06f,
-                     96.10f, 99.18f, 102.19f, 115.23f, 118.26f, 121.29f, 124.32f, 127.35f])
-            if (!dollSkip || t < 65f) world.Events.Add(t, LivingLiquidAttack);
+        foreach (var t in (float[])[3.07f, 6.08f, 9.14f, 12.17f, 19.20f, 22.22f, 25.21f, 28.23f, 31.31f, 34.34f,
+                     37.35f, 40.36f, 43.32f, 46.39f, 49.43f, 52.49f, 55.56f, 58.52f, 61.56f, 64.60f])
+            world.Events.Add(t, LivingLiquidAttack);
 
         world.Events.Add(10.15f, () => FluidSwing());
         world.Events.Add(14.27f, () => state.Objects.LivingLiquid?.Cast(TeaActions.Cascade));
@@ -131,10 +116,9 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         world.Events.Add(19.66f, SplitIntoLiquidHandAndFirstTornadoes);
         world.Events.Add(21.50f, () => state.Objects.LiquidHand?.SetTarget(LivingOrNext(liquidHandTank), follow: false));
         world.Events.Add(24.40f, LiquidHandStartsWalking);
-        foreach (var t in (float[])[24.29f, 27.38f, 30.41f, 33.40f, 36.38f, 42.51f, 45.58f, 48.57f, 51.59f, 54.64f, 57.72f, 60.76f,
-                     63.72f, 69.83f, 72.81f, 75.87f, 78.89f, 81.96f, 84.94f, 90.98f, 94.07f, 97.06f, 100.18f, 103.15f, 109.25f,
-                     112.25f, 115.29f, 118.32f, 121.35f])
-            if (!dollSkip || t < 65f) world.Events.Add(t, LiquidHandAttack);
+        foreach (var t in (float[])[24.29f, 27.38f, 30.41f, 33.40f, 36.38f, 42.51f, 45.58f, 48.57f, 51.59f, 54.64f,
+                     57.72f, 60.76f, 63.72f])
+            world.Events.Add(t, LiquidHandAttack);
 
         world.Events.Add(29.35f, ShowHandTell);
         world.Events.Add(32.34f, () => AimTornadoProteans(firstRages));
@@ -149,13 +133,11 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         world.Events.Add(38.56f, Exhaust);
         // A doll is absorbed from its first Exhaust on, though one may spawn beside a boss.
         world.Events.Add(38.56f, () => dollsFeedable = true);
-        world.Events.Add(38.73f, () => state.Objects.LiquidHand?.Cast(dollSkip ? TeaP1LivingLiquidActions.UnequalHandOfPain : TeaActions.HandOfPain));
+        world.Events.Add(38.73f, () => state.Objects.LiquidHand?.Cast(TeaP1LivingLiquidActions.UnequalHandOfPain));
         world.Events.Add(39.06f, DollsChase);
         // Each doll's own swings start a second after its first Exhaust and land every 3s while it is hungry.
-        foreach (var t in (float[])[39.57f, 42.57f, 45.57f, 48.57f, 51.57f, 54.57f, 57.57f, 60.57f, 63.57f, 66.57f, 69.57f, 72.57f,
-                     75.57f, 78.57f, 81.57f, 84.57f, 87.57f, 90.57f, 93.57f, 96.57f, 99.57f, 102.57f, 105.57f, 108.57f, 111.57f,
-                     114.57f, 117.57f, 120.57f, 123.57f, 126.57f, 129.57f, 132.57f, 135.57f])
-            if (!dollSkip || t < 65f) world.Events.Add(t, DollAttacks);
+        foreach (var t in (float[])[39.57f, 42.57f, 45.57f, 48.57f, 51.57f, 54.57f, 57.57f, 60.57f, 63.57f])
+            world.Events.Add(t, DollAttacks);
         world.Events.Add(40.46f, () => Pressurize(firstRages, state.FirstCalmTornado));
         world.Events.Add(41.18f, () => SpawnEmboli(state.FirstTornadoes, state.FirstCalmTornado, state.FirstHandOrbFromEarlier));
         world.Events.Add(46.01f, RollEmboli);
@@ -166,80 +148,16 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         // UNVERIFIED: whether a doll still hungry after this third one Exhausts again.
         world.Events.Add(59.83f, Exhaust);
 
-        if (dollSkip)
+        world.Events.Add(65f, CompleteDollSkip);
+        world.Events.Add(66.2f, () =>
         {
-            world.Events.Add(65f, CompleteDollSkip);
-            world.Events.Add(66.2f, () =>
-            {
-                state.Objects.LivingLiquid?.Despawn();
-                state.Objects.LiquidHand?.Despawn();
-                foreach (var doll in dolls) doll?.Despawn();
-                DespawnTornadoes(firstRages);
-                foreach (var orb in state.Objects.Emboli) orb.Despawn();
-            });
-            world.Events.Add(68.1f, () => DespawnVoidzones(firstVoidzones));
-            return;
-        }
-
-        world.Events.Add(65.67f, GatherProteanHelpers);
-        world.Events.Add(65.79f, CastBossProteans);
-        world.Events.Add(66.01f, () => state.Objects.LiquidHand?.Cast(TeaActions.HandOfPain));
-        world.Events.Add(70.83f, () => BossProteansOnClosest(sluices: true));
-        world.Events.Add(73.90f, () => BossProteansOnClosest(sluices: false));
-
-        world.Events.Add(78.53f, TetherDrainage);
-        foreach (var t in (float[])[80.11f, 81.20f, 82.27f, 83.40f, 84.52f, 85.65f])
-            world.Events.Add(t, () => state.Objects.LivingLiquid?.Cast(TeaActions.Splash));
-        world.Events.Add(85.16f, () => state.Objects.LiquidHand?.Cast(TeaActions.HandOfPain));
-        world.Events.Add(85.65f, ResolveDrainage);
-        world.Events.Add(86.79f, () =>
-        {
-            state.Objects.LivingLiquid?.Cast(TeaActions.Cascade);
-            foreach (var voidzone in firstVoidzones) voidzone?.DirectorEObjMod(7);
-            foreach (var rage in firstRages) rage?.FadeOut();
+            state.Objects.LivingLiquid?.Despawn();
+            state.Objects.LiquidHand?.Despawn();
+            foreach (var doll in dolls) doll?.Despawn();
+            DespawnTornadoes(firstRages);
+            foreach (var orb in state.Objects.Emboli) orb.Despawn();
         });
-        world.Events.Add(88.00f, () => DespawnTornadoes(firstRages));
-        world.Events.Add(89.90f, () => DespawnVoidzones(firstVoidzones));
-        world.Events.Add(91.89f, () => state.Objects.LivingLiquid?.SetAnimationState(0, 1));
-        world.Events.Add(92.10f, () => SpawnTornadoes(state.SecondTornadoes, secondRages, secondVoidzones, EObjId.SecondVoidzonesEntityId));
-        world.Events.Add(94.93f, () =>
-        {
-            foreach (var rage in secondRages) rage?.Cast(TeaActions.LiquidGaol);
-        });
-        world.Events.Add(95.38f, Throttle);
-
-        world.Events.Add(102.87f, GatherProteanHelpers);
-        world.Events.Add(102.99f, CastBossProteans);
-        world.Events.Add(104.92f, () => state.Objects.LiquidHand?.Cast(TeaActions.HandOfPain));
-        world.Events.Add(108.04f, () => BossProteansOnClosest(sluices: true));
-        world.Events.Add(108.89f, () => AimTornadoProteans(secondRages));
-        world.Events.Add(108.99f, CastTornadoProteans);
-        world.Events.Add(111.16f, () => BossProteansOnClosest(sluices: false));
-        world.Events.Add(114.14f, () => TornadoProteansOnClosest(secondRages));
-
-        world.Events.Add(118.04f, ShowHandTell);
-        world.Events.Add(118.10f, () => Pressurize(secondRages, state.SecondCalmTornado));
-        world.Events.Add(118.88f, () => SpawnEmboli(state.SecondTornadoes, state.SecondCalmTornado, state.SecondHandOrbFromEarlier));
-        world.Events.Add(122.99f, HideHandTell);
-        world.Events.Add(123.12f, ResolveHandMechanic);
-        world.Events.Add(123.71f, RollEmboli);
-
-        world.Events.Add(125.18f, () => state.Objects.LiquidHand?.Cast(TeaActions.HandOfPain));
-        foreach (var t in (float[])[126.26f, 127.38f, 128.49f, 129.60f, 130.72f, 131.86f])
-            world.Events.Add(t, () => state.Objects.LivingLiquid?.Cast(TeaActions.Splash));
-        world.Events.Add(132.95f, () => FluidSwing());
-        // UNVERIFIED: both keep their 3.03s auto cadence until Living Liquid dies.
-        world.Events.Add(133.41f, LivingLiquidAttack);
-        world.Events.Add(133.47f, LiquidHandAttack);
-        // The run ends as Living Liquid dies; the second set and the orbs go as the first set went at the
-        // second Cascade.
-        world.Events.Add(136.40f, FadeOutLastHazards);
-        world.Events.Add(137.55f, () =>
-        {
-            foreach (var orb in state.Objects.Emboli.Where(o => o.IsActive)) orb.Despawn();
-        });
-        world.Events.Add(137.61f, () => DespawnTornadoes(secondRages));
-        world.Events.Add(139.51f, () => DespawnVoidzones(secondVoidzones));
+        world.Events.Add(68.1f, () => DespawnVoidzones(firstVoidzones));
     }
 
     private void CompleteDollSkip()
@@ -263,22 +181,18 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         FeedDolls();
         MoveEmboli();
         SoakPuddles();
-        ThrottleRunsOut();
     }
 
     public MpMessage? BuildReplayStateMessage()
         => LastState is { } s
-            ? new TeaP1LivingLiquidAiReplayStateMessage(s.FirstTornadoes.OpenSide, s.SecondTornadoes.OpenSide, s.FirstCalmTornado,
-                s.SecondCalmTornado, s.FirstHandOrbFromEarlier, s.SecondHandOrbFromEarlier, s.UntetheredTornado,
-                s.MainTankHoldsEarlierTether, s.Throttled.ToArray())
+            ? new TeaP1LivingLiquidAiReplayStateMessage(s.FirstTornadoes.OpenSide, s.FirstCalmTornado, s.FirstHandOrbFromEarlier)
             : null;
 
     public object? StartReplay(MpMessage message, int aiIndex, PartyRole myRole, SimWorld replayWorld)
     {
         if (message is not TeaP1LivingLiquidAiReplayStateMessage msg || aiIndex < 0 || aiIndex >= AiStrats.Count) return null;
-        if (TeaP1LivingLiquidState.FromNetworkReplay(msg.FirstOpenSide, msg.SecondOpenSide, msg.FirstCalmTornado, msg.SecondCalmTornado,
-                msg.FirstHandOrbFromEarlier, msg.SecondHandOrbFromEarlier, msg.UntetheredTornado, msg.MainTankHoldsEarlierTether,
-                msg.Throttled) is not { } shadowState) return null;
+        if (TeaP1LivingLiquidState.FromNetworkReplay(msg.FirstOpenSide, msg.FirstCalmTornado, msg.FirstHandOrbFromEarlier)
+                is not { } shadowState) return null;
         ((IScenarioAi<TeaP1LivingLiquidState>)AiStrats[aiIndex]).Run(shadowState, replayWorld);
         return shadowState;
     }
@@ -317,12 +231,11 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
             livingLiquid.SetTarget(party.Get(livingLiquidTank), follow: false);
             livingLiquid.Provoked += by => TurnOnProvoke(by, LivingLiquidProvoked);
         }
-        foreach (var pool in new[] { tornadoHelpers, bossHelpers })
-            for (var i = 0; i < pool.Length; i++)
-                pool[i] = world.SpawnEnemy(new EnemySpawnConfig(
-                    BNpcBaseId: BNpcBaseId.Helper, NameId: BNpcNameId.AlexanderPrime, Level: Level,
-                    Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
-                    Placement: new Placement(Vector3.Zero, 0f)));
+        for (var i = 0; i < tornadoHelpers.Length; i++)
+            tornadoHelpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
+                BNpcBaseId: BNpcBaseId.Helper, NameId: BNpcNameId.AlexanderPrime, Level: Level,
+                Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+                Placement: new Placement(Vector3.Zero, 0f)));
     }
 
     private void SplitIntoLiquidHandAndFirstTornadoes()
@@ -485,48 +398,6 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         }
     }
 
-    private void GatherProteanHelpers()
-    {
-        if (state.Objects.LivingLiquid is not { } livingLiquid) return;
-        foreach (var helper in bossHelpers) helper?.SetPosition(new Placement(livingLiquid.Position, 0f));
-    }
-
-    // Living Liquid's own cone runs along its facing, at its tank; a helper's at each other player.
-    private void CastBossProteans()
-    {
-        if (state.Objects.LivingLiquid is not { } livingLiquid) return;
-        livingLiquid.Cast(TeaActions.ProteanWaveBossVisible);
-        bossProteanFacing = livingLiquid.Rotation;
-        var tank = LivingOrNext(livingLiquidTank);
-        var others = party.ActiveMembers().Where(m => m.IsAlive() && m != tank).ToList();
-        for (var i = 0; i < others.Count && i < bossHelpers.Length; i++)
-        {
-            if (bossHelpers[i] is not { } helper) continue;
-            helper.SetPosition(new Placement(livingLiquid.Position, Heading(livingLiquid.Position, others[i].Position)));
-            helper.Cast(TeaActions.ProteanWaveHelperVisible);
-        }
-    }
-
-    // The shadow cone keeps the facing the visible cast began with; the four helper cones go to the
-    // four players closest to Living Liquid, and the first wave's Sluices to the four farthest.
-    private void BossProteansOnClosest(bool sluices)
-    {
-        if (state.Objects.LivingLiquid is not { } livingLiquid) return;
-        livingLiquid.SetRotation(bossProteanFacing);
-        livingLiquid.Cast(TeaActions.ProteanWaveBossInvisible);
-        var closest = party.Find.ClosestN(livingLiquid.Position, 4);
-        for (var i = 0; i < closest.Count; i++)
-        {
-            if (bossHelpers[i] is not { } helper) continue;
-            helper.SetPosition(new Placement(livingLiquid.Position, 0f));
-            helper.Cast(TeaActions.ProteanWaveHelperInvisible, closest[i]);
-        }
-        if (!sluices) return;
-        var farthest = party.Find.FarestN(livingLiquid.Position, 4);
-        for (var i = 0; i < farthest.Count; i++)
-            bossHelpers[4 + i]?.Cast(TeaActions.Sluice, farthest[i].Position);
-    }
-
     private void SpawnDolls()
     {
         for (var k = 0; k < dolls.Length; k++)
@@ -574,7 +445,7 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
     {
         dollsChase = true;
         for (var k = 0; k < dolls.Length; k++)
-            if (dolls[k] is { } doll && !dollFed[k] && (!dollSkip || dollTakers[k] is not null) && DollTarget(k) is { } target)
+            if (dolls[k] is { } doll && !dollFed[k] && dollTakers[k] is not null && DollTarget(k) is { } target)
                 doll.Follow(target, JagdDollSpeed, Geometry.EnemyReach);
     }
 
@@ -677,68 +548,11 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         }
     }
 
-    private void TetherDrainage()
-    {
-        var sources = Enumerable.Range(0, 3).Where(i => i != state.UntetheredTornado).ToList();
-        var tanks = state.MainTankHoldsEarlierTether ? new[] { PartyRole.MainTank, PartyRole.OffTank } : [PartyRole.OffTank, PartyRole.MainTank];
-        var holders = tanks.Select(role => party.Get(role) is { } tank && tank.IsAlive() ? tank : null).ToArray();
-        for (var j = 0; j < 2; j++)
-            holders[j] ??= DrainageStandIn(tanks[j], holders);
-        // UNVERIFIED: that a Drainage tether passes through its beam at all, and onto a member already
-        // holding the other.
-        for (var j = 0; j < 2; j++)
-            if (firstRages[sources[j]] is { } rage && holders[j] is { } holder)
-                drainageTethers[j] = world.Tether(rage, End.Passable(holder), TetherId.Drainage);
-    }
-
-    // A dead tank's tether goes to another living player, at random, never the other tether's holder.
-    // UNVERIFIED: who; the real pick likely follows enmity.
-    private SimCharacter? DrainageStandIn(PartyRole deadTank, SimCharacter?[] holders)
-    {
-        var alive = party.ActiveMembers().Where(m => m.IsAlive() && !holders.Contains(m)).ToArray();
-        var standIn = settingsWindow.Overrides.DeadTanksDrainageGoesTo is { } role && party.Get(role) is { } forced && alive.Contains(forced)
-            ? forced
-            : alive.Length == 0 ? null : drainageStandIns.NextObj(alive);
-        DiagnosticLog.Info($"[TeaP1LivingLiquid] {deadTank} is dead; their Drainage tether goes to {(standIn as ISimPartyMember)?.Role.ToString() ?? "nobody"}.");
-        return standIn;
-    }
-
-    private void ResolveDrainage()
-    {
-        var holders = new HashSet<SimCharacter>();
-        foreach (var tether in drainageTethers)
-        {
-            if (tether is null) continue;
-            if (tether.A is SimEnemy rage && tether.B is { } holder && holder.IsAlive())
-                rage.Cast(holders.Add(holder) ? TeaActions.Drainage : TeaActions.DrainageOnBothTethersHolder, holder);
-            tether.Despawn();
-        }
-        Array.Clear(drainageTethers);
-    }
-
-    private void Throttle()
-    {
-        foreach (var role in state.Throttled)
-            if (party.Get(role) is { } member && member.IsAlive())
-                member.AddStatus(StatusId.Throttle, 10f);
-    }
-
-    // Throttle kills as it runs out; an Esuna takes it off with time left.
-    private void ThrottleRunsOut()
-    {
-        foreach (var member in party.ActiveMembers())
-        {
-            if (member.FindStatus(StatusId.Throttle) is { } throttle) throttles[member] = throttle;
-            else if (throttles.Remove(member, out var held) && held.RemainingTime <= 0f)
-                member.Die(ActionId.LiquidGaol, "Throttle ran out");
-        }
-    }
-
     // Dropsy lands on stepping into a tornado's water and kills once it has held long enough.
     private void SoakPuddles()
     {
         var now = world.Events.Elapsed;
-        var tornadoes = firstRages.Concat(secondRages).Where(r => r is { IsActive: true, FadingOut: false }).Select(r => Flat(r!.Position)).ToList();
+        var tornadoes = firstRages.Where(r => r is { IsActive: true, FadingOut: false }).Select(r => Flat(r!.Position)).ToList();
         foreach (var member in party.ActiveMembers().Where(m => m.IsAlive()))
         {
             var inside = tornadoes.Any(t => Vector2.Distance(Flat(member.Position), t) < Geometry.PuddleRadius);
@@ -762,27 +576,8 @@ public class TeaP1LivingLiquidScenario : IMultiplayerReplayable
         }
     }
 
-    // UNVERIFIED: that the orbs stop as Living Liquid dies and fade out harmless.
-    private void FadeOutLastHazards()
-    {
-        livingLiquidDead = true;
-        foreach (var voidzone in secondVoidzones) voidzone?.DirectorEObjMod(7);
-        foreach (var rage in secondRages) rage?.FadeOut();
-        foreach (var orb in state.Objects.Emboli.Where(o => o.IsActive))
-        {
-            orb.StopMoving();
-            if (!orb.FadingOut) orb.FadeOut();
-        }
-    }
-
     private static bool Invulnerable(SimCharacter member)
         => Mitigation.Effective(member.ActiveStatusSnapshot.Select(s => s.StatusId), DamageKind.Unique) >= 1f;
 
     private static float Heading(Vector3 from, Vector3 to) => MathF.Atan2(to.X - from.X, to.Z - from.Z);
-
-}
-
-public sealed class TeaP1LivingLiquidFullTimelineScenario : TeaP1LivingLiquidScenario
-{
-    public TeaP1LivingLiquidFullTimelineScenario() : base(false) { }
 }

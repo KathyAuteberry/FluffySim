@@ -10,6 +10,8 @@ public sealed class FruCrystallizeTimeElementalAi : FruCrystallizeTimeAi
     public override string Name => "Elemental – Evansith (early pop, 4-4 Akh Morn)";
     public override string Group => "Elemental";
     protected override bool UsesNumberMarkers => false;
+    protected override bool TanksWaitAtTheRecordingArms => false;
+    protected override bool BotsAreKnockbackImmuneForTheRewind => false;
     protected override IReadOnlyList<PartyRole> Priority { get; } =
         [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
 

@@ -14,6 +14,8 @@ using static AnoMech.Tests.NegativeRun;
 
 namespace AnoMech.Tests;
 
+public sealed class TeaP4PerfectAlexanderLegacyScenario() : TeaP4PerfectAlexanderScenario(new TeaP4PerfectAlexanderLegacyAi());
+
 // Scenario time 0 is 12s before The Final Word.
 //
 //    12.00  The Final Word; its debuffs at 16.80 (10s). The light beacon waits north of A, the dark

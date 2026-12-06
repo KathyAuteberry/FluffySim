@@ -14,10 +14,11 @@ using static AnoMech.Tests.NegativeRun;
 
 namespace AnoMech.Tests;
 
-// Every roll is pinned: both tornado Ts open to the north (tornadoes W (-15,0), E (15,0), S (0,15)),
-// W and E Pressurize both times with W's orb aimed at Liquid Hand, W tethers Drainage to MT and E to
-// OT, Throttle on everyone but the healers, every doll at the median pace. The dolls stand NW (C),
-// SW (M1), SE (M2), NE (R).
+public sealed class TeaP1LivingLiquidAptScenario() : TeaP1LivingLiquidScenario(new TeaP1LivingLiquidAptAi());
+
+// Every roll is pinned: the tornado T opens to the north (tornadoes W (-15,0), E (15,0), S (0,15)),
+// W and E Pressurize with W's orb aimed at Liquid Hand, every doll at the median pace. The dolls stand
+// NW (C), SW (M1), SE (M2), NE (R).
 //
 //   10.15  Fluid Swing on MT; Cascade cast 14.27, resolving at 18.27.
 //   19.66  Liquid Hand at the centre and the tornadoes; their water kills 2.1s after stepping within 7.5y.
@@ -30,30 +31,21 @@ namespace AnoMech.Tests;
 //          M1's shows 29.4% from 41.7 and 20.8% from 42.5.
 //          From the first Exhaust a doll within 4.6y of either boss is absorbed, killing everyone at 25%+.
 //   41.18  Emboli on W and E, rolling from 46.0; touching one sets off Outburst on everyone.
-//   65.79  Living Liquid's proteans, unseen waves at 70.83 and 73.90 with Sluices on the farthest four.
-//   78.53  Drainage tethers, resolving at 85.65 on whoever holds each.
-//   95.38  Throttle for 10s, cleansed by the healers; Fluid Swing at 132.95, then autos until Living Liquid
-//          dies at 136.40, the second set and the orbs fading out with it.
-public class TeaP1LivingLiquidFullTimelineScenarioTests
+//   65     The doll skip completes: the bosses and dolls fade out, gone at 66.2.
+public class TeaP1LivingLiquidScenarioTests
 {
     private const ushort Holmgang = 409;
 
     private static void Pin(TeaP1LivingLiquidStateOverrides o)
     {
         o.FirstTornadoesOpenSide = 0;
-        o.SecondTornadoesOpenSide = 0;
         o.FirstCalmTornado = TornadoT.South;
-        o.SecondCalmTornado = TornadoT.South;
         o.FirstHandOrbFromEarlier = true;
-        o.SecondHandOrbFromEarlier = true;
-        o.UntetheredTornado = TornadoT.South;
-        o.MainTankHoldsEarlierTether = true;
-        o.Throttled = [MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
         o.DollRoll = new DollRoll(0.5f, 0.5f, 0.5f, 0.5f);
     }
 
-    private static NegativeRun<TeaP1LivingLiquidFullTimelineScenario> LivingLiquid(PartyRole player)
-        => Negative<TeaP1LivingLiquidFullTimelineScenario>(player).WithScenario(() => new TeaP1LivingLiquidFullTimelineScenario()).Overrides<TeaP1LivingLiquidStateOverrides>(Pin);
+    private static NegativeRun<TeaP1LivingLiquidAptScenario> LivingLiquid(PartyRole player)
+        => Negative<TeaP1LivingLiquidAptScenario>(player).WithScenario(() => new TeaP1LivingLiquidAptScenario()).Overrides<TeaP1LivingLiquidStateOverrides>(Pin);
 
     private static ScenarioRun Run(PartyRole player, float stopAt, Action<ScenarioProbe>? probe = null, params Takeover[] takeovers)
         => Execute(player, stopAt, probe, takeovers, writeArtifactsOnFailure: true);
@@ -63,9 +55,9 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         => Execute(player, stopAt, probe, takeovers, writeArtifactsOnFailure: false);
 
     private static ScenarioRun Execute(PartyRole player, float stopAt, Action<ScenarioProbe>? probe, Takeover[] takeovers, bool writeArtifactsOnFailure)
-        => ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        => ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = player,
             StopAt = stopAt,
             Overrides = o => Pin((TeaP1LivingLiquidStateOverrides)o),
@@ -163,14 +155,6 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         });
     }
 
-    // MT stays on Living Liquid's own cone, which an invuln doesn't save.
-    [Test]
-    public void VisibleBossProteanStillKillsAnInvulnedTank()
-        => LivingLiquid(MainTank)
-            .At(65.5f, p => p.Member(MainTank)!.AddStatus(Holmgang, 10f))
-            .FreezeAt(65.7f)
-            .ShouldKill(ActionId.ProteanWaveBossVisible, MainTank);
-
     // Fluid Swing leaves Water Resistance Down II; the unseen tornado protean is the second water hit.
     [Test]
     public void MainTankWithoutAnInvulnDiesToSecondWaterHit()
@@ -183,45 +167,12 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
             })
             .ShouldKill(ActionId.ProteanWaveTornadoInvisible, MainTank);
 
-    // M1 carries Water Resistance Down II into the first Splash, with tank mitigation checks off.
-    [Test]
-    public void NonTankOnWaterResistanceDownDiesToSplash()
-        => LivingLiquid(MeleeDpsA)
-            .At(80f, p => p.Member(MeleeDpsA)!.AddStatus(StatusId.WaterResistanceDownII, 4f))
-            .ShouldKill(ActionId.Splash, MeleeDpsA);
-
-    [Test]
-    public void BotOnWaterResistanceDownDiesToSplash()
-    {
-        var run = RunToDeath(RegenHealer, 81.5f, p =>
-        {
-            if (p.Crossed(80f)) p.Member(MeleeDpsB)!.AddStatus(StatusId.WaterResistanceDownII, 4f);
-        });
-        Assert.That(run.Deaths, Has.Count.EqualTo(1), run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That(run.Deaths[0].Role, Is.EqualTo(MeleeDpsB));
-            Assert.That(run.Deaths[0].ActionId, Is.EqualTo(ActionId.Splash));
-        });
-    }
-
-    // A tank needs an invuln for it, which only tank mitigation checks ask of a human.
-    [Test]
-    public void TankOnWaterResistanceDownLivesSplashWithoutMitigationChecks()
-    {
-        var run = Run(MainTank, 81.5f, p =>
-        {
-            if (p.Crossed(80f)) p.Member(MainTank)!.AddStatus(StatusId.WaterResistanceDownII, 4f);
-        });
-        Assert.That(run.Passed, run.ToString);
-    }
-
     [Test]
     public void HolmgangOutlastsSecondWaterHit()
     {
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = MainTank,
             StopAt = 38f,
             Overrides = o => Pin((TeaP1LivingLiquidStateOverrides)o),
@@ -301,66 +252,12 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         });
     }
 
-    // R steps into the W tornado's water as it fades at the second Cascade.
-    [Test]
-    public void FadingTornadoWaterGivesNoDropsy()
-    {
-        bool? dropsy = null;
-        var run = Run(PhysRangedDps, 89.5f, p =>
-        {
-            if (p.Crossed(87.5f)) dropsy = p.Member(PhysRangedDps)!.HasStatus(StatusId.Dropsy);
-        }, new Takeover(86.9f, new Vector2(-12, 0)));
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(dropsy, Is.False);
-    }
-
     // Beside the W tornado as its Embolus appears.
     [Test]
     public void TouchingAnEmbolusSetsOffOutburst()
         => LivingLiquid(PhysRangedDps)
             .TeleportAt(41f, to: new(-13.7f, 0))
             .ShouldKill(ActionId.Outburst, PerRole.All.ToArray());
-
-    // On the beam from the W tornado to MT, so the tether moves to M2: just outside the water, and over
-    // 6y from OT, whom M2's Drainage would kill too.
-    [Test]
-    public void NonTankTakingDrainageDies()
-        => LivingLiquid(MeleeDpsB)
-            .FreezeAt(79f)
-            .At(79.05f, p => p.Member(MeleeDpsB)!.SetPosition(new Placement(Vector3.Lerp(new Vector3(-15, 0, 0), p.Member(MainTank)!.Position, 0.44f), 0f)))
-            .ShouldKill(ActionId.Drainage, MeleeDpsB);
-
-    // OT 2y past MT on the line from the W tornado, so it stays off MT's beam.
-    private static void OffTankBesideMainTank(ScenarioProbe p)
-    {
-        var mainTank = p.Member(MainTank)!.Position;
-        var away = Vector3.Normalize(mainTank - new Vector3(-15, 0, 0));
-        p.Member(OffTank)!.SetPosition(new Placement(mainTank + away * 2f, 0f));
-    }
-
-    [Test]
-    public void TankInTheOtherTanksDrainageDies()
-        => LivingLiquid(OffTank)
-            .FreezeAt(85f)
-            .At(85.1f, OffTankBesideMainTank)
-            .ShouldKill(ActionId.Drainage, MainTank, OffTank);
-
-    // The death names each tank's own invuln: Holmgang for the WAR MT, Hallowed Ground for the PLD OT.
-    [Test]
-    public void TanksShortOfAnInvulnAreToldTheirOwn()
-    {
-        var run = RunToDeath(OffTank, 87f, p =>
-        {
-            if (p.Crossed(85.1f)) OffTankBesideMainTank(p);
-        }, new Takeover(85f, null));
-        var causes = run.Deaths.Where(d => d.ActionId == ActionId.Drainage).ToDictionary(d => d.Role, d => d.Cause);
-        Assert.That(causes.Keys, Is.EquivalentTo(new[] { MainTank, OffTank }), run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That(causes[MainTank], Does.Contain("Holmgang"));
-            Assert.That(causes[OffTank], Does.Contain("Hallowed Ground"));
-        });
-    }
 
     // C stays in the W tornado's cone: no invuln is named to a non-tank.
     [Test]
@@ -370,201 +267,6 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         var death = run.Deaths.SingleOrDefault(d => d.Role == CasterDps && d.ActionId == ActionId.ProteanWaveTornadoVisible);
         Assert.That(death, Is.Not.Null, run.ToString);
         Assert.That(death!.Cause, Does.Not.Contain("no "));
-    }
-
-    [Test]
-    public void BothTanksUnderAnInvulnLiveEachOthersDrainage()
-    {
-        var run = Run(OffTank, 87f, p =>
-        {
-            if (p.Crossed(84.9f))
-            {
-                p.Member(MainTank)!.AddStatus(Holmgang, 10f);
-                p.Member(OffTank)!.AddStatus(Holmgang, 10f);
-            }
-            if (p.Crossed(85.1f)) OffTankBesideMainTank(p);
-        }, new Takeover(85f, null));
-        Assert.That(run.Passed, run.ToString);
-    }
-
-    // On MT's beam from the W tornado where M2 takes it, so OT holds both tethers over 6y from MT.
-    private static void OffTankOnMainTanksBeam(ScenarioProbe p)
-        => p.Member(OffTank)!.SetPosition(new Placement(Vector3.Lerp(new Vector3(-15, 0, 0), p.Member(MainTank)!.Position, 0.44f), 0f));
-
-    private static int DrainageTethersOn(ScenarioProbe p, PartyRole role)
-        => p.World.Children.OfType<SimTether>().Count(t => t.IsActive && t.TetherId == TetherId.Drainage && t.B == p.Member(role));
-
-    // The death names the double hold and the PLD OT's invuln.
-    [Test]
-    public void TankHoldingBothDrainageTethersDies()
-    {
-        var held = 0;
-        var run = RunToDeath(OffTank, 87f, p =>
-        {
-            if (p.Crossed(79.05f)) OffTankOnMainTanksBeam(p);
-            if (p.Crossed(85.6f)) held = DrainageTethersOn(p, OffTank);
-        }, new Takeover(79f, null));
-        var death = run.Deaths.FirstOrDefault();
-        Assert.That(death, Is.Not.Null, run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That((death!.Role, death.ActionId), Is.EqualTo((OffTank, ActionId.Drainage)), run.ToString);
-            Assert.That(run.Deaths.Where(d => d.ActionId == ActionId.Drainage).Select(d => d.Role), Is.EquivalentTo(new[] { OffTank }), run.ToString);
-            Assert.That(death.Cause, Does.Contain("held both Drainage tethers").And.Contain("Hallowed Ground"));
-            Assert.That(held, Is.EqualTo(2));
-        });
-    }
-
-    [Test]
-    public void TankHoldingBothDrainageTethersLivesUnderAnInvuln()
-    {
-        var held = 0;
-        var run = Run(OffTank, 87f, p =>
-        {
-            if (p.Crossed(79.05f)) OffTankOnMainTanksBeam(p);
-            if (p.Crossed(84.9f)) p.Member(OffTank)!.AddStatus(Holmgang, 10f);
-            if (p.Crossed(85.6f)) held = DrainageTethersOn(p, OffTank);
-        }, new Takeover(79f, null));
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(held, Is.EqualTo(2));
-    }
-
-    // Not onto the other tank as a second tether. Given to H1, whose beam bots may then take.
-    [TestCase(MainTank, OffTank)]
-    [TestCase(OffTank, MainTank)]
-    public void DeadTanksDrainageTetherGoesToAnotherPlayer(PartyRole deadTank, PartyRole survivor)
-    {
-        var held = new Dictionary<PartyRole, int>();
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
-        {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
-            PlayerRole = CasterDps,
-            StopAt = 87f,
-            Overrides = o =>
-            {
-                Pin((TeaP1LivingLiquidStateOverrides)o);
-                ((TeaP1LivingLiquidStateOverrides)o).DeadTanksDrainageGoesTo = RegenHealer;
-            },
-            Probe = p =>
-            {
-                if (p.Crossed(78f)) p.Member(deadTank)!.Die(ActionId.FluidSwing);
-                if (p.Crossed(78.6f))
-                    foreach (var role in PerRole.All) held[role] = DrainageTethersOn(p, role);
-            },
-        });
-        Assert.That(run.Deaths.FirstOrDefault()?.Role, Is.EqualTo(deadTank), run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That(held[survivor], Is.EqualTo(1));
-            Assert.That(held[deadTank], Is.Zero);
-            Assert.That(held.Values.Sum(), Is.EqualTo(2));
-            Assert.That(run.Deaths.Where(d => d.Cause.Contains("held both")), Is.Empty, run.ToString);
-        });
-    }
-
-    // H1 8y out from Living Liquid on the line to MT, one of the four closest its helper cones go at.
-    [Test]
-    public void BystanderBehindAnUnseenBossProteanBaitDies()
-        => LivingLiquid(RegenHealer)
-            .At(70.7f, p =>
-            {
-                var livingLiquid = Enemy(p, BNpcBaseId.LivingLiquid).Position;
-                var toMainTank = Vector3.Normalize(p.Member(MainTank)!.Position - livingLiquid);
-                p.Member(RegenHealer)!.SetPosition(new Placement(livingLiquid + toMainTank * 8f, 0f));
-            })
-            .ShouldKill(ActionId.ProteanWaveHelperInvisible, RegenHealer);
-
-    // Throttled again after the healers' last Esuna; the KO lands as it runs out.
-    [Test]
-    public void ThrottleRunningOutKills()
-    {
-        var run = RunToDeath(PhysRangedDps, 110f, p =>
-        {
-            if (p.Crossed(104f)) p.Member(PhysRangedDps)!.AddStatus(StatusId.Throttle, 3f);
-        });
-        Assert.That(run.Deaths, Has.Count.EqualTo(1), run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That(run.Deaths[0].Role, Is.EqualTo(PhysRangedDps));
-            Assert.That(run.Deaths[0].ActionId, Is.EqualTo(ActionId.LiquidGaol));
-            Assert.That(run.Deaths[0].Time, Is.EqualTo(107f).Within(0.05f));
-        });
-    }
-
-    [Test]
-    public void EsunaCleansesThrottleJustOverASecondAfterThePress()
-    {
-        bool? heldAfterPress = null, cleansed = null;
-        var run = Run(RegenHealer, 97f, p =>
-        {
-            var target = p.Member(MainTank)!;
-            if (p.Crossed(95.6f))
-                JobActions.ApplyEffects(p.Member(RegenHealer)!, Esuna.ActionId, (ulong)target.GameObjectId, Random.Shared);
-            if (p.Crossed(96.6f)) heldAfterPress = target.FindStatus(StatusId.Throttle) != null;
-            if (p.Crossed(96.8f)) cleansed = target.FindStatus(StatusId.Throttle) == null;
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.Multiple(() =>
-        {
-            Assert.That(heldAfterPress, Is.True, "Throttle came off too soon after the press");
-            Assert.That(cleansed, Is.True, "Esuna left MT's Throttle");
-        });
-    }
-
-    // Each healer cleanses itself first, then H1 works top down and H2 bottom up, each skipping the other.
-    [Test]
-    public void HealersCleanseThemselvesThenTopDownAndBottomUp()
-    {
-        var cleansed = new Dictionary<PartyRole, float>();
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
-        {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
-            PlayerRole = MainTank,
-            StopAt = 106f,
-            Overrides = o =>
-            {
-                Pin((TeaP1LivingLiquidStateOverrides)o);
-                ((TeaP1LivingLiquidStateOverrides)o).Throttled = [MainTank, OffTank, RegenHealer, ShieldHealer, MeleeDpsA, CasterDps];
-            },
-            Probe = p =>
-            {
-                if (p.Time < 95.5f) return;
-                foreach (var role in PerRole.All)
-                    if (!cleansed.ContainsKey(role) && p.Member(role)!.FindStatus(StatusId.Throttle) == null) cleansed[role] = p.Time;
-            },
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(cleansed.Where(kv => kv.Value < 105f).OrderBy(kv => kv.Value).Select(kv => kv.Key).Where(r => r is not (MeleeDpsB or PhysRangedDps)),
-            Is.EqualTo(new[] { RegenHealer, ShieldHealer, MainTank, CasterDps, OffTank, MeleeDpsA }));
-    }
-
-    // MT and OT are clean before the first press, so H1's next in line top down would be H2, who cleanses itself.
-    [Test]
-    public void RegenHealerSkipsTheShieldHealer()
-    {
-        float? meleeCleansed = null;
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
-        {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
-            PlayerRole = MainTank,
-            StopAt = 106f,
-            Overrides = o =>
-            {
-                Pin((TeaP1LivingLiquidStateOverrides)o);
-                ((TeaP1LivingLiquidStateOverrides)o).Throttled = [MainTank, OffTank, ShieldHealer, MeleeDpsA, MeleeDpsB, CasterDps];
-            },
-            Probe = p =>
-            {
-                if (p.Crossed(95.6f))
-                {
-                    p.Member(MainTank)!.RemoveStatus(StatusId.Throttle);
-                    p.Member(OffTank)!.RemoveStatus(StatusId.Throttle);
-                }
-                if (p.Time > 95.6f && meleeCleansed is null && p.Member(MeleeDpsA)!.FindStatus(StatusId.Throttle) == null) meleeCleansed = p.Time;
-            },
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(meleeCleansed, Is.LessThan(98f), "H1's first Esuna did not go to M1");
     }
 
     [Test]
@@ -581,119 +283,22 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         Assert.That(target, Is.Not.Null.And.EqualTo(hand));
     }
 
-    [Test]
-    public void TornadoesAndEmboliFadeBeforeTheyGo()
-    {
-        var fadingAtCascade = 0;
-        var orbs = new HashSet<SimEnemy>();
-        var run = Run(RegenHealer, 88.5f, p =>
-        {
-            foreach (var orb in p.World.Children.OfType<SimEnemy>().Where(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.Embolus)) orbs.Add(orb);
-            if (p.Crossed(86.9f))
-                fadingAtCascade = p.World.Children.OfType<SimEnemy>().Count(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.LiquidRage && e.FadingOut);
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(fadingAtCascade, Is.EqualTo(3));
-        Assert.That(orbs.Where(o => !o.IsActive).ToList(), Is.Not.Empty.And.All.Matches<SimEnemy>(o => o.FadingOut));
-    }
-
-    [Test]
-    public void SecondTornadoesAndEmboliEndWithTheRun()
-    {
-        var left = -1;
-        var run = Run(RegenHealer, 142f, p =>
-        {
-            if (!p.Crossed(139.7f)) return;
-            left = p.World.Children.OfType<SimEnemy>().Count(e => e.IsActive && (e.BNpcBaseId == BNpcBaseId.LiquidRage || e.BNpcBaseId == BNpcBaseId.Embolus))
-                   + p.World.Children.OfType<SimEventObject>().Count(e => e.IsActive && e.EObjRowId == EObjId.VoidzoneLiquidRage);
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(left, Is.Zero);
-    }
-
-    [Test]
-    public void SplashesAndTheLastFluidSwingGoOffOnTime()
-    {
-        var livingLiquidId = "";
-        var run = Run(RegenHealer, 134f, p =>
-        {
-            if (p.Crossed(1f)) livingLiquidId = Id(Enemy(p, BNpcBaseId.LivingLiquid));
-        });
-        Assert.That(run.Passed, run.ToString);
-        var splashes = Sent(livingLiquidId, "ability", ActionId.Splash.ToString()).Select(At).Where(t => t < 90f).ToList();
-        var swings = Sent(livingLiquidId, "ability", ActionId.FluidSwing.ToString()).Select(At).ToList();
-        Assert.Multiple(() =>
-        {
-            Assert.That(splashes, Is.EqualTo(new[] { 80.11f, 81.20f, 82.27f, 83.40f, 84.52f, 85.65f }).Within(0.02f));
-            Assert.That(swings.LastOrDefault(), Is.EqualTo(132.95f).Within(0.02f));
-        });
-    }
-
-    // From the last Fluid Swing until Living Liquid dies at the slowest real kill, as the hazards go.
-    [Test]
-    public void BothBossesAutoAttackUntilLivingLiquidDies()
-    {
-        string livingLiquidId = "", handId = "";
-        int fadingBefore = -1, fadingAfter = -1;
-        int Fading(ScenarioProbe p) => p.World.Children.OfType<SimEnemy>().Count(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.LiquidRage && e.FadingOut);
-        var run = Run(RegenHealer, 137f, p =>
-        {
-            if (p.Crossed(20f))
-            {
-                livingLiquidId = Id(Enemy(p, BNpcBaseId.LivingLiquid));
-                handId = Id(Enemy(p, BNpcBaseId.LiquidHand));
-            }
-            if (p.Crossed(136.3f)) fadingBefore = Fading(p);
-            if (p.Crossed(136.5f)) fadingAfter = Fading(p);
-        });
-        Assert.That(run.Passed, run.ToString);
-        var livingLiquidAutos = Sent(livingLiquidId, "ability", ActionId.LivingLiquidAttack.ToString()).Select(At).Where(t => t > 132.95f).ToList();
-        var handAutos = Sent(handId, "ability", ActionId.LiquidHandAttack.ToString()).Select(At).Where(t => t > 132.95f).ToList();
-        Assert.Multiple(() =>
-        {
-            Assert.That(livingLiquidAutos, Is.EqualTo(new[] { 133.41f }).Within(0.02f), "Living Liquid's autos");
-            Assert.That(handAutos, Is.EqualTo(new[] { 133.47f }).Within(0.02f), "Liquid Hand's autos");
-            Assert.That(fadingBefore, Is.Zero, "the second set faded before Living Liquid died");
-            Assert.That(fadingAfter, Is.EqualTo(3), "the second set outlived Living Liquid");
-        });
-    }
-
-    // R steps onto an orb just after Living Liquid dies.
-    [Test]
-    public void EmboliStopAndSetOffNothingOnceLivingLiquidDies()
-    {
-        SimEnemy? orb = null;
-        Vector3? steppedOn = null, later = null;
-        var run = Run(PhysRangedDps, 139f, p =>
-        {
-            if (p.Crossed(136.5f))
-            {
-                orb = Enemy(p, BNpcBaseId.Embolus);
-                steppedOn = orb.Position;
-                p.Member(PhysRangedDps)!.SetPosition(new Placement(orb.Position, 0f));
-            }
-            if (p.Crossed(137.4f)) later = orb!.Position;
-        }, new Takeover(136.45f, null));
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(Vector3.Distance(steppedOn!.Value, later!.Value), Is.LessThan(0.01f), "the orb kept rolling");
-    }
-
-    // Each voidzone needs its own entity id for the state 7 at the second Cascade to reach it.
+    // Each voidzone needs its own entity id for a DirectorEObjMod to reach it.
     [Test]
     public void TornadoesAreUntargetableAndEachVoidzoneHasItsOwnEntityId()
     {
         var targetable = new List<bool>();
         var entityIds = new List<uint>();
-        var run = Run(RegenHealer, 93f, p =>
+        var run = Run(RegenHealer, 21f, p =>
         {
-            if (!p.Crossed(20f) && !p.Crossed(92.5f)) return;
+            if (!p.Crossed(20f)) return;
             targetable.AddRange(p.World.Children.OfType<SimEnemy>().Where(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.LiquidRage).Select(e => e.Targetable));
             entityIds.AddRange(p.World.Children.OfType<SimEventObject>().Where(e => e.IsActive && e.EObjRowId == EObjId.VoidzoneLiquidRage)
                 .Select(e => e.SpawnConfig!.EntityId));
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(targetable, Has.Count.EqualTo(6).And.All.False);
-        Assert.That(entityIds, Has.Count.EqualTo(6).And.None.EqualTo(0u));
+        Assert.That(targetable, Has.Count.EqualTo(3).And.All.False);
+        Assert.That(entityIds, Has.Count.EqualTo(3).And.None.EqualTo(0u));
         Assert.That(entityIds, Is.Unique);
     }
 
@@ -707,7 +312,7 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
                 names.AddRange(p.World.Children.OfType<SimEnemy>().Where(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.Helper).Select(e => e.SpawnConfig!.NameId));
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(names, Has.Count.EqualTo(11).And.All.EqualTo(BNpcNameId.AlexanderPrime));
+        Assert.That(names, Has.Count.EqualTo(3).And.All.EqualTo(BNpcNameId.AlexanderPrime));
     }
 
     [Test]
@@ -899,9 +504,9 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
     public void BotsFeedEveryDoll([Values(0, 45, 90, 135, 180, 225, 270, 315)] int openSide, [Values(0.1f, 0.5f, 0.9f)] float pace)
     {
         var hungry = -1;
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = MainTank,
             StopAt = 60f,
             Overrides = o =>
@@ -940,9 +545,9 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         var settled = new Dictionary<PartyRole, Vector3>();
         var left = new Dictionary<PartyRole, float>();
         var drift = new Dictionary<PartyRole, float>();
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = MainTank,
             StopAt = 30.15f,
             Overrides = o =>
@@ -994,9 +599,9 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
     {
         var touches = new Dictionary<string, float>();
         float? fromLivingLiquid = null, closest = null;
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = MainTank,
             StopAt = 33.5f,
             Overrides = o =>
@@ -1038,9 +643,9 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
     public void BotsFeedEveryDollWithLivingLiquidOffCentre([Values(0.1f, 0.9f)] float pace)
     {
         var hungry = -1;
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
-            ScenarioFactory = () => new TeaP1LivingLiquidFullTimelineScenario(),
+            ScenarioFactory = () => new TeaP1LivingLiquidAptScenario(),
             PlayerRole = MainTank,
             StopAt = 60f,
             Overrides = o =>
@@ -1097,43 +702,6 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         Assert.That(run.Passed, run.ToString);
     }
 
-    // A Prayer tell at the second Hand, then the Hand put this far from Living Liquid as it resolves.
-    private static void SecondPrayerApart(ScenarioProbe p, float yalms)
-    {
-        if (p.Crossed(117.9f) || p.Crossed(123.0f))
-            Enemy(p, BNpcBaseId.LiquidHand).SetPosition(new Placement(
-                Enemy(p, BNpcBaseId.LivingLiquid).Position + new Vector3(p.Time < 123.0f ? 4 : yalms, 0, 0), 0f));
-    }
-
-    [Test]
-    public void HandOfPrayerPassesWithTheBossesEighteenYardsApart()
-    {
-        var run = Run(RegenHealer, 124.5f, p => SecondPrayerApart(p, 18f));
-        Assert.That(run.Passed, run.ToString);
-    }
-
-    [Test]
-    public void HandOfPrayerWithTheBossesSeventeenYardsApartKills()
-        => LivingLiquid(RegenHealer)
-            .At(117.9f, p => SecondPrayerApart(p, 17f))
-            .At(123.0f, p => SecondPrayerApart(p, 17f))
-            .ShouldKill(ActionId.HandOfPrayer, PerRole.All.ToArray());
-
-    // A Prayer tell at the second Hand: the tanks drag the bosses apart instead of together.
-    [Test]
-    public void BotsSplitTheBossesForPrayer()
-    {
-        byte tell = 0;
-        var run = Run(RegenHealer, 124.5f, p =>
-        {
-            if (p.Crossed(117.9f))
-                Enemy(p, BNpcBaseId.LiquidHand).SetPosition(new Placement(Enemy(p, BNpcBaseId.LivingLiquid).Position + new Vector3(4, 0, 0), 0f));
-            if (p.Crossed(118.5f)) tell = Enemy(p, BNpcBaseId.LiquidHand).ModelState;
-        });
-        Assert.That(tell, Is.EqualTo(19), "Liquid Hand's tell");
-        Assert.That(run.Passed, run.ToString);
-    }
-
     [Test]
     public void HandTellsPrayerWithTheBossesClose()
     {
@@ -1151,10 +719,10 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
     [Test]
     public void ReplayStateRoundTrips()
     {
-        var scenario = new TeaP1LivingLiquidFullTimelineScenario();
+        var scenario = new TeaP1LivingLiquidAptScenario();
         TeaP1LivingLiquidState? host = null;
         TeaP1LivingLiquidState? replayed = null;
-        ScenarioRun.Execute(typeof(TeaP1LivingLiquidFullTimelineScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
+        ScenarioRun.Execute(typeof(TeaP1LivingLiquidAptScenario), 0, Random.Shared.Next(), new ScenarioRunOptions
         {
             ScenarioFactory = () => scenario,
             StopAt = 1f,
@@ -1171,27 +739,19 @@ public class TeaP1LivingLiquidFullTimelineScenarioTests
         Assert.Multiple(() =>
         {
             Assert.That(replayed!.FirstTornadoes, Is.EqualTo(host!.FirstTornadoes));
-            Assert.That(replayed.SecondTornadoes, Is.EqualTo(host.SecondTornadoes));
             Assert.That(replayed.FirstCalmTornado, Is.EqualTo(host.FirstCalmTornado));
-            Assert.That(replayed.SecondCalmTornado, Is.EqualTo(host.SecondCalmTornado));
             Assert.That(replayed.FirstHandOrbFromEarlier, Is.EqualTo(host.FirstHandOrbFromEarlier));
-            Assert.That(replayed.SecondHandOrbFromEarlier, Is.EqualTo(host.SecondHandOrbFromEarlier));
-            Assert.That(replayed.UntetheredTornado, Is.EqualTo(host.UntetheredTornado));
-            Assert.That(replayed.MainTankHoldsEarlierTether, Is.EqualTo(host.MainTankHoldsEarlierTether));
-            Assert.That(replayed.Throttled, Is.EqualTo(host.Throttled));
         });
     }
 
     [Test]
     public void ReplayStateRejectsBadRolls()
     {
-        PartyRole[] throttled = [MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
         Assert.Multiple(() =>
         {
-            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(30, 0, 0, 0, true, true, 0, true, throttled), Is.Null);
-            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(0, 0, 3, 0, true, true, 0, true, throttled), Is.Null);
-            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(0, 0, 0, 0, true, true, 0, true, throttled[..5]), Is.Null);
-            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(315, 45, 2, 1, false, true, 1, false, throttled), Is.Not.Null);
+            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(30, 0, true), Is.Null);
+            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(0, 3, true), Is.Null);
+            Assert.That(TeaP1LivingLiquidState.FromNetworkReplay(315, 2, false), Is.Not.Null);
         });
     }
 }

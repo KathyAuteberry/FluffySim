@@ -14,13 +14,13 @@ using static AnoMech.Core.Game.Planar;
 
 namespace AnoMech.Scenarios.Tea.P3AlexanderPrime;
 
-public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
+public sealed class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
 {
-    public virtual string Name => "NA – NAUR";
-    public virtual string? Group => null;
+    public string Name => "Mana – 3/4 fixed";
+    public string Group => "Mana";
 
-    protected virtual PartyRole FirstHeatTank => OffTank;
-    protected virtual PartyRole SecondHeatTank => MainTank;
+    private const PartyRole FirstHeatTank = MainTank;
+    private const PartyRole SecondHeatTank = OffTank;
 
     private const float ArenaEdge = 18.8f;
     private const float Clearance = 1.2f;
@@ -47,17 +47,8 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
     private static readonly Vector2[] OrbShatterWaits = [new(2.6f, 13.5f), new(5.4f, 13.0f), new(-2.6f, 13.5f), new(-5.4f, 13.0f)];
     private static readonly Vector2 MainTankShatterWait = new(-3.4f, 11.5f);
     private static readonly Vector2 OffTankShatterWait = new(-1.2f, 12.0f);
-    private static readonly Vector2 FlareOneSpot = new(-17.7f, -4.3f);
-    private static readonly Vector2 FlareOneRetreat = new(-13.8f, -11.5f);
-    private static readonly Vector2 FlareTwoWait = new(-9.0f, 3.5f);
-    private static readonly Vector2 FlareTwoSpot = new(-15.1f, 0.1f);
-    private static readonly Vector2 FlareTwoRetreat = new(-6.0f, -5.5f);
-    private static readonly Vector2 WestCrossing = new(-12f, 3f);
-    private static readonly Vector2 PartyFlareCentre = new(-15.4f, 8.9f);
     private static readonly Vector2 NorthWestDot = new(-13f, -13f);
     private static readonly Vector2 NorthEastDot = new(13f, -13f);
-    private static readonly Vector2 SouthWestBait = new(-12.4f, 12.3f);
-    private static readonly Vector2 SouthEastBait = new(12.4f, 12.3f);
     private static readonly Vector2 FacingNorthWest = new(-1f, -1f);
     private static readonly Vector2 FacingSouthWest = new(-1f, 1f);
     private static readonly Vector2 AddStackCentre = new(2.5f, 6.6f);
@@ -70,11 +61,10 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
     private static readonly Vector2[] CrystalBox = [new(5.4f, -17.6f), new(-5.4f, -17.6f), new(-5.2f, -7.0f), new(5.2f, -7.0f)];
     private static readonly Vector2[] CrystalShatterWaits = [new(1.6f, 16.5f), new(-1.6f, 16.5f), new(-3.6f, 15.0f), new(3.6f, 15.0f)];
     private static readonly PartyRole[] PartyOrder = [RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
-    private static readonly Vector2[] PartyFlareOffsets = [new(0f, 0f), new(1.1f, 0f), new(-1.1f, 0f), new(0.55f, -0.95f), new(-0.55f, -0.95f), new(0.55f, 0.95f)];
 
-    protected TeaP3AlexanderPrimeState state = null!;
-    protected SimWorld world = null!;
-    protected AiManager ai = null!;
+    private TeaP3AlexanderPrimeState state = null!;
+    private SimWorld world = null!;
+    private AiManager ai = null!;
     private readonly Dictionary<PartyRole, int> walks = [];
     private readonly Dictionary<PartyRole, Plan> plans = [];
     private readonly Dictionary<PartyRole, Vector2?> facings = [];
@@ -140,22 +130,11 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         At(225f, LimitBreakForDivineJudgment);
     }
 
-    protected virtual void PlanFlareWithdrawals()
+    private void PlanFlareWithdrawals()
     {
-        At(60.5f, () =>
-        {
-            Go(MainTank, InceptionSide(FlareOneRetreat));
-            Go(OffTank, InceptionSide(FlareTwoSpot));
-        });
-        At(62.7f, () =>
-        {
-            Go(MainTank, InceptionSide(InceptionWaitSpot(MainTank)));
-            Go(OffTank, InceptionSide(FlareTwoRetreat), InceptionSide(InceptionWaitSpot(OffTank)));
-        });
-        At(64.8f, () =>
-        {
-            foreach (var role in PartyOrder) Go(role, InceptionSide(InceptionWaitSpot(role)));
-        });
+        At(61.25f, () => Go(MainTank, InceptionSide(new Vector2(-1f, 0f))));
+        At(62.7f, () => Go(OffTank, InceptionSide(new Vector2(-2f, -17f))));
+        At(66.1f, () => GoAll(role => InceptionSide(InceptionWaitSpot(role))));
     }
 
     private static uint Invulnerability(byte job) => job switch
@@ -167,24 +146,24 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         _ => 0,
     };
 
-    protected virtual Vector2 OpenerSpot(PartyRole role) => role switch
+    private static Vector2 OpenerSpot(PartyRole role) => role switch
     {
-        MainTank => new(-6.6f, 1.0f),
-        OffTank => new(0f, -6.1f),
-        RegenHealer => new(-0.7f, 6.0f),
-        ShieldHealer => new(-2.3f, 7.6f),
-        MeleeDpsA => new(-3.9f, 7.3f),
-        MeleeDpsB => new(1.1f, 7.6f),
-        PhysRangedDps => new(0.5f, 5.9f),
-        _ => new(2.2f, 8.4f),
+        MainTank => new(0f, 6.1f),
+        OffTank => new(-6.6f, -1.0f),
+        RegenHealer => new(-0.7f, -6.0f),
+        ShieldHealer => new(-2.3f, -7.6f),
+        MeleeDpsA => new(-3.9f, -7.3f),
+        MeleeDpsB => new(1.1f, -7.6f),
+        PhysRangedDps => new(0.5f, -5.9f),
+        _ => new(2.2f, -8.4f),
     };
 
     private static Vector2 MidRing(PartyRole role) => Geometry.Polar(45f * (int)role, RingRadius);
 
-    protected virtual Vector2 SecondSetSpot(PartyRole role) => role switch
+    private static Vector2 SecondSetSpot(PartyRole role) => role switch
     {
-        MainTank => new(-0.4f, -6.2f),
-        OffTank => new(7.8f, 2.2f),
+        OffTank => new(-0.4f, 6.2f),
+        MainTank => new(7.8f, -2.2f),
         _ => OpenerSpot(role),
     };
 
@@ -202,7 +181,7 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
 
     private static Vector2 AddStackSpot(PartyRole role, Vector2 centre) => centre + Geometry.Polar(45f * (int)role, 0.9f);
 
-    protected static Vector2 InceptionWaitSpot(PartyRole role) => role switch
+    private static Vector2 InceptionWaitSpot(PartyRole role) => role switch
     {
         MainTank => new(-1.5f, -9.8f),
         OffTank => new(1.5f, -9.8f),
@@ -214,7 +193,7 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         _ => new(1.0f, -1.4f),
     };
 
-    protected void GoAll(Func<PartyRole, Vector2> spot)
+    private void GoAll(Func<PartyRole, Vector2> spot)
     {
         foreach (var role in PerRole.All) Go(role, spot(role));
     }
@@ -228,7 +207,7 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
 
     private Vector2 OrbSpawnOf(int k) => state.Objects.Plasmaspheres[k] is { } orb ? Flat(orb.Position) : Vector2.Zero;
 
-    protected Vector2 InceptionSide(Vector2 southLayout) => state.AlexanderPrimeNorth ? southLayout with { Y = -southLayout.Y } : southLayout;
+    private Vector2 InceptionSide(Vector2 southLayout) => state.AlexanderPrimeNorth ? southLayout with { Y = -southLayout.Y } : southLayout;
 
     private int DotAcrossFromOrb(int k)
     {
@@ -322,15 +301,8 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         foreach (var role in PerRole.All) GoToFlarethrowerSpot(role);
     }
 
-    protected virtual void GoToFlarethrowerSpot(PartyRole role)
-    {
-        if (Member(role) is not { } member) return;
-        if (role != MainTank) Go(role, InceptionSide(role == OffTank ? FlareTwoWait : PartyFlareSpot(role)));
-        else if (Flat(member.Position).X > -10f) Sprint(role, InceptionSide(WestCrossing), InceptionSide(FlareOneSpot));
-        else Sprint(role, InceptionSide(FlareOneSpot));
-    }
-
-    private static Vector2 PartyFlareSpot(PartyRole role) => PartyFlareCentre + PartyFlareOffsets[Array.IndexOf(PartyOrder, role)];
+    private void GoToFlarethrowerSpot(PartyRole role)
+        => SprintIfFar(role, InceptionSide(TeaManaP3Assignments.FlameSpot(role)));
 
     private void NoteWhereTheHeartStopped()
     {
@@ -376,37 +348,31 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         SprintIfFar(ShieldHealer, Geometry.Polar(right + 2.2f, WingRadius - 1.6f));
     }
 
-    protected virtual void TakeSwordAndJumpSpots()
+    private void TakeSwordAndJumpSpots()
     {
-        SprintIfFar(RegenHealer, new Vector2(0f, -1.2f));
-        SprintIfFar(ShieldHealer, new Vector2(0f, 2.3f));
-        SprintIfFar(state.RestrainingOrderDps, new Vector2(-3.0f, 0.2f));
-        SprintIfFar(OffTank, new Vector2(18.5f, 0f));
-        var waymark = new[] { new Vector2(7.5f, -0.6f), new Vector2(8.4f, 0f), new Vector2(7.5f, 0.6f), new Vector2(8.6f, -1.1f) };
-        var stack = new[] { MainTank, state.SharedSentence }.Concat(state.AggravatedAssault).ToList();
-        for (var k = 0; k < stack.Count; k++) SprintIfFar(stack[k], waymark[k]);
+        foreach (var role in PerRole.All)
+            SprintIfFar(role, TeaManaP3Assignments.SwordSpot(role, state));
     }
 
-    protected virtual void StepAwayFromTheJump()
+    private void StepAwayFromTheJump()
     {
         var clear = new[] { new Vector2(6.6f, 4.2f), new Vector2(7.6f, 3.6f), new Vector2(5.8f, 3.4f), new Vector2(7.0f, 5.0f) };
-        var stack = new[] { MainTank, state.SharedSentence }.Concat(state.AggravatedAssault).ToList();
+        var stack = new[] { OffTank, state.SharedSentence }.Concat(state.AggravatedAssault).ToList();
         for (var k = 0; k < stack.Count; k++) Go(stack[k], clear[k]);
     }
 
-    protected void SprintIfFar(PartyRole role, Vector2 spot)
+    private void SprintIfFar(PartyRole role, Vector2 spot)
     {
         if (Member(role) is not { } member) return;
         if (Vector2.Distance(Flat(member.Position), spot) > 15f) Sprint(role, spot);
         else Go(role, spot);
     }
 
-    protected PartyRole Number(int number) => state.Numbers[number - 1];
+    private PartyRole Number(int number) => state.Numbers[number - 1];
 
-    private bool FourOne => state.BruteJusticeNorthWest;
     private bool Mirrored => state.PuddlesMirrored;
-    protected Vector2 SouthWestSlashSpot => Mirrored ? new(-14.0f, 12.8f) : new(-13.4f, 12.6f);
-    protected Vector2 SouthEastChargeSpot => Mirrored ? new(13.4f, 12.6f) : new(14.0f, 12.8f);
+    private Vector2 SouthWestSlashSpot => Mirrored ? new(-14.0f, 12.8f) : new(-13.4f, 12.6f);
+    private Vector2 SouthEastChargeSpot => Mirrored ? new(13.4f, 12.6f) : new(14.0f, 12.8f);
     private Vector2 FirstSoakWest => Mirrored ? new(-17.0f, 1.0f) : new(-17.0f, -5.0f);
     private Vector2 FirstSoakEast => Mirrored ? new(17.0f, -4.7f) : new(17.0f, 1.4f);
     private Vector2 SecondSoakWest => Mirrored ? new(-15.5f, 5.0f) : new(-15.0f, -2.6f);
@@ -478,23 +444,22 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         });
     }
 
-    protected virtual void StepThirdAndFourthAfterJump()
+    private void StepThirdAndFourthAfterJump()
     {
-        if (FourOne) Go(Number(4), SouthEastChargeSpot);
-        else GoFacing(Number(3), FacingSouthWest, false, SouthWestSlashSpot);
+        GoFacing(Number(3), new(-1f, 1f), false, SouthWestSlashSpot);
+        Go(Number(4), SouthEastChargeSpot);
     }
 
-    protected virtual void TakeNumberSpots()
+    private void TakeNumberSpots()
     {
-        GoFacing(Number(1), FacingNorthWest, false, NorthWestDot);
-        Go(Number(2), NorthEastDot);
-        if (FourOne) GoFacing(Number(3), FacingSouthWest, false, SouthWestSlashSpot);
-        else GoFacing(Number(3), FacingSouthWest, false, SouthWestBait);
-        Go(Number(4), FourOne ? SouthEastBait : SouthEastChargeSpot);
-        Go(Number(5), new Vector2(-15.8f, -8.6f));
-        Go(Number(6), new Vector2(14.8f, -7.2f));
-        Go(Number(7), new Vector2(-17.3f, -6.0f));
-        Go(Number(8), new Vector2(16.6f, -5.6f));
+        for (var number = 1; number <= 8; number++)
+        {
+            var spot = TeaManaP3Assignments.InitialNumberSpot(number);
+            if (number is 1 or 3)
+                GoFacing(Number(number), number == 1 ? new(-1f, -1f) : new(-1f, 1f), false, spot);
+            else
+                Go(Number(number), spot);
+        }
     }
 
     private void StepOutOfChakramLines()
@@ -520,22 +485,8 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         }
     }
 
-    protected virtual void TakeEnumerationSpots()
-    {
-        var marked = state.Enumerations.ToList();
-        var melee = marked.Where(r => r is MeleeDpsA or MeleeDpsB).ToList();
-        var east = melee.Count == 1 ? melee[0] : marked.Min();
-        var west = marked.First(r => r != east);
-        Go(east, new Vector2(4.4f, -0.3f));
-        Go(MainTank, new Vector2(5.2f, 0.5f));
-        Go(OffTank, new Vector2(5.2f, -1.1f));
-        Go(west, new Vector2(-5.2f, -0.3f));
-        Go(RegenHealer, new Vector2(-6.0f, 0.5f));
-        Go(ShieldHealer, new Vector2(-6.0f, -1.1f));
-        var free = TeaP3AlexanderPrimeState.Dps.Except(marked).ToList();
-        Go(free[0], new Vector2(0f, -6.0f));
-        Go(free[1], new Vector2(-0.8f, -7.4f));
-    }
+    private void TakeEnumerationSpots()
+        => GoAll(role => TeaManaP3Assignments.EnumerationSpot(role, state.Enumerations));
 
     private void LimitBreakForDivineJudgment()
     {
@@ -573,9 +524,9 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
         public Vector2 Destination => Points.Count > 0 ? Points[^1].At : From;
     }
 
-    protected void Go(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.RunSpeed, null, stops);
+    private void Go(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.RunSpeed, null, stops);
 
-    protected void At(float time, Action action, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    private void At(float time, Action action, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         if (TeaP3AlexanderPrimePractice.Covers(state.Practice, time)) world.Events.Add(time, action, file, line);
     }
@@ -599,9 +550,9 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
                 bot.SetPosition(new Placement(new Vector3(spot(role).X, 0f, spot(role).Y), bot.Rotation));
     }
 
-    protected void Sprint(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.SprintSpeed, null, stops);
+    private void Sprint(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.SprintSpeed, null, stops);
 
-    protected void GoFacing(PartyRole role, Vector2 facing, bool sprint, params Vector2[] stops)
+    private void GoFacing(PartyRole role, Vector2 facing, bool sprint, params Vector2[] stops)
         => Walk(role, sprint ? AiManager.SprintSpeed : AiManager.RunSpeed, facing, stops);
 
     private void Walk(PartyRole role, float speed, Vector2? facing, Vector2[] stops)
@@ -763,7 +714,7 @@ public class TeaP3AlexanderPrimeAi : IScenarioAi<TeaP3AlexanderPrimeState>
     }
 
 
-    protected SimCharacter? Member(PartyRole role) => world.Party.Get(role) is { } member && member.IsAlive() ? member : null;
+    private SimCharacter? Member(PartyRole role) => world.Party.Get(role) is { } member && member.IsAlive() ? member : null;
 
 
 }

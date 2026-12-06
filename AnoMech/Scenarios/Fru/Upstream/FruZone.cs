@@ -29,7 +29,7 @@ public sealed class FruZone : IZone
         arenaMapEffectOverrides: new Dictionary<byte, ushort> { [MapEffect.PandoraArena] = 0x1 });
 
     public string DisplayName => "Futures Rewritten (upstream)";
-    public string Name => "Futures Rewritten (Upstream)";
+    public string Name => "Futures Rewritten (upstream)";
     public uint TerritoryId => 1238;
     public Vector3 Origin => new(100f, 0f, 100f);
 

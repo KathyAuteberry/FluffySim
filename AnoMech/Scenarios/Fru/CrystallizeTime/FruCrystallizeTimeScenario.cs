@@ -23,7 +23,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     public IPhase Phase => FruZone.P4;
 
     public IReadOnlyList<IScenarioAi> AiStrats => strats;
-    private readonly IReadOnlyList<IScenarioAi> strats = [new FruCrystallizeTimeAi(mana: true), new FruCrystallizeTimeElementalAi()];
+    private readonly IReadOnlyList<IScenarioAi> strats = [new FruCrystallizeTimeAi(), new FruCrystallizeTimeElementalAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;

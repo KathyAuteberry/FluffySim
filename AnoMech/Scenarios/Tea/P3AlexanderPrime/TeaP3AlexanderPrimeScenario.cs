@@ -99,10 +99,9 @@ public sealed class TeaP3AlexanderPrimeScenario : IMultiplayerReplayable
     private readonly IScenarioAi strategy;
     public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
 
-    public TeaP3AlexanderPrimeScenario() : this(new TeaManaP3AlexanderPrimeAi()) { }
+    public TeaP3AlexanderPrimeScenario() : this(new TeaP3AlexanderPrimeAi()) { }
 
-    public TeaP3AlexanderPrimeScenario(IScenarioAi<TeaP3AlexanderPrimeState> strategy)
-        => this.strategy = strategy;
+    internal TeaP3AlexanderPrimeScenario(IScenarioAi<TeaP3AlexanderPrimeState> strategy) => this.strategy = strategy;
 
     // Listed in the menu as that one mechanic.
     public TeaP3AlexanderPrimeScenario(P3Practice practice) : this()

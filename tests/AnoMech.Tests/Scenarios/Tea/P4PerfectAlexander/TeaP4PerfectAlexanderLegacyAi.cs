@@ -11,13 +11,16 @@ using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Tea.TeaConstants;
 using static AnoMech.Core.Game.Planar;
+using AnoMech.Scenarios.Tea.P4PerfectAlexander;
 
-namespace AnoMech.Scenarios.Tea.P4PerfectAlexander;
+using AnoMech.Scenarios;
+using AnoMech.Scenarios.Tea;
 
-public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlexanderState>
+namespace AnoMech.Tests;
+
+internal sealed class TeaP4PerfectAlexanderLegacyAi : IScenarioAi<TeaP4PerfectAlexanderState>
 {
-    public virtual string Name => "NA – NAUR";
-    public virtual string? Group => null;
+    public string Name => "NAUR";
 
     private const float Jitter = 0.25f;
     private const float ShuffleSpeed = 3.25f;
@@ -132,7 +135,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         return FinalWordPosition(debuff, index);
     }
 
-    protected virtual Vector2 FinalWordPosition(FinalWordDebuff debuff, int index) => debuff switch
+    private Vector2 FinalWordPosition(FinalWordDebuff debuff, int index) => debuff switch
         {
             FinalWordDebuff.LightBeacon => LightBeaconSpot,
             FinalWordDebuff.DarkBeacon => DarkBeaconSpot,
@@ -166,7 +169,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         });
     }
 
-    protected virtual Vector2 FinalWordShuffleDirection(PartyRole role)
+    private Vector2 FinalWordShuffleDirection(PartyRole role)
         => new((int)role % 2 == 0 ? 1f : -1f, 0f);
 
     private void Shuffle(PartyRole role, Vector2 home, Vector2 direction, float check)
@@ -197,7 +200,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         }
     }
 
-    protected virtual Vector2 SpreadSpot(PartyRole role) => role switch
+    private Vector2 SpreadSpot(PartyRole role) => role switch
     {
         MainTank => new(0f, -12f),
         OffTank => new(9.4f, -7.5f),
@@ -209,9 +212,9 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         _ => Centre,
     };
 
-    protected virtual bool InFirstStack(PartyRole role) => role is MainTank or RegenHealer or MeleeDpsA or PhysRangedDps;
+    private bool InFirstStack(PartyRole role) => role is MainTank or RegenHealer or MeleeDpsA or PhysRangedDps;
 
-    protected virtual PartyRole Counterpart(PartyRole role) => role switch
+    private PartyRole Counterpart(PartyRole role) => role switch
     {
         MainTank => OffTank,
         OffTank => MainTank,
@@ -232,7 +235,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         return StackPosition(first) + RingOffset(role, 0.7f);
     }
 
-    protected virtual Vector2 StackPosition(bool first) => first ? WestStack : EastStack;
+    private Vector2 StackPosition(bool first) => first ? WestStack : EastStack;
 
     private void TakeFateCalibrationAlpha()
     {
@@ -359,7 +362,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         }
     }
 
-    protected virtual Vector2 BeforeTheMarch(BetaRole role) => role switch
+    private Vector2 BeforeTheMarch(BetaRole role) => role switch
     {
         BetaRole.LightBeacon => LightBetaBeaconSpot,
         BetaRole.DarkBeacon => DarkBetaBeaconSpot,
@@ -371,7 +374,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         _ => new(12.7f, 1f),
     };
 
-    protected static Vector2 AfterTheMarch(BetaRole role) => role switch
+    private static Vector2 AfterTheMarch(BetaRole role) => role switch
     {
         BetaRole.DarkUntethered => new(-15.9f, 0.3f),
         BetaRole.DarkFar => new(-0.3f, 17.2f),
@@ -383,7 +386,7 @@ public abstract class TeaP4PerfectAlexanderAiBase : IScenarioAi<TeaP4PerfectAlex
         _ => new(-3.7f, -15.3f),
     };
 
-    protected virtual Vector2 ForTheStacks(BetaRole role) => role switch
+    private Vector2 ForTheStacks(BetaRole role) => role switch
     {
         BetaRole.DarkBeacon => DarkCentreStack + new Vector2(0.6f, -0.2f),
         BetaRole.DarkUntethered => DarkCentreStack + new Vector2(-1f, 0.2f),

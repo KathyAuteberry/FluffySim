@@ -1199,10 +1199,4 @@ public class TeaP4PerfectAlexanderScenario : IMultiplayerReplayable
             member.AddStatus(StatusId.TemporalPrison);
         }
     }
-
-}
-
-public sealed class TeaP4PerfectAlexanderLegacyScenario : TeaP4PerfectAlexanderScenario
-{
-    public TeaP4PerfectAlexanderLegacyScenario() : base(new TeaP4PerfectAlexanderLegacyAi()) { }
 }

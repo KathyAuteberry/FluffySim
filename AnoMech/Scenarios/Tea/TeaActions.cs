@@ -85,31 +85,7 @@ public static class TeaActions
         Timing = new() { DamageDelay = 1.10f },
     };
 
-    // Kills everyone it hits, so the real cast's knockback is left out.
-    public static readonly EnemyAction ProteanWaveBossVisible = ProteanWaveTornadoVisible with
-    {
-        ActionId = ActionId.ProteanWaveBossVisible,
-        Effects = [Damage(Water, Lethal)],
-    };
-
-    public static readonly EnemyAction ProteanWaveHelperVisible = ProteanWaveBossVisible with
-    {
-        ActionId = ActionId.ProteanWaveHelperVisible,
-        Cast = new() { AnimationLock = 1.9f },
-    };
-
     public static readonly EnemyAction ProteanWaveTornadoInvisible = Protean(ActionId.ProteanWaveTornadoInvisible, 2.1f, 0.78f);
-    // Living Liquid's shadow of its own cast cone kills like the cast one, without the knockback.
-    public static readonly EnemyAction ProteanWaveBossInvisible = Protean(ActionId.ProteanWaveBossInvisible, 3.1f, 0.82f) with
-    {
-        Effects = [Damage(Water, Lethal), WaterResistanceDown],
-    };
-
-    // Each goes at one of the four closest: they take it, anyone else in it dies.
-    public static readonly EnemyAction ProteanWaveHelperInvisible = Protean(ActionId.ProteanWaveHelperInvisible, 1.9f, 0.80f) with
-    {
-        Effects = [OnTarget(WaterDamage(), WaterResistanceDown), OnOthers(Damage(Lethal))],
-    };
 
     // The holder's own 9,999,999 to everyone within 8y of them, holder first, going off with the Exhaust that
     // overloads it.
@@ -152,34 +128,6 @@ public static class TeaActions
         Effects = [Damage(Water, Lethal)],
         Timing = new() { DamageDelay = 0.58f },
     };
-
-    // Lethal: a hit nobody should take.
-    public static readonly EnemyAction Sluice = new(ActionId.Sluice)
-    {
-        Cast = new() { AnimationLock = 1.1f },
-        Effects = [Damage(Water, Lethal)],
-        Timing = new() { DamageDelay = 0.84f }, // TODO: verify with replay
-    };
-
-    public static readonly EnemyAction Splash = Raidwide(ActionId.Splash, 1.1f, 0.54f) with { Effects = [WaterDamage()] };
-
-    // Its holder takes it; anyone else within 6y dies short of an invuln.
-    public static readonly EnemyAction Drainage = new(ActionId.Drainage)
-    {
-        Cast = new() { AnimationLock = 1.1f },
-        Effects = [OnTarget(Damage(TankWater, TankBuster)), OnOthers(LethalShortOfAnInvuln(VulnSpec.None))],
-        Timing = new() { DamageDelay = 0.51f },
-    };
-
-    // The second on one holder of both tethers: the pair comes to about 1.7x a tank's HP, lethal to
-    // everyone it hits short of an invuln.
-    public static readonly EnemyAction DrainageOnBothTethersHolder = Drainage with
-    {
-        Effects = [LethalShortOfAnInvuln(VulnSpec.None)],
-        DeathExplanation = "held both Drainage tethers",
-    };
-
-    public static readonly EnemyAction LiquidGaol = Visual(ActionId.LiquidGaol, 2.1f);
 
     // -- Limit Cut --
     public static readonly EnemyAction HawkBlaster = new(ActionId.HawkBlaster)

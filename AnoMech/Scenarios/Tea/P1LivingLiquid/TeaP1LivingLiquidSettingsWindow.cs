@@ -8,18 +8,16 @@ public sealed class TeaP1LivingLiquidSettingsWindow
 
     private static readonly string[] OpenSideLabels = ["Random", "N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
-    public void Draw(bool fullTimeline = true)
+    public void Draw()
     {
         if (ImGui.Button("Auto"))
         {
             Overrides.FirstTornadoesOpenSide = null;
-            Overrides.SecondTornadoesOpenSide = null;
         }
 
         if (SettingsGrid.Begin("##tealivingliquid"))
         {
             Overrides.FirstTornadoesOpenSide = DrawOpenSide("First tornadoes open to:", "##teallfirst", Overrides.FirstTornadoesOpenSide);
-            if (fullTimeline) Overrides.SecondTornadoesOpenSide = DrawOpenSide("Second tornadoes open to:", "##teallsecond", Overrides.SecondTornadoesOpenSide);
             SettingsGrid.End();
         }
     }

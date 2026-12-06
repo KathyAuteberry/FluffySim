@@ -335,9 +335,7 @@ public sealed record UltimateSuppressionAiReplayStateMessage(
 
 // Every roll; the Hand mechanics are decided live and the peer reads them off the Hand.
 public sealed record TeaP1LivingLiquidAiReplayStateMessage(
-    int FirstOpenSide, int SecondOpenSide, int FirstCalmTornado, int SecondCalmTornado,
-    bool FirstHandOrbFromEarlier, bool SecondHandOrbFromEarlier, int UntetheredTornado, bool MainTankHoldsEarlierTether,
-    PartyRole[] Throttled) : MpMessage, IScenarioReplayStateMessage;
+    int FirstOpenSide, int FirstCalmTornado, bool FirstHandOrbFromEarlier) : MpMessage, IScenarioReplayStateMessage;
 
 // The numbers and the first Hawk Blaster axis; a dead number's retarget is the host's alone.
 public sealed record TeaI1LimitCutAiReplayStateMessage(PartyRole[] Numbers, int FirstBlasterAxis) : MpMessage, IScenarioReplayStateMessage;

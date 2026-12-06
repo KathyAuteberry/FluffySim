@@ -87,10 +87,9 @@ public static class TeaConstants
         public const uint VoidzoneLiquidRage = 0x1E9998;
         // The content director every real voidzone is bound to.
         public const uint DirectorEventId = 0x80037586;
-        // Each set's three voidzones take consecutive ids from these: a DirectorEObjMod finds its EObj
-        // by entity id, so each needs its own.
+        // The three voidzones take consecutive ids from this: a DirectorEObjMod finds its EObj by
+        // entity id, so each needs its own.
         public const uint FirstVoidzonesEntityId = 0x4000EC00u;
-        public const uint SecondVoidzonesEntityId = 0x4000EC03u;
 
         // P2
         public const uint VoidzoneEarthMissile = 0x1E958C;
@@ -142,20 +141,12 @@ public static class TeaConstants
         public const uint HandOfPain = 18477;
         public const uint ProteanWaveTornadoVisible = 18869;
         public const uint ProteanWaveTornadoInvisible = 18870;
-        public const uint ProteanWaveBossVisible = 18466;
-        public const uint ProteanWaveBossInvisible = 18467;
-        public const uint ProteanWaveHelperVisible = 18468;
-        public const uint ProteanWaveHelperInvisible = 18469;
         public const uint Exhaust = 18462;
         // What a second Luminous Aetheroplasm sets off around its holder.
         public const uint ExhaustOverload = 18463;
         public const uint ReducibleComplexity = 18464;
         public const uint Pressurize = 18473;
         public const uint Outburst = 18474;
-        public const uint Sluice = 18865;
-        public const uint Splash = 18866;
-        public const uint Drainage = 18471;
-        public const uint LiquidGaol = 18472;
 
         // Limit Cut
         public const uint HawkBlaster = 18480;
@@ -317,7 +308,6 @@ public static class TeaConstants
     {
         public const ushort WaterResistanceDownII = 1025;
         public const ushort LuminousAetheroplasm = 706;
-        public const ushort Throttle = 700;
         public const ushort Dropsy = 289;
         public const ushort MagicVulnerabilityUp = 1138;
         public const ushort PhysicalVulnerabilityUp = 695;
@@ -388,7 +378,6 @@ public static class TeaConstants
     {
         public const ushort DollFixate = 17;
         public const ushort DollFeed = 41;
-        public const ushort Drainage = 3;
         public const ushort HouseArrest = 28;
         public const ushort RestrainingOrder = 29;
         public const ushort Plasmasphere = 12;

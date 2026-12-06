@@ -8,20 +8,20 @@ using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Core.Game.Planar;
+using AnoMech.Scenarios.Tea.P1LivingLiquid;
 
-namespace AnoMech.Scenarios.Tea.P1LivingLiquid;
+using AnoMech.Scenarios;
+using AnoMech.Scenarios.Tea;
 
-public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
+namespace AnoMech.Tests;
+
+internal sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
 {
-    public string Name => "NA – APT";
+    public string Name => "APT";
 
     private const float TornadoBaitDistance = 8.8f;
     private const float TornadoArcDistance = 9.1f;
-    private const float SecondsToRegroup = 3.3f;
-    private const float BossesApartForPrayer = 21f;
-    private const byte HandOfPrayerTell = 19;
     private const byte HandOfPartingTell = 20;
-    private const float OrbPathBeforePhaseEnds = 24.5f;
     private const float DollFeedHp = 0.25f;
     private const float SecondsBetweenLooks = 0.3f;
     private const float FeedFromBossCentre = 0.5f;
@@ -38,12 +38,10 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
     private TeaP1LivingLiquidState state = null!;
     private SimWorld world = null!;
     private AiManager ai = null!;
-    private float proteanFacing;
 
     private float TankRadius => world.Party.Get(MainTank)?.HitboxRadius ?? 0.5f;
 
     private TornadoT First => state.FirstTornadoes;
-    private TornadoT Second => state.SecondTornadoes;
 
     public void Run(TeaP1LivingLiquidState stateParam, SimWorld worldParam)
     {
@@ -85,6 +83,8 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
         ai.Move(33.6f, BackBesideTheirDolls);
         world.Events.Add(33.6f, () => RouteAroundBosses(MainTank, null, MeleeDpsA, MeleeDpsB));
         ai.UseAction(35f, MainTank, TeaP1LivingLiquidAi.Invulnerability);
+        world.Events.Add(36f, PreparePartyMitigationForTheUnequalHand);
+        world.Events.Add(39f, ShieldAfterProtean);
         ai.Move(37.6f, () => ByRole((MeleeDpsA, MeleeOnDoll(MeleeDpsA)), (MeleeDpsB, MeleeOnDoll(MeleeDpsB))));
 
         ai.Move(38.65f, () => ByRole((RegenHealer, First.Abs(new Vector2(-1.5f, -4.5f))), (ShieldHealer, First.Abs(new Vector2(1.5f, -4.5f)))));
@@ -98,45 +98,6 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
 
         ai.Move(53.8f, () => ByRole((MainTank, AroundLivingLiquid(First, 135f, 3.9f)), (OffTank, AroundLiquidHand(First, 225f, 2f))));
         ai.Move(LineUpAt, LineUpNorthOfLivingLiquid);
-        world.Events.Add(65.85f, NoteLivingLiquidFacing);
-        ai.Move(65.9f, DodgeFirstVisibleProteans);
-        ai.Move(70.95f, SwapInForSecondWave);
-
-        ai.Move(74.1f, () => InFrame(First,
-            (MainTank, 2.8f, 2.8f), (OffTank, -4f, 7f), (MeleeDpsA, -1.5f, -6.5f), (MeleeDpsB, 1.5f, -6.5f),
-            (RegenHealer, -1.5f, -8f), (ShieldHealer, 1.5f, -8f), (CasterDps, -3f, -9f), (PhysRangedDps, 3f, -9f)));
-        ai.Move(85.8f, () => InFrame(First,
-            (OffTank, -3.5f, 2f), (MeleeDpsA, -1.5f, -3f), (MeleeDpsB, 1.5f, -3f), (RegenHealer, -1.5f, -4.5f),
-            (ShieldHealer, 1.5f, -4.5f), (CasterDps, -3f, -4f), (PhysRangedDps, 3f, -4f)));
-
-        ai.Move(92.7f, LineUpForSecondProteans);
-        ai.UseAction(95.98f, RegenHealer, Esuna.ActionId, CleanseTopDown);
-        ai.UseAction(96.08f, ShieldHealer, Esuna.ActionId, CleanseBottomUp);
-        ai.UseAction(98.48f, RegenHealer, Esuna.ActionId, CleanseTopDown);
-        ai.UseAction(98.58f, ShieldHealer, Esuna.ActionId, CleanseBottomUp);
-        ai.UseAction(100.98f, RegenHealer, Esuna.ActionId, CleanseTopDown);
-        ai.UseAction(101.08f, ShieldHealer, Esuna.ActionId, CleanseBottomUp);
-        world.Events.Add(103.05f, NoteLivingLiquidFacing);
-        ai.Move(103.1f, () => ByRole(
-            (MainTank, AroundFacing(45f, 3f)), (MeleeDpsB, AroundFacing(90f, 3f)), (OffTank, AroundFacing(260f, 3f)),
-            (MeleeDpsA, AroundFacing(225f, 3.5f)), (RegenHealer, AroundFacing(330f, 10f)),
-            (CasterDps, Bait(Second, TornadoT.West, -50f)), (ShieldHealer, Bait(Second, TornadoT.South, -50f)),
-            (PhysRangedDps, Bait(Second, TornadoT.East, -50f))));
-        ai.UseAction(103.48f, RegenHealer, Esuna.ActionId, CleanseTopDown);
-        ai.UseAction(103.58f, ShieldHealer, Esuna.ActionId, CleanseBottomUp);
-        ai.Move(106.1f, () => AiMove.Single(MeleeDpsA, AroundFacing(180f, 3f)));
-        ai.Move(109.0f, () => ByRole(
-            (MainTank, AroundFacing(45f, 4.7f)), (MeleeDpsB, AroundFacing(70f, 6f)), (MeleeDpsA, AroundFacing(155f, 5.5f)),
-            (OffTank, AroundFacing(235f, 5f)), (PhysRangedDps, AroundFacing(110f, 2.6f)), (ShieldHealer, AroundFacing(195f, 2.6f)),
-            (CasterDps, AroundFacing(270f, 2.6f)), (RegenHealer, AroundFacing(320f, 2.6f))));
-        ai.Move(111.25f, () => AiMove.Single(MeleeDpsB, Bait(Second, TornadoT.East, 60f)));
-        ai.Move(112.05f, () => ByRole((MeleeDpsA, Bait(Second, TornadoT.South, 60f)), (OffTank, Bait(Second, TornadoT.West, 60f))));
-
-        ai.Move(114.3f, () => InFrame(Second,
-            (MainTank, -0.6f, -16.8f), (OffTank, -4.5f, 5f), (RegenHealer, 2f, -3f), (ShieldHealer, 0.5f, -1.5f),
-            (PhysRangedDps, 1f, -4f), (CasterDps, 3f, -1.5f), (MeleeDpsA, 4f, 0f), (MeleeDpsB, -1f, -3f)));
-        ai.Move(118.95f, () => HandTellsPrayer() ? DragBossesApart() : AiMove.Create().NaturalOrder(), jitter: 0f);
-        ai.Move(119.2f, () => HandTellsPrayer() ? DragBossesApart() : RegroupClearOfEmboli(), jitter: 0f);
     }
 
     private IAiMove StandSouthOfCentre() => ByRole(
@@ -389,173 +350,7 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
         _ => AroundLivingLiquid(First, 0f, 11f),
     };
 
-    private IAiMove DodgeFirstVisibleProteans() => ByRole(
-        (MainTank, AroundFacing(-45f, 3f)), (OffTank, AroundFacing(45f, 3f)), (MeleeDpsA, AroundFacing(90f, 3f)),
-        (MeleeDpsB, AroundFacing(-90f, 3f)), (RegenHealer, AroundFacing(150f, 10f)), (ShieldHealer, AroundFacing(-150f, 10f)),
-        (CasterDps, AroundFacing(130f, 10f)), (PhysRangedDps, AroundFacing(-130f, 10f)));
-
-    private IAiMove SwapInForSecondWave() => ByRole(
-        (MainTank, AroundFacing(-45f, 4.7f)), (OffTank, AroundFacing(45f, 5.5f)), (MeleeDpsA, AroundFacing(50f, 5.5f)),
-        (MeleeDpsB, AroundFacing(-50f, 5.5f)), (RegenHealer, AroundFacing(150f, 2f)), (ShieldHealer, AroundFacing(-150f, 2f)),
-        (CasterDps, AroundFacing(90f, 2f)), (PhysRangedDps, AroundFacing(-90f, 2f)));
-
-    private IAiMove LineUpForSecondProteans() => ByRole(
-        (MainTank, AroundLivingLiquid(Second, 0f, 3.9f)), (OffTank, AroundLivingLiquid(Second, 0f, 5.5f)),
-        (RegenHealer, AroundLivingLiquid(Second, 0f, 7f)), (CasterDps, AroundLivingLiquid(Second, 0f, 8.5f)),
-        (MeleeDpsA, AroundLivingLiquid(Second, 180f, 3f)), (MeleeDpsB, AroundLivingLiquid(Second, 180f, 4f)),
-        (ShieldHealer, AroundLivingLiquid(Second, 180f, 5f)), (PhysRangedDps, AroundLivingLiquid(Second, 180f, 6f)));
-
-    private void NoteLivingLiquidFacing()
-    {
-        if (state.Objects.LivingLiquid is { } livingLiquid)
-            proteanFacing = 180f - float.RadiansToDegrees(livingLiquid.Rotation);
-    }
-
-    private SimCharacter? CleanseTopDown() => NextToCleanse(RegenHealer, ShieldHealer, topDown: true);
-
-    private SimCharacter? CleanseBottomUp() => NextToCleanse(ShieldHealer, RegenHealer, topDown: false);
-
-    private SimCharacter? NextToCleanse(PartyRole healer, PartyRole coHealer, bool topDown)
-    {
-        if (world.Party.Get(healer) is { } self && Throttled(self)) return self;
-        var order = topDown ? PerRole.All : PerRole.All.Reverse();
-        return order.Where(role => role != healer && role != coHealer).Select(world.Party.Get).FirstOrDefault(Throttled);
-    }
-
-    private static bool Throttled(SimCharacter? member) => member.IsAlive() && member!.ShowsStatus(TeaConstants.StatusId.Throttle);
-
-    private bool HandTellsPrayer() => state.Objects.LiquidHand?.ModelState == HandOfPrayerTell;
-
     private bool HandTellsParting() => state.Objects.LiquidHand?.ModelState == HandOfPartingTell;
-
-    private IAiMove DragBossesApart()
-    {
-        if (state.Objects.LivingLiquid is not { } livingLiquid || state.Objects.LiquidHand is not { } hand) return AiMove.Create().NaturalOrder();
-        var orbs = state.Objects.Emboli.Where(o => o.IsActive).ToList();
-        var orbRadius = orbs.Count > 0 ? OrbRadius(orbs[0]) : TeaConstants.Geometry.EmbolusRadius;
-        var paths = orbs.Select(o => (From: Flat(o.Position), To: Flat(o.Position) + Forward(o.Rotation) * OrbPathBeforePhaseEnds)).ToList();
-        float Clear(Vector2 p) => paths.Count == 0 ? float.MaxValue : paths.Min(l => DistanceToSegment(p, l.From, l.To));
-        var puddles = TornadoSpots(Second);
-        bool Dry(Vector2 p) => p.Length() <= 18.5f && puddles.All(t => Vector2.Distance(p, t) >= TeaConstants.Geometry.PuddleRadius + 0.8f);
-        var livingLiquidStop = livingLiquid.HitboxRadius + TankRadius + TeaConstants.Geometry.EnemyReach;
-        var handStop = hand.HitboxRadius + TankRadius + TeaConstants.Geometry.EnemyReach;
-        var livingLiquidAt = Flat(livingLiquid.Position);
-        var handAt = Flat(hand.Position);
-        var mainTankAt = Flat(world.Party.Get(MainTank)?.Position ?? Vector3.Zero);
-        var offTankAt = Flat(world.Party.Get(OffTank)?.Position ?? Vector3.Zero);
-
-        (float Cost, Vector2 Tank, Vector2 OffTank)? best = null;
-        for (var bearing = 0f; bearing < 360f; bearing += 10f)
-        for (var cx = -6f; cx <= 6f; cx += 1.5f)
-        for (var cz = -6f; cz <= 6f; cz += 1.5f)
-        {
-            var axis = TeaConstants.Geometry.Polar(bearing, 1f);
-            var centre = new Vector2(cx, cz);
-            var livingLiquidEnd = centre + axis * (BossesApartForPrayer / 2f);
-            var handEnd = centre - axis * (BossesApartForPrayer / 2f);
-            if (livingLiquidEnd.Length() > 15f || handEnd.Length() > 15f) continue;
-            if (Clear(livingLiquidEnd) < livingLiquid.HitboxRadius + orbRadius + 1f || Clear(handEnd) < hand.HitboxRadius + orbRadius + 1f) continue;
-            var mainTank = livingLiquidEnd + Away(livingLiquidEnd, livingLiquidAt, axis) * livingLiquidStop;
-            var offTank = handEnd + Away(handEnd, handAt, -axis) * handStop;
-            if (!Dry(mainTank) || !Dry(offTank)) continue;
-            var cost = MathF.Max(MathF.Max(Vector2.Distance(mainTank, mainTankAt), Vector2.Distance(offTank, offTankAt)),
-                MathF.Max(Vector2.Distance(livingLiquidEnd, livingLiquidAt), Vector2.Distance(handEnd, handAt)))
-                + WalkPastPenalty(mainTankAt, mainTank, livingLiquidAt) + WalkPastPenalty(offTankAt, offTank, handAt);
-            if (best is null || cost < best.Value.Cost) best = (cost, mainTank, offTank);
-        }
-        if (best is not { } plan) return AiMove.Create().NaturalOrder();
-
-        Vector2? party = null;
-        for (var gx = -8; gx <= 8; gx++)
-        for (var gz = -8; gz <= 8; gz++)
-        {
-            var spot = new Vector2(gx, gz);
-            if (spot.Length() > 8f || !Dry(spot)) continue;
-            if (party is null || Clear(spot) > Clear(party.Value) + 0.5f || (Clear(spot) >= orbRadius + 3f && spot.Length() < party.Value.Length()))
-                party = spot;
-        }
-        var at = party ?? Vector2.Zero;
-        return ByRole(
-            (MainTank, plan.Tank), (OffTank, plan.OffTank),
-            (RegenHealer, at + new Vector2(-1.2f, 0f)), (ShieldHealer, at + new Vector2(1.2f, 0f)),
-            (MeleeDpsA, at + new Vector2(0f, -1.2f)), (MeleeDpsB, at + new Vector2(0f, 1.2f)),
-            (PhysRangedDps, at + new Vector2(-0.8f, 0.9f)), (CasterDps, at + new Vector2(0.8f, -0.9f)));
-    }
-
-    private static float WalkPastPenalty(Vector2 tankAt, Vector2 tankTo, Vector2 boss)
-        => Vector2.Dot(tankTo - boss, tankAt - boss) < 0f ? 8f : 0f;
-
-    private static Vector2 Away(Vector2 end, Vector2 from, Vector2 fallback)
-        => Vector2.DistanceSquared(end, from) > 0.01f ? Vector2.Normalize(end - from) : fallback;
-
-    private IAiMove RegroupClearOfEmboli()
-    {
-        if (state.Objects.LivingLiquid is not { } livingLiquid || state.Objects.LiquidHand is not { } hand) return AiMove.Create().NaturalOrder();
-        var orbs = state.Objects.Emboli.Where(o => o.IsActive).ToList();
-        var orbRadius = orbs.Count > 0 ? OrbRadius(orbs[0]) : TeaConstants.Geometry.EmbolusRadius;
-        var paths = orbs.Select(o => (From: Flat(o.Position), To: Flat(o.Position) + Forward(o.Rotation) * OrbPathBeforePhaseEnds)).ToList();
-        var meeting = ((float[])[2f, 1.5f, 1f, 0.5f])
-            .Select(margin => MeetingClearOfEmboli(livingLiquid, hand, paths, orbRadius, margin))
-            .FirstOrDefault(m => m is not null);
-        if (meeting is not { } plan) return AiMove.Create().NaturalOrder();
-        return ByRole(
-            (MainTank, plan.Tank), (OffTank, plan.OffTank),
-            (RegenHealer, plan.Party + new Vector2(-1.2f, 0f)), (ShieldHealer, plan.Party + new Vector2(1.2f, 0f)),
-            (MeleeDpsA, plan.Party + new Vector2(0f, -1.2f)), (MeleeDpsB, plan.Party + new Vector2(0f, 1.2f)),
-            (PhysRangedDps, plan.Party + new Vector2(-0.8f, 0.9f)), (CasterDps, plan.Party + new Vector2(0.8f, -0.9f)));
-    }
-
-    private (Vector2 Tank, Vector2 OffTank, Vector2 Party)? MeetingClearOfEmboli(SimEnemy livingLiquid, SimEnemy hand,
-        List<(Vector2 From, Vector2 To)> paths, float orbRadius, float margin)
-    {
-        var puddles = TornadoSpots(Second);
-        var livingLiquidStop = livingLiquid.HitboxRadius + TankRadius + TeaConstants.Geometry.EnemyReach;
-        var handStop = hand.HitboxRadius + TankRadius + TeaConstants.Geometry.EnemyReach;
-        var livingLiquidAt = Flat(livingLiquid.Position);
-        var handAt = Flat(hand.Position);
-        var mainTankAt = Flat(world.Party.Get(MainTank)?.Position ?? Vector3.Zero);
-        var offTankAt = Flat(world.Party.Get(OffTank)?.Position ?? Vector3.Zero);
-        var walkable = AiManager.RunSpeed * SecondsToRegroup;
-
-        float Clear(Vector2 p) => paths.Count == 0 ? float.MaxValue : paths.Min(l => DistanceToSegment(p, l.From, l.To));
-        bool Standable(Vector2 p, float radius)
-            => p.Length() <= radius && puddles.All(t => Vector2.Distance(p, t) >= TeaConstants.Geometry.PuddleRadius + 0.8f) && Clear(p) >= orbRadius + TankRadius + margin;
-
-        (float Cost, Vector2 Tank, Vector2 OffTank, Vector2 Party)? best = null;
-        for (var gx = -14; gx <= 14; gx++)
-        for (var gz = -14; gz <= 14; gz++)
-        {
-            var meet = new Vector2(gx, gz);
-            if (meet.Length() > 14f || Vector2.Distance(meet, livingLiquidAt) < 0.5f) continue;
-            if (Clear(meet) < livingLiquid.HitboxRadius + orbRadius + margin) continue;
-            var mainTank = meet + Vector2.Normalize(meet - livingLiquidAt) * livingLiquidStop;
-            if (!Standable(mainTank, 18.5f) || Vector2.Distance(mainTank, mainTankAt) > walkable) continue;
-            var handEnd = meet + Vector2.Normalize(handAt - meet);
-            if (Clear(handEnd) < hand.HitboxRadius + orbRadius + margin) continue;
-            var offTank = handEnd + Vector2.Normalize(handEnd - handAt) * handStop;
-            if (!Standable(offTank, 18.5f) || Vector2.Distance(offTank, offTankAt) > walkable) continue;
-            var swing = Bearing(mainTank - meet);
-            if (OutsideCone(meet, swing, 45f, livingLiquid.HitboxRadius + 8f, offTank) < 1.5f) continue;
-            Vector2? party = null;
-            var partyClearance = 0f;
-            foreach (var distance in (float[])[6f, 7.5f, 5f])
-            {
-                for (var bearing = 0f; bearing < 360f; bearing += 15f)
-                {
-                    if (AngleBetween(bearing, swing) < 75f) continue;
-                    var spot = meet + TeaConstants.Geometry.Polar(bearing, distance);
-                    if (Standable(spot, 15.5f) && (party is null || Clear(spot) > partyClearance))
-                        (party, partyClearance) = (spot, Clear(spot));
-                }
-                if (party is not null) break;
-            }
-            if (party is not { } partySpot) continue;
-            var cost = MathF.Max(Vector2.Distance(mainTank, mainTankAt), Vector2.Distance(offTank, offTankAt))
-                       - 0.5f * MathF.Min(Clear(meet) - livingLiquid.HitboxRadius - orbRadius, 3f);
-            if (best is null || cost < best.Value.Cost) best = (cost, mainTank, offTank, partySpot);
-        }
-        return best is { } b ? (b.Tank, b.OffTank, b.Party) : null;
-    }
 
     private IAiMove ByRole(params (PartyRole Role, Vector2 Spot)[] spots)
     {
@@ -563,9 +358,6 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
         foreach (var (role, spot) in spots) coords[(int)role] = spot;
         return AiMove.Create(coords).NaturalOrder();
     }
-
-    private IAiMove InFrame(TornadoT frame, params (PartyRole Role, float X, float Z)[] spots)
-        => ByRole(spots.Select(s => (s.Role, frame.Abs(new Vector2(s.X, s.Z)))).ToArray());
 
     private void Walk(float time, PartyRole role, Func<Vector2[]> waypoints)
         => world.Events.Add(time, () =>
@@ -752,9 +544,6 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
     private Vector2 AroundLiquidHand(TornadoT frame, float relativeBearing, float radius)
         => Flat(state.Objects.LiquidHand?.Position ?? Vector3.Zero) + frame.Abs(TeaConstants.Geometry.Polar(relativeBearing, radius));
 
-    private Vector2 AroundFacing(float degreesFromFacing, float radius)
-        => Flat(state.Objects.LivingLiquid?.Position ?? Vector3.Zero) + TeaConstants.Geometry.Polar(proteanFacing + degreesFromFacing, radius);
-
 
     private static float SegmentDistance(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
     {
@@ -764,18 +553,6 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
 
     private static float Cross(Vector2 u, Vector2 v) => u.X * v.Y - u.Y * v.X;
 
-    private static float OutsideCone(Vector2 apex, float axisBearing, float halfDegrees, float length, Vector2 p)
-    {
-        var v = p - apex;
-        var d = v.Length();
-        if (d < 1e-4f) return -length;
-        var off = AngleBetween(Bearing(v), axisBearing);
-        if (off <= halfDegrees)
-            return d <= length ? -MathF.Min(d * MathF.Sin(float.DegreesToRadians(halfDegrees - off)), length - d) : d - length;
-        var along = d * MathF.Cos(float.DegreesToRadians(off - halfDegrees));
-        return along < 0f ? d : along > length ? d - length : d * MathF.Sin(float.DegreesToRadians(off - halfDegrees));
-    }
-
     private static float Bearing(Vector2 v) => (float.RadiansToDegrees(MathF.Atan2(v.X, -v.Y)) + 360f) % 360f;
 
     private static float AngleBetween(float a, float b) => MathF.Abs(((a - b + 540f) % 360f) - 180f);
@@ -783,4 +560,26 @@ public sealed class TeaP1LivingLiquidAptAi : IScenarioAi<TeaP1LivingLiquidState>
 
 
     private static float OrbRadius(SimEnemy orb) => orb.PacketSpawnPending ? TeaConstants.Geometry.EmbolusRadius : orb.HitboxRadius;
+
+    private void PreparePartyMitigationForTheUnequalHand()
+    {
+        if (world.Party.Get(OffTank) is { } tank && tank.IsAlive() && world.Party.IsBotDriven(tank))
+            state.Objects.LiquidHand?.AddStatus(1193, 15f);
+        foreach (var (role, status) in new (PartyRole, ushort)[] { (RegenHealer, 3985), (PhysRangedDps, 1934) })
+        {
+            if (world.Party.Get(role) is not { } caster || !caster.IsAlive() || !world.Party.IsBotDriven(caster)) continue;
+            var applied = role == PhysRangedDps ? caster.Proxy?.ClassJob switch { 31 => (ushort)1951, 38 => (ushort)1826, _ => status } : status;
+            foreach (var member in world.Party.ActiveMembers())
+                if (Vector3.Distance(caster.Position, member.Position) <= 30f + member.HitboxRadius)
+                    member.AddStatus(applied, 15f);
+        }
+    }
+
+    private void ShieldAfterProtean()
+    {
+        if (world.Party.Get(ShieldHealer) is not { } healer || !healer.IsAlive() || !world.Party.IsBotDriven(healer)) return;
+        foreach (var member in world.Party.ActiveMembers())
+            if (Vector3.Distance(healer.Position, member.Position) <= 30f + member.HitboxRadius)
+                member.AddStatus(297, 30f);
+    }
 }

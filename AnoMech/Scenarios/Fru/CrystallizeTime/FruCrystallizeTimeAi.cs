@@ -15,25 +15,22 @@ namespace AnoMech.Scenarios.Fru.CrystallizeTime;
 
 internal enum CrystallizeTimeAssignment { AeroWest, IceWest, Eruption, Ice, Darkness, Water, AeroEast, IceEast }
 
-public class FruCrystallizeTimeAi(bool mana = false) : IScenarioAi<FruCrystallizeTimeState>
+public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
 {
-    public virtual string Name => mana ? "Mana – Nukemaru (7-1 Akh Morn, ST solo)" : "NA – Priority (7-1 Akh Morn, MT solo)";
-    public virtual string Group => mana ? "Mana" : "NA";
+    public virtual string Name => "Mana – Nukemaru (7-1 Akh Morn, ST solo)";
+    public virtual string Group => "Mana";
 
     private const float RunSpeed = 6f;
-    private const float ReferenceScale = 10f / 23.74f;
     private const float SpreadClearance = 6f;
     private const float AeroKnockbackEndsAt = 27.45f;
     private const float StopCleansingAt = 41.1f;
     private const float ArrivalMargin = 0.25f;
 
-    protected virtual IReadOnlyList<PartyRole> Priority => mana ? ManaPriority : NaPriority;
+    protected virtual IReadOnlyList<PartyRole> Priority => ManaPriority;
     protected virtual bool UsesNumberMarkers => true;
-    protected virtual Vector3? FixedSpreadSpot(PartyRole role) => mana ? ManaSpreadSpot(role) : null;
-
-    private static readonly PartyRole[] NaPriority =
-        [PartyRole.ShieldHealer, PartyRole.RegenHealer, PartyRole.OffTank, PartyRole.MainTank,
-         PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps];
+    protected virtual Vector3? FixedSpreadSpot(PartyRole role) => ManaSpreadSpot(role);
+    protected virtual bool TanksWaitAtTheRecordingArms => true;
+    protected virtual bool BotsAreKnockbackImmuneForTheRewind => true;
 
     internal static readonly PartyRole[] ManaPriority =
         [PartyRole.RegenHealer, PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA,
@@ -98,10 +95,10 @@ public class FruCrystallizeTimeAi(bool mana = false) : IScenarioAi<FruCrystalliz
             CrystallizeCorner.SE => POST_EXA_4_SE,
             _ => POST_EXA_4_SW,
         }, arriveBy: 40.5f));
-        if (mana) world.Events.Add(40.55f, MoveTanksToRecordingArms);
+        if (TanksWaitAtTheRecordingArms) world.Events.Add(40.55f, MoveTanksToRecordingArms);
         world.Events.Add(StopCleansingAt, () => MoveEveryBot(RewindSpot, arriveBy: 42.5f));
         world.Events.Add(45.9f, spreadSpots.Clear);
-        if (mana)
+        if (BotsAreKnockbackImmuneForTheRewind)
             world.Events.Add(50.5f, () =>
             {
                 foreach (var bot in Bots()) bot.AddStatus(1209, 6f);
@@ -344,22 +341,10 @@ public class FruCrystallizeTimeAi(bool mana = false) : IScenarioAi<FruCrystalliz
     protected static bool InGroupOne(PartyRole role)
         => role is PartyRole.MainTank or PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.PhysRangedDps;
 
-    protected virtual Vector3 RewindSpot(PartyRole role)
-    {
-        if (mana) return ManaRewindSpot(role, state.East, state.North);
-        var groupOne = InGroupOne(role);
-        var tank = role.IsTank();
-        var leadEast = state.Corner is CrystallizeCorner.NW or CrystallizeCorner.SE ? groupOne : !groupOne;
-        var front = tank ? 22.7f : 20.5f;
-        var back = tank ? 18.2f : 15.4f;
-        var north = (state.North ? 1 : -1) * (leadEast ? back : front);
-        var east = (state.East ? 1 : -1) * (leadEast ? front : back);
-        return new Vector3(east * ReferenceScale, 0, -north * ReferenceScale);
-    }
+    protected virtual Vector3 RewindSpot(PartyRole role) => ManaRewindSpot(role, state.East, state.North);
 
     protected virtual Vector3 AkhMornSpot(PartyRole role)
-        => role == (mana ? PartyRole.OffTank : PartyRole.MainTank)
-            ? new Vector3(mana ? 9.3f : -9.3f, 0, 0) : Vector3.Zero;
+        => role == PartyRole.OffTank ? new Vector3(9.3f, 0, 0) : Vector3.Zero;
 
     internal static Vector3 ManaRewindSpot(PartyRole role, bool east, bool north)
     {

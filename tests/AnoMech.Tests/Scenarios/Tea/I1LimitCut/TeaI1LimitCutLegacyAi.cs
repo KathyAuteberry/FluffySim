@@ -5,12 +5,16 @@ using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using static AnoMech.Scenarios.Tea.TeaConstants;
 using static AnoMech.Core.Game.Planar;
+using AnoMech.Scenarios.Tea.I1LimitCut;
 
-namespace AnoMech.Scenarios.Tea.I1LimitCut;
+using AnoMech.Scenarios;
+using AnoMech.Scenarios.Tea;
 
-public sealed class TeaI1LimitCutLegacyAi : IScenarioAi<TeaI1LimitCutState>
+namespace AnoMech.Tests;
+
+internal sealed class TeaI1LimitCutLegacyAi : IScenarioAi<TeaI1LimitCutState>
 {
-    public string Name => "NA – 1256";
+    public string Name => "1256";
 
     private const float EvenBehindCruiseChaser = 3f;
     private const float HitHold = 0.2f;
