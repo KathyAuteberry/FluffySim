@@ -273,5 +273,12 @@ public sealed class PlayerGuidance
         foreach (var step in steps.Where(s => s.IsOpen && s.Deadline is not null)) Grade(step, StepGrade.Failed, now);
     }
 
-    public void OnRunFinished() => Finished = true;
+    // A step still running when the fight ends had nothing left to be graded against.
+    public void OnRunFinished()
+    {
+        var now = clock();
+        foreach (var step in steps.Where(s => s.Grade == StepGrade.Pending && s.Deadline is { } due && now < due))
+            Grade(step, StepGrade.Skipped, now);
+        Finished = true;
+    }
 }

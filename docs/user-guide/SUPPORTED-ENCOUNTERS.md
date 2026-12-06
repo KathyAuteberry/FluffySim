@@ -93,9 +93,9 @@
 |  | Hello, World | ✅ Verified | [⬜ Not implemented][top-p3-hello-world-m] | P3 › Hello World (Normal Practice, Learn Mode) |
 |  | Oversampled Wave Cannon | ✅ Verified | [⬜ Not implemented][top-p3-oversampled-wave-cannon-m] | P3 › Oversampled Wave Cannon (Normal Practice, Learn Mode) |
 | **P4 Blue Screen** | Blue Screen | ✅ Verified | [⬜ Not implemented][top-p4-blue-screen-m] | P4 › Blue Screen (Normal Practice, Learn Mode) |
-| **P5 Run: Dynamis** | Delta | 🧪 Alpha | [⬜ Not implemented][top-p5-delta-m] | P5 › Delta |
-|  | Sigma | 🧪 Alpha | [⬜ Not implemented][top-p5-sigma-m] | P5 › Sigma |
-|  | Omega | 🧪 Alpha | [⬜ Not implemented][top-p5-omega-m] | P5 › Omega |
+| **P5 Run: Dynamis** | Delta | 🧪 Alpha | [⬜ Not implemented][top-p5-delta-m] | P5 › Delta (Normal Practice, Learn Mode) |
+|  | Sigma | 🧪 Alpha | [⬜ Not implemented][top-p5-sigma-m] | P5 › Sigma (Normal Practice, Learn Mode) |
+|  | Omega | 🧪 Alpha | [⬜ Not implemented][top-p5-omega-m] | P5 › Omega (Normal Practice, Learn Mode) |
 | **P6 Alpha Omega** | Cosmo Memory | [⬜ Not implemented][top-p6-cosmo-memory-e] | [⬜ Not implemented][top-p6-cosmo-memory-m] | — |
 |  | Cosmo Arrow and Cosmo Dive | [⬜ Not implemented][top-p6-cosmo-arrow-and-cosmo-dive-e] | [⬜ Not implemented][top-p6-cosmo-arrow-and-cosmo-dive-m] | — |
 |  | Unlimited Wave Cannon and Wave Cannon | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-e] | [⬜ Not implemented][top-p6-unlimited-wave-cannon-and-wave-cannon-m] | — |

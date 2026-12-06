@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Native.Interfaces;
@@ -10,7 +11,7 @@ using AnoMech.Scenarios.Top;
 
 namespace AnoMech.Scenarios.TopNative.Sigma;
 
-public sealed class TopSigmaAi : IScenarioAi<TopSigmaState>
+public sealed class TopSigmaAi : ILearnTexts, IScenarioAi<TopSigmaState>
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
@@ -29,6 +30,18 @@ public sealed class TopSigmaAi : IScenarioAi<TopSigmaState>
     private TopSigmaState state = null!;
     private RoleList markingsOrder = null!;
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["InitialPositions"] = "Gather in the middle: {where}",
+        ["LineupNextToOmegaM"] = "Line up beside Omega-M: {where}",
+        ["WaveCannonSpread"] = "Spread for the Wave Cannons: {where}",
+        ["KnockbackInFrontOfTower"] = "Take the knockback in front of your tower: {where}",
+        ["StandInTower"] = "Stand in your tower: {where}",
+        ["RearLasersPrePosition"] = "Pre-position for the rear lasers: {where}",
+        ["AdjustForLegs"] = "Adjust for Omega-F's legs: {where}",
+        ["HelloWorldPositions"] = "Take your Hello World spot: {where}",
+    };
+
     public void Run(TopSigmaState s, SimWorld world)
     {
         state = s;
@@ -36,17 +49,17 @@ public sealed class TopSigmaAi : IScenarioAi<TopSigmaState>
 
         markingsOrder = new(world.Party, HelloWorldSpots(state.HelloWorldTargets.List, state.DynamisTargets.List.Contains));
 
-        ai.Move(0.5f, InitialPositions);
-        ai.Move(14.1f, LineupNextToOmegaM);
+        ai.Move(0.5f, InitialPositions, deadline: 14f);
+        ai.Move(14.1f, LineupNextToOmegaM, deadline: 22.4f);
         ai.Move(22.5f, WaveCannonSpread, arrivalTime: 29f);
         ai.Move(32f, KnockbackInFrontOfTower, jitter: 0.1f, arrivalTime: 37.5f);
-        ai.Move(41.5f, StandInTower, jitter: 0.1f);
+        ai.Move(41.5f, StandInTower, jitter: 0.1f, deadline: 43.4f);
         ai.Automarker(43.5f, MarkerMapping);
-        ai.Move(44f, InitialPositions, jitter: 3f);
+        ai.Move(44f, InitialPositions, jitter: 3f, deadline: 49.9f);
         ai.Move(50f, RearLasersPrePosition, arrivalTime: 56.5f);
         ai.Move(58f, AdjustForLegs, arrivalTime: 60.5f);
         ai.Move(62f, HelloWorldPositions, arrivalTime: 67f);
-        ai.Move(73f, InitialPositions);
+        ai.Move(73f, InitialPositions, deadline: 78f);
     }
 
     private IAiMove InitialPositions()

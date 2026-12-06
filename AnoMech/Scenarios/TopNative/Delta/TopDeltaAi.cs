@@ -1,15 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Top.TopConstants.Geometry;
 
 namespace AnoMech.Scenarios.TopNative.Delta;
 
-public sealed class TopDeltaAi : IScenarioAi<TopDeltaState>
+public sealed class TopDeltaAi : ILearnTexts, IScenarioAi<TopDeltaState>
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
@@ -17,23 +19,39 @@ public sealed class TopDeltaAi : IScenarioAi<TopDeltaState>
     private TopDeltaState state = null!;
     private SimWorld world = null!;
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["InitialPositions"] = "Stack in the middle: {where}",
+        ["TetherPrePosition"] = "Take your tether spot: {where}",
+        ["FistResolveSlots"] = "Take your rocket punch slot: {where}",
+        ["TetherResolveStep"] = "Step in to resolve your tether: {where}",
+        ["HyperPulseBaitArms"] = "Bait your arm unit's Hyper Pulse: {where}",
+        ["HyperPulseDodge"] = "Dodge the Hyper Pulse: {where}",
+        ["MonitorPositions"] = "Take your monitor spot: {where}",
+        ["MonitorAdjustment"] = "Adjust for your monitor: {where}",
+        ["HelloWorldSpots"] = "Take your Hello World spot: {where}",
+        ["ReturnToMiddle"] = "Back to the middle: {where}",
+        ["TankForward"] = "Off tank steps forward: {where}",
+        ["BreakLastTether"] = "Break the last tether: {where}",
+    };
+
     public void Run(TopDeltaState s, SimWorld worldParam)
     {
         state = s;
         world = worldParam;
         var ai = new AiManager(world);
-        ai.Move(0.5f, InitialPositions);
-        ai.Move(13f, TetherPrePosition);
-        ai.Move(21f, FistResolveSlots);
-        ai.Move(28.8f, TetherResolveStep);
-        ai.Move(31.2f, HyperPulseBaitArms);
-        ai.Move(36.2f, HyperPulseDodge, 0);
-        ai.Move(38.4f, MonitorPositions);
-        ai.Move(40, MonitorAdjustment, 0);
-        ai.Move(46f, HelloWorldSpots);
-        ai.Move(56f, ReturnToMiddle);
-        ai.Move(56.5f, TankForward);
-        ai.Move(62.0f, BreakLastTether);
+        ai.Move(0.5f, InitialPositions, deadline: 12.9f);
+        ai.Move(13f, TetherPrePosition, deadline: 20.9f);
+        ai.Move(21f, FistResolveSlots, deadline: 28.7f);
+        ai.Move(28.8f, TetherResolveStep, deadline: 31.1f);
+        ai.Move(31.2f, HyperPulseBaitArms, deadline: 35.5f);
+        ai.Move(36.2f, HyperPulseDodge, 0, deadline: 39.3f);
+        ai.Move(38.4f, MonitorPositions, deadline: 39.9f);
+        ai.Move(40, MonitorAdjustment, 0, deadline: 40.45f);
+        ai.Move(46f, HelloWorldSpots, deadline: 53.9f);
+        ai.Move(56f, ReturnToMiddle, deadline: 61.9f);
+        ai.Move(56.5f, TankForward, deadline: 61.9f);
+        ai.Move(62.0f, BreakLastTether, deadline: 65f);
     }
 
     private void Swap01(IAiRoles s)

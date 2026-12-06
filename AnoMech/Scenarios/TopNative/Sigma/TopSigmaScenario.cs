@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -37,6 +38,16 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
     private SimEnemy?[] helpers = null!;
 
     public TopSigmaState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(11.82f, "Debuffs"),
+        new(29f, "Wave Cannons"),
+        new(39.68f, "Discharger"),
+        new(59.62f, "Omega-F attack"),
+        new(67f, "Hello World"),
+    ];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Native.Interfaces;
@@ -10,7 +11,7 @@ using AnoMech.Scenarios.Top;
 
 namespace AnoMech.Scenarios.TopNative.Omega;
 
-public sealed class TopOmegaAi : IScenarioAi<TopOmegaState>
+public sealed class TopOmegaAi : ILearnTexts, IScenarioAi<TopOmegaState>
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
@@ -22,21 +23,31 @@ public sealed class TopOmegaAi : IScenarioAi<TopOmegaState>
 
     private RoleList? helloWorld1;
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["InitialPositions"] = "Take your starting spot: {where}",
+        ["Dodge"] = "Dodge to safety: {where}",
+        ["HelloWorld1Pos"] = "Take your first Hello World spot: {where}",
+        ["GatherMiddle"] = "Gather in the middle: {where}",
+        ["HelloWorld2Pos"] = "Take your second Hello World spot: {where}",
+        ["StepInAfterTethers"] = "Step in after the tethers: {where}",
+    };
+
     public void Run(TopOmegaState s, SimWorld world)
     {
         state = s;
         helloWorld1 = solveHelloWorld1(world.Party);
         var ai = new AiManager(world);
-        ai.Move(0f, InitialPositions);
+        ai.Move(0f, InitialPositions, deadline: 19.9f);
         ai.Move(20f, Dodge(0), arrivalTime: 24f);
         ai.Move(24f, Dodge(1), arrivalTime: 28f);
         ai.Automarker(28f, () => HelloWorldMarkers(helloWorld1?.List));
         ai.Move(32f, HelloWorld1Pos, jitter: 0.1f, arrivalTime: 41f);
         ai.Automarker(47f, () => HelloWorldMarkers(state.HelloWorld2));
-        ai.Move(48f, GatherMiddle, jitter: 0f);
+        ai.Move(48f, GatherMiddle, jitter: 0f, deadline: 52.9f);
         ai.Move(53f, HelloWorld2Pos, arrivalTime: 57f);
         ai.Move(57.7f, StepInAfterTethers, arrivalTime: 58.9f);
-        ai.Move(62f, InitialPositions);
+        ai.Move(62f, InitialPositions, deadline: 68f);
     }
 
     private IAiMove InitialPositions()

@@ -3,6 +3,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -39,6 +40,17 @@ public sealed class TopOmegaScenario : IMultiplayerReplayable
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopOmegaAi()];
 
     public TopOmegaState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(9.21f, "Debuffs"),
+        new(24f, "First dodge"),
+        new(28f, "Second dodge"),
+        new(41.16f, "Hello World 1"),
+        new(57.53f, "Blaster"),
+        new(59.18f, "Hello World 2"),
+    ];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

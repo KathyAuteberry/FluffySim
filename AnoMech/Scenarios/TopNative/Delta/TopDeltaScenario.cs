@@ -6,6 +6,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -37,6 +38,19 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
 
     // BeyondDefenseTarget resolves later (t=35.7s); LastState aliasing `state` is what lets BuildMidRunUpdateMessage pick that change up.
     public TopDeltaState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(TopDeltaLearnSheet.TethersAt, "Tethers"),
+        new(28.9f, "Optical Laser"),
+        new(38.06f, "Hyper Pulse"),
+        new(TopDeltaLearnSheet.MonitorsFire, "Monitors"),
+        new(TopDeltaLearnSheet.RemoteTethersEnd, "Remote tethers end"),
+        new(TopDeltaLearnSheet.HelloWorldAt, "Hello World"),
+        new(TopDeltaLearnSheet.LocalTethersEnd, "Local tethers end"),
+    ];
 
     // Edge-triggers BuildMidRunUpdateMessage -- see IMultiplayerReplayable.BuildMidRunUpdateMessage.
     private PartyRole? lastBroadcastBeyondDefenseTarget;
@@ -64,6 +78,7 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
         party = worldParam.Party;
         state = new TopDeltaState(world.Rng, settingsWindow.Overrides, party.PlayerRole);
         LastState = state;
+        LearnSheet = TopDeltaLearnSheet.Build(state, world.Party.PlayerRole);
         lastBroadcastBeyondDefenseTarget = null;
         holderDeaths = new HelloWorldHolderDeaths(world);
         if (selectedAi is { } idx && idx < AiStrats.Count)
