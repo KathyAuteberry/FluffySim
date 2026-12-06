@@ -102,6 +102,25 @@ public sealed class DmuKefkaSaysState
     public ushort BeyondDeathStatus => Wave3True ? StatusId.BeyondDeath : StatusId.AllaganField;
     public ushort AllaganFieldStatus => Wave3True ? StatusId.AllaganField : StatusId.BeyondDeath;
 
+    // The Acceleration Bomb a role ends up holding, if any: Wave2's re-stamps over Wave1's. Real
+    // means stand still at detonation, a lie means keep moving.
+    public (float GivenAt, float ResolvesAt, bool Real)? AccelerationBomb(PartyRole role)
+    {
+        var w1 = System.Array.IndexOf(Wave1.List, role) % 4;
+        var w2 = System.Array.IndexOf(Wave2.List, role) % 4;
+        return w2 switch
+        {
+            0 => (35.28f, 96.28f, Wave2True),
+            1 => (35.28f, 71.28f, Wave2True),
+            _ => w1 switch
+            {
+                0 => (20.36f, 71.36f, Wave1True),
+                1 => (20.36f, 96.36f, Wave1True),
+                _ => null,
+            },
+        };
+    }
+
     public DmuKefkaSaysState(Rng rng, SimParty party, DmuKefkaSaysStateOverrides overrides)
     {
         this.rng = rng;

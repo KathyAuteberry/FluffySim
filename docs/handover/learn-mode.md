@@ -89,16 +89,21 @@ What exists:
 - **UI** (`Windows/Learn/`): ground ring + arrow + countdown arc and number, the instruction panel
   (action icons from the Action sheet), the timeline bar (`IScenario.LearnTimeline`, next two
   mechanics labelled), the end report, and confetti on a clean clear (player never went down).
-  `IScenario.DrawLearnPanel` is the hook for scenario-specific panels such as a Kefka Says debuff
-  table.
+  `IScenario.LearnSheet` is a per-run table of the seat's debuffs and what they mean (rows appear
+  when handed out, brighten as they near, pulse in the last 5 s; Kefka Says builds one in
+  `DmuKefkaSaysLearnSheet`). `IScenario.DrawLearnPanel` is the hook for anything more bespoke.
 - **Tests**: `PlayerGuidanceTests`, `GuidanceTextTests`, `DmuBlackHoleLearnTests` (a student who
   follows every order is OnTime in every seat over three seeds each; every order has a deadline; a
   student who never moves is graded and doesn't clear).
 
 To add Learn Mode to another FSN scenario: give every player-relevant order in its `*Ai` a
 deadline (`deadline:` on `Move`, `ai.Order` instead of bare `world.Events.Add`), add
-`SupportsLearnMode` and `LearnTimeline` to the scenario, optionally `ILearnTexts`, and copy the
-three `DmuBlackHoleLearnTests` tests.
+`SupportsLearnMode` and `LearnTimeline` to the scenario, optionally `ILearnTexts` and a
+`LearnSheet` (fight truth only: what each debuff means, never where the strat stands), and copy the
+`DmuBlackHoleLearnTests` / `DmuKefkaSaysLearnTests` tests. Use `previewAt:` on moves in fast chains
+so the next two spots show early.
+
+Scenarios with Learn Mode: DMU P3 Black Hole, DMU P4 Kefka Says.
 
 Needs the owner in game: ring/arrow/arc placement and readability, panel layout and position,
 timeline-bar label legibility, action icon, confetti look and performance.

@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 
 using AnoMech.Scenarios.Umad;
@@ -35,8 +38,28 @@ namespace AnoMech.Scenarios.DmuNative.KefkaSays;
 // That covers every positional mechanic through to the LightOfJudgment enrage
 // (~120s). Mana Charge and Ultima Upsurge are raidwides that need no movement. See
 // UmadP2ForsakenRinonAiHelper for the fuller pattern.
-public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScenarioAi<DmuKefkaSaysState>
+public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScenarioAi<DmuKefkaSaysState>, ILearnTexts
 {
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["GatherInTheMiddle"] = "Gather in the middle",
+        ["StackInMysterySafeSpot"] = "Mystery Magic: stack in the safe gap {where}",
+        ["FloodOfNaught"] = "Flood of Naught: take your antilight, {where}",
+        ["ResolveElements"] = "Death Bolt / Wave: take your spot, {where}",
+        ["ResolveGaze"] = "Death Shriek: line up {where}",
+        ["ResolveGazeCentre"] = "Death Shriek: line up {where}",
+        ["SupportsNorthAlongThunderEdge"] = "Death Shriek: line up {where}",
+        ["SupportsNorthAroundBoss"] = "Death Shriek: line up {where}",
+        ["StepOutToLookAway"] = "Kefka told the truth: step out to look away from the shrieks",
+        ["StepInToLookAt"] = "Kefka lied: step in to look at the shrieks",
+        ["BaitStrayFlamesInTheMiddle"] = "Bait Stray Flames in the middle",
+        ["StrayFlames"] = "Stray Flames: dodge {where}",
+        ["ResolveElementsUnderBlizzard"] = "Death Bolt / Wave under Blizzard: {where}",
+        ["BaitStraySprayInTheMiddle"] = "Bait Stray Spray in the middle",
+        ["StraySprayAndMystery"] = "Stray Spray and Mystery Magic: {where}",
+        ["KeepMovingThroughFakeBomb"] = "Keep moving: your Acceleration Bomb is a lie",
+    };
+
     public enum GazeLayout { CentreLane, SupportsNorthDpsSouth }
 
     public string Name => gazeLayout switch
@@ -51,23 +74,23 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         var ai = new AiManager(world);
 
         // Gather near centre before the first Mystery Magic resolves (~16s).
-        ai.Move(2f, () => Stack(new Vector2(0f, 0f)), jitter: 2f, arrivalTime: 9f);
-        ai.Move(11.6f, () => Stack(SafeSpot(state.Mystery[0])), jitter: 0.8f, arrivalTime: 15.4f);
-        ai.Move(26.4f, () => Stack(SafeSpot(state.Mystery[1])), jitter: 0.8f, arrivalTime: 30.3f);
-        ai.Move(41.5f, () => Stack(SafeSpot(state.Mystery[2])), jitter: 0.8f, arrivalTime: 45.4f);
+        ai.Move(2f, () => GatherInTheMiddle(), jitter: 2f, arrivalTime: 9f);
+        ai.Move(11.6f, () => StackInMysterySafeSpot(state.Mystery[0]), jitter: 0.8f, arrivalTime: 15.4f);
+        ai.Move(26.4f, () => StackInMysterySafeSpot(state.Mystery[1]), jitter: 0.8f, arrivalTime: 30.3f);
+        ai.Move(41.5f, () => StackInMysterySafeSpot(state.Mystery[2]), jitter: 0.8f, arrivalTime: 45.4f);
 
         ai.Move(57.6f, () => FloodOfNaught(state), jitter: 2.5f, arrivalTime: 62.2f);
-        ai.Move(63, () => ResolveElements(state.ElemRoles[0], state.ElemTrue[0], state.NeoExdeathDirection), arrivalTime: 70.5f);
+        ai.Move(63, () => ResolveElements(state.ElemRoles[0], state.ElemTrue[0], state.NeoExdeathDirection), arrivalTime: 70.5f, previewAt: 57.6f);
         ScheduleWave1Gaze(ai, state, world);
 
         // Stray Flames: bait the fire stacked in the middle (scenario locks each bait
         // at ~87.3s), then react to the resolved shape, which lands ~92.4s.
-        ai.Move(81f, () => Stack(new Vector2(0f, 0f)), jitter: 1f, arrivalTime: 86.5f);
-        ai.Move(88f, () => StrayFlames(state.InfernoMystery), jitter: 0.5f, arrivalTime: 92f);
+        ai.Move(81f, () => BaitStrayFlamesInTheMiddle(), jitter: 1f, arrivalTime: 86.5f);
+        ai.Move(88f, () => StrayFlames(state.InfernoMystery), jitter: 0.5f, arrivalTime: 92f, previewAt: 81f);
 
         // Elemental wave 2 (~96.5s) folded into Mystery[3]'s Blizzard-safe wedges (~97.4s);
         // arrival at 96.0 also clears the Acceleration Bomb check at 96.28.
-        ai.Move(92.5f, () => ResolveElementsUnderBlizzard(state.ElemRoles[1], state.ElemTrue[1], state.Mystery[3]), arrivalTime: 96.0f);
+        ai.Move(92.5f, () => ResolveElementsUnderBlizzard(state.ElemRoles[1], state.ElemTrue[1], state.Mystery[3]), arrivalTime: 96.0f, previewAt: 88f);
 
         // Wave2 Death Shriek (~104.4s): a pure positioning+facing solve in the middle,
         // nothing else live. Position the pair, then nudge to set the gaze facing.
@@ -76,71 +99,68 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         // Water bait (~109.98 lock) + last Mystery Magic (Mystery[4], ~115.6s): bait
         // Stray Spray stacked in the middle, then one final move that clears the water
         // (in for the real Donut / out for the fake Chariot) and solves Mystery[4].
-        ai.Move(106f, () => Stack(new Vector2(0f, 0f)), jitter: 0.8f, arrivalTime: 109.5f);
-        ai.Move(111f, () => StraySprayAndMystery(state.TsunamiMystery, state.Mystery[4]), jitter: 0.3f, arrivalTime: 114.5f);
+        ai.Move(106f, () => BaitStraySprayInTheMiddle(), jitter: 0.8f, arrivalTime: 109.5f);
+        ai.Move(111f, () => StraySprayAndMystery(state.TsunamiMystery, state.Mystery[4]), jitter: 0.3f, arrivalTime: 114.5f, previewAt: 106f);
 
-        ScheduleAccelerationBombDodge(state, world);
+        ScheduleAccelerationBombDodge(ai, state, world);
     }
 
-    // Acceleration Bomb checks party.Player.IsActing at one instant (same wave/slot mapping as
-    // the scenario). Fake (must move): a tiny slow in-place wiggle that brackets the check
-    // without crossing any hazard. Real (must stand still): every possible resolve time already
-    // falls in a gap between moves.
-    private static void ScheduleAccelerationBombDodge(DmuKefkaSaysState state, SimWorld world)
+    private static void ScheduleAccelerationBombDodge(AiManager ai, DmuKefkaSaysState state, SimWorld world)
     {
         var role = world.Party.PlayerRole;
-        var w1 = Array.IndexOf(state.Wave1.List, role) % 4;
-        var w2 = Array.IndexOf(state.Wave2.List, role) % 4;
+        if (state.AccelerationBomb(role) is not { Real: false } bomb) return;
+        ai.Order(bomb.ResolvesAt - 0.6f, bomb.ResolvesAt, () => KeepMovingThroughFakeBomb(world, role));
+    }
 
-        (float resolveTime, bool real)? bomb =
-            w2 == 0 ? (96.28f, state.Wave2True) :
-            w2 == 1 ? (71.28f, state.Wave2True) :
-            w1 == 0 ? (71.36f, state.Wave1True) :
-            w1 == 1 ? (96.36f, state.Wave1True) :
-            null;
-
-        DiagnosticLog.Info($"[AccelerationBombDodge] role={role} w1={w1} w2={w2} bomb={(bomb is { } b ? $"resolve={b.resolveTime:F2} real={b.real}" : "none")}.");
-
-        if (bomb is not ({ } resolveTime, false)) return; // no bomb this run, or a real one -- already handled
-
-        world.Events.Add(resolveTime - 0.6f, () =>
-        {
-            var member = world.Party.Get(role);
-            if (member == null || !member.IsAlive())
-            {
-                DiagnosticLog.Info($"[AccelerationBombDodge] wiggle skipped (member null or dead) at scheduled t={resolveTime - 0.6f:F2}.");
-                return;
-            }
-            DiagnosticLog.Info($"[AccelerationBombDodge] wiggle firing at t={resolveTime - 0.6f:F2} (resolve at {resolveTime:F2}) from ({member.Position.X:F1},{member.Position.Z:F1}).");
-            var toDestination = (member.MoveDestination ?? member.Position) - member.Position;
-            var step = toDestination.Length() > 0.05f ? Vector3.Normalize(toDestination) : Vector3.UnitX;
-            member.MoveTo(member.Position + step * 0.3f, speed: 0.4f);
-        });
+    private static void KeepMovingThroughFakeBomb(SimWorld world, PartyRole role)
+    {
+        if (world.Party.Get(role) is not { } member || !member.IsAlive()) return;
+        var toDestination = (member.MoveDestination ?? member.Position) - member.Position;
+        var step = toDestination.Length() > 0.05f ? Vector3.Normalize(toDestination) : Vector3.UnitX;
+        member.MoveTo(member.Position + step * 0.3f, speed: 0.4f);
     }
 
     private void ScheduleWave1Gaze(AiManager ai, DmuKefkaSaysState state, SimWorld world)
     {
         if (gazeLayout == GazeLayout.SupportsNorthDpsSouth)
         {
-            ai.Move(72, () => SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], 0f), jitter: 0, arrivalTime: 76f);
-            ai.Move(78.5f, () => SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], GazeFacingStep(state.Wave1True)), jitter: 0);
+            ai.Move(72, () => SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], 0f), jitter: 0, arrivalTime: 76f, previewAt: 63f);
+            if (state.Wave1True)
+                ai.Move(78.5f, () => StepOutToLookAway(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], FacingStep)), jitter: 0, deadline: FirstShriek);
+            else
+                ai.Move(78.5f, () => StepInToLookAt(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], -FacingStep)), jitter: 0, deadline: FirstShriek);
             return;
         }
-        ai.Move(72, () => ResolveGaze(state.Wave1, state.Mystery[3]), jitter: 0, arrivalTime: 76f);
-        ai.Move(78.5f, () => ResolveGazeLook(world, state.Mystery[3], state.Wave1True), jitter: 0);
+        ai.Move(72, () => ResolveGaze(state.Wave1, state.Mystery[3]), jitter: 0, arrivalTime: 76f, previewAt: 63f);
+        if (state.Wave1True)
+            ai.Move(78.5f, () => StepOutToLookAway(ResolveGazeLook(world, state.Mystery[3], true)), jitter: 0, deadline: FirstShriek);
+        else
+            ai.Move(78.5f, () => StepInToLookAt(ResolveGazeLook(world, state.Mystery[3], false)), jitter: 0, deadline: FirstShriek);
     }
 
     private void ScheduleWave2Gaze(AiManager ai, DmuKefkaSaysState state, SimWorld world)
     {
         if (gazeLayout == GazeLayout.SupportsNorthDpsSouth)
         {
-            ai.Move(98f, () => SupportsNorthAroundBoss(state.Wave2, 0f), jitter: 0, arrivalTime: 101.5f);
-            ai.Move(102.5f, () => SupportsNorthAroundBoss(state.Wave2, GazeFacingStep(state.Wave2True)), jitter: 0);
+            ai.Move(98f, () => SupportsNorthAroundBoss(state.Wave2, 0f), jitter: 0, arrivalTime: 101.5f, previewAt: 92.5f);
+            if (state.Wave2True)
+                ai.Move(102.5f, () => StepOutToLookAway(SupportsNorthAroundBoss(state.Wave2, FacingStep)), jitter: 0, deadline: SecondShriek);
+            else
+                ai.Move(102.5f, () => StepInToLookAt(SupportsNorthAroundBoss(state.Wave2, -FacingStep)), jitter: 0, deadline: SecondShriek);
             return;
         }
-        ai.Move(98f, () => ResolveGazeCentre(state.Wave2), jitter: 0, arrivalTime: 101.5f);
-        ai.Move(102.5f, () => ResolveGazeCentreLook(world, state.Wave2True), jitter: 0);
+        ai.Move(98f, () => ResolveGazeCentre(state.Wave2), jitter: 0, arrivalTime: 101.5f, previewAt: 92.5f);
+        if (state.Wave2True)
+            ai.Move(102.5f, () => StepOutToLookAway(ResolveGazeCentreLook(world, true)), jitter: 0, deadline: SecondShriek);
+        else
+            ai.Move(102.5f, () => StepInToLookAt(ResolveGazeCentreLook(world, false)), jitter: 0, deadline: SecondShriek);
     }
+
+    private const float FirstShriek = 80.4f;
+    private const float SecondShriek = 104.3f;
+
+    private static IAiMove StepOutToLookAway(IAiMove move) => move;
+    private static IAiMove StepInToLookAt(IAiMove move) => move;
 
     private const float ThunderEdgeInset = 1.25f;
     private const float ThunderEdgeProbe = 2f;
@@ -148,8 +168,6 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
     private static readonly float[] NonGazeAlongEdge = [7.5f, 8.7f, 9.9f];
     private static readonly Vector2[] NorthNonGazeAroundBoss = [new(-1.3f, -7.5f), new(1.3f, -7.5f), new(0f, -9f)];
     private const float FacingStep = 0.6f;
-
-    private static float GazeFacingStep(bool lookAway) => lookAway ? FacingStep : -FacingStep;
 
     private static IAiMove SupportsNorthAlongThunderEdge(RoleList wave, MysteryCast thunder, float outwardStep)
     {
@@ -338,6 +356,11 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
 
     // Every slot to the same destination.
     private static IAiMove Stack(Vector2 spot) => AiMove.All(spot);
+
+    private static IAiMove GatherInTheMiddle() => Stack(Vector2.Zero);
+    private static IAiMove StackInMysterySafeSpot(MysteryCast mystery) => Stack(SafeSpot(mystery));
+    private static IAiMove BaitStrayFlamesInTheMiddle() => Stack(Vector2.Zero);
+    private static IAiMove BaitStraySprayInTheMiddle() => Stack(Vector2.Zero);
 
     // --- Stray Flames bait (Inferno "Mana Release") ------------------------------
     //

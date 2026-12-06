@@ -6,6 +6,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Core.SimObjects;
@@ -23,6 +24,24 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
     public string Name => "Kefka Says";
     public IPhase Phase => DmuZone.P4;
     public bool SupportsMultiplayer => true;
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(16.02f, "Mystery Magic 1"),
+        new(30.94f, "Mystery Magic 2"),
+        new(46.08f, "Mystery Magic 3"),
+        new(DmuKefkaSaysLearnSheet.FloodOfNaught, "Flood of Naught"),
+        new(DmuKefkaSaysLearnSheet.FirstElements, "Death Bolt / Wave 1"),
+        new(DmuKefkaSaysLearnSheet.FirstShriek, "Death Shriek 1"),
+        new(DmuKefkaSaysLearnSheet.StrayFlames, "Stray Flames"),
+        new(DmuKefkaSaysLearnSheet.SecondElements, "Death Bolt / Wave 2"),
+        new(DmuKefkaSaysLearnSheet.SecondShriek, "Death Shriek 2"),
+        new(DmuKefkaSaysLearnSheet.StraySpray, "Stray Spray + Mystery Magic"),
+        new(120.03f, "Light of Judgment"),
+    ];
+
+    public LearnSheet? LearnSheet { get; private set; }
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -53,6 +72,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         party = worldParam.Party;
         state = new DmuKefkaSaysState(world.Rng, party, settingsWindow.Overrides);
         LastState = state;
+        LearnSheet = DmuKefkaSaysLearnSheet.Build(state, party.PlayerRole);
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DmuKefkaSaysState>)AiStrats[idx]).Run(state, world);
 
@@ -150,13 +170,8 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         // lie is its source wave's truth (Wave1 -> Wave1True, Wave2 -> Wave2True). Times mirror
         // Run_OtherDebuffs (apply + duration).
         bombHelper = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, 0f, 0f), 0f)));
-        int w1 = Array.IndexOf(state.Wave1.List, party.PlayerRole) % 4;
-        int w2 = Array.IndexOf(state.Wave2.List, party.PlayerRole) % 4;
-
-        if (w2 == 0)      world.Events.Add(96.28f, () => ResolveAccelerationBomb(state.Wave2True)); // 35.28+61
-        else if (w2 == 1) world.Events.Add(71.28f, () => ResolveAccelerationBomb(state.Wave2True)); // 35.28+36
-        else if (w1 == 0) world.Events.Add(71.36f, () => ResolveAccelerationBomb(state.Wave1True)); // 20.36+51
-        else if (w1 == 1) world.Events.Add(96.36f, () => ResolveAccelerationBomb(state.Wave1True)); // 20.36+76
+        if (state.AccelerationBomb(party.PlayerRole) is { } bomb)
+            world.Events.Add(bomb.ResolvesAt, () => ResolveAccelerationBomb(bomb.Real));
     }
 
     private void ResolveAccelerationBomb(bool real)

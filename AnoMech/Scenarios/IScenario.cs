@@ -81,7 +81,10 @@ public interface IScenario
     // The mechanics on the Learn Mode timeline bar, in resolve order.
     IReadOnlyList<LearnMarker> LearnTimeline => [];
 
-    // Extra Learn Mode panel content below the timeline (e.g. a debuff table), drawn with ImGui.
+    // The current run's debuffs and what they mean for the player's seat, shown below the timeline.
+    LearnSheet? LearnSheet => null;
+
+    // Extra Learn Mode panel content below the sheet, drawn with ImGui.
     void DrawLearnPanel(PlayerGuidance guidance) { }
 }
 
