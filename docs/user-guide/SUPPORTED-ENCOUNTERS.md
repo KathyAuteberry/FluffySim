@@ -34,8 +34,8 @@
 |  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine (Normal Practice, Learn Mode) |
-| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
-|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
+| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements (Normal Practice, Learn Mode) |
+|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut (Normal Practice, Learn Mode) |
 |  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole (Normal Practice, Learn Mode) |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | 🧪 Alpha | P4 › Kefka Says (Normal Practice, Learn Mode) |
 | **P5** | Ultima Repeater | [⬜ Not implemented][dmu-p5-ultima-repeater-e] | 🧪 Alpha | P5 › Ultima Repeater, P5 › Full Phase |

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
@@ -40,6 +41,13 @@ public sealed class DmuElementsScenario : IScenario
     public float BgmSecondsAtStart => 28f;
 
     public DmuElementsState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(12.6f, "Decisive Battle"), new(BowelsStart, "Bowels of Agony"), new(ElementsApplied, "Elements"),
+        new(44.2f, "Thunder III"), new(FirstExpiry, "Elements 1"), new(60.3f, "Thunder III buster"),
+        new(73.4f, "Implosion"), new(SecondExpiry, "Elements 2"),
+    ];
 
     private readonly DmuElementsSettingsWindow settingsWindow = new();
     private readonly List<SimEnemy> helpers = [];
