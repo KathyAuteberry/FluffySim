@@ -4,6 +4,8 @@ using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using static AnoMech.Tests.NegativeRun;
 using AnoMech.Scenarios.Uwu;
+using AnoMech.Scenarios.UwuNative;
+using AnoMech.Scenarios;
 
 namespace AnoMech.Tests;
 
@@ -56,4 +58,53 @@ public class UwuWokenTitanTests
             .Overrides<UwuWokenTitanStateOverrides>(o => { o.Landing = 180; o.Jump = 0; })
             .TeleportAt(UwuWokenTitanScenario.JumpAt, to: new(0f, -8f))
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
+
+    [TestCase(0, 90)]
+    [TestCase(90, 270)]
+    [TestCase(180, 0)]
+    [TestCase(270, 180)]
+    public void ThePartyGathersNorthWestBeforeTheJump(int landing, int jump)
+    {
+        var spread = new List<float>();
+        var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, 7, new()
+        {
+            Overrides = o => { var w = (UwuWokenTitanStateOverrides)o; w.Landing = landing; w.Jump = jump; },
+            Probe = p =>
+            {
+                if (!p.Crossed(UwuWokenTitanScenario.JumpAt - 0.1f)) return;
+                var northWest = UwuSpawn.Polar(315f, 8f);
+                foreach (var role in PerRole.All)
+                    if (p.Member(role) is { } member) spread.Add(System.Numerics.Vector3.Distance(member.Position, northWest));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(spread, Has.Count.EqualTo(8));
+        Assert.That(spread, Has.All.LessThan(1.5f));
+    }
+
+    [TestCase(RegenHealer)]
+    [TestCase(ShieldHealer)]
+    public void TheGaoledHealerIsJailedOnMarkerOne(PartyRole healer)
+    {
+        float? fromCentre = null;
+        var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, 11, new()
+        {
+            Overrides = o => ((UwuWokenTitanStateOverrides)o).GaolHealer = healer,
+            Probe = p =>
+            {
+                if (p.Crossed(UwuWokenTitanScenario.GaolAt) && p.Member(healer) is { } member)
+                    fromCentre = new System.Numerics.Vector2(member.Position.X, member.Position.Z).Length();
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(fromCentre, Is.LessThan(1f));
+    }
+
+    [Test]
+    public void AFreedHealerWhoStaysOnMarkerOneDiesToTheLandslide()
+        => Negative<UwuWokenTitanScenario>(RegenHealer)
+            .Overrides<UwuWokenTitanStateOverrides>(o => o.GaolHealer = RegenHealer)
+            .TeleportAt(UwuWokenTitanScenario.GaolBrokenAt + 0.1f, to: new(0f, 0f))
+            .ShouldKillSomeone(ActionId.LandslideTitan);
 }
+

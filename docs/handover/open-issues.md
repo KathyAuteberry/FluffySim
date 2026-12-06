@@ -348,6 +348,12 @@ presentation detail added since October still awaits an in-game check. The highe
   The sim kills a main tank who hasn't provoked by the first Weight of the Land; that retail kills them
   is UNVERIFIED. The opening stacks were moved closer to Ultima on the owner's say-so, not from
   retail positions.
+- **UWU Woken Titan** (2026-12-06): a player's feedback, confirmed by the owner, has the party gather
+  north-west before the jump and the gaoled healer wait on waymark 1 (the centre). Tuufless only says
+  "stacked on Titan's left"; the 2026-11-28 pull with Titan north stacked north-west, which fits both.
+  Its two later pulls jailed the healer at the centre and broke the gaol 6.5 s and 8.7 s after it spawned.
+  The sim breaks it 6.0 s after spawning, as the Landslide cast starts, so the freed healer still clears it.
+  That is the owner's request, not a retail measurement.
 - **DMU P5 Forsaken and Forsaken Null** (2026-12-02, three recorded layouts: the 2026-11-28 and
   2026-11-29 traces and upstream's log):
   - Holes: centre + a number, two numbers, the last number + a cardinal, two cardinals; which ones is
