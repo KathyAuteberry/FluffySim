@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Learn;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,18 @@ public sealed class DsrSanctity2Scenario : IScenario
     public IPhase Phase => DsrZone.P2;
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrSanctity2Ai()];
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(DsrSanctity2Timing.FirstTowers, "First towers"),
+        new(DsrSanctity2Timing.Meteor(0), "Comet 1"),
+        new(DsrSanctity2Timing.Meteor(3), "Comet 4"),
+        new(DsrSanctity2Timing.Meteor(6), "Comet 7"),
+        new(DsrSanctity2Timing.Knockback, "Knockback"),
+        new(DsrSanctity2Timing.SecondTowers, "Second towers"),
+    ];
     public DsrSanctity2StateOverrides Overrides { get; } = new();
     public object SettingsOverrides => Overrides;
     public DsrSanctity2State? LastState { get; private set; }
@@ -96,7 +109,7 @@ public sealed class DsrSanctity2Scenario : IScenario
     private static int? Slider(string label,int? value,int max) { var n=value ?? -1; ImGui.SliderInt(label+" (-1 random)",ref n,-1,max); return n < 0 ? null : n; }
     public void Run(SimWorld worldParam,int? selectedAi)
     {
-        world=worldParam; world.PracticeAntiKnockback.Start(); state=LastState=new(world.Rng,Overrides,world.Party.PlayerRole);
+        world=worldParam; world.PracticeAntiKnockback.Start(); state=LastState=new(world.Rng,Overrides,world.Party.PlayerRole); LearnSheet=DsrSanctity2LearnSheet.Build(state,world.Party.PlayerRole);
         Completed=false; ResolvedTowers=0; ResolvedMeteors=0; FailedTowers=0;
         actors.Clear(); failedFirstTowers.Clear(); visuals.Clear(); comets.Clear(); puddles.Clear(); puddlePresentation.Clear();
         world.OnDespawn(Cleanup);
