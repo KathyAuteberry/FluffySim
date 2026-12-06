@@ -86,7 +86,7 @@
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
 | **P1 Omega** | Program Loop | ✅ Verified | [⬜ Not implemented][top-p1-program-loop-m] | P1 › Program Loop |
-|  | Pantokrator | ✅ Verified | [⬜ Not implemented][top-p1-pantokrator-m] | P1 › Pantokrator |
+|  | Pantokrator | ✅ Verified | [⬜ Not implemented][top-p1-pantokrator-m] | P1 › Pantokrator (Normal Practice, Learn Mode) |
 | **P2 Omega-M/F** | Party Synergy | ✅ Verified | [⬜ Not implemented][top-p2-party-synergy-m] | P2 › Party Synergy |
 |  | Limitless Synergy | ✅ Verified | [⬜ Not implemented][top-p2-limitless-synergy-m] | P2 › Limitless Synergy |
 | **P3 Omega Reconfigured** | Transition | ✅ Verified | [⬜ Not implemented][top-p3-transition-m] | P3 › Transition |

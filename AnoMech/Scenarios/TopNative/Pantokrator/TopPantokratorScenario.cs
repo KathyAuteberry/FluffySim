@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -45,6 +46,20 @@ public sealed class TopPantokratorScenario : IMultiplayerReplayable
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopPantokratorState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(NumbersAt, "Numbers"),
+        new(FirstFlameCast, "Flames start"),
+        new(TopPantokratorLearnSheet.Resolve(0), "Ones"),
+        new(TopPantokratorLearnSheet.Resolve(1), "Twos"),
+        new(TopPantokratorLearnSheet.Resolve(2), "Threes"),
+        new(TopPantokratorLearnSheet.Resolve(3), "Fours"),
+        new(FirstWaveCannon, "Wave Cannon 1"),
+        new(SecondWaveCannon, "Wave Cannon 2"),
+    ];
 
     private readonly TopPantokratorSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -58,6 +73,7 @@ public sealed class TopPantokratorScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopPantokratorState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopPantokratorLearnSheet.Build(state, world.Party.PlayerRole);
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)
             ((IScenarioAi<TopPantokratorState>)AiStrats[idx]).Run(state, world);
 
