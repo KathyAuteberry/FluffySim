@@ -55,13 +55,15 @@ public unsafe class MainWindow : Window, IDisposable
 
     internal ScenarioSelection? Selection => _selectedScenario is { } scenario
         ? new ScenarioSelection(scenario, HasStartableStrat() ? _selectedStrat : null, _selectedWaymark, SelectedSeed, _roleOverride,
-            _spectator ? _roleOverride ?? PartyPresets.SkipRoleForJob(Natives.BattleCharas.LocalPlayer.ClassJob) : null)
+            _spectator ? _roleOverride ?? PartyPresets.SkipRoleForJob(Natives.BattleCharas.LocalPlayer.ClassJob) : null,
+            _learn && !_spectator)
         : null;
 
     private PartyRole? _roleOverride;
     internal PartyRole? SelectedRoleOverride => _roleOverride;
     private bool _soloMode;
     private bool _spectator;
+    private bool _learn;
     private static readonly string[] PovLabels = ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
 
     // Index into the selected scenario's AiStrats; reset to the first strat whenever the
@@ -535,6 +537,7 @@ public unsafe class MainWindow : Window, IDisposable
         {
             _roleOverride = null;
             _spectator = false;
+            _learn = false;
         }
         if (mpGuest)
         {
@@ -883,15 +886,22 @@ public unsafe class MainWindow : Window, IDisposable
         if (game.WatchedRole is { } watched)
             ImGui.TextUnformatted($"JESUS TAKE THE WHEEL — {PovLabels[(int)watched]}");
         ImGui.BeginDisabled(game.IsScenarioActive || Plugin.Multiplayer.IsConnected);
-        var mode = _spectator ? 1 : 0;
-        if (ImGui.Combo("Mode", ref mode, "Normal Practice\0JESUS TAKE THE WHEEL\0"))
+        var mode = _spectator ? 2 : _learn ? 1 : 0;
+        if (ImGui.Combo("Mode", ref mode, "Normal Practice\0Learn Mode\0JESUS TAKE THE WHEEL\0"))
         {
-            _spectator = mode == 1;
-            if (_spectator) _soloMode = false;
+            _learn = mode == 1;
+            _spectator = mode == 2;
+            if (_spectator || _learn) _soloMode = false;
         }
         if (_spectator)
         {
             ImGui.TextDisabled("Mouse camera control retained.");
+        }
+        else if (_learn)
+        {
+            ImGui.TextDisabled(_selectedScenario is { SupportsLearnMode: true }
+                ? "You play your seat; the strat shows you where to go and grades you."
+                : "Learn Mode isn't available for this scenario yet.");
         }
         ImGui.EndDisabled();
     }
@@ -1014,7 +1024,7 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void DrawSoloOption(AnoMech.Core.Game.Game game)
     {
-        if (!_selectedScenario!.SupportsSolo || _spectator) return;
+        if (!_selectedScenario!.SupportsSolo || _spectator || _learn) return;
         var running = game.Status >= SessionStatus.Running;
         ImGui.BeginDisabled(running);
         ImGui.Checkbox("Solo", ref _soloMode);

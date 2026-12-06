@@ -36,7 +36,7 @@
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine |
 | **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
 |  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
-|  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole |
+|  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole (Normal Practice, Learn Mode) |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | 🧪 Alpha | P4 › Kefka Says |
 | **P5** | Ultima Repeater | [⬜ Not implemented][dmu-p5-ultima-repeater-e] | 🧪 Alpha | P5 › Ultima Repeater, P5 › Full Phase |
 |  | Flood | [⬜ Not implemented][dmu-p5-flood-e] | 🧪 Alpha | P5 › Flood, P5 › Full Phase |

@@ -69,3 +69,7 @@ Double Dragons assignment state, overrides, timeline and initial bot routing str
 ## AsuMech DSR P1 adaptation
 
 Holy See assignment state, route structure and reference clocks adapted from Asunnya/AsuMech b7a31b630ebae5e1076f65ed069f3a50dda64272/P1Knights under AGPL-3.0-or-later. Elemental south-first/role assignments and EnemyAction/lifecycle implementation are FluffySim adaptations. Source: https://github.com/Asunnya/AsuMech/tree/b7a31b630ebae5e1076f65ed069f3a50dda64272/AnoMech/Scenarios/Dsr/P1Knights . Preserve original attribution, docs/legal/LICENSE.md and matching modified source on distribution.
+
+## AsuMech Learn Mode overlay adaptation
+
+The Learn Mode ground ring, countdown arc and guidance arrow (AnoMech/Windows/Learn/LearnOverlay.cs) and the step grades (on time, late, wrong place, failed) were adapted from Asunnya/AsuMech commit 1cb5bb55e37fbc0bcad49f0bbe4cc99ebd160a7c, AsuMech/Windows/Learn/GuidanceOverlay.cs and AsuMech/Learn/StepEvaluation.cs, under AGPL-3.0-or-later. Capturing the strat's orders for the player's seat, deadlines, the instruction panel, timeline bar and confetti are FluffySim work. Source: https://github.com/Asunnya/AsuMech/tree/1cb5bb55e37fbc0bcad49f0bbe4cc99ebd160a7c/AsuMech . Preserve original attribution, docs/legal/LICENSE.md and matching modified source on distribution.

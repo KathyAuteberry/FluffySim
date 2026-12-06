@@ -38,6 +38,12 @@ internal sealed class RunController
             if (!Natives.SpectatorCamera.Available) return "Native actor-follow camera is unavailable.";
             if (solo) return "JESUS TAKE THE WHEEL needs the full party.";
         }
+        if (selection.Learn)
+        {
+            if (multiplayer.IsConnected) return "Learn Mode is local only.";
+            if (!scenario.SupportsLearnMode) return $"Learn Mode isn't available for {scenario.Name} yet.";
+            if (solo) return "Learn Mode needs the full party.";
+        }
         if (solo && !scenario.SupportsSolo) return $"{scenario.Name} does not support Solo mode.";
         // Starting here bypasses MultiplayerManager: a host would run the fight without a
         // StartMessage, a peer would start a second independent simulation.
@@ -59,7 +65,7 @@ internal sealed class RunController
             return;
         }
         var party = new LocalPartyProvider { RoleOverride = selection!.RoleOverride, Solo = solo, Spectator = selection.WatchedRole is not null };
-        var p = new RunScenarioParams(selection.Scenario, party, solo ? null : selection.Strat, selection.Waymark, selection.Seed, selection.WatchedRole);
+        var p = new RunScenarioParams(selection.Scenario, party, solo ? null : selection.Strat, selection.Waymark, selection.Seed, selection.WatchedRole, selection.Learn);
         ZoneControl.EndSpeedBuffs();
         if (ZoneControl.StartBlockedReason(out var settling) != null && settling != null)
         {

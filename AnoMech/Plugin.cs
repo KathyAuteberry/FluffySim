@@ -99,6 +99,7 @@ public sealed class Plugin : IDalamudPlugin
             windowSystem.AddWindow(MainWindow);
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
+            windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
 #if DEBUG
             DamageDebugWindow = new DamageDebugWindow(this);
             windowSystem.AddWindow(DamageDebugWindow);
@@ -121,6 +122,7 @@ public sealed class Plugin : IDalamudPlugin
 
             PluginInterface.UiBuilder.Draw += windowSystem.Draw;
             PluginInterface.UiBuilder.Draw += SoftMarkerRenderer.Draw;
+            PluginInterface.UiBuilder.Draw += Windows.Learn.LearnOverlay.Draw;
             Framework.Update += OnFrameworkUpdate;
 
             PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
@@ -186,6 +188,7 @@ public sealed class Plugin : IDalamudPlugin
         Offline?.Dispose();
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         PluginInterface.UiBuilder.Draw -= SoftMarkerRenderer.Draw;
+        PluginInterface.UiBuilder.Draw -= Windows.Learn.LearnOverlay.Draw;
         Framework.Update -= OnFrameworkUpdate;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;

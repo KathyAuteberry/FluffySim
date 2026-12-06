@@ -69,3 +69,36 @@ and borrow only the overlay drawing and the grading idea.
 - Learn Mode is local to the player. Keep it out of multiplayer for now.
 - Commit with jj on a child of `master@origin` and add it to the unpublished
   `chore: integration commit` at once (see `workflow.md`).
+
+## Status (2026-12-06): first version built for DMU P3 Black Hole
+
+What exists:
+
+- **Capture.** `Core/Game/Learn/PlayerGuidance` lives on `SimWorld.Guidance` only during a Learn
+  run (`RunScenarioParams.Learn`, local, strat selected, no spectator). `PlayerMotion.MoveTo /
+  Follow / Intercept` and `SimPlayer.UseAction / UseSprint` report every order before the
+  `DebugBotControl` gate. `BotActions.UseInvulnerability` reports the invuln it can't press for a
+  human (`SimPlayer.Expect`).
+- **Label and deadline** come from the strat order in effect: `AiManager.Move(..., deadline:)`
+  (`arrivalTime`/`hardArrivalTime` stand in) and the new `AiManager.Order(time, deadline, action)`.
+  The label is the method the order calls (`[CallerArgumentExpression]`, `GuidanceText.Label`).
+  An order issued outside any strat order (retries, `HoldOnTo`, polling) refines the open step.
+- **Grading** at the deadline, 2 y tolerance, 1.5 s grace: OnTime / Late / WrongPlace / Failed
+  (player died, god mode included); a step replaced before its deadline is Skipped.
+- **Text**: generated (`GuidanceText`), overridden per label through `ILearnTexts` on the `*Ai`.
+- **UI** (`Windows/Learn/`): ground ring + arrow + countdown arc and number, the instruction panel
+  (action icons from the Action sheet), the timeline bar (`IScenario.LearnTimeline`, next two
+  mechanics labelled), the end report, and confetti on a clean clear (player never went down).
+  `IScenario.DrawLearnPanel` is the hook for scenario-specific panels such as a Kefka Says debuff
+  table.
+- **Tests**: `PlayerGuidanceTests`, `GuidanceTextTests`, `DmuBlackHoleLearnTests` (a student who
+  follows every order is OnTime in every seat over three seeds each; every order has a deadline; a
+  student who never moves is graded and doesn't clear).
+
+To add Learn Mode to another FSN scenario: give every player-relevant order in its `*Ai` a
+deadline (`deadline:` on `Move`, `ai.Order` instead of bare `world.Events.Add`), add
+`SupportsLearnMode` and `LearnTimeline` to the scenario, optionally `ILearnTexts`, and copy the
+three `DmuBlackHoleLearnTests` tests.
+
+Needs the owner in game: ring/arrow/arc placement and readability, panel layout and position,
+timeline-bar label legibility, action icon, confetti look and performance.
