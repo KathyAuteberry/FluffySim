@@ -33,6 +33,8 @@ public sealed class UcobTwintaniaScenario : IScenario
     public const float FirstMove = 28.6f;
     public const float SecondMove = 73.4f;
     public const float SecondPushFrom = 70f;
+    public const float FollowSpeed = 6f;
+    public const float FollowReach = 0.5f;
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.Twintania;
@@ -64,7 +66,7 @@ public sealed class UcobTwintaniaScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UcobTwintaniaState>)AiStrats[idx]).Run(state, world);
 
-        Hold(0f);
+        At(0f, () => twintania?.SetTarget(Holder, follow: false));
         foreach (var at in DeathSentences) Hold(at + 5f);
 
         Attacks(0.8f, 6.0f);
@@ -73,7 +75,6 @@ public sealed class UcobTwintaniaScenario : IScenario
         Twister(0);
         DeathSentence(DeathSentences[0]);
         Push(26.43f, 27.81f);
-        At(FirstMove, () => twintania?.MoveTo(NorthEast, 4f));
 
         Attacks(36.0f, 41.0f);
         BaitedLiquidHell(BaitedLiquidHells[0]);
@@ -83,7 +84,6 @@ public sealed class UcobTwintaniaScenario : IScenario
         if (state.SecondPush != UcobSecondPush.BeforeTheHatch) Generate(SecondHatchSpawns, [state.SecondHatch]);
         if (state.SecondPush == UcobSecondPush.AfterTheTwister) Twister(1);
         Push(71.26f, 72.32f);
-        At(SecondMove, () => twintania?.MoveTo(South, 4f));
 
         BaitedLiquidHell(BaitedLiquidHells[2]);
         Generate(FirstPairSpawns, state.FirstHatchPair);
@@ -96,7 +96,11 @@ public sealed class UcobTwintaniaScenario : IScenario
         Twister(2);
         Cleave(127.71f);
         BaitedLiquidHell(BaitedLiquidHells[3]);
-        At(135.81f, () => twintania?.SetTargetable(false));
+        At(135.81f, () =>
+        {
+            twintania?.SetTargetable(false);
+            twintania?.Follow(null, FollowSpeed, FollowReach);
+        });
         Push(135.90f, 137.28f);
         At(140.00f, () => twintania?.PlayActionTimeline(TimelineId.TwintaniaVanish));
         At(143.0f, () => { });
@@ -112,10 +116,11 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     private SimCharacter? Holder => hazards.Living(state.HolderAt(world.Events.Elapsed));
 
+    // She has no spots of her own: she follows whoever holds her, and the tanks drag her link to link.
     private void Hold(float at) => At(at, () =>
     {
         twintania?.SetTarget(Holder, follow: false);
-        twintania?.KeepFacing(Holder);
+        twintania?.Follow(Holder, FollowSpeed, FollowReach);
     });
 
     private void Attacks(float from, float to)

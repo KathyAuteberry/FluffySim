@@ -42,10 +42,10 @@ public static class UcobNativeActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = Radians(60f) },
-        Effects = [OnTarget(Damage()), OnOthers(Damage(TankBuster))],
+        Effects = [OnTarget(Damage(VulnerableTo(StatusId.SlashingResistanceDownII))), OnOthers(Damage(TankBuster))],
         Timing = new() { DamageDelay = 0.7f },
     };
-    public static readonly EnemyAction DeathSentence = Lock(ActionId.DeathSentence, 1.6f, Damage(TankBuster),
+    public static readonly EnemyAction DeathSentence = Lock(ActionId.DeathSentence, 1.6f, Damage(VulnerableTo(StatusId.SlashingResistanceDownII), TankBuster),
         ApplyStatus(StatusId.SlashingResistanceDownII, 15f));
     public static readonly EnemyAction Twister = Visual(ActionId.Twister);
     public static readonly EnemyAction TwintaniaFireball = Instant(ActionId.TwintaniaFireball, Damage(split: Distribution.Stack(4)));

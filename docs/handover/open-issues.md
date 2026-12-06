@@ -311,6 +311,10 @@ presentation detail added since October still awaits an in-game check. The highe
     different players. The Iceball order is rolled once and repeated. All eight two-part lines have been recorded.
     Divebomb dragons dive clockwise from north, two, one, two (10 of 10).
   - Heavensfall: the two cone sets are rolled separately (the second repeated the first in 11 of 20).
+    The tanks stood in the north-west and north-east Neurolinks and everyone else in the south one.
+    Source conflict (2026-12-06): the owner remembers Heavensfall killing anyone outside a Neurolink.
+    In the recordings one player stood 2 to 5 y outside every Neurolink in 13 pulls and took about 5,000
+    damage each time, so the sim keeps it survivable. Tuufless does not mention the Neurolinks here.
   - Quickmarch: Nael is clockwise from Bahamut (8 of 8); the Megaflare spreads are both healers and two DPS.
     Tempest Wing tethers can start on tanks.
   - Blackfire: the boss triangle had one shape in all six pulls, only turned. A mirror or a layout with another boss at

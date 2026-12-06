@@ -41,7 +41,7 @@ public sealed class UcobFellruinAi : UcobTrioAi<UcobFellruinState>
 
     private Vector2 InsideTheDynamoAtTheDive(PartyRole role)
     {
-        var nael = Spread(State.RavenDive);
+        var nael = UcobRavenDive.Landing(UcobNativeSpawn.Polar2(State.NaelBearing, UcobFellruinScenario.BossDistance), Spread(State.RavenDive));
         var inward = nael.Length() < 0.5f ? Vector2.Zero : Vector2.Normalize(nael) * -2f;
         return nael + inward * (role is MainTank or OffTank ? 1.6f : 0.6f);
     }

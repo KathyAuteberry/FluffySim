@@ -33,7 +33,7 @@ public sealed class UcobHeavensfallAi : IScenarioAi<UcobHeavensfallState>
     {
         state = stateParam;
         ai = new AiManager(world);
-        StackSouthTanksNorth();
+        TanksInTheNorthLinksPartyInTheSouthLink();
         FanOutBetweenTheFirstCones();
         RotateAwayFromSouthIfTheSecondConesDiffer();
         LeaveTheOffTankAloneInTheNorth();
@@ -44,8 +44,8 @@ public sealed class UcobHeavensfallAi : IScenarioAi<UcobHeavensfallState>
 
     private static float AwayFromSouth(PartyRole role, float bearing) => role == OffTank || bearing is > 0f and < 180f ? bearing - 22.5f : bearing + 22.5f;
 
-    private void StackSouthTanksNorth() => ai.Move(0f, () => AiMove.ByRole(PerRole.All.Select(r =>
-        (r, r is MainTank or OffTank ? new Vector2(0f, -8.75f) : new Vector2(0f, 8.75f))).ToArray()), jitter: 0.2f);
+    private void TanksInTheNorthLinksPartyInTheSouthLink() => ai.Move(0f, () => AiMove.ByRole(PerRole.All.Select(r =>
+        (r, r switch { MainTank => new Vector2(-7.57f, -4.38f), OffTank => new Vector2(7.57f, -4.38f), _ => new Vector2(0f, 8.75f) })).ToArray()), jitter: 0.2f);
 
     private void FanOutBetweenTheFirstCones() => ai.Move(HitAt + 1.2f, () => AiMove.ByRole(Fan.Select(f =>
         (f.Key, UcobNativeSpawn.Polar2(f.Value.Bearing, f.Value.Radius))).ToArray()), jitter: 0.2f);

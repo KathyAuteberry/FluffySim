@@ -61,9 +61,7 @@ public sealed class UcobFellruinScenario : IScenario
 
         void RavenDive(float at) => world.Events.Add(at, () =>
         {
-            if (run.Living(state.RavenDive) is not { } target) return;
-            run.Nael?.SetPosition(new Placement(target.Position with { Y = 0f }, run.Nael.Rotation));
-            run.Nael?.Cast(Actions.RavenDive, target);
+            if (run.Living(state.RavenDive) is { } target) UcobRavenDive.Leap(world, run.Nael, target);
         });
     }
 

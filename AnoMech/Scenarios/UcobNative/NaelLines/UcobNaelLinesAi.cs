@@ -147,7 +147,7 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
 
     private Vector2 Outward => Vector2.Normalize(SpreadSpot(state.RavenDive));
     private Vector2 Sideways => new(-Outward.Y, Outward.X);
-    private Vector2 ThirdStack => state.ThirdLineChariot ? Outward * -4f : Outward * 3f;
+    private Vector2 ThirdStack => state.ThirdLineChariot ? Outward * -7f : Outward * 2f;
     private Vector2 Across => state.ThirdLineChariot ? Outward : -Outward;
 
     private void ResolveTheThirdLine() => All(RavenDiveAt + 0.25f, () => ThirdStack);

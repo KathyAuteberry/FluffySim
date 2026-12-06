@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -80,8 +81,38 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
     private static readonly Vector2 ThirdFront = new(0f, 13.5f);
     private static readonly Vector2 ThirdSide = new(7.5f, 10f);
 
+    private const float HoldDistance = 4.9f;
+    private static readonly Vector2 SouthLink = new(South.X, South.Z);
+
+    private static Vector2 LinkOf(Vector2 front)
+        => new[] { NorthWestLink, NorthEastLink, SouthLink }.MinBy(link => Vector2.Distance(link, front));
+
+    private static Vector2 Holding(Vector2 towards)
+    {
+        var link = LinkOf(towards);
+        return link + HoldDistance * Vector2.Normalize(towards - link);
+    }
+
+    private static Vector2 HoldingButStepped(Vector2 front, Vector2 step)
+    {
+        var link = LinkOf(front);
+        var outwards = Vector2.Normalize(front - link);
+        var along = new Vector2(-outwards.Y, outwards.X);
+        var angle = step.Length() / HoldDistance * (Vector2.Dot(step, along) < 0f ? -1f : 1f);
+        var turned = new Vector2(outwards.X * MathF.Cos(angle) - outwards.Y * MathF.Sin(angle), outwards.X * MathF.Sin(angle) + outwards.Y * MathF.Cos(angle));
+        return link + HoldDistance * turned;
+    }
+
+    private PartyRole HolderAt(float at) => state.HolderAt(state.At(at));
+
     private (PartyRole, Vector2)[] Tanks(float at, Vector2 front, Vector2 side)
-        => state.HolderAt(state.At(at)) == MainTank ? [(MainTank, front), (OffTank, side)] : [(OffTank, front), (MainTank, side)];
+        => HolderAt(at) == MainTank ? [(MainTank, Holding(front)), (OffTank, side)] : [(OffTank, Holding(front)), (MainTank, side)];
+
+    private void PullTwintania(float at, Vector2 from, Vector2 to, Vector2 front)
+    {
+        Place(at, [(HolderAt(at), TankDrag.Pull(from, to, HoldDistance))], jitter: 0f);
+        Place(at + Vector2.Distance(from, to) / FollowSpeed + 1.5f, [(HolderAt(at), Holding(front))], jitter: 0f);
+    }
 
     private void Place(float at, IEnumerable<(PartyRole, Vector2)> spots, float? arrival = null, float jitter = 0.2f)
         => ai.Move(state.At(at), () => AiMove.ByRole(spots.ToArray()), jitter: jitter, arrivalTime: arrival is { } a ? state.At(a) : null);
@@ -103,7 +134,7 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         [
             .. UcobTwintaniaState.NonTanks.Where(r => r != keepsOut).Select(r => (r, FirstStack)),
             (keepsOut, FirstSpots[keepsOut] + (keepsOut == CasterDps ? new Vector2(1f, 5f) : new Vector2(3f, 2f))),
-            (MainTank, FirstFront + new Vector2(2.5f, -1f)), (OffTank, FirstSide + new Vector2(3f, 1f)),
+            (MainTank, HoldingButStepped(FirstFront, new Vector2(2.5f, -1f))), (OffTank, FirstSide + new Vector2(3f, 1f)),
         ], jitter: 0.3f);
         SwapTanks(DeathSentences[0], FirstFront, FirstSide);
     }
@@ -112,7 +143,10 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         => Place(deathSentenceAt + 4.4f, Tanks(deathSentenceAt + 5f, front, side));
 
     private void FollowTwintaniaToTheNorthEastLink()
-        => Place(FirstMove + 0.5f, [.. All(SecondSpots), .. Tanks(FirstMove, SecondFront, SecondSide)]);
+    {
+        PullTwintania(FirstMove, NorthWestLink, NorthEastLink, SecondFront);
+        Place(FirstMove + 0.5f, [.. All(SecondSpots), .. Tanks(FirstMove, SecondFront, SecondSide).Where(t => t.Item1 != HolderAt(FirstMove))]);
+    }
 
     private void BaitLiquidHells(float at, Vector2[] route, Vector2 exit, PartyRole baiter, bool walksStraightThere = true)
     {
@@ -148,11 +182,14 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         Place(Dodge(1), [(target, NorthWestLink),
             .. Shifted([.. All(SecondSpots, target), .. Tanks(TwisterCasts[1], SecondFront, SecondSide).Where(t => t.Item1 != state.HolderAt(state.At(TwisterCasts[1])))],
                 new Vector2(0f, 2.6f)),
-            (state.HolderAt(state.At(TwisterCasts[1])), SecondFront + new Vector2(2.6f, 0f))], jitter: 0f);
+            (state.HolderAt(state.At(TwisterCasts[1])), HoldingButStepped(SecondFront, new Vector2(2.6f, 0f)))], jitter: 0f);
     }
 
     private void FollowTwintaniaToTheSouthLink()
-        => Place(SecondMove + 3.2f, [.. All(ThirdSpots, PhysRangedDps), .. Tanks(SecondMove, ThirdFront, ThirdSide)]);
+    {
+        PullTwintania(state.SecondPush == UcobSecondPush.AfterTheTwister ? SecondMove + 3.2f : SecondMove, NorthEastLink, SouthLink, ThirdFront);
+        Place(SecondMove + 3.2f, [.. All(ThirdSpots, PhysRangedDps), .. Tanks(SecondMove, ThirdFront, ThirdSide).Where(t => t.Item1 != HolderAt(SecondMove))]);
+    }
 
     private static (PartyRole Left, PartyRole Right) LeftAndRight(IReadOnlyList<PartyRole> pair)
     {
@@ -216,7 +253,8 @@ public sealed class UcobTwintaniaAi : IScenarioAi<UcobTwintaniaState>
         var (left, right) = LeftAndRight(state.SecondHatchPair);
         Place(SecondPairSpawns + 0.5f, [(left, JustOutside(NorthWestLink, South)), (right, JustOutside(NorthEastLink, South))], jitter: 0f);
         Place(Dodge(2), [(left, NorthWestLink), (right, NorthEastLink),
-            .. Shifted([.. All(ThirdSpots, left, right), .. Tanks(TwisterCasts[2], ThirdFront, ThirdSide)], new Vector2(0f, 2.6f))], jitter: 0f);
+            .. Shifted([.. All(ThirdSpots, left, right), .. Tanks(TwisterCasts[2], ThirdFront, ThirdSide).Where(t => t.Item1 != HolderAt(TwisterCasts[2]))], new Vector2(0f, 2.6f)),
+            (HolderAt(TwisterCasts[2]), HoldingButStepped(ThirdFront, new Vector2(2.6f, 0f)))], jitter: 0f);
         if (left != PhysRangedDps && right != PhysRangedDps)
             Place(Dodge(2), [(PhysRangedDps, ThirdSpots[PhysRangedDps] - new Vector2(2.5f, 1.3f))], jitter: 0f);
         Place(SecondPairSpawns + 12.7f, [.. All(ThirdSpots, PhysRangedDps), .. Tanks(TwisterCasts[2], ThirdFront, ThirdSide)]);

@@ -136,13 +136,9 @@ public sealed class UcobNaelLinesScenario : IScenario
         if (hazards.Living(role) is { } target) nael?.Cast(Actions.ThermionicBeam, target);
     });
 
-    // Nael lands on the player she dives.
     private void RavenDive()
     {
-        if (hazards.Living(state.RavenDive) is not { } target) return;
-        nael?.KeepFacing(null);
-        nael?.SetPosition(new Placement(target.Position, nael.Rotation));
-        nael?.Cast(Actions.RavenDive, target);
+        if (hazards.Living(state.RavenDive) is { } target) UcobRavenDive.Leap(world, nael, target);
     }
 
     private void Lightning(float at, float hitsAt, IReadOnlyList<PartyRole> roles)
