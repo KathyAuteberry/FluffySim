@@ -1,4 +1,4 @@
-# FluffySim 4.0.0.0 — release prepared
+# FluffySim 4.0.1.0 — release prepared
 
 ## Added
 
@@ -29,6 +29,10 @@
 - Most Learn Modes have had little or no testing in game; the newest (Elements, Limit Cut, Ultimate Relativity and Apocalypse) have had none.
 - Native UCoB is an alpha: Tenstrike Trio and Grand Octet are left out until there are recordings of them.
 - In Woken Titan, the gather spot and when the gaol breaks follow the owner's request and one retail pull, not a measured average.
+
+## Internal
+
+- 4.0.0.0 was tagged but never published: the publish check still listed native scenarios under their names from before the folder refactor.
 
 # FluffySim 3.5.2.0 — release prepared
 
