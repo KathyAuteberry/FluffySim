@@ -1,14 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.TopNative.OversampledWaveCannon.TopOversampledWaveCannonScenario;
 
 namespace AnoMech.Scenarios.TopNative.OversampledWaveCannon;
 
-public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveCannonState>
+public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveCannonState>, ILearnTexts
 {
     public string Name => "Elemental – Astoh";
     public string Group => "Elemental";
@@ -29,10 +31,33 @@ public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveC
     {
         state = stateParam;
         var ai = new AiManager(world);
-        ai.Move(0.5f, LineUpNorthToSouth, jitter: 0f);
-        ai.Move(MonitorsAt + 0.6f, AstohSpots, jitter: 0f);
+        DescribeTheSpotFor(world.Party.PlayerRole);
+        ai.Move(0.5f, () => LineUpNorthToSouth(), jitter: 0f, deadline: MonitorsAt - 0.1f);
+        ai.Move(MonitorsAt + 0.6f, () => TakeYourAstohSpot(), jitter: 0f, deadline: WaveCannonCast + 5.4f);
         foreach (var at in new[] { WaveCannonCast + 5.5f, WaveCannonCast + 8.5f })
             world.Events.Add(at, () => FaceMonitorsAtTheirTargets(world));
+    }
+
+    private readonly Dictionary<string, string> learnTexts = new()
+    {
+        ["LineUpNorthToSouth"] = "Line up north to south: {where}",
+    };
+
+    public IReadOnlyDictionary<string, string> LearnTexts => learnTexts;
+
+    private void DescribeTheSpotFor(PartyRole player)
+    {
+        var monitors = NorthToSouth.Where(state.Monitors.Contains).ToArray();
+        var index = Array.IndexOf(monitors, player);
+        if (index < 0)
+        {
+            learnTexts["TakeYourAstohSpot"] = "Take your spot to catch one monitor shot: {where}";
+            return;
+        }
+        var fire = Mirrored(FireWhenOmegaCleavesWest[index]);
+        var right = state.MonitorRight[player] ? fire : -fire;
+        var facing = GuidanceText.Direction(new Vector3(right.Y, 0f, -right.X) * 10f);
+        learnTexts["TakeYourAstohSpot"] = $"Monitor: take your spot {{where}} and face {facing}";
     }
 
     private float Mirror => state.OmegaCleavesEast ? -1f : 1f;
@@ -44,7 +69,7 @@ public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveC
         return AiMove.Create(coords).NaturalOrder();
     }
 
-    private IAiMove AstohSpots()
+    private IAiMove TakeYourAstohSpot()
     {
         var coords = new Vector2?[8];
         var others = NorthToSouth.Where(r => !state.Monitors.Contains(r)).ToArray();

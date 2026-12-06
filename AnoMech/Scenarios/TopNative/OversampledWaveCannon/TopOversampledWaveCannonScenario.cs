@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -24,13 +25,22 @@ public sealed class TopOversampledWaveCannonScenario : IMultiplayerReplayable
     public IPhase Phase => TopNativeZone.P3;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new TopOversampledWaveCannonAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new TopOversampledWaveCannonAi()];
     public void DrawSettings() => settings.Draw();
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settings.DrawPerPlayer();
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopOversampledWaveCannonState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(MonitorsAt, "Monitors"),
+        new(WaveCannonCast + FiresAfterCast, "Wave Cannon fires"),
+        new(IonEffluxCast, "Ion Efflux"),
+    ];
 
     private readonly TopOversampledWaveCannonSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -42,6 +52,7 @@ public sealed class TopOversampledWaveCannonScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopOversampledWaveCannonState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopOversampledWaveCannonLearnSheet.Build(state, world.Party.PlayerRole);
         helpers.Clear();
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)
             ((IScenarioAi<TopOversampledWaveCannonState>)AiStrats[idx]).Run(state, world);
