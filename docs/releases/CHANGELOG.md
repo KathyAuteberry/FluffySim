@@ -1,3 +1,35 @@
+# FluffySim 4.0.0.0 — release prepared
+
+## Added
+
+- **Learn Mode.** A third mode beside Practice and JESUS TAKE THE WHEEL. You play your own seat while the strategy tells you what to do next: a ring on the ground shows where to go, with a timer ring that closes as the deadline nears; an arrow shows where to walk, round any hazards on the way; and a panel shows the instruction, the fight's timeline and, where it helps, a table of your own debuffs and what they mean. Each step is graded on time, late, wrong place or failed. A clean clear ends in confetti.
+  - Gazes show an eye on the ring with the way to face; "stand still" and "keep moving" debuffs show their own icon.
+  - Actions the strategy wants you to press (invulns, mitigation) appear as large icons with a countdown, warned ahead.
+  - Forsaken's tower and standing spots get rings a quarter of the usual size, because they are that precise; the Past/Future baits keep the usual rings.
+  - Available in DMU Graven Image 1–3, Forsaken, Trine, Elements, Limit Cut, Black Hole and Kefka Says; UCoB Nael Lines 1–3; TEA Wormhole; DSR Sanctity of the Ward 2 and Dive from Grace; FRU Ultimate Relativity, Apocalypse, Crystallize Time and Fulgent Blade; TOP Program Loop, Pantokrator, Party Synergy, Limitless Synergy, P3 Transition, Hello World, Oversampled Wave Cannon, Blue Screen and Delta, Sigma and Omega.
+- **The Unending Coil of Bahamut (Ultimate), Elemental alpha.** FluffySim Native scenarios from Twintania to the Bahamut Prime trios, built from 19 retail pulls: Twintania follows her tank between Neurolinks, Nael lands her Raven Dive short of her target as in retail, and Nael's lines, Liquid Hell, Twisters and the trios follow the recorded layouts.
+- **TOP P5 and P6, Elemental.** Delta, Sigma and Omega, and P6 Exasquares and Wave Cannon 2, are now FluffySim Native with the Elemental strategy.
+- **FRU P4 and P5, native.** Crystallize Time, Fulgent Blade and Paradise Regained are FluffySim Native with Mana and Elemental strategies. The upstream FRU duty keeps its own versions.
+- **Multiplayer for native UCoB and UWU.** All native UCoB and UWU scenarios accept multiplayer sessions.
+
+## Changed
+
+- **Main window.** Practice, Learn and JESUS TAKE THE WHEEL are now buttons, as are Easy and Hard bots. The build appears in the title bar.
+- **Dancing Mad Flare.** Flare is one tankbuster per tank, and Chaotic Flare is the tank stack.
+- **DSR P5 meteors.** The meteors get the time they have in game.
+
+## Fixed
+
+- **UWU Woken Titan.** The party stacks north-west of Titan, reading Titan as north, for the woken Weights of the Land. The gaoled healer waits on waymark 1 in the centre, and the gaol breaks early enough for them to get out of the Landslides. The bots now step out of every Landslide set by watching where Titan faces.
+- **FRU Crystallize Time.** Red Ice sprints north for its dragon when nobody else is north.
+- **FRU Elemental Light Rampant and Darklit.** The bots follow the macro's melee-west lineup.
+
+## Known issues
+
+- Most Learn Modes have had little or no testing in game; the newest (Elements, Limit Cut, Ultimate Relativity and Apocalypse) have had none.
+- Native UCoB is an alpha: Tenstrike Trio and Grand Octet are left out until there are recordings of them.
+- In Woken Titan, the gather spot and when the gaol breaks follow the owner's request and one retail pull, not a measured average.
+
 # FluffySim 3.5.2.0 — release prepared
 
 ## Added
