@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
@@ -8,7 +10,7 @@ using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage2;
 
-public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>
+public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
 {
     public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
@@ -28,19 +30,30 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        ai.Move(0.2f, StartPositions);
-        ai.Move(9.5f, SouthStack, arrivalTime: 14.0f);
-        ai.Move(14.7f, () => SetSpots(1), arrivalTime: 18.1f);
-        ai.Move(18.8f, BehindKefkaForRevoltingRuin);
+        ai.Move(0.2f, StartPositions, deadline: 9.4f);
+        ai.Move(9.5f, SouthStack, arrivalTime: 14.0f, deadline: 13.95f);
+        ai.Move(14.7f, () => SetSpots(1), arrivalTime: 18.1f, deadline: 18.3f);
+        ai.Move(18.8f, BehindKefkaForRevoltingRuin, deadline: 23.2f);
         ai.UseAction(22.67f, MainTank, Enmity.ProvokeActionId, () => state.Objects.Kefka);
-        ai.Move(23.3f, () => SafeHalf(state.FirstCleaveEast, tanking: OffTank), arrivalTime: 27.6f);
-        ai.Move(28.5f, NorthStack, arrivalTime: 32.5f);
-        ai.Move(33.1f, () => SetSpots(2), arrivalTime: 36.6f);
-        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f);
-        ai.Move(41.5f, TrapPass, arrivalTime: 44.9f);
-        ai.Move(46.7f, IntoPuddles, sprint: true);
+        ai.Move(23.3f, () => SafeHalf(state.FirstCleaveEast, tanking: OffTank), arrivalTime: 27.6f, deadline: 28.1f);
+        ai.Move(28.5f, NorthStack, arrivalTime: 32.5f, deadline: 32.75f);
+        ai.Move(33.1f, () => SetSpots(2), arrivalTime: 36.6f, deadline: 36.8f);
+        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f, deadline: 41.2f);
+        ai.Move(41.5f, TrapPass, arrivalTime: 44.9f, deadline: 45.05f);
+        ai.Move(46.7f, IntoPuddles, sprint: true, deadline: 48.4f);
     }
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["StartPositions"] = "Start: take your opening spot ({where})",
+        ["SouthStack"] = "Stack south: {where}",
+        ["SetSpots"] = "Take your spot for this set: {where}",
+        ["BehindKefkaForRevoltingRuin"] = "Get behind Kefka for Revolting Ruin: {where}",
+        ["SafeHalf"] = "Move to the safe half: {where}",
+        ["NorthStack"] = "Stack north: {where}",
+        ["TrapPass"] = "Pass Double-trouble Trap: {where}",
+        ["IntoPuddles"] = "Step into the puddles for Gravity: {where}",
+    };
 
     private static IAiMove StartPositions() => AiMove.ByRole(
         (OffTank, new(0f, -7f)), (MainTank, new(-4f, 1f)),

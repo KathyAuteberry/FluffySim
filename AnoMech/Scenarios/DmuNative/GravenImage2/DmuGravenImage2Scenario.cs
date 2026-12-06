@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -24,6 +25,20 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage2Ai()];
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(14.02f, "Blizzard"),
+        new(18.43f, "Vitrophyre"),
+        new(23.9f, "Revolting Ruin"),
+        new(28.27f, "Intemperate Will"),
+        new(32.87f, "Gravitas"),
+        new(36.9f, "Vitrophyre"),
+        new(41.32f, "Gravitational Wave"),
+        new(45.18f, "Trap"),
+        new(47.83f, "Gravity III"),
+    ];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 

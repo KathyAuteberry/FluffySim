@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage1;
-public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>
+public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
 {
     public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
@@ -26,18 +27,30 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        ai.Move(0.2f, PullPositions);
+        ai.Move(0.2f, PullPositions, deadline: 14.7f);
         ai.UseAction(11.84f, OffTank, Enmity.ProvokeActionId, () => state.Objects.Kefka);
-        ai.Move(19.0f, OffTankTakesNorth);
-        ai.Move(30.0f, BeforeMysteryMagic);
-        ai.Move(32.4f, MysteryMagicApproach, arrivalTime: 34.7f);
-        ai.Move(35.5f, MysteryMagicSpots, sprint: true);
-        ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f);
-        ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f);
-        ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f);
-        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true);
+        ai.Move(19.0f, OffTankTakesNorth, deadline: 29.9f);
+        ai.Move(30.0f, BeforeMysteryMagic, deadline: 32.45f);
+        ai.Move(32.4f, MysteryMagicApproach, arrivalTime: 34.7f, deadline: 34.8f);
+        ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f);
+        ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f, deadline: 42.15f);
+        ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f, deadline: 45.5f);
+        ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f, deadline: 49.4f);
+        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f);
     }
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["PullPositions"] = "Pull: take your opening spot ({where})",
+        ["OffTankTakesNorth"] = "Tank swap: off tank takes Kefka north ({where})",
+        ["BeforeMysteryMagic"] = "Group up for Mystery Magic: {where}",
+        ["MysteryMagicApproach"] = "Set up for the Pulse Wave knockback: {where}",
+        ["MysteryMagicSpots"] = "Dodge Blizzard and Fire: {where}",
+        ["WaveCannonLine"] = "Line up for Wave Cannon: {where}",
+        ["TowerSoaks"] = "Soak or clear the towers: {where}",
+        ["TrapStacks"] = "Stack for Double-trouble Trap: {where}",
+        ["MysteryMagic2Dodge"] = "Dodge the second Mystery Magic: {where}",
+    };
 
     private static IAiMove PullPositions() => AiMove.ByRole(
         (MainTank, new(0f, -6.5f)), (OffTank, new(-5f, 0.5f)),

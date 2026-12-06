@@ -1,15 +1,17 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage3;
 
-public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>
+public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILearnTexts
 {
     public string Name => "Mana – Yan Flash";
     public string Group => "Mana";
@@ -25,15 +27,23 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        ai.Move(0.2f, StartPositions);
-        ai.Move(7.6f, () => DropSpots(early: true), arrivalTime: 14.1f);
-        ai.Move(14.7f, () => DropSpots(early: false), arrivalTime: 17.2f);
-        ai.Move(17.7f, TrapStacks, arrivalTime: 22.4f);
-        ai.Move(24.4f, TeleportSpread, jitter: 0f);
-        ai.Move(35.3f, FinalMysteryMagic, arrivalTime: 40.6f);
+        ai.Move(0.2f, StartPositions, deadline: 7.5f);
+        ai.Move(7.6f, () => DropSpots(early: true), arrivalTime: 14.1f, deadline: 14.3f);
+        ai.Move(14.7f, () => DropSpots(early: false), arrivalTime: 17.2f, deadline: 17.3f);
+        ai.Move(17.7f, TrapStacks, arrivalTime: 22.4f, deadline: 22.7f);
+        ai.Move(24.4f, TeleportSpread, jitter: 0f, deadline: 28.3f);
+        ai.Move(35.3f, FinalMysteryMagic, arrivalTime: 40.6f, deadline: 41f);
         world.Events.Add(41.1f, FaceTheGaze);
     }
 
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["StartPositions"] = "Start: take your opening spot ({where})",
+        ["DropSpots"] = "Drop your Tele-trouncing: {where}",
+        ["TrapStacks"] = "Stack for Double-trouble Trap: {where}",
+        ["TeleportSpread"] = "Spread for the Wills: {where}",
+        ["FinalMysteryMagic"] = "Dodge the last Mystery Magic: {where}",
+    };
 
     private static IAiMove StartPositions() => AiMove.ByRole(
         (MainTank, new(0f, -6f)), (OffTank, new(-3f, -2f)),

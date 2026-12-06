@@ -29,9 +29,9 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1** | Graven Image 1 | [⬜ Not implemented][dmu-p1-graven-image-1-e] | ✅ Verified | P1 › Graven Image 1 |
-|  | Graven Image 2 | [⬜ Not implemented][dmu-p1-graven-image-2-e] | ✅ Verified | P1 › Graven Image 2 |
-|  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 |
+| **P1** | Graven Image 1 | [⬜ Not implemented][dmu-p1-graven-image-1-e] | ✅ Verified | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
+|  | Graven Image 2 | [⬜ Not implemented][dmu-p1-graven-image-2-e] | ✅ Verified | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
+|  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine (Normal Practice, Learn Mode) |
 | **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |

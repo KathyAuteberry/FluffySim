@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
@@ -40,6 +41,17 @@ public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
     // ride the paddles with network delay, and the bots' chase then catches its partner.
     public bool SupportsMultiplayer => false;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage3Ai()];
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(14.42f, "Tele-trouncing"),
+        new(17.4f, "Tele-trouncing"),
+        new(22.82f, "Trap"),
+        new(28.47f, "Wills"),
+        new(41.13f, "Mystery Magic"),
+        new(41.58f, "Indolent Will"),
+    ];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 

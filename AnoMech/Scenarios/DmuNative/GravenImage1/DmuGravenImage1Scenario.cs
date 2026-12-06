@@ -5,6 +5,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -22,6 +23,19 @@ public sealed class DmuGravenImage1Scenario : IMultiplayerReplayable
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage1Ai()];
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(14.87f, "Revolting Ruin"),
+        new(18.35f, "Revolting Ruin"),
+        new(34.92f, "Pulse Wave"),
+        new(37.0f, "Blizzard / Fire"),
+        new(42.28f, "Wave Cannon"),
+        new(45.63f, "Towers"),
+        new(49.52f, "Trap"),
+        new(53.22f, "Mystery Magic 2"),
+    ];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
 
