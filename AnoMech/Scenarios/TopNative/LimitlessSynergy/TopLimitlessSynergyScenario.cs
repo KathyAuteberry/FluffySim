@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -35,6 +36,18 @@ public sealed class TopLimitlessSynergyScenario : IMultiplayerReplayable
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopLimitlessSynergyAi()];
     public object SettingsOverrides => overrides;
     public TopLimitlessSynergyState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(TethersAt, "Tethers"),
+        new(BladedanceHit, "Bladedance"),
+        new(SagittariusCast + 8.6f, "Sagittarius Arrow"),
+        new(BeyondDefenseJump, "Beyond Defense"),
+        new(MeteorHit, "Optimized Meteor"),
+        new(PilePitchAt, "Pile Pitch"),
+        new(CosmoMemoryHit, "Cosmo Memory"),
+    ];
 
     private readonly TopLimitlessSynergyStateOverrides overrides = new();
     private SimWorld world = null!;
