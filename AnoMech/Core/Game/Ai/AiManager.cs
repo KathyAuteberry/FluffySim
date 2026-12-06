@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Native.Interfaces;
@@ -34,11 +35,16 @@ public sealed class AiManager
     /// <summary>Schedule bots movement</summary> 
     /// <param name="arrivalTime">If not empty, this is expected arrival time for bots. They will sprint if there is not enough time to walk, and they will leave as late as possible otherwise</param>
     /// <param name="sprint">Ignored if arrivalTime is set. Sprint towards target instead of walking</param>
+    /// <param name="deadline">When the player must be there, for Learn Mode; arrivalTime or hardArrivalTime stand in for it</param>
     public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false, float? hardArrivalTime = null,
+        float? deadline = null, [CallerArgumentExpression(nameof(positions))] string order = "",
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
+        var label = GuidanceText.Label(order);
+        var due = arrivalTime ?? hardArrivalTime ?? deadline;
         world.Events.Add(time, () =>
         {
+            using var learn = world.Guidance?.Order(label, due);
             var move = positions();
             for (int i = 0; i < 8; i++)
             {
@@ -56,13 +62,18 @@ public sealed class AiManager
 
                 if (world.BotDifficulty == BotDifficulty.Hard && hardArrivalTime is { } hardDeadline && arrivalTime is null && !sprinting)
                 {
+                    if (member is SimPlayer) world.Guidance?.Moved(target);
                     world.BotMovement.Move(member, target, hardDeadline, speed);
                     continue;
                 }
                 if (sprinting) partyMember?.UseSprint(dist / SprintSpeed + 1f);
                 // `for`: the spot before the jitter, which each client rolls on its own stream.
                 AnoMech.Core.DiagnosticLog.Info($"[AiManager] Move@{time:F1}: {role} ({member.Position.X:F1},{member.Position.Z:F1}) -> ({target.X:F1},{target.Z:F1}) for ({local.X:F2},{local.Y:F2}) {dist:F1}y{(sprinting ? " sprinting" : "")}{(delay > 0f ? $", leaving in {delay:F2}s" : "")}.");
-                if (delay > 0f) world.Events.Add(delay, () => member.MoveTo(target, speed: speed), file, line);
+                if (delay > 0f) world.Events.Add(delay, () =>
+                {
+                    using var later = world.Guidance?.Order(label, due);
+                    member.MoveTo(target, speed: speed);
+                }, file, line);
                 else member.MoveTo(target, speed: speed);
             }
         }, file, line);
@@ -73,6 +84,19 @@ public sealed class AiManager
     {
         var slack = available - dist / RunSpeed;
         return slack >= 0f ? (false, slack) : (true, 0f);
+    }
+
+    // A strat order that isn't a party Move (a tether grab, a follow, a one-seat walk), with the
+    // deadline Learn Mode counts down to.
+    public void Order(float time, float deadline, Action order, [CallerArgumentExpression(nameof(order))] string expression = "",
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        var label = GuidanceText.Label(expression);
+        world.Events.Add(time, () =>
+        {
+            using var learn = world.Guidance?.Order(label, deadline);
+            order();
+        }, file, line);
     }
 
     // `target` is read when the press happens and a null one skips it; no `target` presses on

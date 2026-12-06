@@ -1,6 +1,7 @@
 using System;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Geometry;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Motion;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
@@ -11,10 +12,14 @@ namespace AnoMech.Core.SimObjects;
 public sealed class SimPlayer : SimCharacter, ISimPartyMember
 {
     private readonly PlayerMotion motion;
+    private readonly Func<PlayerGuidance?> guidance;
 
-    public SimPlayer(Coordinates coordinates, ObstacleField obstacles)
-        : base(coordinates, self => new PlayerMotion(coordinates, self.ActorControl, obstacles))
-        => motion = (PlayerMotion)Motion;
+    public SimPlayer(Coordinates coordinates, ObstacleField obstacles, Func<PlayerGuidance?>? guidance = null)
+        : base(coordinates, self => new PlayerMotion(coordinates, self.ActorControl, obstacles, guidance ?? (() => null)))
+    {
+        motion = (PlayerMotion)Motion;
+        this.guidance = guidance ?? (() => null);
+    }
 
     public PartyRole Role { get; set; }
     internal LocalLatency? Latency { get; set; }
@@ -36,6 +41,7 @@ public sealed class SimPlayer : SimCharacter, ISimPartyMember
 
     public void UseSprint(float duration)
     {
+        guidance()?.Sprinted();
         if (DebugBotControl.Enabled && !Dead && !ActionsLocked) SprintHandler.Apply(this, duration);
     }
 
@@ -43,12 +49,17 @@ public sealed class SimPlayer : SimCharacter, ISimPartyMember
 
     public bool UseAction(uint actionId, SimCharacter? target = null, Random? rng = null)
     {
+        guidance()?.ActionOrdered(actionId, target);
         if (!DebugBotControl.Enabled || Dead || ActionsLocked || target is not null && !target.IsAlive()) return false;
         JobActions.ApplyEffects(this, actionId, (ulong)(target ?? this).GameObjectId,
             rng ?? Plugin.Game.World.Stream("bot-actions").Random);
         if (target is SimEnemy enemy) EnemyHitHandler.Report(enemy, this);
+        guidance()?.ActionUsed(actionId);
         return true;
     }
+
+    // An order the strat can't give through UseAction (a bot-only helper): shown, never pressed.
+    internal void Expect(uint actionId) => guidance()?.ActionOrdered(actionId, null);
 
     public override void Tick(float deltaSeconds)
     {

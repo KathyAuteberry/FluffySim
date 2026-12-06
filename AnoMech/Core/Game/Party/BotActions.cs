@@ -8,6 +8,11 @@ public static class BotActions
 {
     public static bool UseInvulnerability(SimWorld world, PartyRole role)
     {
+        if (world.Party.Get(role) is SimPlayer player)
+        {
+            player.Expect(PracticeDefensiveActions.TankAction(player.ClassJob));
+            return false;
+        }
         if (world.Party.Get(role) is not SimPartyNpc { Dead: false, ActionsLocked: false } bot) return false;
         var action = PracticeDefensiveActions.TankAction(bot.ClassJob);
         if (action == 0) return false;

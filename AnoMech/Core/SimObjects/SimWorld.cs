@@ -7,6 +7,7 @@ using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Geometry;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Scenarios;
@@ -255,7 +256,16 @@ public sealed class SimWorld : ISimObject, IDisposable
         RefreshPartyPresentation();
         SoftMarkers.RemoveInactive();
         enemyList.Tick(children.OfType<SimEnemy>(), deltaSeconds);
+        Guidance?.Tick();
     }
+
+    // Learn Mode's record of what the strat wants from the player; null outside it.
+    public PlayerGuidance? Guidance { get; private set; }
+
+    public PlayerGuidance BeginGuidance(IReadOnlyList<LearnMarker> timeline, ILearnTexts? texts)
+        => Guidance = new PlayerGuidance(() => Events.Elapsed, () => Party.Player, timeline, texts);
+
+    public void EndGuidance() => Guidance = null;
 
     // The run's teardown; the party stays.
     public void Despawn()

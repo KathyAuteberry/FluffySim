@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -12,10 +13,40 @@ using AnoMech.Scenarios.Umad.P3BlackHole;
 
 namespace AnoMech.Scenarios.DmuNative.BlackHole;
 
-public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
+public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
 {
     public string Name => "Mana – Selfmark";
     public string Group => "Mana";
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["StackCentreTanksHoldBossesCentred"] = "Opening: tanks hold Chaos and Exdeath on the middle, everyone else stacks {where}",
+        ["StackCentre"] = "Stack in the middle",
+        ["DodgeSlap"] = "Slap Happy: take your role's safe spot, {where}",
+        ["GrabNewTether"] = "Your selfmark is up: grab your black hole's tether ({where})",
+        ["RegrabTetherIfLost"] = "You lost the tether: grab it back ({where})",
+        ["PullTether"] = "Pull the tether to {where} so Nothingness misses the stack",
+        ["GrabTether"] = "Take over the next tether ({where})",
+        ["ReturnToMiddle"] = "Hand off done: back to the middle",
+        ["ResolveFirstThunder"] = "Thunder III: get on Exdeath and take both hits",
+        ["ResolveSecondThunder"] = "Thunder III: get on Exdeath and take the first hit",
+        ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
+        ["SwapFirstThunderTanks"] = "Tank swap for the second Thunder III: {where}",
+        ["SwapSecondThunderTanks"] = "Tank swap for the second Thunder III: {where}",
+        ["SeatSecondTankBesideFirst"] = "Thunder III: wait 10y beside your co-tank, ready to swap ({where})",
+        ["KeepClearOfThunder"] = "Thunder III: get at least 10y away from Exdeath ({where})",
+        ["DodgeEdict"] = "Damning Edict: get behind Chaos, {where}",
+        ["DodgeEdictAndLookUpon"] = "Damning Edict + Look Upon Me: behind Chaos and outside the line, {where}",
+        ["AnchorMtForImplosion"] = "Park Chaos so Implosion faces a known angle: {where}",
+        ["DodgeImplosion"] = "Implosion: stand on your safe diagonal, {where}",
+        ["DodgeLookUponSplitHolder"] = "Look Upon Me: ride your tether out to {where}, clear of the line",
+        ["DodgeLookUponSplitOthers"] = "Look Upon Me: take the edge opposite the tether, {where}",
+        ["PrepositionForStomp"] = "Stomp-a-Mole: everyone in the middle for the first Blizzard III",
+        ["StompBlizzardCorners"] = "Blizzard III: spread to your corner, {where}",
+        ["StompStackAndTowers"] = "Knock Down stack or tower, {where}",
+        ["StompSwapWest"] = "Swap stack and towers, {where}",
+        ["StompSwapEast"] = "Swap stack and towers, {where}",
+    };
 
     private int TetherSeat(int seat) => state.MarkerSeat(seat);
 
@@ -28,6 +59,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
 
     private DmuBlackHoleState state = null!;
     private SimWorld world = null!;
+    private AiManager ai = null!;
 
     public void Run(DmuBlackHoleState stateParam, SimWorld worldParam)
     {
@@ -37,7 +69,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         setHoles.Clear();
         implosionChaos = null;
         implosionSpots = null;
-        var ai = new AiManager(world);
+        ai = new AiManager(world);
 
         // Kept here so a peer's debug-bot replay gets it from the same Run.
         world.Events.Add(25.17f, () => state.ScenarioObjects.TetherSortFrom = state.KefkaPosition[0]);
@@ -46,95 +78,93 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
         world.Events.Add(123.83f, () => state.ScenarioObjects.TetherSortFrom = state.KefkaPosition[3]);
 
         world.Events.Add(9.5f, PressSelfmarks);
-        ai.Move(7f, StackCentreTanksHoldBossesCentred);
-        ai.Move(11f, StackCentre);
+        ai.Move(7f, StackCentreTanksHoldBossesCentred, deadline: 13.4f);
+        ai.Move(11f, StackCentre, deadline: 13.4f);
         // No arrivalTime: this wave has four staggered resolves behind one Move, and deferring
         // to the last one wiped the party on the first rows.
-        ai.Move(18f, () => DodgeSlap(slapIndex: 0, kefkaIndex: 0));
+        ai.Move(18f, () => DodgeSlap(slapIndex: 0, kefkaIndex: 0), deadline: 22.14f);
         // A full second before GrabTether, or StackCentre's deferred MoveTo cancels the Intercept.
-        ai.Move(25f, StackCentre);
-        world.Events.Add(26.2f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
+        ai.Move(25f, StackCentre, deadline: 32.27f);
+        ai.Order(26.2f, 28.2f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
         ScheduleTetherRegrab(26.6f, 28.2f, tetherIndex: 0, playerIndex: 4);
-        world.Events.Add(28.2f, () => PullTether(playerIndex: 4, clockwise: false));
-        world.Events.Add(32.4f, () => GrabNewTether(() => NewTetherNearest(playerIndex: 4), playerIndex: 4));
-        world.Events.Add(32.4f, () => GrabNewTether(() => 1 - NewTetherNearest(playerIndex: 4), playerIndex: 0));
-        world.Events.Add(34.4f, () => PullTether(playerIndex: 4));
-        world.Events.Add(34.4f, () => PullTether(playerIndex: 0));
-        // Follow self-sustains, so no AiMove. Right after the 39.33 Nothingness: MT's pull spot can
-        // be ~19y from Exdeath, too far to run before the 42.63 hit.
-        world.Events.Add(39.4f, ResolveFirstThunder);
-        world.Events.Add(41.9f, () => InvulnIfThePlanSaysSo(state.ThunderSet1));
-        ai.Move(43.19f, SwapFirstThunderTanks);
-        // Standing invariant for the Set 1 danger window; the swap lands at 43.5f.
+        ai.Order(28.2f, 32.27f, () => PullTether(playerIndex: 4, clockwise: false));
+        ai.Order(32.4f, 34.4f, () => GrabNewTether(() => NewTetherNearest(playerIndex: 4), playerIndex: 4));
+        ai.Order(32.4f, 34.4f, () => GrabNewTether(() => 1 - NewTetherNearest(playerIndex: 4), playerIndex: 0));
+        ai.Order(34.4f, 39.33f, () => PullTether(playerIndex: 4));
+        ai.Order(34.4f, 39.33f, () => PullTether(playerIndex: 0));
+        // Follow self-sustains. Right after the 39.33 Nothingness: MT's pull spot can be ~19y from
+        // Exdeath, too far to run before the 42.63 hit.
+        ai.Order(39.4f, 42.63f, ResolveFirstThunder);
+        ai.Order(41.9f, 42.63f, () => InvulnIfThePlanSaysSo(state.ThunderSet1));
+        ai.Move(43.19f, SwapFirstThunderTanks, deadline: 45.63f);
         {
             var (set1First, set1Second) = ThunderIIIPlanning.Roles(state.ThunderSet1);
-            ScheduleThunderClearance(39.5f, 43.19f, 43.5f, 46.2f, set1First, set1Second);
+            ScheduleThunderClearance(39.5f, 43.19f, 43.5f, 46.2f, 42.63f, 45.63f, set1First, set1Second);
         }
-        ai.Move(46.5f, DodgeEdict);
+        ai.Move(46.5f, DodgeEdict, deadline: 50.58f);
         // Sprint: DodgeEdict's spot can be ~20y from the slap target, more than RunSpeed covers
         // in the ~1.7s available.
-        ai.Move(50.6f, () => DodgeSlap(slapIndex: 1, kefkaIndex: 1), sprint: true);
-        ai.Move(56f, StackCentre);
-        world.Events.Add(58.1f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
-        world.Events.Add(58.1f, () => GrabNewTether(tetherIndex: 1, playerIndex: 0));
-        world.Events.Add(58.1f, () => GrabNewTether(tetherIndex: 2, playerIndex: 3));
-        world.Events.Add(60.1f, () => PullTether(playerIndex: 4));
-        world.Events.Add(60.1f, () => PullTether(playerIndex: 0));
-        world.Events.Add(60.1f, () => PullTether(playerIndex: 3));
-        world.Events.Add(64f, () => GrabTether(tetherIndex: 0, playerIndex: 5, intercept: 1f));
-        world.Events.Add(66f, () => ReturnToMiddle(playerIndex: 4));
-        world.Events.Add(69f, () => GrabTether(tetherIndex: 1, playerIndex: 1, intercept: 1f));
-        world.Events.Add(71f, () => ReturnToMiddle(playerIndex: 0));
-        ai.Move(73.1f, DodgeEdictAndLookUpon);
-        ai.Move(80f, StackCentre);
-        world.Events.Add(82f, ResolveSecondThunder);
-        world.Events.Add(83.2f, () => InvulnIfThePlanSaysSo(state.ThunderSet2));
-        ai.Move(84.5f, SwapSecondThunderTanks);
-        // Same as Set 1; the swap lands at 84.9f.
+        ai.Move(50.6f, () => DodgeSlap(slapIndex: 1, kefkaIndex: 1), sprint: true, deadline: 52.59f);
+        ai.Move(56f, StackCentre, deadline: 62.83f);
+        ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
+        ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 1, playerIndex: 0));
+        ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 2, playerIndex: 3));
+        ai.Order(60.1f, 62.83f, () => PullTether(playerIndex: 4));
+        ai.Order(60.1f, 62.83f, () => PullTether(playerIndex: 0));
+        ai.Order(60.1f, 62.83f, () => PullTether(playerIndex: 3));
+        ai.Order(64f, 67.93f, () => GrabTether(tetherIndex: 0, playerIndex: 5, intercept: 1f));
+        ai.Order(66f, 69f, () => ReturnToMiddle(playerIndex: 4));
+        ai.Order(69f, 73.03f, () => GrabTether(tetherIndex: 1, playerIndex: 1, intercept: 1f));
+        ai.Order(71f, 74f, () => ReturnToMiddle(playerIndex: 0));
+        ai.Move(73.1f, DodgeEdictAndLookUpon, deadline: 77.87f);
+        ai.Move(80f, StackCentre, deadline: 83.94f);
+        ai.Order(82f, 83.94f, ResolveSecondThunder);
+        ai.Order(83.2f, 83.94f, () => InvulnIfThePlanSaysSo(state.ThunderSet2));
+        ai.Move(84.5f, SwapSecondThunderTanks, deadline: 86.94f);
         {
             var (set2First, set2Second) = ThunderIIIPlanning.Roles(state.ThunderSet2);
-            ScheduleThunderClearance(80.5f, 84.5f, 84.9f, 87.5f, set2First, set2Second);
+            ScheduleThunderClearance(80.5f, 84.5f, 84.9f, 87.5f, 83.94f, 86.94f, set2First, set2Second);
         }
-        ai.Move(88f, StackCentre);
-        world.Events.Add(92.3f, () => GrabNewTether(tetherIndex: 0, playerIndex: 5));
-        world.Events.Add(92.3f, () => GrabNewTether(tetherIndex: 1, playerIndex: 1));
-        world.Events.Add(92.3f, () => GrabNewTether(tetherIndex: 2, playerIndex: 7));
-        world.Events.Add(94.3f, () => PullTether(playerIndex: 5));
-        world.Events.Add(94.3f, () => PullTether(playerIndex: 1));
-        world.Events.Add(94.3f, () => PullTether(playerIndex: 7));
-        world.Events.Add(98f, () => GrabTether(tetherIndex: 0, playerIndex: 6, intercept: 1f));
-        world.Events.Add(100f, () => ReturnToMiddle(playerIndex: 5));
-        world.Events.Add(103f, () => GrabTether(tetherIndex: 1, playerIndex: 2, intercept: 1f));
-        world.Events.Add(105f, () => ReturnToMiddle(playerIndex: 1));
+        ai.Move(88f, StackCentre, deadline: 97.12f);
+        ai.Order(92.3f, 94.3f, () => GrabNewTether(tetherIndex: 0, playerIndex: 5));
+        ai.Order(92.3f, 94.3f, () => GrabNewTether(tetherIndex: 1, playerIndex: 1));
+        ai.Order(92.3f, 94.3f, () => GrabNewTether(tetherIndex: 2, playerIndex: 7));
+        ai.Order(94.3f, 97.12f, () => PullTether(playerIndex: 5));
+        ai.Order(94.3f, 97.12f, () => PullTether(playerIndex: 1));
+        ai.Order(94.3f, 97.12f, () => PullTether(playerIndex: 7));
+        ai.Order(98f, 102.22f, () => GrabTether(tetherIndex: 0, playerIndex: 6, intercept: 1f));
+        ai.Order(100f, 103f, () => ReturnToMiddle(playerIndex: 5));
+        ai.Order(103f, 107.32f, () => GrabTether(tetherIndex: 1, playerIndex: 2, intercept: 1f));
+        ai.Order(105f, 108f, () => ReturnToMiddle(playerIndex: 1));
         // 7, 6 and 2 hold their tether spots until the wave's holes despawn (~109.3): earlier,
         // a still-tethered hole's next Nothingness would follow them into the stack. Recalled
         // with lead time before Implosion.
-        world.Events.Add(109.5f, () => ReturnToMiddle(playerIndex: 7));
-        world.Events.Add(110.5f, () => ReturnToMiddle(playerIndex: 6));
-        world.Events.Add(111.5f, () => ReturnToMiddle(playerIndex: 2));
-        world.Events.Add(110f, () => AnchorMtForImplosion(kefkaIndex: 3));
+        ai.Order(109.5f, 113f, () => ReturnToMiddle(playerIndex: 7));
+        ai.Order(110.5f, 114f, () => ReturnToMiddle(playerIndex: 6));
+        ai.Order(111.5f, 115f, () => ReturnToMiddle(playerIndex: 2));
+        ai.Order(110f, 113.38f, () => AnchorMtForImplosion(kefkaIndex: 3));
         // arrivalTime = each hit's actual resolve time, so a role that needs more than RunSpeed
         // sprints instead of arriving late.
         ai.Move(117f, () => DodgeImplosion(shockwaveIndex: 0, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 119.09f);
         ai.Move(119.2f, () => DodgeImplosion(shockwaveIndex: 1, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 121.11f);
-        ai.Move(121.3f, () => DodgeSlap(slapIndex: 2, kefkaIndex: 3), sprint: true);
-        ai.Move(124f, StackCentre);
-        world.Events.Add(125.9f, () => GrabNewTether(tetherIndex: 0, playerIndex: 6));
-        world.Events.Add(125.9f, () => GrabNewTether(tetherIndex: 1, playerIndex: 2));
-        world.Events.Add(127.9f, () => PullTether(playerIndex: 6));
-        world.Events.Add(127.9f, () => PullTether(playerIndex: 2));
-        world.Events.Add(130.8f, () => GrabTether(tetherIndex: 0, playerIndex: 2));
-        world.Events.Add(130.8f, () => ReturnToMiddle(playerIndex: 6));
+        ai.Move(121.3f, () => DodgeSlap(slapIndex: 2, kefkaIndex: 3), sprint: true, deadline: 123.19f);
+        ai.Move(124f, StackCentre, deadline: 130.6f);
+        ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 0, playerIndex: 6));
+        ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 1, playerIndex: 2));
+        ai.Order(127.9f, 130.6f, () => PullTether(playerIndex: 6));
+        ai.Order(127.9f, 130.6f, () => PullTether(playerIndex: 2));
+        ai.Order(130.8f, 134f, () => GrabTether(tetherIndex: 0, playerIndex: 2));
+        ai.Order(130.8f, 134f, () => ReturnToMiddle(playerIndex: 6));
         ScheduleTetherRegrab(131.2f, 134f, tetherIndex: 0, playerIndex: 2);
-        ai.Move(134f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: false), sprint: true);
-        ai.Move(134f, () => DodgeLookUponSplitOthers(tetherPlayerIndex: 2, lookKefkaIndex: 4), sprint: true);
-        ai.Move(134.5f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: false), sprint: true);
-        ai.Move(135f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: true), sprint: true);
-        ai.Move(139f, PrepositionForStomp);
-        ai.Move(147f, StompBlizzardCorners);
-        ai.Move(149.8f, StompStackAndTowers);
-        ai.Move(152.4f, StompSwapWest);
-        ai.Move(153.7f, StompSwapEast);
+        ai.Move(134f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: false), sprint: true, deadline: 137.35f);
+        ai.Move(134f, () => DodgeLookUponSplitOthers(tetherPlayerIndex: 2, lookKefkaIndex: 4), sprint: true, deadline: 137.35f);
+        ai.Move(134.5f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: false), sprint: true, deadline: 137.35f);
+        ai.Move(135f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: true), sprint: true, deadline: 137.35f);
+        ai.Move(139f, PrepositionForStomp, deadline: 146.68f);
+        ai.Move(147f, StompBlizzardCorners, deadline: 149.68f);
+        ai.Move(149.8f, StompStackAndTowers, deadline: 152.13f);
+        ai.Move(152.4f, StompSwapWest, deadline: 154.79f);
+        ai.Move(153.7f, StompSwapEast, deadline: 156.13f);
     }
 
     private static IAiMove StackCentreTanksHoldBossesCentred() =>
@@ -235,7 +265,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
     // Keeps every other role at least ThunderClearDistance from Exdeath, reasserted repeatedly
     // rather than predicted once, since Exdeath keeps chasing OffTank. Exdeath only: MainTank
     // permanently follows Chaos, and only Exdeath casts Thunder III.
-    private void EnforceThunderClearanceOnce(PartyRole first, PartyRole? second)
+    private void SeatSecondTankBesideFirst(PartyRole first, PartyRole? second)
     {
         // Re-seated against first's live position each check; first is still converging on Exdeath.
         if (second is { } secondRole
@@ -256,7 +286,10 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
                 secondMember.MoveTo(new Vector3(seat.X, 0f, seat.Y));
             }
         }
+    }
 
+    private void KeepClearOfThunder(PartyRole first, PartyRole? second)
+    {
         if (state.ScenarioObjects.Exdeath is { } exdeath && exdeath.IsAlive())
         {
             var bossPos = new Vector2(exdeath.Position.X, exdeath.Position.Z);
@@ -283,13 +316,16 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
     // mid-crossing. After the swap, second is settled at the boss and first is a normal bystander.
     private const float ThunderClearanceInterval = 0.4f;
 
-    private void ScheduleThunderClearance(float fromTime, float swapStart, float swapLand, float toTime, PartyRole first, PartyRole? second)
+    private void ScheduleThunderClearance(float fromTime, float swapStart, float swapLand, float toTime, float firstHit, float secondHit, PartyRole first, PartyRole? second)
     {
         for (var t = fromTime; t < swapStart; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => EnforceThunderClearanceOnce(first, second));
+        {
+            ai.Order(t, swapStart, () => SeatSecondTankBesideFirst(first, second));
+            ai.Order(t, firstHit, () => KeepClearOfThunder(first, second));
+        }
         var postSwapExcluded = second ?? first;
         for (var t = swapLand; t <= toTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => EnforceThunderClearanceOnce(postSwapExcluded, null));
+            ai.Order(t, secondHit, () => KeepClearOfThunder(postSwapExcluded, null));
     }
 
     // Dodge the edict by tucking just behind the casting boss, but as close to arena
@@ -681,7 +717,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>
     private void ScheduleTetherRegrab(float fromTime, float toTime, int tetherIndex, int playerIndex)
     {
         for (var t = fromTime; t < toTime; t += TetherRegrabInterval)
-            world.Events.Add(t, () => RegrabTetherIfLost(tetherIndex, playerIndex));
+            ai.Order(t, toTime, () => RegrabTetherIfLost(tetherIndex, playerIndex));
     }
 
     private void RegrabTetherIfLost(int tetherIndex, int playerIndex)

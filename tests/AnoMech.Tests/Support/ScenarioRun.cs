@@ -46,6 +46,9 @@ internal sealed record ScenarioRunOptions
     // Hits check a human player's mitigation only with the UserActions module on.
     public bool UserActionsEnabled { get; init; }
 
+    // Runs in Learn Mode, so World.Guidance records the player's orders.
+    public bool Learn { get; init; }
+
     // Writes what the sim sent to the fakes here, as a replay-timeline-shaped CSV (SimTimeline).
     public string? TimelinePath { get; init; }
 
@@ -135,7 +138,7 @@ internal sealed record ScenarioRun(
                 fake.Frame(0, game.Tick);
                 beforeStart(game, fake);
             }
-            game.StartScenario(new RunScenarioParams(scenario, new LocalPartyProvider { RoleOverride = role, Solo = options.Solo, Spectator = options.Spectator }, options.Solo ? null : strat, 0, seed, options.Spectator ? role : null));
+            game.StartScenario(new RunScenarioParams(scenario, new LocalPartyProvider { RoleOverride = role, Solo = options.Solo, Spectator = options.Spectator }, options.Solo ? null : strat, 0, seed, options.Spectator ? role : null, options.Learn));
             fake.Frame(FrameSeconds, game.Tick);
             if (game.Status < SessionStatus.Running)
                 failure = "did not start";

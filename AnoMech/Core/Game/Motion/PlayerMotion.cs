@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using AnoMech.Core.Game.Geometry;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 
@@ -28,6 +29,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
     private readonly ActorControl actorControl;
     private readonly ObstacleField obstacles;
     private readonly Navigator navigator;
+    private readonly Func<PlayerGuidance?> guidance;
 
     // The last transform read off the model, for while there is none (a zone change).
     private Vector3 lastPosition;
@@ -40,8 +42,9 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
     private float forcedFollowResend;
     private bool forcedFollowArrived;
 
-    public PlayerMotion(Coordinates coordinates, ActorControl actorControl, ObstacleField obstacles)
+    public PlayerMotion(Coordinates coordinates, ActorControl actorControl, ObstacleField obstacles, Func<PlayerGuidance?> guidance)
     {
+        this.guidance = guidance;
         this.coordinates = coordinates;
         this.actorControl = actorControl;
         this.obstacles = obstacles;
@@ -85,12 +88,14 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
 
     public override void MoveTo(Vector3 target, float speed, float? finalRotation)
     {
+        guidance()?.Moved(target);
         if (DebugBotControl.Enabled) navigator.MoveTo(target, speed, finalRotation);
     }
 
     // Releasing always applies: it only ever hands control back.
     public override void Follow(SimCharacter? target, float speed)
     {
+        guidance()?.Followed(target);
         if (target is null || DebugBotControl.Enabled) navigator.Follow(target, speed, forced: false);
     }
 
@@ -143,6 +148,7 @@ internal sealed class PlayerMotion : CharacterMotion, INavigated
 
     public override void Intercept(SimTether? tether, float margin)
     {
+        guidance()?.Intercepted(tether);
         if (DebugBotControl.Enabled) navigator.Intercept(tether, margin);
     }
 

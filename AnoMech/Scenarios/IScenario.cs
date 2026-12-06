@@ -1,6 +1,7 @@
 using AnoMech.Core.Game.Party;
 using System.Collections.Generic;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios;
@@ -73,6 +74,15 @@ public interface IScenario
     // Deterministic instance-progress replay (native DirectorUpdate/AddEffect calls) with no
     // host-only dependency, so ScenarioSession.Start schedules it for a peer too.
     void RunInstanceEvents(SimWorld world) { }
+
+    // Learn Mode: offered only where the scenario's strats give the player's seat deadlines.
+    bool SupportsLearnMode => false;
+
+    // The mechanics on the Learn Mode timeline bar, in resolve order.
+    IReadOnlyList<LearnMarker> LearnTimeline => [];
+
+    // Extra Learn Mode panel content below the timeline (e.g. a debuff table), drawn with ImGui.
+    void DrawLearnPanel(PlayerGuidance guidance) { }
 }
 
 public static class ScenarioExtensions

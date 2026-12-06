@@ -1,4 +1,5 @@
 using System;
+using AnoMech.Core.Game.Learn;
 using System.Linq;
 using System.Collections.Generic;
 using AnoMech.Core.Game.Party;
@@ -273,6 +274,7 @@ public sealed class Game : IDisposable
         World.ShowSimulatedParty = p.WatchedRole is not null || Plugin.Config.ShowSimulatedParty;
         GodMode = p.WatchedRole is null && Plugin.Config.PracticeGodMode;
         godMistakeTimes.Clear();
+        BeginLearn(p, instance.Mode);
         try
         {
             run.Start(preparedSeed);
@@ -283,9 +285,31 @@ public sealed class Game : IDisposable
         return null;
     }
     
+    // Local only: the guidance reads the seat this client plays.
+    private void BeginLearn(RunScenarioParams p, SessionMode mode)
+    {
+        if (!p.Learn || mode != SessionMode.Local || p.WatchedRole is not null || p.SelectedAi is not { } strat) return;
+        var texts = strat < p.Scenario.AiStrats.Count ? p.Scenario.AiStrats[strat] as ILearnTexts : null;
+        World.BeginGuidance(p.Scenario.LearnTimeline, texts);
+        Natives.UserActions.Acted += OnPlayerActed;
+    }
+
+    private void EndLearn()
+    {
+        if (World.Guidance is null) return;
+        Natives.UserActions.Acted -= OnPlayerActed;
+        World.EndGuidance();
+    }
+
+    private void OnPlayerActed(PlayerAction action)
+    {
+        if (action.Step is PlayerActionStep.CastStarted or PlayerActionStep.Resolved) World.Guidance?.ActionUsed(action.ActionId);
+    }
+
     private void EndRun()
     {
         CancelPause();
+        EndLearn();
         if (run is { } ending)
         {
             run = null;
@@ -368,6 +392,7 @@ public sealed class Game : IDisposable
             $"[Game] Kill: {target.Role} died at ({(target as IPositioned)?.Position.X:F1},{(target as IPositioned)?.Position.Z:F1}) -- {cause}");
         Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[FluffySim] {DescribeName(target)} died: {cause}" });
         run?.OnDeathReported(DescribeName(target), cause);
+        if (target is SimPlayer) World.Guidance?.OnPlayerDown();
 
         if (GodMode)
         {
@@ -400,7 +425,11 @@ public sealed class Game : IDisposable
         World.Dispose();
     }
     
-    private void OnRunFinished(bool clean) => RunFinished?.Invoke(clean);
+    private void OnRunFinished(bool clean)
+    {
+        World.Guidance?.OnRunFinished();
+        RunFinished?.Invoke(clean);
+    }
     
 
     private static string DescribeName(ISimPartyMember target) => target switch
@@ -435,4 +464,4 @@ public sealed class Game : IDisposable
 
 // A null Seed draws a fresh one on every start
 // A null SelectedAi runs no strat: solo, or a peer
-public sealed record RunScenarioParams(IScenario Scenario, IPartyProvider Party, int? SelectedAi, int SelectedWaymark, int? Seed = null, PartyRole? WatchedRole = null);
+public sealed record RunScenarioParams(IScenario Scenario, IPartyProvider Party, int? SelectedAi, int SelectedWaymark, int? Seed = null, PartyRole? WatchedRole = null, bool Learn = false);

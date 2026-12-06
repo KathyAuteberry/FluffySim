@@ -119,7 +119,7 @@ public sealed class SimParty : ISimObject
             seated[i] = slot;
             if (slot is PlayerSlot)
             {
-                player ??= new SimPlayer(world.Coordinates, world.Obstacles);
+                player ??= new SimPlayer(world.Coordinates, world.Obstacles, () => world.Guidance);
                 SetSlot(role, player);
             }
             else if (slot is not null && PartyCreator.Spawn(slot, world, role, placement) is { } member)

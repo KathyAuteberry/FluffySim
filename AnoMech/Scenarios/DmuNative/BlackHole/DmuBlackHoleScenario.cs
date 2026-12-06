@@ -11,6 +11,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
@@ -42,6 +43,33 @@ public sealed class DmuBlackHoleScenario : IScenario
     private readonly DmuBlackHoleSettingsWindow settingsWindow = new();
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuBlackHoleAi()];
+
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(24.81f, "Slap Happy 1"),
+        new(32.27f, "Nothingness"),
+        new(39.33f, "Nothingness"),
+        new(42.63f, "Thunder III"),
+        new(50.58f, "Damning Edict"),
+        new(55.21f, "Slap Happy 2"),
+        new(62.83f, "Nothingness"),
+        new(67.93f, "Nothingness"),
+        new(73.03f, "Nothingness"),
+        new(77.87f, "Edict + Look Upon Me"),
+        new(83.94f, "Thunder III"),
+        new(97.12f, "Nothingness"),
+        new(102.22f, "Nothingness"),
+        new(107.32f, "Nothingness"),
+        new(119.09f, "Implosion"),
+        new(123.19f, "Slap Happy 3"),
+        new(130.60f, "Nothingness"),
+        new(137.35f, "Look Upon Me"),
+        new(149.68f, "Blizzard III"),
+        new(152.13f, "Knock Down + Towers"),
+        new(157.67f, "Knock Down 2"),
+    ];
 
     private DmuBlackHoleState state = null!;
     private SimWorld world = null!;

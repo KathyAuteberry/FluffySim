@@ -1,0 +1,55 @@
+using System.Numerics;
+using AnoMech.Core.SimObjects;
+
+namespace AnoMech.Core.Game.Learn;
+
+public enum GuidanceKind
+{
+    Stand,
+    Follow,
+    Tether,
+    Action,
+}
+
+public enum StepGrade
+{
+    Pending,
+    OnTime,
+    Late,
+    WrongPlace,
+    Failed,
+    // Replaced by the strat's next order before its deadline: nothing to grade.
+    Skipped,
+}
+
+// One thing the strat asked of the player's seat. Spot follows a moving target (a boss, a tether
+// line) while the step is open.
+public sealed class GuidanceStep
+{
+    internal GuidanceStep(string label, GuidanceKind kind, float issuedAt, float? deadline)
+    {
+        Label = label;
+        Kind = kind;
+        IssuedAt = issuedAt;
+        Deadline = deadline;
+    }
+
+    public string Label { get; }
+    public GuidanceKind Kind { get; internal set; }
+    public float IssuedAt { get; }
+    public float? Deadline { get; }
+
+    public Vector3 Spot { get; internal set; }
+    public SimCharacter? Target { get; internal set; }
+    public SimTether? Tether { get; internal set; }
+    public uint ActionId { get; internal set; }
+    public bool Sprint { get; internal set; }
+
+    public bool Reached { get; internal set; }
+    public StepGrade Grade { get; internal set; }
+    public float? GradedAt { get; internal set; }
+    internal bool MissedDeadline { get; set; }
+
+    public bool IsOpen => Grade == StepGrade.Pending;
+    public bool IsMove => Kind != GuidanceKind.Action;
+}
