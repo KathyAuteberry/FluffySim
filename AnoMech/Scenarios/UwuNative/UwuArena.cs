@@ -21,6 +21,10 @@ public static class UwuArena
         (TitanRingLayout, 7372735, 4, Vector3.Zero),
     ];
 
+    // Named for the multiplayer asset allowlist, which only lets a peer spawn layouts it can find
+    // in a public field whose name says LayoutId.
+    public static readonly uint[] PieceLayoutIds = [.. Pieces.Select(p => p.Layout)];
+
     // The ring that shrinks Titan's arena, on each jumping Geocrush as it starts.
     private const uint TitanRingLayout = 7372736;
 

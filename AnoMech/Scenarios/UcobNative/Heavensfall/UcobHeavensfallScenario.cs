@@ -23,6 +23,7 @@ public sealed class UcobHeavensfallScenario : IScenario
 
     public string Name => "Heavensfall";
     public IPhase Phase => UcobNativeZone.Heavensfall;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobHeavensfallAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

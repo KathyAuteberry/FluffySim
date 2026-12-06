@@ -26,6 +26,7 @@ public sealed class UwuMidrudaScenario : IScenario
 
     public string Name => "Midruda";
     public IPhase Phase => UwuNativeZone.Garuda;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuMidrudaAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

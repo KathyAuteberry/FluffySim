@@ -28,6 +28,7 @@ public sealed class UwuFrictionScenario : IScenario
 
     public string Name => "Friction";
     public IPhase Phase => UwuNativeZone.Garuda;
+    public bool SupportsMultiplayer => true;
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuFrictionAi()];
     public void DrawSettings() => settings.Draw();

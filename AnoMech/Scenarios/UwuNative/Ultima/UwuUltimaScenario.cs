@@ -23,6 +23,7 @@ public sealed class UwuUltimaScenario : IScenario
     // No recording reaches past Aetheric Boom, so the run stops after Ultimate Suppression.
     public bool IsIncomplete => true;
     public IPhase Phase => UwuNativeZone.Ultima;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuUltimaAi()];
 
     private SimWorld world = null!;

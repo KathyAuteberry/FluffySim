@@ -23,6 +23,7 @@ public sealed class UcobFellruinScenario : IScenario
 
     public string Name => "Fellruin Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobFellruinAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

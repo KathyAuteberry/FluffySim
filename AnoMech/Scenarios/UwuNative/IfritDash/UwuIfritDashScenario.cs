@@ -19,6 +19,7 @@ public sealed class UwuIfritDashScenario : IScenario
 
     public string Name => "Ifrit Dash";
     public IPhase Phase => UwuNativeZone.I1;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuIfritDashAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

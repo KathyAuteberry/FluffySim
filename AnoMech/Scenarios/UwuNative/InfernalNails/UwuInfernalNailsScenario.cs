@@ -43,6 +43,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
 
     public string Name => "Nails and Crimson Cyclones";
     public IPhase Phase => UwuNativeZone.Ifrit;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuInfernalNailsAi()];
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

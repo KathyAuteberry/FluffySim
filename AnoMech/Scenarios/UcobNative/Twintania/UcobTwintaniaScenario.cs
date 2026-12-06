@@ -38,6 +38,7 @@ public sealed class UcobTwintaniaScenario : IScenario
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.Twintania;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobTwintaniaAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

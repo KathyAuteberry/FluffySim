@@ -25,6 +25,7 @@ public sealed class UcobQuickmarchScenario : IScenario
 
     public string Name => "Quickmarch Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobQuickmarchAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

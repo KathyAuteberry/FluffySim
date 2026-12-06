@@ -28,6 +28,7 @@ public sealed class UcobHeavensfallTrioScenario : IScenario
 
     public string Name => "Heavensfall Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobHeavensfallTrioAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

@@ -30,6 +30,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
 
     public string Name => "Waking Garuda";
     public IPhase Phase => UwuNativeZone.Garuda;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingGarudaAi()];
     public UwuWakingGarudaState? LastState { get; private set; }
 

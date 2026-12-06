@@ -44,6 +44,7 @@ public sealed class UcobNaelLinesScenario : IScenario
 
     public string Name => "Lines 1–3";
     public IPhase Phase => UcobNativeZone.Nael;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobNaelLinesAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

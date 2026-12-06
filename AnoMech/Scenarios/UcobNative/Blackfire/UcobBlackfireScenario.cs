@@ -22,6 +22,7 @@ public sealed class UcobBlackfireScenario : IScenario
 
     public string Name => "Blackfire Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobBlackfireAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

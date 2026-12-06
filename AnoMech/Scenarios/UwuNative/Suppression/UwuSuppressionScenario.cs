@@ -18,6 +18,7 @@ public sealed class UwuSuppressionScenario : IScenario
 {
     public string Name => "Ultimate Suppression";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuSuppressionAi()];
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
