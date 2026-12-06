@@ -245,8 +245,8 @@
 | **P1 Twintania** | Twisters and Fireball | 🧪 Alpha | [⬜ Not implemented][ucob-p1-twisters-and-fireball-m] | P1 Twintania › Full Phase |
 |  | Liquid Hell and Hatch | 🧪 Alpha | [⬜ Not implemented][ucob-p1-liquid-hell-and-hatch-m] | P1 Twintania › Full Phase |
 |  | Heavensfall | 🧪 Alpha | [⬜ Not implemented][ucob-p1-heavensfall-m] | I1 › Heavensfall |
-| **P2 Nael deus Darnus** | Quotes | 🧪 Alpha | [⬜ Not implemented][ucob-p2-quotes-m] | P2 Nael › Lines 1–3 |
-|  | Bahamut's Favor | 🧪 Alpha | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | P2 Nael › Lines 1–3 |
+| **P2 Nael deus Darnus** | Quotes | 🧪 Alpha | [⬜ Not implemented][ucob-p2-quotes-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
+|  | Bahamut's Favor | 🧪 Alpha | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
 |  | Divebombs | 🧪 Alpha | [⬜ Not implemented][ucob-p2-divebombs-m] | P2 Nael › Divebombs |
 |  | Seventh Umbral Era | [⬜ Not implemented][ucob-p2-seventh-umbral-era-e] | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | — |
 | **P3 Bahamut Prime** | Quickmarch Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-quickmarch-trio-m] | P3 Bahamut › Quickmarch Trio |

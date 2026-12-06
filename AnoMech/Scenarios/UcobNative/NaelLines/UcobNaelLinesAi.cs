@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
@@ -25,11 +26,13 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
 
     private AiManager ai = null!;
     private UcobNaelLinesState state = null!;
+    private readonly List<(float At, PartyRole? Role, Func<IAiMove> Move, float Jitter, string Label)> orders = [];
 
     public void Run(UcobNaelLinesState stateParam, SimWorld world)
     {
         state = stateParam;
         ai = new AiManager(world);
+        orders.Clear();
         OpenAroundNael();
         ThundersLeftAndRightInsideTheFirstDynamo();
         ResolveTheFirstLine();
@@ -43,12 +46,27 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         ResolveTheThirdLine();
         DodgeThreeWingsAndCleanseTheThirdDooms();
         RecentreNaelForRavensbeak();
+        ScheduleOrdersDueByTheNextOne(world.Party.PlayerRole);
     }
 
-    private void All(float at, Func<Vector2> spot, Func<PartyRole, Vector2?>? except = null, float? arrival = null)
-        => ai.Move(at, () => AiMove.ByRole(PerRole.All.Select(r => (r, except?.Invoke(r) ?? spot())).ToArray()), jitter: 0.2f, arrivalTime: arrival);
+    private void ScheduleOrdersDueByTheNextOne(PartyRole player)
+    {
+        foreach (var order in orders)
+        {
+            var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(RavensbeakAt + 0.1f).Min();
+            var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label);
+        }
+    }
 
-    private void One(float at, PartyRole role, Func<Vector2> spot) => ai.Move(at, () => AiMove.ByRole((role, spot())), jitter: 0f);
+    private void All(float at, Func<Vector2> spot, Func<PartyRole, Vector2?>? except = null, [CallerMemberName] string label = "")
+        => orders.Add((at, null, () => AiMove.ByRole(PerRole.All.Select(r => (r, except?.Invoke(r) ?? spot())).ToArray()), 0.2f, label));
+
+    private void Each(float at, Func<PartyRole, Vector2> spot, [CallerMemberName] string label = "")
+        => orders.Add((at, null, () => AiMove.ByRole(PerRole.All.Select(r => (r, spot(r))).ToArray()), 0.2f, label));
+
+    private void One(float at, PartyRole role, Func<Vector2> spot, [CallerMemberName] string label = "")
+        => orders.Add((at, role, () => AiMove.ByRole((role, spot())), 0f, label));
 
     private Vector2 Wing(int index) => state.WingSpots.Count > index ? state.WingSpots[index] : Middle;
 
@@ -58,8 +76,9 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         return from.Length() >= ClearOfWing ? spot : Wing(wing) + (from.Length() < 0.1f ? Vector2.UnitX : Vector2.Normalize(from)) * ClearOfWing;
     }
 
-    private void OpenAroundNael() => ai.Move(0f, () => AiMove.ByRole(PerRole.All.Select(r =>
-        (r, r == MainTank ? new Vector2(0f, -4.5f) : UcobNativeSpawn.Polar2(110f + 20f * (int)r, 5f))).ToArray()), jitter: 0.2f);
+    private void OpenAroundNael() => Each(0f, AroundNael);
+
+    private static Vector2 AroundNael(PartyRole r) => r == MainTank ? new Vector2(0f, -4.5f) : UcobNativeSpawn.Polar2(110f + 20f * (int)r, 5f);
 
     private static int PriorityIndex(IReadOnlyList<PartyRole> pair, PartyRole role) => pair.OrderBy(r => (int)r).ToList().IndexOf(role);
 
@@ -142,8 +161,7 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         CasterDps => 180f, PhysRangedDps => 225f, MeleeDpsA => 270f, _ => 315f,
     }, SpreadRadius);
 
-    private void SpreadForRavenDive() => ai.Move(ThirdQuoteAt + 0.5f, () =>
-        AiMove.ByRole(PerRole.All.Select(r => (r, SpreadSpot(r))).ToArray()), jitter: 0.2f);
+    private void SpreadForRavenDive() => Each(ThirdQuoteAt + 0.5f, SpreadSpot);
 
     private Vector2 Outward => Vector2.Normalize(SpreadSpot(state.RavenDive));
     private Vector2 Sideways => new(-Outward.Y, Outward.X);
@@ -169,6 +187,5 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         One(at[2] + SalvationAppearsAfter + 2f, dooms[2], () => fourth);
     }
 
-    private void RecentreNaelForRavensbeak() => ai.Move(RavensbeakAt - 2f, () => AiMove.ByRole(PerRole.All.Select(r =>
-        (r, r == MainTank ? new Vector2(0f, -4.5f) : UcobNativeSpawn.Polar2(110f + 20f * (int)r, 5f))).ToArray()), jitter: 0.2f);
+    private void RecentreNaelForRavensbeak() => Each(RavensbeakAt - 2f, AroundNael);
 }

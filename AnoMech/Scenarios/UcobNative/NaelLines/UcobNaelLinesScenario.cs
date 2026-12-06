@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.UcobNative.UcobNativeConstants;
@@ -46,6 +47,31 @@ public sealed class UcobNaelLinesScenario : IScenario
     public IPhase Phase => UcobNativeZone.Nael;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobNaelLinesAi()];
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+    public UcobNaelLinesState? LastState { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } = new LearnMarker[]
+    {
+        new(LightningHitsAt[0], "Chain Lightning 1"),
+        new(DynamoAt, "Dynamo"),
+        new(FirstLineEndsAt, "Line 1 ends"),
+        new(FireAt[0], "Fireball 1"),
+        new(DoomsAt[0] + DoomSeconds[1], "Dooms 1"),
+        new(FireAt[1], "Fireball 2"),
+        new(LightningHitsAt[1], "Chain Lightning 2"),
+        new(BeamAt, "Beam"),
+        new(SecondLineEndsAt, "Line 2 ends"),
+        new(DoomsAt[1] + DoomSeconds[2], "Dooms 2"),
+        new(LightningHitsAt[2], "Chain Lightning 3"),
+        new(FireAt[2], "Fireball 3"),
+        new(RavenDiveAt, "Raven Dive"),
+        new(ThirdLineEndsAt, "Line 3 ends"),
+        new(FireAt[3], "Fireball 4"),
+        new(LightningHitsAt[3], "Chain Lightning 4"),
+        new(DoomsAt[2] + DoomSeconds[2], "Dooms 3"),
+        new(RavensbeakAt, "Ravensbeak"),
+    }.OrderBy(m => m.Time).ToList();
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;
@@ -62,7 +88,8 @@ public sealed class UcobNaelLinesScenario : IScenario
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
-        state = new UcobNaelLinesState(world.Rng, settings.Overrides);
+        state = LastState = new UcobNaelLinesState(world.Rng, settings.Overrides);
+        LearnSheet = UcobNaelLinesLearnSheet.Build(state, world.Party.PlayerRole);
         hazards = new UcobHazards(world, 4);
         hazards.AddAllNeurolinks();
         dragons.Clear();
