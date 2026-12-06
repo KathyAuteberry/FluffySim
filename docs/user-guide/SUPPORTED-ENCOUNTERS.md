@@ -75,7 +75,7 @@
 | **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
 |  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
-|  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time |
+|  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time (Normal Practice, Learn Mode) |
 | **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade, P5 › Full Phase |
 |  | Paradise Regained | 🧪 Alpha | ✅ Verified | P5 › Paradise Regained, P5 › Full Phase |
 |  | Polarizing Strikes | 🧪 Alpha | ✅ Verified | P5 › Polarizing Strikes, P5 › Full Phase |

@@ -103,7 +103,7 @@ deadline (`deadline:` on `Move`, `ai.Order` instead of bare `world.Events.Add`),
 `DmuBlackHoleLearnTests` / `DmuKefkaSaysLearnTests` tests. Use `previewAt:` on moves in fast chains
 so the next two spots show early.
 
-Scenarios with Learn Mode: DMU P3 Black Hole, DMU P4 Kefka Says, DSR P3 Dive from Grace, TEA P3 Wormhole, UCoB P2 Nael Lines 1–3, DSR P2 Sanctity of the Ward 2.
+Scenarios with Learn Mode: DMU P3 Black Hole, DMU P4 Kefka Says, DSR P3 Dive from Grace, TEA P3 Wormhole, UCoB P2 Nael Lines 1–3, DSR P2 Sanctity of the Ward 2, FRU P4 Crystallize Time.
 
 Needs the owner in game: ring/arrow/arc placement and readability, panel layout and position,
 timeline-bar label legibility, action icon, confetti look and performance.

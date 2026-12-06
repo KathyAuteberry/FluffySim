@@ -82,6 +82,9 @@ public sealed class PlayerGuidance
         planned.Sort((a, b) => (a.Deadline ?? float.MaxValue).CompareTo(b.Deadline ?? float.MaxValue));
     }
 
+    // The strat order in effect, for a strat that defers or re-issues a move under it.
+    public (string Label, float? Deadline)? CurrentOrder => context;
+
     public IDisposable Order(string label, float? deadline)
     {
         var previous = context;

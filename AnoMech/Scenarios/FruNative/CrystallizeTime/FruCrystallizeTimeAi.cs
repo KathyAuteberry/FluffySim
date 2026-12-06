@@ -57,6 +57,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         world = worldParam;
         elapsed = 0f;
         puddleTargets.Clear();
+        puddleOrders.Clear();
         puddleAvoidance.Clear();
         puddleObstacles.Clear();
         spreadSpots.Clear();
@@ -66,51 +67,77 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         moveOrders.Clear();
         AssignSidesByPriority();
 
+        ai = new AiManager(world);
+        var player = world.Party.PlayerRole;
+
         world.Events.Add(48.6f, ApplyPartyWingMitigation);
         world.Events.Add(53.3f, HealAndShieldWings);
         world.Events.Add(57.3f, HealAndShieldWings);
-        world.Events.Add(15.5f, () => FollowRoute(state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE, arriveBy: 22.7f));
-        world.Events.Add(23.3f, () => FollowRoute(state.SlowNorthwest ? POST_HG_1_NW : POST_HG_1_NE, arriveBy: 25.9f));
+        ai.Order(15.5f, 22.7f, () => SetUpForTheFirstHourglasses());
+        ai.Order(23.3f, 25.9f, () => MoveOnAfterTheFirstHourglasses());
         world.Events.Add(25.9f, RememberWhoAeroKnocksBack);
-        world.Events.Add(26f, () => FollowRoute(PUDDLE_DODGE));
-        world.Events.Add(26.7f, () => FollowRoute(state.SlowNorthwest ? POST_KB_NW : POST_KB_NE, arriveBy: 28.2f));
-        world.Events.Add(28.5f, () => FollowRoute(state.SlowNorthwest ? POST_HG_2_NW : POST_HG_2_NE, arriveBy: 28.8f));
+        ai.Order(26f, 26.75f, () => DodgeTheDarkWaterPuddles());
+        ai.Order(26.7f, 28.45f, () => RegroupAfterTheAeroKnockback());
+        ai.Order(28.5f, 29.75f, () => MoveOnAfterTheSecondHourglasses());
         if (UsesNumberMarkers) world.Events.Add(29.7f, AssignNumberedCleansingRoutes);
         else world.Events.Add(DebuffsAt + 0.02f, world.SoftMarkers.Clear);
-        world.Events.Add(29.8f, () => FollowRoute(state.East ? POST_UD_E : POST_UD_W, arriveBy: 31.5f));
-        world.Events.Add(31.5f, () => FollowRoute(state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W, arriveBy: 32f));
-        world.Events.Add(33.6f, () => FollowRoute(state.East ? POST_HG_3_E : POST_HG_3_W, arriveBy: 34.1f));
-        world.Events.Add(34.6f, () => FollowRoute(state.East ? POST_EXA_2_E : POST_EXA_2_W, arriveBy: 36.1f));
-        world.Events.Add(36.5f, () => FollowRoute(state.Corner switch
-        {
-            CrystallizeCorner.NW => POST_EXA_3_NW,
-            CrystallizeCorner.NE => POST_EXA_3_NE,
-            CrystallizeCorner.SE => POST_EXA_3_SE,
-            _ => POST_EXA_3_SW,
-        }, arriveBy: 38.1f));
-        world.Events.Add(38.9f, () => FollowRoute(state.Corner switch
-        {
-            CrystallizeCorner.NW => POST_EXA_4_NW,
-            CrystallizeCorner.NE => POST_EXA_4_NE,
-            CrystallizeCorner.SE => POST_EXA_4_SE,
-            _ => POST_EXA_4_SW,
-        }, arriveBy: 40.5f));
-        if (TanksWaitAtTheRecordingArms) world.Events.Add(40.55f, MoveTanksToRecordingArms);
-        world.Events.Add(StopCleansingAt, () => MoveEveryBot(RewindSpot, arriveBy: 42.5f));
+        ai.Order(29.8f, 31.5f, () => MoveOnAfterUnholyDarkness());
+        ai.Order(31.5f, 33.55f, () => MoveOnAfterTheEarlySoak());
+        ai.Order(33.6f, 34.55f, () => MoveOnAfterTheThirdHourglasses());
+        ai.Order(34.6f, 36.1f, () => DodgeTheSecondTidalLight());
+        ai.Order(36.5f, 38.5f, () => DodgeTheThirdTidalLight());
+        ai.Order(38.9f, 40.5f, () => DodgeTheLastTidalLight());
+        if (TanksWaitAtTheRecordingArms) ai.Order(40.55f, 42.5f, () => MoveTanksToRecordingArms());
+        ai.Order(StopCleansingAt, 42.5f, () => TakeYourRewindSpot());
         world.Events.Add(45.9f, spreadSpots.Clear);
         if (BotsAreKnockbackImmuneForTheRewind)
+        {
             world.Events.Add(50.5f, () =>
             {
                 foreach (var bot in Bots()) bot.AddStatus(1209, 6f);
             });
-        world.Events.Add(61.7f, () => MoveEveryBot(AkhMornSpot, arriveBy: 68.9f));
-        world.Events.Add(73f, () => MoveEveryBot(_ => Vector3.Zero, arriveBy: 79.5f));
+            if (world.Guidance is not null) ai.UseAction(50.5f, player, KnockbackImmunity.ActionId);
+        }
+        ai.Order(61.7f, 68.9f, () => TakeYourAkhMornSpot());
+        ai.Order(73f, 79.5f, () => BackToTheMiddle());
     }
+
+    private AiManager ai = null!;
+
+    private void SetUpForTheFirstHourglasses() => FollowRoute(state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE, arriveBy: 22.7f);
+    private void MoveOnAfterTheFirstHourglasses() => FollowRoute(state.SlowNorthwest ? POST_HG_1_NW : POST_HG_1_NE, arriveBy: 25.9f);
+    private void DodgeTheDarkWaterPuddles() => FollowRoute(PUDDLE_DODGE);
+    private void RegroupAfterTheAeroKnockback() => FollowRoute(state.SlowNorthwest ? POST_KB_NW : POST_KB_NE, arriveBy: 28.2f);
+    private void MoveOnAfterTheSecondHourglasses() => FollowRoute(state.SlowNorthwest ? POST_HG_2_NW : POST_HG_2_NE, arriveBy: 28.8f);
+    private void MoveOnAfterUnholyDarkness() => FollowRoute(state.East ? POST_UD_E : POST_UD_W, arriveBy: 31.5f);
+    private void MoveOnAfterTheEarlySoak() => FollowRoute(state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W, arriveBy: 32f);
+    private void MoveOnAfterTheThirdHourglasses() => FollowRoute(state.East ? POST_HG_3_E : POST_HG_3_W, arriveBy: 34.1f);
+    private void DodgeTheSecondTidalLight() => FollowRoute(state.East ? POST_EXA_2_E : POST_EXA_2_W, arriveBy: 36.1f);
+
+    private void DodgeTheThirdTidalLight() => FollowRoute(state.Corner switch
+    {
+        CrystallizeCorner.NW => POST_EXA_3_NW,
+        CrystallizeCorner.NE => POST_EXA_3_NE,
+        CrystallizeCorner.SE => POST_EXA_3_SE,
+        _ => POST_EXA_3_SW,
+    }, arriveBy: 38.1f);
+
+    private void DodgeTheLastTidalLight() => FollowRoute(state.Corner switch
+    {
+        CrystallizeCorner.NW => POST_EXA_4_NW,
+        CrystallizeCorner.NE => POST_EXA_4_NE,
+        CrystallizeCorner.SE => POST_EXA_4_SE,
+        _ => POST_EXA_4_SW,
+    }, arriveBy: 40.5f);
+
+    private void TakeYourRewindSpot() => MoveEveryBot(RewindSpot, arriveBy: 42.5f);
+    private void TakeYourAkhMornSpot() => MoveEveryBot(AkhMornSpot, arriveBy: 68.9f);
+    private void BackToTheMiddle() => MoveEveryBot(_ => Vector3.Zero, arriveBy: 79.5f);
 
     public void Tick(FruCrystallizeTimeState stateParam, SimWorld worldParam, float delta)
     {
         elapsed += delta;
-        foreach (var bot in Bots())
+        foreach (var bot in Movers())
         {
             var role = ((ISimPartyMember)bot).Role;
             ReactToClawCaught(bot, role);
@@ -118,9 +145,9 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         }
         RefreshPuddleAvoidance();
         ChasePuddles();
-        if (elapsed is >= 45.9f and < 48.5f)
+        if (elapsed is >= 45.9f and < 48.3f)
         {
-            if (FixedSpreadSpot(PartyRole.MainTank) is not null) MoveEveryBot(role => FixedSpreadSpot(role)!.Value, arriveBy: 48.3f);
+            if (FixedSpreadSpot(PartyRole.MainTank) is not null) ai.Guide("SpreadForSpiritTaker", 48.3f, () => MoveEveryBot(role => FixedSpreadSpot(role)!.Value, arriveBy: 48.3f));
             else SpreadAwayFromPlayersForSpiritTaker();
         }
     }
@@ -200,17 +227,22 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
 
     private IEnumerable<SimCharacter> Bots() => world.Party.ActiveMembers().Where(world.Party.IsBotDriven).ToList();
 
+    private IEnumerable<SimCharacter> Movers() => world.Party.ActiveMembers().Where(m => world.Party.IsBotDriven(m) || m is SimPlayer).ToList();
+
+    private readonly Dictionary<PartyRole, GuidedOrder?> puddleOrders = new();
+
     private void FollowRoute(IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> route, float? arriveBy = null)
     {
         foreach (var (assignment, destination) in route)
         {
             var role = RoleOf(assignment);
             puddleTargets.Remove(role);
-            if (world.Party.Get(role) is not { } bot || !bot.IsAlive() || !world.Party.IsBotDriven(bot)) continue;
+            if (world.Party.Get(role) is not { } bot || !bot.IsAlive() || !(world.Party.IsBotDriven(bot) || bot is SimPlayer)) continue;
             if (destination.Puddle is { } source)
             {
                 CancelPendingMove(role);
                 puddleTargets[role] = source;
+                puddleOrders.Remove(role);
             }
             else
             {
@@ -222,7 +254,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
 
     private void MoveTanksToRecordingArms()
     {
-        foreach (var bot in Bots())
+        foreach (var bot in Movers())
         {
             var role = ((ISimPartyMember)bot).Role;
             if (!role.IsTank()) continue;
@@ -235,7 +267,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
     private void MoveEveryBot(Func<PartyRole, Vector3> spot, float arriveBy)
     {
         puddleTargets.Clear();
-        foreach (var bot in Bots())
+        foreach (var bot in Movers())
         {
             var role = ((ISimPartyMember)bot).Role;
             MoveLeavingAsLateAsPossible(bot, role, spot(role), arriveBy);
@@ -248,14 +280,20 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         var margin = elapsed >= StopCleansingAt && world.BotDifficulty == BotDifficulty.Easy ? 0.75f : ArrivalMargin;
         var leaveAt = MathF.Max(leaveNoSoonerThan, arriveBy is { } deadline ? deadline - margin - walk : 0f);
         var order = CancelPendingMove(role);
-        if (leaveAt <= elapsed)
+        var arrival = MathF.Max(leaveAt, elapsed) + walk + ArrivalMargin;
+        var guided = ai.CurrentOrder is { Deadline: { } due } current && arrival > due ? current with { Deadline = arrival } : ai.CurrentOrder;
+        ai.Under(guided, () =>
         {
-            bot.MoveTo(destination, RunSpeed);
-            return;
-        }
-        world.Events.Add(leaveAt - elapsed, () =>
-        {
-            if (moveOrders[role] == order && bot.IsAlive()) bot.MoveTo(destination, RunSpeed);
+            if (leaveAt <= elapsed)
+            {
+                bot.MoveTo(destination, RunSpeed);
+                return;
+            }
+            ai.Announce(bot, destination);
+            ai.Later(leaveAt - elapsed, () =>
+            {
+                if (moveOrders[role] == order && bot.IsAlive()) bot.MoveTo(destination, RunSpeed);
+            });
         });
     }
 
@@ -264,6 +302,9 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         CancelPendingMove(role);
         bot.MoveTo(destination, RunSpeed);
     }
+
+    private static float TravelTime(SimCharacter bot, Vector3 to)
+        => Vector2.Distance(new Vector2(bot.Position.X, bot.Position.Z), new Vector2(to.X, to.Z)) / RunSpeed + 1f;
 
     private int CancelPendingMove(PartyRole role) => moveOrders[role] = moveOrders.GetValueOrDefault(role) + 1;
 
@@ -280,8 +321,8 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         var holds = bot.HasStatus(StatusId.Wyrmclaw);
         if (holds) { holdingClaw.Add(role); return; }
         if (!holdingClaw.Remove(role) || state.Debuff(role) != CrystallizeDebuff.RedAero) return;
-        var escape = state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W;
-        MoveNow(bot, role, escape[assignments[role]].Position);
+        var escape = (state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W)[assignments[role]].Position;
+        ai.Guide("EscapeAfterTheClaw", elapsed + TravelTime(bot, escape), () => MoveNow(bot, role, escape));
     }
 
     private void ReactToFangCleansed(SimCharacter bot, PartyRole role)
@@ -290,7 +331,8 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         if (holds) { holdingFang.Add(role); return; }
         if (!holdingFang.Remove(role) || elapsed >= StopCleansingAt) return;
         puddleTargets.Remove(role);
-        if (AfterCleanse.TryGetValue(assignments[role], out var next)) MoveNow(bot, role, next.Position);
+        if (AfterCleanse.TryGetValue(assignments[role], out var next))
+            ai.Guide("MoveOnAfterCleansing", elapsed + TravelTime(bot, next.Position), () => MoveNow(bot, role, next.Position));
     }
 
     private IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> AfterCleanse => state.Corner switch
@@ -335,7 +377,11 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
             if (world.Party.Get(role) is { } bot && bot.IsAlive()
                 && state.DragonPuddles.TryGetValue(RoleOf(source), out var puddle))
                 if (bot.MoveDestination is not { } destination || Vector3.DistanceSquared(destination, puddle) > .001f)
-                    bot.MoveTo(puddle, RunSpeed);
+                {
+                    if (!puddleOrders.TryGetValue(role, out var order))
+                        puddleOrders[role] = order = new GuidedOrder("StepInTheDragonPuddle", elapsed + TravelTime(bot, puddle));
+                    ai.Under(order, () => bot.MoveTo(puddle, RunSpeed));
+                }
     }
 
     protected static bool InGroupOne(PartyRole role)

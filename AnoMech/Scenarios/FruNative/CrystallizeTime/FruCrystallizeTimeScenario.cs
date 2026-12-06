@@ -8,6 +8,7 @@ using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.UserActions;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Fru.FruConstants;
@@ -45,6 +46,28 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     private SimWorld world = null!;
     private FruCrystallizeTimeState state = null!;
     public FruCrystallizeTimeState LastState => state;
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(21.5f, "Maelstrom"),
+        new(23.9f, "Dark Water"),
+        new(25.9f, "Crystallize Time"),
+        new(27.0f, "Maelstrom"),
+        new(28.8f, "Unholy Darkness"),
+        new(29.3f, "Tidal Light"),
+        new(31.95f, "Maelstrom"),
+        new(35.7f, "Tidal Light"),
+        new(ReturnSavedAt, "Return saved"),
+        new(48.5f, "Spirit Taker"),
+        new(CleanseBy, "Cleanse deadline"),
+        new(52.8f, "Rewind"),
+        new(53.7f, "Hallowed Wings"),
+        new(58.3f, "Hallowed Wings"),
+        new(69.0f, "Akh Morn"),
+        new(79.0f, "Morn Afah"),
+    ];
     private IScenarioAi<FruCrystallizeTimeState>? ai;
     private SimEnemy? usurper, oracle, fragment, edgeHelper;
     private readonly SimEnemy?[] hourglasses = new SimEnemy?[6];
@@ -64,6 +87,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
         world.PracticeAntiKnockback.Start();
         world.SoftMarkers.Clear();
         state = new FruCrystallizeTimeState(world.Rng, world.Party.PlayerRole, settingsWindow.Overrides);
+        LearnSheet = FruCrystallizeTimeLearnSheet.Build(state, world.Party.PlayerRole);
         if (state.RequireTankMitigation)
             foreach (var action in TankMitigationPractice.ActionsForJob(Natives.BattleCharas.LocalPlayer.ClassJob))
                 Natives.Zone.ResetPracticeRecast(action);

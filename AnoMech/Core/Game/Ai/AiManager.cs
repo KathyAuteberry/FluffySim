@@ -109,6 +109,31 @@ public sealed class AiManager
         }, file, line);
     }
 
+    // The strat order in effect right now, to file a deferred or reactive move under it.
+    public GuidedOrder? CurrentOrder => world.Guidance?.CurrentOrder is { } order ? new GuidedOrder(order.Label, order.Deadline) : null;
+
+    public void Under(GuidedOrder? order, Action action)
+    {
+        using var learn = order is { } o ? world.Guidance?.Order(o.Label, o.Deadline) : null;
+        action();
+    }
+
+    // Runs `action` after `delay` under the order in effect now.
+    public void Later(float delay, Action action)
+    {
+        var order = CurrentOrder;
+        world.Events.Add(delay, () => Under(order, action));
+    }
+
+    // A move a strat makes off its own timeline (reacting to a status, chasing a puddle).
+    public void Guide(string label, float deadline, Action action) => Under(new GuidedOrder(label, deadline), action);
+
+    // Shows the player a destination the strat will only send them to later.
+    public void Announce(SimCharacter? member, Vector3 destination)
+    {
+        if (member is SimPlayer) world.Guidance?.Moved(destination);
+    }
+
     // `target` is read when the press happens and a null one skips it; no `target` presses on
     // themselves.
     public void UseAction(float time, PartyRole role, uint actionId, Func<SimCharacter?>? target = null,
@@ -165,3 +190,5 @@ public sealed class AiManager
             target.Z + r * MathF.Sin((float)theta));
     }
 }
+
+public readonly record struct GuidedOrder(string Label, float? Deadline);
