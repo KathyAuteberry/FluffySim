@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -34,6 +35,18 @@ public sealed class TopTransitionScenario : IMultiplayerReplayable
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopTransitionState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(DebuffsAt, "Debuffs"),
+        new(WaveRepeaterCasts[0] + RingOffsets[0], "Rings"),
+        new(ArmsCasts[0], "Arms 1"),
+        new(ArmsCasts[1], "Arms 2"),
+        new(DebuffsAt + DebuffDuration, "Sniper Cannons"),
+        new(HelloWorldCast, "Hello, World"),
+    ];
 
     private readonly TopTransitionSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -45,6 +58,7 @@ public sealed class TopTransitionScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopTransitionState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopTransitionLearnSheet.Build(state, world.Party.PlayerRole);
         if (selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count)
             ((IScenarioAi<TopTransitionState>)AiStrats[idx]).Run(state, world);
 

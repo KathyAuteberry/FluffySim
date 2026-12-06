@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.TopNative.Transition.TopTransitionScenario;
 
 namespace AnoMech.Scenarios.TopNative.Transition;
 
-public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>
+public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTexts
 {
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
@@ -33,13 +34,31 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>
         state = stateParam;
         AssignHomes();
         var ai = new AiManager(world);
-        ai.Move(0.5f, LineUpHorizontally, jitter: 0.2f);
-        ai.Move(DebuffsAt + 0.3f, () => Each(r => Polar(home[r], Edge)), jitter: 0f);
-        ai.Move(WaveRepeaterCasts[0] + RingOffsets[2] - 1.5f, () => Each(r => Polar(home[r], Inside)), jitter: 0f);
-        ai.Move(WaveRepeaterCasts[0] + RingOffsets[2] + 0.25f, () => Each(r => Polar(home[r], Edge)), jitter: 0f);
-        ai.Move(HelloWorldCast - 13.5f, () => Each(r => Polar(BesideSecondArms(home[r]), Edge)), jitter: 0f);
-        ai.Move(WaveRepeaterCasts[1] + RingOffsets[1] + 0.15f, () => Each(r => Polar(InsideFirstArms(home[r]), Inside)), jitter: 0f);
+        ai.Move(0.5f, () => LineUpHorizontally(), jitter: 0.2f, deadline: DebuffsAt);
+        ai.Move(DebuffsAt + 0.3f, () => TakeYourSpotAtTheEdge(), jitter: 0f, deadline: FirstRingHit(0, 0) - 0.3f);
+        ai.Move(FirstRingHit(0, 2) - 1.5f, () => DuckInsideTheLastRing(), jitter: 0f, deadline: FirstRingHit(0, 2) - 0.2f);
+        ai.Move(FirstRingHit(0, 2) + 0.25f, () => BackOutToTheEdge(), jitter: 0f, deadline: HelloWorldCast - 13.6f);
+        ai.Move(HelloWorldCast - 13.5f, () => StandBesideTheSecondArms(), jitter: 0f, deadline: FirstRingHit(1, 1));
+        ai.Move(FirstRingHit(1, 1) + 0.15f, () => DuckInsideTheFirstArms(), jitter: 0f, deadline: DebuffsAt + DebuffDuration - 0.1f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["LineUpHorizontally"] = "Line up west to east: {where}",
+        ["TakeYourSpotAtTheEdge"] = "Take your debuff spot at the edge: {where}",
+        ["DuckInsideTheLastRing"] = "Duck inside before the last ring: {where}",
+        ["BackOutToTheEdge"] = "Back out to the edge: {where}",
+        ["StandBesideTheSecondArms"] = "Stand beside the second set of arms: {where}",
+        ["DuckInsideTheFirstArms"] = "Duck inside beside the first arms: {where}",
+    };
+
+    private static float FirstRingHit(int repeater, int ring) => WaveRepeaterCasts[repeater] + RingOffsets[ring];
+
+    private IAiMove TakeYourSpotAtTheEdge() => Each(r => Polar(home[r], Edge));
+    private IAiMove DuckInsideTheLastRing() => Each(r => Polar(home[r], Inside));
+    private IAiMove BackOutToTheEdge() => Each(r => Polar(home[r], Edge));
+    private IAiMove StandBesideTheSecondArms() => Each(r => Polar(BesideSecondArms(home[r]), Edge));
+    private IAiMove DuckInsideTheFirstArms() => Each(r => Polar(InsideFirstArms(home[r]), Inside));
 
     private void AssignHomes()
     {
