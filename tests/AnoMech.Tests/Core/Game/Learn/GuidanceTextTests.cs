@@ -11,6 +11,9 @@ public class GuidanceTextTests
     [TestCase("ResolveFirstThunder", "ResolveFirstThunder")]
     [TestCase("() => 1", "1")]
     [TestCase("", "Order")]
+    [TestCase("() => AiMove.Create(SoakDiveTowers(1, 0)).NaturalOrder()", "SoakDiveTowers")]
+    [TestCase("() => AiMove.All(new Vector2(0f, 0f))", "Move")]
+    [TestCase("() => AiMove.Create(coords)", "Move")]
     public void TheLabelIsTheMethodTheOrderCalls(string expression, string label)
         => Assert.That(GuidanceText.Label(expression), Is.EqualTo(label));
 

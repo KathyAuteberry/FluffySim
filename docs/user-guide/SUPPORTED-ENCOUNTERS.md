@@ -137,8 +137,8 @@
 |  | Strength of the Ward, part 2 | ✅ Verified | [⬜ Not implemented][dsr-p2-strength-of-the-ward-part-2-m] | P2 › Strength of the Ward 2 |
 |  | Sanctity of the Ward, part 1: Sacred Severs | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-1-sacred-severs-m] | P2 › Sanctity of the Ward 1 |
 |  | Sanctity of the Ward, part 2: Meteors | ✅ Verified | [⬜ Not implemented][dsr-p2-sanctity-of-the-ward-part-2-meteors-m] | P2 › Sanctity of the Ward 2 |
-| **P3 Nidhogg** | Dive from Grace | ✅ Verified | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace |
-|  | Geirskogul towers | ✅ Verified | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace |
+| **P3 Nidhogg** | Dive from Grace | ✅ Verified | [⬜ Not implemented][dsr-p3-dive-from-grace-m] | P3 › Dive from Grace (Normal Practice, Learn Mode) |
+|  | Geirskogul towers | ✅ Verified | [⬜ Not implemented][dsr-p3-geirskogul-towers-m] | P3 › Dive from Grace (Normal Practice, Learn Mode) |
 | **P4 Eyes** | Eyes | ✅ Verified | [⬜ Not implemented][dsr-p4-eyes-m] | P4 › Eyes |
 |  | Saving Haurchefant | ✅ Verified | [⬜ Not implemented][dsr-p4-saving-haurchefant-m] | P4 › Eyes |
 | **P5 Alternate Thordan** | Wrath of the Heavens | ✅ Verified | [⬜ Not implemented][dsr-p5-wrath-of-the-heavens-m] | P5 › Wrath of the Heavens |

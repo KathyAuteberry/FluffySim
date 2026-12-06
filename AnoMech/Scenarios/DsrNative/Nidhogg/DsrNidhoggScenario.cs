@@ -6,6 +6,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -23,6 +24,27 @@ public sealed class DsrNidhoggScenario : IScenario
     public bool EnablePhaseBgm => true;
     public IPhase Phase => DsrZone.P3;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrNidhoggAi()];
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(37.28f, "Dive 1 + Eye"),
+        new(40.89f, "Wheel"),
+        new(43.88f, "Towers 1"),
+        new(47.27f, "Dive 2"),
+        new(51.01f, "Geirskogul 1"),
+        new(53.88f, "Towers 2"),
+        new(58.29f, "Dive 3 + Eye"),
+        new(61.00f, "Geirskogul 2"),
+        new(62.40f, "Wheel"),
+        new(64.90f, "Towers 3"),
+        new(71.98f, "Geirskogul 3"),
+        new(76.93f, "Drachenlance"),
+        new(84.06f, "Four towers"),
+        new(91.10f, "Soul Tethers + Geirskogul"),
+        new(115.40f, "Drachenlance"),
+    ];
     private readonly DsrNidhoggSettingsWindow settings = new();
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();
@@ -42,6 +64,7 @@ public sealed class DsrNidhoggScenario : IScenario
     {
         world = worldParam;
         state = LastState = new(world.Rng, settings.Overrides, world.Party.PlayerRole);
+        LearnSheet = DsrNidhoggLearnSheet.Build(state, world.Party.PlayerRole);
         Completed = false;
         actors.Clear(); waiting.Clear(); fourTowers.Clear(); Array.Clear(tethers);
         foreach (var group in divers) group.Clear();

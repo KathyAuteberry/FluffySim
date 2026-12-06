@@ -66,14 +66,27 @@ public static class GuidanceText
     };
 
     // The strat's order expression as the caller wrote it, down to the method it calls:
-    // "() => DodgeSlap(slapIndex: 1, kefkaIndex: 1)" and "StackCentre" both name their method.
+    // "() => DodgeSlap(slapIndex: 1, kefkaIndex: 1)" and "StackCentre" both name their method, and
+    // "() => AiMove.Create(SoakTowers()).NaturalOrder()" names the method inside the wrapper.
     public static string Label(string expression)
     {
         var text = expression.AsSpan().Trim();
         var arrow = text.IndexOf("=>");
         if (arrow >= 0) text = text[(arrow + 2)..].TrimStart();
+        var name = Identifier(text);
+        if (name.Length == 0) return "Order";
+        if (!name.SequenceEqual("AiMove") || !text[name.Length..].StartsWith(".")) return name.ToString();
+        var open = text.IndexOf('(');
+        if (open < 0) return "Move";
+        var inner = text[(open + 1)..].TrimStart();
+        var call = Identifier(inner);
+        return call.Length > 0 && !call.SequenceEqual("new") && inner[call.Length..].TrimStart().StartsWith("(") ? call.ToString() : "Move";
+    }
+
+    private static ReadOnlySpan<char> Identifier(ReadOnlySpan<char> text)
+    {
         var end = 0;
         while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_')) end++;
-        return end == 0 ? "Order" : text[..end].ToString();
+        return text[..end];
     }
 }
