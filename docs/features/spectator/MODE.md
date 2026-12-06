@@ -2,7 +2,7 @@
 
 The maintainer has verified and approved the native DSR P3 spectator camera experience.
 
-Choose Mode → JESUS TAKE THE WHEEL and a POV role (MT, ST, H1, H2, D1–D4), then Start.
+Pick JESUS TAKE THE WHEEL in the mode bar and a POV role (MT, ST, H1, H2, D1–D4), then Start.
 The last role is saved in the plugin configuration. Pause/Resume, Restart, Stop and Leave use
 normal local-run controls. Stop permits changing mode; Restart retains the current run parameters.
 A blank seed still permits fresh rolls on a new Start; an explicit seed reproduces assignments.

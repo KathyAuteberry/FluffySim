@@ -56,7 +56,7 @@ public unsafe class MainWindow : Window, IDisposable
     internal ScenarioSelection? Selection => _selectedScenario is { } scenario
         ? new ScenarioSelection(scenario, HasStartableStrat() ? _selectedStrat : null, _selectedWaymark, SelectedSeed, _roleOverride,
             _spectator ? _roleOverride ?? PartyPresets.SkipRoleForJob(Natives.BattleCharas.LocalPlayer.ClassJob) : null,
-            _learn && !_spectator)
+            _learn && !_spectator && scenario.SupportsLearnMode)
         : null;
 
     private PartyRole? _roleOverride;
@@ -99,13 +99,14 @@ public unsafe class MainWindow : Window, IDisposable
     private readonly DebugMenu debugMenu;
 #endif
 
-    // Build metadata supplies the release version; surface it in the
-    // title bar. Use a ### id so the window identity stays "MainWindow" across versions.
+    // The ### id keeps the window identity "MainWindow" across versions and builds.
     private static string TitleWithVersion()
     {
-        var v = Assembly.GetExecutingAssembly().GetName().Version;
+        var assembly = Assembly.GetExecutingAssembly();
+        var v = assembly.GetName().Version;
         var version = v is null ? "" : $" v{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
-        return $"FluffySim{version}###MainWindow";
+        var build = assembly.ManifestModule.ModuleVersionId.ToString("N")[..8];
+        return $"FluffySim{version} · {build}###MainWindow";
     }
 
     public MainWindow(Plugin plugin)
@@ -303,10 +304,15 @@ public unsafe class MainWindow : Window, IDisposable
         ScenarioPanelAnchor = new Vector2(windowPos.X, contentTop);
         ScenarioPanelHeight = windowPos.Y + ImGui.GetWindowSize().Y - contentTop;
         RightPanelAnchor = new Vector2(windowPos.X + ImGui.GetWindowSize().X, contentTop);
+        var uiScale = ImGuiHelpers.GlobalScale;
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f * uiScale);
+        ImGui.PushStyleVar(ImGuiStyleVar.GrabRounding, 4f * uiScale);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, 4f * uiScale);
         if (ShowingMultiplayerSetup)
             multiplayerUi.DrawSetupScreen(() => _showMultiplayerSetup = false);
         else
             DrawMainContent();
+        ImGui.PopStyleVar(3);
     }
 
     // Size the left panel to the widest scenario label so names never clip as scenarios are added.
@@ -519,8 +525,6 @@ public unsafe class MainWindow : Window, IDisposable
         DrawSpectatorMode(game);
         DrawPrimaryActions(game, inSession);
         if (!inSession) DrawSoloOption(game);
-        ImGui.TextDisabled("FluffySim extends AnoMech by Anomek and contributors.");
-        ImGui.TextDisabled($"Build {Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("N")[..8]} — FluffySim");
         DrawLocationHint();
         DrawRunOptions(game, Plugin.Practice, inSession);
 
@@ -631,7 +635,6 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void DrawSections(IScenario scenario, bool inSession, bool mpGuest)
     {
-        if (scenario.IsIncomplete) ImGui.TextWrapped("Incomplete practice fragment. See Scenario settings for its endpoint and omitted mechanics.");
         // In a session the seat comes from the Party panel, so Setup can be left with nothing.
         var hasSetup = !inSession || HasStratChoice(scenario) || HasWaymarkChoice(scenario);
         if (hasSetup)
@@ -859,9 +862,8 @@ public unsafe class MainWindow : Window, IDisposable
         if (game.Paused)
         {
             ImGui.TextColored(PausedColor, $"PAUSED — {game.Events.Elapsed:F2}s");
-            ImGui.PushStyleColor(ImGuiCol.Text, StyleColor(ImGuiCol.TextDisabled));
-            ImGui.TextWrapped("Native animations/status displays may continue; simulation statuses stay frozen.");
-            ImGui.PopStyleColor();
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Native animations/status displays may continue; simulation statuses stay frozen.");
         }
     }
 
@@ -885,25 +887,88 @@ public unsafe class MainWindow : Window, IDisposable
     {
         if (game.WatchedRole is { } watched)
             ImGui.TextUnformatted($"JESUS TAKE THE WHEEL — {PovLabels[(int)watched]}");
-        ImGui.BeginDisabled(game.IsScenarioActive || Plugin.Multiplayer.IsConnected);
-        var mode = _spectator ? 2 : _learn ? 1 : 0;
-        if (ImGui.Combo("Mode", ref mode, "Normal Practice\0Learn Mode\0JESUS TAKE THE WHEEL\0"))
+        var learnable = _selectedScenario is { SupportsLearnMode: true };
+        var locked = game.IsScenarioActive || Plugin.Multiplayer.IsConnected;
+        var mode = _spectator ? 2 : _learn && learnable ? 1 : 0;
+        Segment[] modes =
+        [
+            new(FontAwesomeIcon.Gamepad, "Practice", "Normal Practice: play your seat alongside the bots."),
+            new(FontAwesomeIcon.GraduationCap, "Learn", learnable
+                ? "Learn Mode: you play your seat; the strat shows you where to go and grades you."
+                : "Learn Mode isn't available for this scenario yet.", Enabled: learnable),
+            new(FontAwesomeIcon.Dharmachakra, "JESUS TAKE THE WHEEL", "A bot plays your seat while you watch. Mouse camera control retained."),
+        ];
+        ImGui.BeginDisabled(locked);
+        if (DrawSegmented("run-mode", modes, ref mode, ImGui.GetContentRegionAvail().X))
         {
             _learn = mode == 1;
             _spectator = mode == 2;
             if (_spectator || _learn) _soloMode = false;
         }
-        if (_spectator)
-        {
-            ImGui.TextDisabled("Mouse camera control retained.");
-        }
-        else if (_learn)
-        {
-            ImGui.TextDisabled(_selectedScenario is { SupportsLearnMode: true }
-                ? "You play your seat; the strat shows you where to go and grades you."
-                : "Learn Mode isn't available for this scenario yet.");
-        }
         ImGui.EndDisabled();
+        ImGui.Spacing();
+    }
+
+    private readonly record struct Segment(FontAwesomeIcon Icon, string Label, string? Tooltip = null, bool Enabled = true);
+
+    // A pill track with one highlighted option, in place of a combo whose choices hide behind a click.
+    private static bool DrawSegmented(string id, IReadOnlyList<Segment> segments, ref int selected, float width)
+    {
+        var uiScale = ImGuiHelpers.GlobalScale;
+        var style = ImGui.GetStyle();
+        var inset = 2f * uiScale;
+        var iconGap = 5f * uiScale;
+        var height = ImGui.GetFrameHeight() + 2f * inset;
+
+        ImGui.PushFont(UiBuilder.IconFont);
+        var iconWidths = segments.Select(s => ImGui.CalcTextSize(s.Icon.ToIconString()).X).ToArray();
+        ImGui.PopFont();
+        var contentWidths = segments.Select((s, i) => iconWidths[i] + iconGap + ImGui.CalcTextSize(s.Label).X).ToArray();
+        var widths = contentWidths.Select(w => w + style.FramePadding.X * 4f).ToArray();
+        var spare = MathF.Max(0f, width - widths.Sum()) / segments.Count;
+        for (var i = 0; i < widths.Length; i++) widths[i] += spare;
+
+        var start = ImGui.GetCursorScreenPos();
+        var draw = ImGui.GetWindowDrawList();
+        var rounding = style.FrameRounding + inset;
+        draw.AddRectFilled(start, start + new Vector2(widths.Sum(), height), ImGui.GetColorU32(ImGuiCol.FrameBg), rounding);
+
+        var changed = false;
+        for (var i = 0; i < segments.Count; i++)
+        {
+            var segment = segments[i];
+            var segmentWidth = widths[i];
+            var min = start + new Vector2(widths.Take(i).Sum(), 0f);
+            ImGui.SetCursorScreenPos(min);
+            ImGui.BeginDisabled(!segment.Enabled);
+            if (ImGui.InvisibleButton($"##{id}-{i}", new Vector2(segmentWidth, height)) && selected != i)
+            {
+                selected = i;
+                changed = true;
+            }
+            var hovered = ImGui.IsItemHovered();
+            var active = selected == i;
+            var pillMin = min + new Vector2(inset);
+            var pillMax = min + new Vector2(segmentWidth, height) - new Vector2(inset);
+            if (active)
+                draw.AddRectFilled(pillMin, pillMax, ImGui.GetColorU32(SelectionColor), style.FrameRounding);
+            else if (hovered)
+                draw.AddRectFilled(pillMin, pillMax, ImGui.GetColorU32(ImGuiCol.FrameBgHovered), style.FrameRounding);
+
+            var textColor = ImGui.GetColorU32(!segment.Enabled ? ImGuiCol.TextDisabled : ImGuiCol.Text);
+            var x = min.X + (segmentWidth - contentWidths[i]) * 0.5f;
+            var y = min.Y + (height - ImGui.GetTextLineHeight()) * 0.5f;
+            ImGui.PushFont(UiBuilder.IconFont);
+            draw.AddText(new Vector2(x, min.Y + (height - ImGui.GetTextLineHeight()) * 0.5f), textColor, segment.Icon.ToIconString());
+            ImGui.PopFont();
+            draw.AddText(new Vector2(x + iconWidths[i] + iconGap, y), textColor, segment.Label);
+            ImGui.EndDisabled();
+            if (segment.Tooltip is { } tip && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                ImGui.SetTooltip(tip);
+        }
+        ImGui.SetCursorScreenPos(start);
+        ImGui.Dummy(new Vector2(widths.Sum(), height));
+        return changed;
     }
 
     private bool SoloSelected => _selectedScenario is { SupportsSolo: true } && _soloMode;
@@ -1042,7 +1107,12 @@ public unsafe class MainWindow : Window, IDisposable
         ImGui.Spacing();
         var difficulty = (int)Plugin.Config.BotDifficulty;
         ImGui.BeginDisabled(game.IsScenarioActive);
-        if (ImGui.Combo("Bot Difficulty", ref difficulty, "Easy\0Hard\0"))
+        Segment[] difficulties =
+        [
+            new(FontAwesomeIcon.Feather, "Easy Bots"),
+            new(FontAwesomeIcon.Fire, "Hard Bots", "Hard preserves required communication and hazard escape windows."),
+        ];
+        if (DrawSegmented("bot-difficulty", difficulties, ref difficulty, 240f * ImGuiHelpers.GlobalScale))
         { Plugin.Config.BotDifficulty = (BotDifficulty)difficulty; Plugin.Config.Save(); }
         var showParty = Plugin.Config.ShowSimulatedParty;
         if (ImGui.Checkbox("Show Simulated Party", ref showParty))

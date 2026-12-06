@@ -62,7 +62,7 @@ Assignments normally randomize each run. Some encounters offer preferences for a
 
 The local action model supports selected defensive and mechanic-relevant actions, including tank invulnerability, mitigation, anti-knockback and supported interrupts/LB practice. It does not reproduce every job action or interaction. Use the scenario's instructions and settings for its specific requirements.
 
-For local spectator practice, choose **JESUS TAKE THE WHEEL** in Mode and use the existing
+For local spectator practice, choose **JESUS TAKE THE WHEEL** in the mode bar above Start and use the existing
 **Role** selector to choose whom to watch; Auto follows your job's default role. Mouse camera
 control, Pause/Resume, Restart and Leave remain available. This works in an inn or offline and
 does not send automated movement or actions to the game server.
