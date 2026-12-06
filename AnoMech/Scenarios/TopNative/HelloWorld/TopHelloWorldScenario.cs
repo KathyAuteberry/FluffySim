@@ -6,6 +6,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
@@ -46,6 +47,18 @@ public sealed class TopHelloWorldScenario : IMultiplayerReplayable
     public object SettingsOverrides => settings.Overrides;
     public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public TopHelloWorldState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(BugsAt, "Bugs"),
+        new(ResolveTime(0), "Loop 1"),
+        new(ResolveTime(1), "Loop 2"),
+        new(ResolveTime(2), "Loop 3"),
+        new(ResolveTime(3), "Loop 4"),
+        new(CriticalErrorCast, "Critical Error"),
+    ];
 
     private sealed record Nisi(bool Blue, float ExpiresAt);
 
@@ -69,6 +82,7 @@ public sealed class TopHelloWorldScenario : IMultiplayerReplayable
     {
         world = worldParam;
         state = LastState = new TopHelloWorldState(world.Rng, world.Party, settings.Overrides);
+        LearnSheet = TopHelloWorldLearnSheet.Build(state, world.Party.PlayerRole);
         nisis.Clear();
         overflowBugs.Clear();
         syncBugs.Clear();

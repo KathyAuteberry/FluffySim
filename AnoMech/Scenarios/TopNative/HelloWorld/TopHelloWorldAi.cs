@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.TopNative.HelloWorld.TopHelloWorldScenario;
 
 namespace AnoMech.Scenarios.TopNative.HelloWorld;
 
-public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
+public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTexts
 {
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
@@ -42,9 +43,44 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
         state = stateParam;
         ai = new AiManager(world);
         plan.Clear();
+        orders.Clear();
         foreach (var role in Priority) plan[role] = Spawn;
-        for (var i = 0; i < Priority.Length; i++) Go(0.5f, Priority[i], 22.5f + 45f * i, 10f, DebuffRing);
+        for (var i = 0; i < Priority.Length; i++) Go(0.5f, Priority[i], 22.5f + 45f * i, 10f, DebuffRing, "SpreadAroundTheMiddle");
         for (var loop = 0; loop < TopHelloWorldState.Loops; loop++) Loop(loop);
+        ScheduleOrdersDueByTheNextOne();
+    }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["SpreadAroundTheMiddle"] = "Spread around the middle: {where}",
+        ["OverflowGoesOut"] = "Overflow: take your defamation out past your tower: {where}",
+        ["SynchronizationStacksInside"] = "Synchronization: stack inside beside the tower: {where}",
+        ["RemoteStretchesBetween"] = "Remote tether: stretch it between the towers: {where}",
+        ["LocalWaitsBesideTheTower"] = "Local tether: wait beside your tower: {where}",
+        ["LocalWaitsInsideForTheLastLoop"] = "Local tether: wait inside for the last loop: {where}",
+        ["OverflowStepsIntoTheTower"] = "Step into the tower: {where}",
+        ["RemoteStepsInside"] = "Step inside: {where}",
+        ["RemoteBacksOff"] = "Back off clear of the towers: {where}",
+        ["LocalStepsIntoTheTower"] = "Step into the tower: {where}",
+        ["LocalRegroups"] = "Regroup for the next loop: {where}",
+        ["LocalBreaksTheTetherInTheMiddle"] = "Walk in to break the tether: {where}",
+    };
+
+    private readonly List<(float At, PartyRole Role, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
+
+    private void ScheduleOrdersDueByTheNextOne()
+    {
+        foreach (var order in orders)
+        {
+            var next = orders.Where(o => o.Role == order.Role && o.At > order.At).Select(o => o.At).DefaultIfEmpty(CriticalErrorCast).Min();
+            var arrival = order.Arrival;
+            var resolve = Enumerable.Range(0, TopHelloWorldState.Loops).Select(ResolveTime).Where(t => t > order.At).DefaultIfEmpty(CriticalErrorCast).Min();
+            var due = MathF.Min(next - 0.1f, resolve - 0.2f);
+            var deadline = arrival + 0.3f <= due ? due : next + 0.05f;
+            var role = order.Role;
+            foreach (var (time, point) in order.Path)
+                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label);
+        }
     }
 
     private static Vector2 Polar(float bearing, float radius)
@@ -53,11 +89,12 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
         return new Vector2(p.X, p.Z);
     }
 
-    private void Tether(float at, PartyRole role, float bearing, float radius) => Go(at, role, bearing, radius, TetherRing);
-    private void Debuff(float at, PartyRole role, float bearing, float radius) => Go(at, role, bearing, radius, DebuffRing);
+    private void Tether(float at, PartyRole role, float bearing, float radius, string label) => Go(at, role, bearing, radius, TetherRing, label);
+    private void Debuff(float at, PartyRole role, float bearing, float radius, string label) => Go(at, role, bearing, radius, DebuffRing, label);
 
-    private void Go(float at, PartyRole role, float bearing, float radius, float ring)
+    private void Go(float at, PartyRole role, float bearing, float radius, float ring, string label)
     {
+        var path = new List<(float, Vector2)>();
         var (fromBearing, fromRadius) = plan[role];
         var sweep = AngleDelta(fromBearing, bearing);
         var steps = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(sweep) / ArcStep));
@@ -68,11 +105,12 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
             var t = (float)k / steps;
             var r = fromRadius + (radius - fromRadius) * t;
             var point = k == steps ? Polar(bearing, radius) : Polar(fromBearing + sweep * t, MathF.Max(r, ring));
-            ai.Move(time, () => AiMove.Single(role, point), jitter: 0f);
+            path.Add((time, point));
             time += Vector2.Distance(previous, point) / AiManager.RunSpeed;
             previous = point;
         }
         plan[role] = (bearing, radius);
+        orders.Add((at, role, path, time, label));
     }
 
     private static float AngleDelta(float from, float to) => ((to - from) % 360f + 540f) % 360f - 180f;
@@ -93,23 +131,23 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>
             var toward = -away;
             var own = towers.Bearing(i);
             var stack = towers.Bearing(2 + i);
-            Debuff(setUp, overflow[i], own, OverflowOutside);
-            Debuff(setUp, sync[i], stack + 18f * toward, SyncInside);
-            Tether(setUp, remote[i], stack + 30f * toward, RemoteBetween);
-            if (last) Tether(setUp, local[i], stack + 30f * toward, LocalLastLoop);
-            else Tether(setUp, local[i], own + 34f * away, LocalBeside);
+            Debuff(setUp, overflow[i], own, OverflowOutside, "OverflowGoesOut");
+            Debuff(setUp, sync[i], stack + 18f * toward, SyncInside, "SynchronizationStacksInside");
+            Tether(setUp, remote[i], stack + 30f * toward, RemoteBetween, "RemoteStretchesBetween");
+            if (last) Tether(setUp, local[i], stack + 30f * toward, LocalLastLoop, "LocalWaitsInsideForTheLastLoop");
+            else Tether(setUp, local[i], own + 34f * away, LocalBeside, "LocalWaitsBesideTheTower");
 
             if (last)
             {
-                Tether(resolve + 0.15f, remote[i], stack - 25f * toward, RemoteClear);
-                Tether(resolve + 1.2f, local[i], stack + 30f * toward, 1.5f);
+                Tether(resolve + 0.15f, remote[i], stack - 25f * toward, RemoteClear, "RemoteBacksOff");
+                Tether(resolve + 1.2f, local[i], stack + 30f * toward, 1.5f, "LocalBreaksTheTetherInTheMiddle");
                 continue;
             }
-            Debuff(resolve + 0.15f, overflow[i], own, Marker);
-            Tether(resolve + 0.15f, remote[i], stack + 18f * toward, SyncInside);
-            Tether(resolve + 1.5f, remote[i], stack - 25f * toward, RemoteClear);
-            Tether(resolve + 1.8f, local[i], own, Marker);
-            Tether(resolve + 3.2f, local[i], towers.Bearing(0) + 45f, LocalMeet);
+            Debuff(resolve + 0.15f, overflow[i], own, Marker, "OverflowStepsIntoTheTower");
+            Tether(resolve + 0.15f, remote[i], stack + 18f * toward, SyncInside, "RemoteStepsInside");
+            Tether(resolve + 1.5f, remote[i], stack - 25f * toward, RemoteClear, "RemoteBacksOff");
+            Tether(resolve + 1.8f, local[i], own, Marker, "LocalStepsIntoTheTower");
+            Tether(resolve + 3.2f, local[i], towers.Bearing(0) + 45f, LocalMeet, "LocalRegroups");
         }
     }
 }
