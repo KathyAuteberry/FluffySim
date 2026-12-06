@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Core.Game.Learn;
@@ -15,17 +16,22 @@ public sealed class PlayerGuidance
 {
     public const float ReachTolerance = 2f;
     public const float LateGraceSeconds = 1.5f;
+    // A tether's own end is the hazard it comes from (a black hole): grab it at least this far out.
+    private const float TetherGrabClearance = 3f;
 
     private readonly Func<float> clock;
     private readonly Func<SimCharacter?> player;
     private readonly Func<Vector3?> position;
     private readonly List<GuidanceStep> steps = [];
+    private readonly List<GuidanceStep> planned = [];
+    private readonly ObstacleField obstacles;
     private (string Label, float? Deadline)? context;
     private (string Label, float? Deadline)? sprintFor;
 
     public PlayerGuidance(Func<float> clock, Func<SimCharacter?> player, IReadOnlyList<LearnMarker>? timeline = null,
-        ILearnTexts? texts = null, Func<Vector3?>? position = null)
+        ILearnTexts? texts = null, Func<Vector3?>? position = null, ObstacleField? obstacles = null)
     {
+        this.obstacles = obstacles ?? ObstacleField.Empty;
         this.clock = clock;
         this.player = player;
         this.position = position ?? (() => player()?.Position);
@@ -45,6 +51,35 @@ public sealed class PlayerGuidance
     public GuidanceStep? CurrentMove => steps.LastOrDefault(s => s.IsMove) is { IsOpen: true } step ? step : null;
     public IEnumerable<GuidanceStep> OpenActions => steps.Where(s => s.Kind == GuidanceKind.Action && s.IsOpen);
 
+    // Steps shown ahead of their order, soonest first.
+    public IReadOnlyList<GuidanceStep> Upcoming => planned;
+
+    // The way round the obstacles from `from` to the step's aim, as a bot would walk it.
+    public IReadOnlyList<Vector3> Route(Vector3 from, GuidanceStep step)
+        => obstacles.Route(new Vector2(from.X, from.Z), new Vector2(step.Aim.X, step.Aim.Z))
+                    .Select(p => new Vector3(p.X, from.Y, p.Y)).ToList();
+
+    public IReadOnlyList<IObstacle> Obstacles => obstacles.All;
+
+    private Vector3 Clear(Vector3 spot)
+    {
+        var clear = obstacles.ClampForSteering(new Vector2(spot.X, spot.Z));
+        return new Vector3(clear.X, spot.Y, clear.Y);
+    }
+
+    internal void Plan(string label, float? deadline, Vector3 spot)
+    {
+        if (planned.FirstOrDefault(s => s.Label == label && s.Deadline == deadline) is { } known)
+        {
+            known.Spot = spot;
+            known.Aim = Clear(spot);
+            return;
+        }
+        var step = new GuidanceStep(label, GuidanceKind.Stand, clock(), deadline) { Spot = spot, Aim = Clear(spot), Planned = true };
+        planned.Add(step);
+        planned.Sort((a, b) => (a.Deadline ?? float.MaxValue).CompareTo(b.Deadline ?? float.MaxValue));
+    }
+
     public IDisposable Order(string label, float? deadline)
     {
         var previous = context;
@@ -57,18 +92,23 @@ public sealed class PlayerGuidance
         public void Dispose() => guidance.context = previous;
     }
 
-    internal void Moved(Vector3 spot) => Record(GuidanceKind.Stand, step => step.Spot = spot);
+    internal void Moved(Vector3 spot) => Record(GuidanceKind.Stand, step => { step.Spot = spot; step.Aim = Clear(spot); });
 
     internal void Followed(SimCharacter? target)
     {
         if (target is null) return;
-        Record(GuidanceKind.Follow, step => { step.Target = target; step.Spot = target.Position; });
+        Record(GuidanceKind.Follow, step => { step.Target = target; step.Spot = step.Aim = target.Position; });
     }
 
     internal void Intercepted(SimTether? tether)
     {
         if (tether is null) return;
-        Record(GuidanceKind.Tether, step => { step.Tether = tether; step.Spot = tether.A?.Position ?? step.Spot; });
+        Record(GuidanceKind.Tether, step =>
+        {
+            step.Tether = tether;
+            step.Spot = tether.A?.Position ?? step.Spot;
+            step.Aim = position() is { } here && tether.A is { } source ? GrabPoint(source.Position, tether.B?.Position, here) : step.Spot;
+        });
     }
 
     // A strat sprints before it walks, so a sprint under an order whose step doesn't exist yet
@@ -104,6 +144,17 @@ public sealed class PlayerGuidance
                 return;
             }
             if (current is not null) Supersede(current, now);
+            if (planned.FirstOrDefault(p => p.Label == order.Label && p.Deadline == order.Deadline) is { } preview)
+            {
+                planned.Remove(preview);
+                preview.Planned = false;
+                preview.Kind = kind;
+                if (sprintFor == order) preview.Sprint = true;
+                sprintFor = null;
+                apply(preview);
+                steps.Add(preview);
+                return;
+            }
             Add(order.Label, kind, now, order.Deadline, apply);
             return;
         }
@@ -147,7 +198,9 @@ public sealed class PlayerGuidance
     public void Tick()
     {
         var now = clock();
+        planned.RemoveAll(p => p.Deadline is { } due && due < now);
         if (position() is not { } here) return;
+        foreach (var step in planned) step.Aim = Clear(step.Spot);
         foreach (var step in steps)
         {
             if (!step.IsOpen) continue;
@@ -168,32 +221,38 @@ public sealed class PlayerGuidance
         switch (step.Kind)
         {
             case GuidanceKind.Stand:
-                return Planar(here, step.Spot) <= ReachTolerance;
+                step.Aim = Clear(step.Spot);
+                return Planar(here, step.Aim) <= ReachTolerance;
             case GuidanceKind.Follow:
                 if (step.Target is not { } target || !target.IsAlive()) return step.Reached;
-                step.Spot = target.Position;
+                step.Spot = step.Aim = target.Position;
                 return Planar(here, target.Position) <= target.HitboxRadius + (player()?.HitboxRadius ?? 0f) + ReachTolerance;
             case GuidanceKind.Tether:
                 if (step.Tether is not { IsActive: true, A: { } source } tether) return step.Reached;
-                step.Spot = tether.B is { } held && !ReferenceEquals(held, player())
-                    ? NearestOnSegment(source.Position, held.Position, here)
-                    : source.Position;
-                return player() is { } self && ReferenceEquals(tether.B, self);
+                step.Spot = source.Position;
+                var held = player() is { } self && ReferenceEquals(tether.B, self);
+                step.Aim = held ? here : GrabPoint(source.Position, tether.B?.Position, here);
+                return held;
             default:
                 return step.Reached;
         }
     }
 
-    private static float Planar(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
-
-    private static Vector3 NearestOnSegment(Vector3 a, Vector3 b, Vector3 p)
+    // The nearest point on the tether's line that is clear of obstacles and of its own source.
+    private Vector3 GrabPoint(Vector3 source, Vector3? holder, Vector3 here)
     {
-        var ab = new Vector2(b.X - a.X, b.Z - a.Z);
-        var lengthSq = ab.LengthSquared();
-        if (lengthSq < 1e-6f) return a;
-        var t = Math.Clamp(Vector2.Dot(new Vector2(p.X - a.X, p.Z - a.Z), ab) / lengthSq, 0f, 1f);
-        return new Vector3(a.X + ab.X * t, a.Y, a.Z + ab.Y * t);
+        var a = new Vector2(source.X, source.Z);
+        var b = holder is { } h ? new Vector2(h.X, h.Z) : Vector2.Zero;
+        var ab = b - a;
+        var length = ab.Length();
+        if (length < 1e-3f) return here;
+        var tMin = MathF.Min(1f, TetherGrabClearance / length);
+        var t = Math.Clamp(Vector2.Dot(new Vector2(here.X, here.Z) - a, ab) / (length * length), tMin, 1f);
+        var point = obstacles.NearestClearOnSegment(a, b, t, tMin, 1f);
+        return new Vector3(point.X, here.Y, point.Y);
     }
+
+    private static float Planar(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
     public void OnPlayerDown()
     {

@@ -83,6 +83,15 @@ internal sealed class LearnPanelWindow : Window
             ImGui.TextColored(LearnColors.Muted, "Nothing to do yet: watch the next mechanic.");
         }
 
+        var number = guidance.CurrentMove is null ? 1 : 2;
+        foreach (var next in guidance.Upcoming.Take(2))
+        {
+            var label = number == 2 ? "Next" : "Then";
+            var due = next.Deadline is { } nextDue ? $" (by {Seconds(nextDue - guidance.Now)})" : "";
+            ImGui.TextColored(LearnColors.Accent with { W = number == 2 ? 0.9f : 0.6f }, $"{number}. {label}: {Describe(guidance, next)}{due}");
+            number++;
+        }
+
         foreach (var action in guidance.OpenActions)
             DrawAction(guidance, action);
 

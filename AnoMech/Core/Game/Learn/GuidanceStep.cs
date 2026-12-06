@@ -40,6 +40,11 @@ public sealed class GuidanceStep
     public float? Deadline { get; }
 
     public Vector3 Spot { get; internal set; }
+    // Where to stand for it right now: Spot pushed clear of obstacles, a clear point on a tether's
+    // line, a boss's live position.
+    public Vector3 Aim { get; internal set; }
+    // Shown ahead of time (AiManager.Move previewAt), not yet ordered: never graded until it is.
+    public bool Planned { get; internal set; }
     public SimCharacter? Target { get; internal set; }
     public SimTether? Tether { get; internal set; }
     public uint ActionId { get; internal set; }

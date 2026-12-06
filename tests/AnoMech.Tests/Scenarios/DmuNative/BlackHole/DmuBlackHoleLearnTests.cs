@@ -71,6 +71,46 @@ public class DmuBlackHoleLearnTests
         Assert.That(sawGuidance, Is.False);
     }
 
+    [TestCase(PartyRole.MeleeDpsA, 4)]
+    [TestCase(PartyRole.CasterDps, 5)]
+    [TestCase(PartyRole.RegenHealer, 6)]
+    public void TheImplosionDodgesAndTheSlapAfterThemShowFromTheFirstOrder(PartyRole seat, int seed)
+    {
+        var (run, guidance) = Learn(seed, seat);
+        Assert.That(run.Passed, run.ToString);
+        var late = guidance!.Steps.Where(s => s.Label is "DodgeImplosion" || s.Label == "DodgeSlap" && s.Deadline > 120f).ToList();
+        Assert.That(late, Has.Count.EqualTo(3), Describe(guidance));
+        Assert.That(late.Select(s => s.IssuedAt), Is.All.LessThan(117.2f), Describe(guidance));
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public void TheInvulnTankIsWarnedAboutFiveSecondsAhead(int seed)
+    {
+        var (_, guidance) = Learn(seed, PartyRole.OffTank);
+        var invuln = guidance!.Steps.First(s => s.Kind == GuidanceKind.Action);
+        Assert.That(invuln.IssuedAt, Is.LessThan(38f), Describe(guidance));
+        Assert.That(invuln.Deadline, Is.EqualTo(42.63f).Within(0.01f));
+    }
+
+    [TestCaseSource(nameof(AllSeats))]
+    public void ATetherIsNeverAimedAtItsBlackHole(PartyRole seat)
+    {
+        var closest = float.MaxValue;
+        ScenarioRun.Execute(typeof(DmuBlackHoleScenario), 0, 20 + (int)seat, new()
+        {
+            Learn = true,
+            PlayerRole = seat,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (p.World.Guidance?.CurrentMove is not { Kind: GuidanceKind.Tether, Reached: false } step || step.Tether?.A is not { } hole) return;
+                closest = System.Math.Min(closest, new System.Numerics.Vector2(step.Aim.X - hole.Position.X, step.Aim.Z - hole.Position.Z).Length());
+            },
+        });
+        Assert.That(closest, Is.GreaterThan(2.5f));
+    }
+
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds

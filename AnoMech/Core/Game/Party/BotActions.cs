@@ -6,6 +6,12 @@ namespace AnoMech.Core.Game.Party;
 
 public static class BotActions
 {
+    // Learn Mode: tells a human in the seat their invuln is coming, ahead of the press.
+    public static void ExpectInvulnerability(SimWorld world, PartyRole role)
+    {
+        if (world.Party.Get(role) is SimPlayer player) player.Expect(PracticeDefensiveActions.TankAction(player.ClassJob));
+    }
+
     public static bool UseInvulnerability(SimWorld world, PartyRole role)
     {
         if (world.Party.Get(role) is SimPlayer player)

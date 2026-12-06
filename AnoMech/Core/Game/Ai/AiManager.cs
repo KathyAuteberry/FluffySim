@@ -36,12 +36,21 @@ public sealed class AiManager
     /// <param name="arrivalTime">If not empty, this is expected arrival time for bots. They will sprint if there is not enough time to walk, and they will leave as late as possible otherwise</param>
     /// <param name="sprint">Ignored if arrivalTime is set. Sprint towards target instead of walking</param>
     /// <param name="deadline">When the player must be there, for Learn Mode; arrivalTime or hardArrivalTime stand in for it</param>
+    /// <param name="previewAt">Learn Mode only: when to show the player this step ahead of its order. positions runs then too, so it must not depend on state that changes in between</param>
     public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false, float? hardArrivalTime = null,
-        float? deadline = null, [CallerArgumentExpression(nameof(positions))] string order = "",
+        float? deadline = null, float? previewAt = null, [CallerArgumentExpression(nameof(positions))] string order = "",
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         var label = GuidanceText.Label(order);
         var due = arrivalTime ?? hardArrivalTime ?? deadline;
+        if (previewAt is { } preview && preview < time && world.Guidance is not null)
+            world.Events.Add(preview, () =>
+            {
+                if (world.Guidance is not { } guidance) return;
+                for (int i = 0; i < 8; i++)
+                    if (world.Party.Get(i) is SimPlayer && positions()[i] is { } spot)
+                        guidance.Plan(label, due, new Vector3(spot.X, 0f, spot.Y));
+            }, file, line);
         world.Events.Add(time, () =>
         {
             using var learn = world.Guidance?.Order(label, due);
@@ -69,6 +78,7 @@ public sealed class AiManager
                 if (sprinting) partyMember?.UseSprint(dist / SprintSpeed + 1f);
                 // `for`: the spot before the jitter, which each client rolls on its own stream.
                 AnoMech.Core.DiagnosticLog.Info($"[AiManager] Move@{time:F1}: {role} ({member.Position.X:F1},{member.Position.Z:F1}) -> ({target.X:F1},{target.Z:F1}) for ({local.X:F2},{local.Y:F2}) {dist:F1}y{(sprinting ? " sprinting" : "")}{(delay > 0f ? $", leaving in {delay:F2}s" : "")}.");
+                if (delay > 0f && member is SimPlayer) world.Guidance?.Moved(target);
                 if (delay > 0f) world.Events.Add(delay, () =>
                 {
                     using var later = world.Guidance?.Order(label, due);
@@ -108,13 +118,28 @@ public sealed class AiManager
     // The action picked from the member's job, e.g. Arm's Length or Surecast.
     public void UseAction(float time, PartyRole role, Func<byte, uint> actionForJob, Func<SimCharacter?>? target = null,
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
-        => world.Events.Add(time, () =>
+    {
+        if (world.Guidance is not null)
+            world.Events.Add(MathF.Max(0f, time - ActionWarningSeconds), () =>
+        {
+            if (world.Guidance is not { } guidance || world.Party.Get(role) is not SimPlayer player) return;
+            using var learn = guidance.Order("UseAction", time + ActionGraceSeconds);
+            player.Expect(actionForJob(player.ClassJob));
+        }, file, line);
+        world.Events.Add(time, () =>
         {
             if (world.Party.Get(role) is not ISimPartyMember member) return;
             var at = target?.Invoke();
             if (target is not null && at is null) return;
+            using var learn = world.Guidance?.Order("UseAction", time + ActionGraceSeconds);
             member.UseAction(actionForJob(member.ClassJob), at, world.Stream("ai-actions").Random);
         }, file, line);
+    }
+
+    // Learn Mode: how long ahead the player is told to press a strat's action, and how late a
+    // press still counts as on time.
+    private const float ActionWarningSeconds = 5f;
+    private const float ActionGraceSeconds = 1f;
 
     public void Automarker(float time, Func<Dictionary<PartyRole, Sign>> mapping, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {

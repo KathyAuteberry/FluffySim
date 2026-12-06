@@ -156,6 +156,26 @@ public sealed class ObstacleField
 
     private const float BoxedInLookAhead = 1f;
 
+    // The walk Steer would take from `from` to `to`, thinned to every other step: the way a bot
+    // goes round, to show a player the same way.
+    public IReadOnlyList<Vector2> Route(Vector2 from, Vector2 to, float step = 0.5f, int maxSteps = 160)
+    {
+        var points = new List<Vector2> { from };
+        var destination = obstacles.Count == 0 ? to : ClampForSteering(to);
+        var position = from;
+        var side = 0;
+        for (var i = 0; i < maxSteps && obstacles.Count > 0; i++)
+        {
+            var offset = destination - position;
+            var distance = offset.Length();
+            if (distance <= step) break;
+            position += Steer(position, offset / distance, distance, ref side) * step;
+            if (i % 2 == 1) points.Add(position);
+        }
+        points.Add(destination);
+        return points;
+    }
+
     private Vector2? FirstClearOnSide(Vector2 pos, Vector2 baseDir, int side, float reach)
     {
         for (var angleDeg = CandidateAngleStepDeg; angleDeg <= CandidateAngleMaxDeg; angleDeg += CandidateAngleStepDeg)

@@ -31,6 +31,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["ResolveFirstThunder"] = "Thunder III: get on Exdeath and take both hits",
         ["ResolveSecondThunder"] = "Thunder III: get on Exdeath and take the first hit",
         ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
+        ["ExpectInvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["SwapFirstThunderTanks"] = "Tank swap for the second Thunder III: {where}",
         ["SwapSecondThunderTanks"] = "Tank swap for the second Thunder III: {where}",
         ["SeatSecondTankBesideFirst"] = "Thunder III: wait 10y beside your co-tank, ready to swap ({where})",
@@ -95,6 +96,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         // Follow self-sustains. Right after the 39.33 Nothingness: MT's pull spot can be ~19y from
         // Exdeath, too far to run before the 42.63 hit.
         ai.Order(39.4f, 42.63f, ResolveFirstThunder);
+        ai.Order(37.6f, 42.63f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet1));
         ai.Order(41.9f, 42.63f, () => InvulnIfThePlanSaysSo(state.ThunderSet1));
         ai.Move(43.19f, SwapFirstThunderTanks, deadline: 45.63f);
         {
@@ -104,7 +106,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Move(46.5f, DodgeEdict, deadline: 50.58f);
         // Sprint: DodgeEdict's spot can be ~20y from the slap target, more than RunSpeed covers
         // in the ~1.7s available.
-        ai.Move(50.6f, () => DodgeSlap(slapIndex: 1, kefkaIndex: 1), sprint: true, deadline: 52.59f);
+        ai.Move(50.6f, () => DodgeSlap(slapIndex: 1, kefkaIndex: 1), sprint: true, deadline: 52.59f, previewAt: 46.5f);
         ai.Move(56f, StackCentre, deadline: 62.83f);
         ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
         ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 1, playerIndex: 0));
@@ -119,6 +121,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Move(73.1f, DodgeEdictAndLookUpon, deadline: 77.87f);
         ai.Move(80f, StackCentre, deadline: 83.94f);
         ai.Order(82f, 83.94f, ResolveSecondThunder);
+        ai.Order(78.9f, 83.94f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet2));
         ai.Order(83.2f, 83.94f, () => InvulnIfThePlanSaysSo(state.ThunderSet2));
         ai.Move(84.5f, SwapSecondThunderTanks, deadline: 86.94f);
         {
@@ -146,8 +149,8 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         // arrivalTime = each hit's actual resolve time, so a role that needs more than RunSpeed
         // sprints instead of arriving late.
         ai.Move(117f, () => DodgeImplosion(shockwaveIndex: 0, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 119.09f);
-        ai.Move(119.2f, () => DodgeImplosion(shockwaveIndex: 1, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 121.11f);
-        ai.Move(121.3f, () => DodgeSlap(slapIndex: 2, kefkaIndex: 3), sprint: true, deadline: 123.19f);
+        ai.Move(119.2f, () => DodgeImplosion(shockwaveIndex: 1, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 121.11f, previewAt: 117f);
+        ai.Move(121.3f, () => DodgeSlap(slapIndex: 2, kefkaIndex: 3), sprint: true, deadline: 123.19f, previewAt: 117f);
         ai.Move(124f, StackCentre, deadline: 130.6f);
         ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 0, playerIndex: 6));
         ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 1, playerIndex: 2));
@@ -162,9 +165,9 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Move(135f, () => DodgeLookUponSplitHolder(tetherPlayerIndex: 2, lookKefkaIndex: 4, leaveWithoutTether: true), sprint: true, deadline: 137.35f);
         ai.Move(139f, PrepositionForStomp, deadline: 146.68f);
         ai.Move(147f, StompBlizzardCorners, deadline: 149.68f);
-        ai.Move(149.8f, StompStackAndTowers, deadline: 152.13f);
-        ai.Move(152.4f, StompSwapWest, deadline: 154.79f);
-        ai.Move(153.7f, StompSwapEast, deadline: 156.13f);
+        ai.Move(149.8f, StompStackAndTowers, deadline: 152.13f, previewAt: 147f);
+        ai.Move(152.4f, StompSwapWest, deadline: 154.79f, previewAt: 149.8f);
+        ai.Move(153.7f, StompSwapEast, deadline: 156.13f, previewAt: 149.8f);
     }
 
     private static IAiMove StackCentreTanksHoldBossesCentred() =>
@@ -227,6 +230,11 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         if (world.Party.Get((int)first) is not { } firstMember || !firstMember.IsAlive()) return;
         (firstMember as ISimPartyMember)?.UseSprint(3.5f);
         firstMember.Follow(exdeath, speed: AiManager.SprintSpeed);
+    }
+
+    private void ExpectInvulnIfThePlanSaysSo(ThunderIIIAssignment plan)
+    {
+        if (DmuP3Actions.IsInvulnPlan(plan)) BotActions.ExpectInvulnerability(world, ThunderIIIPlanning.Roles(plan).First);
     }
 
     private void InvulnIfThePlanSaysSo(ThunderIIIAssignment plan)

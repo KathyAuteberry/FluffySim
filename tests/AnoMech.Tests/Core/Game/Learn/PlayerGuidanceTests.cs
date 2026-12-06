@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Learn;
 
 namespace AnoMech.Tests;
@@ -160,5 +161,53 @@ public class PlayerGuidanceTests
         guidance.OnRunFinished();
         Assert.That(guidance.Steps.Select(s => s.Grade), Is.All.EqualTo(StepGrade.Failed));
         Assert.That(guidance.Cleared, Is.False);
+    }
+
+    [Test]
+    public void APlannedStepBecomesTheStepWhenItsOrderComes()
+    {
+        var guidance = Guidance();
+        using (guidance.Order("DodgeImplosion", 3f)) guidance.Moved(new Vector3(5f, 0f, 5f));
+        guidance.Plan("DodgeSlap", 6f, new Vector3(9f, 0f, 0f));
+        Assert.That(guidance.Upcoming, Has.Count.EqualTo(1));
+        At(guidance, 3f, new Vector3(5f, 0f, 5f));
+        now = 4f;
+        using (guidance.Order("DodgeSlap", 6f)) guidance.Moved(new Vector3(9.5f, 0f, 0f));
+        Assert.That(guidance.Upcoming, Is.Empty);
+        Assert.That(guidance.CurrentMove!.Label, Is.EqualTo("DodgeSlap"));
+        Assert.That(guidance.CurrentMove.IssuedAt, Is.EqualTo(0f), "keeps the time it was first shown");
+        Assert.That(guidance.CurrentMove.Spot.X, Is.EqualTo(9.5f));
+    }
+
+    [Test]
+    public void APlannedStepNeverOrderedIsDroppedAfterItsDeadline()
+    {
+        var guidance = Guidance();
+        guidance.Plan("DodgeSlap", 2f, new Vector3(9f, 0f, 0f));
+        At(guidance, 2.1f);
+        Assert.That(guidance.Upcoming, Is.Empty);
+        Assert.That(guidance.Steps, Is.Empty);
+    }
+
+    [Test]
+    public void AStandSpotInsideAnObstacleIsAimedJustOutsideIt()
+    {
+        var field = new ObstacleField();
+        field.Add(new CircleObstacle(new Vector2(0f, 0f), 3f));
+        var guidance = new PlayerGuidance(() => now, () => null, position: () => here, obstacles: field);
+        using (guidance.Order("StackCentre", 5f)) guidance.Moved(new Vector3(0.5f, 0f, 0f));
+        Assert.That(new Vector2(guidance.CurrentMove!.Aim.X, guidance.CurrentMove.Aim.Z).Length(), Is.GreaterThan(3f));
+    }
+
+    [Test]
+    public void TheRouteGoesRoundAnObstacleInTheWay()
+    {
+        var field = new ObstacleField();
+        field.Add(new CircleObstacle(new Vector2(0f, 0f), 3f));
+        var guidance = new PlayerGuidance(() => now, () => null, position: () => here, obstacles: field);
+        using (guidance.Order("Cross", 5f)) guidance.Moved(new Vector3(0f, 0f, 10f));
+        var route = guidance.Route(new Vector3(0f, 0f, -10f), guidance.CurrentMove!);
+        Assert.That(route.Min(p => new Vector2(p.X, p.Z).Length()), Is.GreaterThan(2.9f));
+        Assert.That(route[^1].Z, Is.EqualTo(10f).Within(0.01f));
     }
 }

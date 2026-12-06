@@ -263,7 +263,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     public PlayerGuidance? Guidance { get; private set; }
 
     public PlayerGuidance BeginGuidance(IReadOnlyList<LearnMarker> timeline, ILearnTexts? texts)
-        => Guidance = new PlayerGuidance(() => Events.Elapsed, () => Party.Player, timeline, texts);
+        => Guidance = new PlayerGuidance(() => Events.Elapsed, () => Party.Player, timeline, texts, obstacles: Obstacles);
 
     public void EndGuidance() => Guidance = null;
 
