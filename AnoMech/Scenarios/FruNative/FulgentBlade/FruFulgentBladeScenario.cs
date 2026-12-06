@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Fru.FruConstants;
@@ -23,6 +24,17 @@ public sealed class FruFulgentBladeScenario : IScenario
     public float BgmSecondsAtStart => 15.52f;
     public bool SupportsSolo => true;
     internal static float ExalinesCompleteAt => HitAt(GroupCount - 1, MaxHitCount - 1) + Actions.PathOfLightRest.Timing.DamageDelay;
+
+    public bool SupportsLearnMode => true;
+
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(HitAt(0, 0), "Exalines 1"),
+        new(HitAt(1, 0), "Exalines 2"),
+        new(HitAt(2, 0), "Exalines 3"),
+        new(ExalinesCompleteAt, "Exalines end"),
+        new(34.45f, "Akh Morn"),
+    ];
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new FruFulgentBladeAi(), new FruFulgentBladeElementalAi()];
 

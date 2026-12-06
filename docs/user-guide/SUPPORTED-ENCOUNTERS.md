@@ -76,7 +76,7 @@
 |  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
 |  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time (Normal Practice, Learn Mode) |
-| **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade, P5 › Full Phase |
+| **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade (Normal Practice, Learn Mode), P5 › Full Phase |
 |  | Paradise Regained | 🧪 Alpha | ✅ Verified | P5 › Paradise Regained, P5 › Full Phase |
 |  | Polarizing Strikes | 🧪 Alpha | ✅ Verified | P5 › Polarizing Strikes, P5 › Full Phase |
 |  | Pandora's Box (enrage) | 🧪 Alpha | ✅ Verified | P5 › Pandora's Box, P5 › Full Phase |

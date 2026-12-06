@@ -1,13 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.FruNative.FulgentBlade;
 
-public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>
+public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
 {
     public virtual string Name => "Mana – Nukemaru";
     public virtual string Group => "Mana";
@@ -20,16 +22,35 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>
     {
         state = stateParam;
         var ai = new AiManager(world);
-        ai.Move(0f, () => ByRole(role => role == PartyRole.MainTank ? MainTankNorthOfBoss : null));
-        ai.Move(13.2f, () => ByRole(_ => state.Origin), jitter: 0f, arrivalTime: 17.2f);
-        ai.Move(17.2f, () => ByRole(_ => Dodge(0)), jitter: 0f, arrivalTime: BeforeStripsRoll(0));
+        ai.Move(0f, () => MainTankTakesPandoraNorth(), deadline: 10.6f);
+        ai.Move(13.2f, () => GatherInTheSafePocket(), jitter: 0f, arrivalTime: 17.2f, previewAt: 9.45f);
+        ai.Move(17.2f, () => StepIntoTheFirstGap(), jitter: 0f, arrivalTime: BeforeStripsRoll(0), previewAt: 13.2f);
         for (var step = 1; step < 6; step++)
         {
             var dodge = step;
-            ai.Move(19.6f + step * 2.05f, () => ByRole(_ => Dodge(dodge)), jitter: 0f, arrivalTime: BeforeStripsRoll(dodge));
+            var issuedAt = DodgeAt(dodge);
+            ai.Move(issuedAt, () => StepIntoTheNextGap(dodge), jitter: 0f, arrivalTime: BeforeStripsRoll(dodge),
+                previewAt: dodge == 1 ? 17.2f : DodgeAt(dodge - 1));
         }
-        ai.Move(31.9f, () => ByRole(LightPartyStack), arrivalTime: 34f);
+        ai.Move(31.9f, () => StackWithYourLightParty(), arrivalTime: 34f, previewAt: DodgeAt(5));
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["MainTankTakesPandoraNorth"] = "Pull Pandora and hold her north: {where}",
+        ["GatherInTheSafePocket"] = "Gather in the pocket the strips leave open: {where}",
+        ["StepIntoTheFirstGap"] = "Step into the first gap: {where}",
+        ["StepIntoTheNextGap"] = "Follow the gap as the strips roll: {where}",
+        ["StackWithYourLightParty"] = "Stack with your light party for Akh Morn: {where}",
+    };
+
+    private static float DodgeAt(int dodge) => 19.6f + dodge * 2.05f;
+
+    private IAiMove MainTankTakesPandoraNorth() => ByRole(role => role == PartyRole.MainTank ? MainTankNorthOfBoss : null);
+    private IAiMove GatherInTheSafePocket() => ByRole(_ => state.Origin);
+    private IAiMove StepIntoTheFirstGap() => ByRole(_ => Dodge(0));
+    private IAiMove StepIntoTheNextGap(int dodge) => ByRole(_ => Dodge(dodge));
+    private IAiMove StackWithYourLightParty() => ByRole(LightPartyStack);
 
     private static float BeforeStripsRoll(int dodge) => FruFulgentBladeState.HitAt(0, dodge + 1) - 0.2f;
 
