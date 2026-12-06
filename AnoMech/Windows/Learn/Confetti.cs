@@ -6,16 +6,18 @@ using Dalamud.Interface.Utility;
 
 namespace AnoMech.Windows.Learn;
 
-// Full-screen confetti for a cleared Learn Mode run: two bursts from the bottom corners, then a
-// rain from the top, all on the foreground draw list. Cosmetic only, so it rolls on its own
+// Full-screen confetti for a cleared Learn Mode run: two volleys from the bottom corners and the
+// bottom middle, then a long rain from the top, all on the foreground draw list. Cosmetic only, so it rolls on its own
 // Random, never the sim's.
 internal static class Confetti
 {
-    private const int BurstPieces = 180;
-    private const int RainPieces = 220;
+    private const int BurstPieces = 240;
+    private const int Volleys = 2;
+    private const float VolleyGapSeconds = 1.1f;
+    private const int RainPieces = 600;
     private const float Gravity = 900f;
     private const float Drag = 0.6f;
-    private const float LifeSeconds = 6f;
+    private const float LifeSeconds = 8f;
 
     private static readonly Vector4[] Palette =
     [
@@ -45,18 +47,23 @@ internal static class Confetti
         var display = ImGui.GetIO().DisplaySize;
         var scale = ImGuiHelpers.GlobalScale;
         pieces.Clear();
-        for (var i = 0; i < BurstPieces; i++)
-        {
-            var left = i % 2 == 0;
-            var angle = (left ? -60f : -120f) + Spread(25f);
-            var speed = (900f + Spread(350f)) * scale;
-            var radians = angle * MathF.PI / 180f;
-            pieces.Add(NewPiece(new Vector2(left ? 0f : display.X, display.Y), new Vector2(MathF.Cos(radians), MathF.Sin(radians)) * speed,
-                delay: (float)random.NextDouble() * 0.25f, scale));
-        }
+        for (var volley = 0; volley < Volleys; volley++)
+            for (var i = 0; i < BurstPieces; i++)
+            {
+                var (x, angle) = (i % 3) switch
+                {
+                    0 => (0f, -60f),
+                    1 => (display.X, -120f),
+                    _ => (display.X / 2f, -90f),
+                };
+                var radians = (angle + Spread(25f)) * MathF.PI / 180f;
+                var speed = (900f + Spread(350f)) * scale;
+                pieces.Add(NewPiece(new Vector2(x, display.Y), new Vector2(MathF.Cos(radians), MathF.Sin(radians)) * speed,
+                    delay: volley * VolleyGapSeconds + (float)random.NextDouble() * 0.25f, scale));
+            }
         for (var i = 0; i < RainPieces; i++)
             pieces.Add(NewPiece(new Vector2((float)random.NextDouble() * display.X, -20f * scale),
-                new Vector2(Spread(80f), 60f + (float)random.NextDouble() * 120f) * scale, delay: 0.6f + (float)random.NextDouble() * 1.6f, scale));
+                new Vector2(Spread(80f), 60f + (float)random.NextDouble() * 120f) * scale, delay: 0.6f + (float)random.NextDouble() * 3f, scale));
     }
 
     internal static bool Active => pieces.Count > 0;

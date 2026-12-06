@@ -189,6 +189,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         PluginInterface.UiBuilder.Draw -= SoftMarkerRenderer.Draw;
         PluginInterface.UiBuilder.Draw -= Windows.Learn.LearnOverlay.Draw;
+        Windows.Learn.LearnFonts.Dispose();
         Framework.Update -= OnFrameworkUpdate;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleConfigUi;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;

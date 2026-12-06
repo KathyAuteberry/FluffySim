@@ -122,23 +122,13 @@ internal static class LearnOverlay
     private static void Number(ImDrawListPtr draw, Vector3 centre, int number, uint color, float scale)
     {
         if (!Plugin.GameGui.WorldToScreen(centre, out var at)) return;
-        var text = number.ToString(CultureInfo.InvariantCulture);
-        var size = ImGui.GetFontSize() * 1.6f;
-        var origin = at - new Vector2(ImGui.CalcTextSize(text).X * 0.8f, size / 2f);
-        draw.AddText(ImGui.GetFont(), size, origin + new Vector2(2f, 2f) * scale, LearnColors.Shadow, text);
-        draw.AddText(ImGui.GetFont(), size, origin, color, text);
+        Text(draw, at, number.ToString(CultureInfo.InvariantCulture), 1.6f, color, scale);
     }
 
     private static void Countdown(ImDrawListPtr draw, Vector3 centre, float left, uint color, float scale)
     {
         if (!Plugin.GameGui.WorldToScreen(centre + new Vector3(0f, 1.2f, 0f), out var at)) return;
-        var text = MathF.Max(0f, left).ToString("0.0", CultureInfo.InvariantCulture);
-        var size = ImGui.GetFontSize() * 2f;
-        var font = ImGui.GetFont();
-        var width = ImGui.CalcTextSize(text).X * 2f;
-        var origin = at - new Vector2(width / 2f, size / 2f);
-        draw.AddText(font, size, origin + new Vector2(2f, 2f) * scale, LearnColors.Shadow, text);
-        draw.AddText(font, size, origin, color, text);
+        Text(draw, at, MathF.Max(0f, left).ToString("0.0", CultureInfo.InvariantCulture), 2f, color, scale);
     }
 
     // Along the way a bot would walk, so it never points through a hazard; the head sits on the
@@ -219,12 +209,15 @@ internal static class LearnOverlay
     }
 
     private static void Label(ImDrawListPtr draw, Vector2 centre, string text, float fontScale, float scale)
+        => Text(draw, centre, text, fontScale, LearnColors.Text, scale);
+
+    // Centred on `centre`, in a font built at that size.
+    private static void Text(ImDrawListPtr draw, Vector2 centre, string text, float fontScale, uint color, float scale)
     {
-        var size = ImGui.GetFontSize() * fontScale;
-        var width = ImGui.CalcTextSize(text).X * fontScale;
-        var origin = centre - new Vector2(width / 2f, size / 2f);
-        draw.AddText(ImGui.GetFont(), size, origin + new Vector2(2f, 2f) * scale, LearnColors.Shadow, text);
-        draw.AddText(ImGui.GetFont(), size, origin, LearnColors.Text, text);
+        using var font = LearnFonts.Push(fontScale);
+        var origin = centre - ImGui.CalcTextSize(text) / 2f;
+        draw.AddText(ImGui.GetFont(), ImGui.GetFontSize(), origin + new Vector2(2f, 2f) * scale, LearnColors.Shadow, text);
+        draw.AddText(ImGui.GetFont(), ImGui.GetFontSize(), origin, color, text);
     }
 
     private static Vector3 Offset(float angle, float radius) => new(MathF.Sin(angle) * radius, 0f, MathF.Cos(angle) * radius);

@@ -67,9 +67,8 @@ internal sealed class LearnPanelWindow : Window
         if (guidance.CurrentMove is { } step)
         {
             var left = step.Deadline is { } due ? due - guidance.Now : (float?)null;
-            ImGui.SetWindowFontScale(1.35f);
-            ImGui.TextColored(step.Reached ? LearnColors.There : LearnColors.Go, Describe(guidance, step));
-            ImGui.SetWindowFontScale(1f);
+            using (LearnFonts.Push(1.35f))
+                ImGui.TextColored(step.Reached ? LearnColors.There : LearnColors.Go, Describe(guidance, step));
             if (left is { } seconds)
                 ImGui.TextColored(seconds <= 1.5f && !step.Reached ? LearnColors.Urgent : LearnColors.Muted,
                     step.Reached ? $"In place. Hold it for {Seconds(seconds)}." : $"{Seconds(seconds)} to get there");
@@ -115,9 +114,8 @@ internal sealed class LearnPanelWindow : Window
             }
         }
         ImGui.BeginGroup();
-        ImGui.SetWindowFontScale(1.2f);
-        ImGui.TextColored(LearnColors.Go, Describe(guidance, action));
-        ImGui.SetWindowFontScale(1f);
+        using (LearnFonts.Push(1.2f))
+            ImGui.TextColored(LearnColors.Go, Describe(guidance, action));
         if (action.Deadline is { } due) ImGui.TextColored(LearnColors.Muted, $"within {Seconds(due - guidance.Now)}");
         ImGui.EndGroup();
     }
@@ -125,11 +123,12 @@ internal sealed class LearnPanelWindow : Window
     private static void DrawReport(PlayerGuidance guidance, float width)
     {
         var graded = guidance.Steps.Where(s => s.Grade is not (StepGrade.Pending or StepGrade.Skipped)).ToList();
-        ImGui.SetWindowFontScale(1.35f);
-        if (guidance.Cleared) ImGui.TextColored(LearnColors.There, "Mechanic cleared!");
-        else if (guidance.PlayerDown) ImGui.TextColored(LearnColors.Urgent, "You went down.");
-        else ImGui.TextColored(LearnColors.Muted, "Run over.");
-        ImGui.SetWindowFontScale(1f);
+        using (LearnFonts.Push(1.35f))
+        {
+            if (guidance.Cleared) ImGui.TextColored(LearnColors.There, "Mechanic cleared!");
+            else if (guidance.PlayerDown) ImGui.TextColored(LearnColors.Urgent, "You went down.");
+            else ImGui.TextColored(LearnColors.Muted, "Run over.");
+        }
 
         foreach (var grade in new[] { StepGrade.OnTime, StepGrade.Late, StepGrade.WrongPlace, StepGrade.Failed })
         {
