@@ -9,8 +9,8 @@ public class ConstantIdsExistInSheetsTests
 
     private static readonly Dictionary<string, string> NotSheetRows = new()
     {
-        ["Dsr.DsrP7Constants.StatusId.FlamesGlow"] = "param of status 0x808",
-        ["Dsr.DsrP7Constants.StatusId.IceGlow"] = "param of status 0x808",
+        ["DsrNative.DsrP7Constants.StatusId.FlamesGlow"] = "param of status 0x808",
+        ["DsrNative.DsrP7Constants.StatusId.IceGlow"] = "param of status 0x808",
     };
 
     private static readonly Lazy<Dictionary<string, HashSet<uint>>> Sheets = new(() => new()

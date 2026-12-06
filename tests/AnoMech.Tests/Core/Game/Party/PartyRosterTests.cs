@@ -1,6 +1,6 @@
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.UserActions;
-using AnoMech.Scenarios.Fru;
+using AnoMech.Scenarios.FruNative;
 
 namespace AnoMech.Tests;
 

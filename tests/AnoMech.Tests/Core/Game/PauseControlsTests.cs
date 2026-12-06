@@ -4,7 +4,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Fru.FallOfFaith;
+using AnoMech.Scenarios.FruNative.FallOfFaith;
 using AnoMech.Windows;
 
 namespace AnoMech.Tests;

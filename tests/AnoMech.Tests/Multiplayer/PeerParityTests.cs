@@ -52,7 +52,7 @@ public class PeerParityTests
     [Test]
     public void UnsupportedPeerAiReplayIsRefusedBeforeEntering()
     {
-        var run = MultiplayerRun.Play(typeof(AnoMech.Scenarios.Dsr.Strength.DsrStrengthScenario), 0, 1,
+        var run = MultiplayerRun.Play(typeof(AnoMech.Scenarios.DsrNative.Strength1.DsrStrength1Scenario), 0, 1,
             Host with { BotControlled = false }, [new PlayerSeat(PeerSeat)]);
         Assert.That(run.Host.Multiplayer.StartCheckFailureReason, Does.Contain("turn off Debug AI bot"));
         Assert.That(run.Host.Game.World.Map.IsInInstance, Is.False);
@@ -61,7 +61,7 @@ public class PeerParityTests
 
     private static IEnumerable<TestCaseData> DsrFruHumanParties() =>
         from scenario in Scenarios
-        where scenario.GetType().Namespace is { } ns && (ns.StartsWith("AnoMech.Scenarios.Dsr") || ns.StartsWith("AnoMech.Scenarios.Fru"))
+        where scenario.GetType().Namespace is { } ns && (ns.StartsWith("AnoMech.Scenarios.DsrNative") || ns.StartsWith("AnoMech.Scenarios.FruNative"))
         from seed in Enumerable.Range(0, 4)
         select new TestCaseData(scenario.GetType(), seed).SetArgDisplayNames(scenario.FullName(), $"seed {seed}");
 

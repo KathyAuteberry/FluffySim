@@ -62,10 +62,10 @@ public class HardAuditTests
     {
         var delayed = false;
         var waiting = false;
-        var run = ScenarioRun.Execute(typeof(AnoMech.Scenarios.Fru.LightRampant.FruLightRampantScenario), 0, seed, new()
+        var run = ScenarioRun.Execute(typeof(AnoMech.Scenarios.FruNative.LightRampant.FruLightRampantScenario), 0, seed, new()
         {
             BotDifficulty = BotDifficulty.Hard,
-            Overrides = o => ((AnoMech.Scenarios.Fru.LightRampant.FruLightRampantStateOverrides)o).Spread = false,
+            Overrides = o => ((AnoMech.Scenarios.FruNative.LightRampant.FruLightRampantStateOverrides)o).Spread = false,
             Probe = p =>
             {
                 var request = p.World.BotMovement.Departures.FirstOrDefault(d => d.Deadline == 45.4f && d.DepartAt - d.RequestedAt > 1);

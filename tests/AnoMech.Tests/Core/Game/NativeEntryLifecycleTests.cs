@@ -6,8 +6,8 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Fru;
-using AnoMech.Scenarios.Dsr;
+using AnoMech.Scenarios.FruNative;
+using AnoMech.Scenarios.DsrNative;
 using Dalamud.Plugin.Services;
 
 namespace AnoMech.Tests;
@@ -55,7 +55,7 @@ public class NativeEntryLifecycleTests
         var fake = Install(false, false, true);
         fake.MapEffects.TerritoryReady = false;
         using var game = CreateGame();
-        var scenario = new AnoMech.Scenarios.Dsr.Strength.DsrStrengthScenario();
+        var scenario = new AnoMech.Scenarios.DsrNative.Strength1.DsrStrength1Scenario();
         string? refusal = "not resolved";
         game.ZoneIn(DsrZone.Instance, mode);
         Frames(fake, game, 1);
@@ -290,7 +290,7 @@ public class NativeEntryLifecycleTests
         using var game = CreateGame();
         game.ZoneIn(DsrZone.Instance, SessionMode.Local);
         Frames(fake, game, 180);
-        var scenario = new AnoMech.Scenarios.Dsr.Sanctity2.DsrSanctity2Scenario();
+        var scenario = new AnoMech.Scenarios.DsrNative.Sanctity2.DsrSanctity2Scenario();
         for (var run = 0; run < 3; ++run)
         {
             Frames(fake, game, 1800);

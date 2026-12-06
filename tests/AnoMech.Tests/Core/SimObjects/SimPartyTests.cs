@@ -8,7 +8,7 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Fru;
+using AnoMech.Scenarios.FruNative;
 using AnoMech.Scenarios.Top;
 using static AnoMech.Core.EnemyActions.Distribution;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;

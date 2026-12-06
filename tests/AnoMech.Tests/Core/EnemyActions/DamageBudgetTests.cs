@@ -1,7 +1,7 @@
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.Fru.CrystallizeTime;
+using AnoMech.Scenarios.FruNative.CrystallizeTime;
 
 namespace AnoMech.Tests;
 

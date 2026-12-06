@@ -33,7 +33,7 @@ actors, emit JSON, add a test with a tiny sanitised fixture.
 | Arena snapshot | `/fluffysim snapshot <label>` (or `/anomech …`); needs a ready, matching territory/layout | `~/.xlcore/pluginConfigs/FluffySim/arena-snapshots/<stamp>-<label>-<guid>.json` (layers, festivals, map-slot bindings, weather, environment, collider getters; no player identity). Writer: `Core/Native/Implementations/ArenaSnapshot.cs` |
 | Diagnostic log | Always on; Offline Trace UI shows the active path and has Flush | `anomech-logs/AnoMech-{Debug,Offline}-<stamp>-<build>.log(.gz)` beside the loaded DLL (owner: `AnoMech/bin/x64/Release/anomech-logs/`); fatal notes `AnoMech-FATAL-*.txt`. Writer: `Core/DiagnosticLog.cs`. Tags include `[DsrP3Dive]`, `[EnemyPresentation]`, `[EnemyAction]`, `[AiManager]`, `[ArenaReady]`, `[SimEnemy.*]` |
 | Real-duty event log | Config "Enable event logging" | `~/.xlcore/pluginConfigs/FluffySim/logs/anomech-*.log`: `EnterInstance`/`MapEffect`/`CombatStart`/`CombatEnd` of real duties only. Writer: `Core/LogManager.cs` |
-| Tagged Dalamud log lines | Emitted by scenarios and core, e.g. `[TankSwap]`, `[ProvokeInput]`, `[TeaI2TemporalStasis]`, `[AiManager] Move@t: role …` | `~/.xlcore/logs/dalamud.log` |
+| Tagged Dalamud log lines | Emitted by scenarios and core, e.g. `[TankSwap]`, `[ProvokeInput]`, `[TeaTemporalStasis]`, `[AiManager] Move@t: role …` | `~/.xlcore/logs/dalamud.log` |
 | Position/effect capture | Debug menu (`Windows/DebugMenu.cs`) | `anomech-logs/captures/positions-*.csv` |
 | Chat subcommands | `config`, `mp`, `start`, `start solo`, `reset`, `leave`, `snapshot <label>`, `firewall`, `antikb`, `offline` (`Plugin.cs`) | — |
 
@@ -49,7 +49,7 @@ On 2026-11-11, after the 2026-11-08 reboot, these were still in `/tmp`. They wer
   (last writer unknown). `wormhole.py` writes `wormhole-number-motion.json`. `nisi-distances.py` and
   `nisi-native.py` both write `nisi-pass-distances.json`. Inputs: `~/Stažené/Logs/Network_30304_20261108.log`
   and the two TEA `.dat` files in `~/Stažené/Duty Recording/`.
-- `scripts/build_mana_lc_paths.py`: read `limit-cut-motion.json` to scaffold `TeaI1LimitCutAi.cs`
+- `scripts/build_mana_lc_paths.py`: read `limit-cut-motion.json` to scaffold `TeaLimitCutAi.cs`
   paths. `rewrite-tea-p2.py`, `tea_restructure.py`, `tea_topology_groups.py`, `resolve_tea_merge.py`
   and `fluffysim_docs_cleanup.py` were source and history editing helpers, not evidence readers.
 

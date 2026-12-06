@@ -3,7 +3,7 @@ using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Dsr.P3Nidhogg;
+using AnoMech.Scenarios.DsrNative.Nidhogg;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Tests;
@@ -20,7 +20,7 @@ public class SpectatorLeaveTests
         var requested = false;
         var stoppedBeforeCleanup = false;
         var leaked = false;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 7391, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 7391, new()
         {
             Spectator = true, PlayerRole = PartyRole.CasterDps,
             ConfigureNative = f => native = f,

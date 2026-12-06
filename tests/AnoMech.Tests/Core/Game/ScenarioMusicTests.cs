@@ -1,10 +1,10 @@
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Dsr;
-using AnoMech.Scenarios.Dsr.Strength;
-using AnoMech.Scenarios.Dsr.Strength2;
-using AnoMech.Scenarios.Fru.LightRampant;
-using AnoMech.Scenarios.Fru.UltimateRelativity;
+using AnoMech.Scenarios.DsrNative;
+using AnoMech.Scenarios.DsrNative.Strength1;
+using AnoMech.Scenarios.DsrNative.Strength2;
+using AnoMech.Scenarios.FruNative.LightRampant;
+using AnoMech.Scenarios.FruNative.UltimateRelativity;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Ai;
 
@@ -12,10 +12,10 @@ namespace AnoMech.Tests;
 
 public class ScenarioMusicTests
 {
-    [TestCase(typeof(AnoMech.Scenarios.Fru.FallOfFaith.FruFallOfFaithScenario), (ushort)20134, 0f)]
+    [TestCase(typeof(AnoMech.Scenarios.FruNative.FallOfFaith.FruFallOfFaithScenario), (ushort)20134, 0f)]
     [TestCase(typeof(FruLightRampantScenario), (ushort)20135, 124.82f)]
     [TestCase(typeof(FruUltimateRelativityScenario), (ushort)20105, 32.85f)]
-    [TestCase(typeof(DsrStrengthScenario), (ushort)921, 0f)]
+    [TestCase(typeof(DsrStrength1Scenario), (ushort)921, 0f)]
     [TestCase(typeof(DsrStrength2Scenario), (ushort)921, 0f)]
     public void PlayableScenarioStartsPhaseMusicAndCompletionReleasesIt(Type scenario, ushort track, float secondsIn)
     {

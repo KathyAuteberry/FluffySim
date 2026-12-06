@@ -14,7 +14,7 @@ Facts come from [p1-evidence.md](p1-evidence.md); positions and rules from
 
 | Item | Proposal |
 |---|---|
-| Folder / namespace | New native family `AnoMech/Scenarios/Dmu/` (`AnoMech.Scenarios.Dmu`). It contains `DmuConstants.cs` (IDs, every one checked against the evidence), `DmuActions.cs` (`EnemyAction` definitions, shapes from the Action sheet) and one folder per scenario: `GravenImage1/`, `GravenImage2/`, `GravenImage3/`. Each scenario folder has `*Scenario`, `*Ai` (Yan/Mana), `*State`, `*StateOverrides` and `*SettingsWindow` |
+| Folder / namespace | New native family `AnoMech/Scenarios/DmuNative/` (`AnoMech.Scenarios.DmuNative`). It contains `DmuConstants.cs` (IDs, every one checked against the evidence), `DmuActions.cs` (`EnemyAction` definitions, shapes from the Action sheet) and one folder per scenario: `GravenImage1/`, `GravenImage2/`, `GravenImage3/`. Each scenario folder has `*Scenario`, `*Ai` (Yan/Mana), `*State`, `*StateOverrides` and `*SettingsWindow` |
 | Zone / phase | Reuse **`UmadZone`** and its `P1` phase, so the menu keeps a single "Dancing Mad" entry. Its territory (1363), weather (77 between pulls, 78 on pull, 4 s transition) and reset directors (`0x80000028` 4, `0x8000000D` 1) match the trace. Its `DutyInitData` is used as is, to be confirmed in game |
 | BGM | P1 is not one track. Retail switches with director `0x80000001`: **20289** at the Revolting Ruin cast (10.09), **20290** at LoJ 1 (59.6) and **20291** at LoJ 2 (127.4). `UmadZone.P1`'s 20291 is right only for GI3. GI1 and GI2 switch their own track in `RunInstanceEvents` (`SwitchBgm`), as TEA I2 does |
 | Menu names | "Graven Image 1", "Graven Image 2", "Graven Image 3" |

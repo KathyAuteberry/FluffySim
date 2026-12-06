@@ -1,9 +1,9 @@
 using System.Numerics;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Dsr.Sanctity2;
-using AnoMech.Scenarios.Fru.UltimateRelativity;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
+using AnoMech.Scenarios.FruNative.UltimateRelativity;
+using AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 namespace AnoMech.Tests;
 

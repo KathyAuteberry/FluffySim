@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Tea.P3AlexanderPrime;
-using AnoMech.Scenarios.Tea.P4PerfectAlexander;
+using AnoMech.Scenarios.TeaNative.AlexanderPrime;
+using AnoMech.Scenarios.TeaNative.PerfectAlexander;
 using AnoMech.Scenarios.Top;
 using AnoMech.Scenarios.Umad.P1TeleTrouncing;
 using AnoMech.Scenarios.Umad.P2Forsaken;
@@ -64,10 +64,10 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(UcobP5ExaflaresAiReplayStateMessage), "ucobP5ExaflaresAiReplayState")]
 [JsonDerivedType(typeof(UmadP5CelestriadAiReplayStateMessage), "umadP5CelestriadAiReplayState")]
 [JsonDerivedType(typeof(UltimateSuppressionAiReplayStateMessage), "ultimateSuppressionAiReplayState")]
-[JsonDerivedType(typeof(TeaP1LivingLiquidAiReplayStateMessage), "teaP1LivingLiquidAiReplayState")]
-[JsonDerivedType(typeof(TeaI1LimitCutAiReplayStateMessage), "teaI1LimitCutAiReplayState")]
-[JsonDerivedType(typeof(TeaP2BjCcAiReplayStateMessage), "teaP2BjCcAiReplayState")]
-[JsonDerivedType(typeof(TeaI2TemporalStasisAiReplayStateMessage), "teaI2TemporalStasisAiReplayState")]
+[JsonDerivedType(typeof(TeaLivingLiquidAiReplayStateMessage), "teaP1LivingLiquidAiReplayState")]
+[JsonDerivedType(typeof(TeaLimitCutAiReplayStateMessage), "teaI1LimitCutAiReplayState")]
+[JsonDerivedType(typeof(TeaBjCcAiReplayStateMessage), "teaP2BjCcAiReplayState")]
+[JsonDerivedType(typeof(TeaTemporalStasisAiReplayStateMessage), "teaI2TemporalStasisAiReplayState")]
 [JsonDerivedType(typeof(DmuGravenImage1AiReplayStateMessage), "dmuGravenImage1AiReplayState")]
 [JsonDerivedType(typeof(DmuGravenImage2AiReplayStateMessage), "dmuGravenImage2AiReplayState")]
 [JsonDerivedType(typeof(DmuGravenImage3AiReplayStateMessage), "dmuGravenImage3AiReplayState")]
@@ -81,8 +81,8 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(TopHelloWorldAiReplayStateMessage), "topHelloWorldAiReplayState")]
 [JsonDerivedType(typeof(TopOversampledWaveCannonAiReplayStateMessage), "topOversampledWaveCannonAiReplayState")]
 [JsonDerivedType(typeof(TopBlueScreenAiReplayStateMessage), "topBlueScreenAiReplayState")]
-[JsonDerivedType(typeof(TeaP3AlexanderPrimeAiReplayStateMessage), "teaP3AlexanderPrimeAiReplayState")]
-[JsonDerivedType(typeof(TeaP4PerfectAlexanderAiReplayStateMessage), "teaP4PerfectAlexanderAiReplayState")]
+[JsonDerivedType(typeof(TeaAlexanderPrimeAiReplayStateMessage), "teaP3AlexanderPrimeAiReplayState")]
+[JsonDerivedType(typeof(TeaPerfectAlexanderAiReplayStateMessage), "teaP4PerfectAlexanderAiReplayState")]
 [JsonDerivedType(typeof(TopP5DeltaBeyondDefenseUpdateMessage), "topP5DeltaBeyondDefenseUpdate")]
 [JsonDerivedType(typeof(TopP5OmegaHelloWorld2UpdateMessage), "topP5OmegaHelloWorld2Update")]
 [JsonDerivedType(typeof(PeerAppliedEnemyStatusMessage), "peerAppliedEnemyStatus")]
@@ -334,20 +334,20 @@ public sealed record UltimateSuppressionAiReplayStateMessage(
     PartyRole Gaol, PartyRole FlamingCrush, int[] SuppressionSpotOrder) : MpMessage, IScenarioReplayStateMessage;
 
 // Every roll; the Hand mechanics are decided live and the peer reads them off the Hand.
-public sealed record TeaP1LivingLiquidAiReplayStateMessage(
+public sealed record TeaLivingLiquidAiReplayStateMessage(
     int FirstOpenSide, int FirstCalmTornado, bool FirstHandOrbFromEarlier) : MpMessage, IScenarioReplayStateMessage;
 
 // The numbers and the first Hawk Blaster axis; a dead number's retarget is the host's alone.
-public sealed record TeaI1LimitCutAiReplayStateMessage(PartyRole[] Numbers, int FirstBlasterAxis) : MpMessage, IScenarioReplayStateMessage;
+public sealed record TeaLimitCutAiReplayStateMessage(PartyRole[] Numbers, int FirstBlasterAxis) : MpMessage, IScenarioReplayStateMessage;
 
 // Every roll; water's later holders are picked live and the peer reads them off its own screen.
 // Nisi and Judgment: a letter per role in PartyRole order, -1 for none.
-public sealed record TeaP2BjCcAiReplayStateMessage(
+public sealed record TeaBjCcAiReplayStateMessage(
     bool NisiOnDps, int[] Nisi, int[] Judgment, PartyRole FirstWater, PartyRole FirstLightning, int ChakramAxis,
     PartyRole[] Enumerations, PartyRole IceTank) : MpMessage, IScenarioReplayStateMessage;
 
 // Debuffs: one per role in PartyRole order (StasisDebuff).
-public sealed record TeaI2TemporalStasisAiReplayStateMessage(bool BruteJusticeEast, int[] Debuffs) : MpMessage, IScenarioReplayStateMessage;
+public sealed record TeaTemporalStasisAiReplayStateMessage(bool BruteJusticeEast, int[] Debuffs) : MpMessage, IScenarioReplayStateMessage;
 
 // Every roll; the trap's later holders are read live off the statuses.
 public sealed record DmuGravenImage1AiReplayStateMessage(bool[] Flags, PartyRole[] Roles) : MpMessage, IScenarioReplayStateMessage;
@@ -373,14 +373,14 @@ public sealed record TopBlueScreenAiReplayStateMessage(PartyRole[] Markers) : Mp
 
 // Every roll; the chakrams' and Incinerating Heat's targets are picked live and the peer reads them
 // off its own screen. Aggravated Assault is the two DPS left over.
-public sealed record TeaP3AlexanderPrimeAiReplayStateMessage(
+public sealed record TeaAlexanderPrimeAiReplayStateMessage(
     P3Practice Practice, PartyRole[] OrbHolders, PartyRole RestrainingOrderTank, PartyRole RestrainingOrderDps, PartyRole SharedSentence,
     bool AlexanderPrimeNorth, int SacramentSpot, bool BruteJusticeNorthWest, bool PuddlesMirrored, PartyRole[] Numbers,
     PartyRole[] Enumerations) : MpMessage, IScenarioReplayStateMessage;
 
 // Every roll; the spreads a death leaves are re-aimed live and the peer reads them off its own
 // screen. Clones are in projection-id order, BetaClones by BetaRole.
-public sealed record TeaP4PerfectAlexanderAiReplayStateMessage(
+public sealed record TeaPerfectAlexanderAiReplayStateMessage(
     P4Practice Practice, PartyRole LightBeacon, PartyRole DarkBeacon, PartyRole[] LightFollowers, bool FinalWordMotionFirst,
     bool OpticalSpreadFirst, PartyRole[] OpticalStackTargets, PartyRole[] AlphaClones, bool AlphaFirstMotion, bool AlphaSecondMotion,
     int AlphaSafeClone, PartyRole[] BetaClones, bool BetaOpticalStack, int BetaOpticalClone, int BetaDonutClone, int[][] JudgmentOrders,

@@ -6,9 +6,9 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Dsr;
-using AnoMech.Scenarios.Dsr.P5Death;
-using AnoMech.Scenarios.Dsr.P5Wrath;
+using AnoMech.Scenarios.DsrNative;
+using AnoMech.Scenarios.DsrNative.DeathOfTheHeavens;
+using AnoMech.Scenarios.DsrNative.WrathOfTheHeavens;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Tests;
@@ -24,7 +24,7 @@ public class LocalProvokeRoutingTests
     [TestCaseSource(nameof(Tanks))]
     public void ExecutionCallbackSwapsDuringLockedHeelWithoutStance(bool wrath, int job, bool enabled)
     {
-        IScenario scenario = wrath ? new DsrP5WrathScenario() : new DsrP5DeathScenario();
+        IScenario scenario = wrath ? new DsrWrathOfTheHeavensScenario() : new DsrDeathOfTheHeavensScenario();
         for (var repeat = 0; repeat < 2; repeat++) Run(scenario, wrath, job, enabled, "during");
     }
 
@@ -39,17 +39,17 @@ public class LocalProvokeRoutingTests
     [TestCase(true, "paused")] [TestCase(false, "paused")]
     [TestCase(true, "transition")] [TestCase(false, "transition")]
     public void RoutingFailuresRemainDistinctFromValidSwaps(bool wrath, string press)
-        => Run(wrath ? new DsrP5WrathScenario() : new DsrP5DeathScenario(), wrath, 32, false, press);
+        => Run(wrath ? new DsrWrathOfTheHeavensScenario() : new DsrDeathOfTheHeavensScenario(), wrath, 32, false, press);
 
     [TestCase(true)] [TestCase(false)]
     public void RestartKeepsTheInputSubscriberAndResetsTheRunAndRecast(bool wrath)
     {
-        IScenario scenario = wrath ? new DsrP5WrathScenario() : new DsrP5DeathScenario();
+        IScenario scenario = wrath ? new DsrWrathOfTheHeavensScenario() : new DsrDeathOfTheHeavensScenario();
         FakeGame native = null!;
         UserActions? actions = null;
         var restarted = false;
         TankSwapSequence? first = null;
-        TankSwapSequence Sequence() => (wrath ? ((DsrP5WrathScenario)scenario).TankSwap : ((DsrP5DeathScenario)scenario).TankSwap)!;
+        TankSwapSequence Sequence() => (wrath ? ((DsrWrathOfTheHeavensScenario)scenario).TankSwap : ((DsrDeathOfTheHeavensScenario)scenario).TankSwap)!;
         var heel = wrath ? 71.84f : 67.25f;
         var last = wrath ? 82.24f : 77.67f;
         ScenarioRun run;
@@ -112,7 +112,7 @@ public class LocalProvokeRoutingTests
     {
         FakeGame native = null!;
         UserActions? actions = null;
-        TankSwapSequence Sequence() => (wrath ? ((DsrP5WrathScenario)scenario).TankSwap : ((DsrP5DeathScenario)scenario).TankSwap)!;
+        TankSwapSequence Sequence() => (wrath ? ((DsrWrathOfTheHeavensScenario)scenario).TankSwap : ((DsrDeathOfTheHeavensScenario)scenario).TankSwap)!;
         var heel = wrath ? 71.84f : 67.25f;
         var cleave = wrath ? 78.94f : 74.37f;
         var pressAt = press switch { "early" => heel - .2f, "after" => cleave - .4f, "late" => cleave + .4f, _ => heel + .6f };

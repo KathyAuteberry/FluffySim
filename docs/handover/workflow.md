@@ -147,7 +147,7 @@ layout generation. Do not hold layers every frame (that caused the offline DSR f
 
 Scenario code writes tagged diagnostics through `DiagnosticLog` into the `anomech-logs/` session
 files (and the Dalamud log) (e.g. `[TankSwap]`, `[ProvokeInput]`,
-`[TeaI2TemporalStasis]`, `Eyes … orb`, `SimOmen:`, `Game:`, `Cast:`, `Kill:`, `MapController`,
+`[TeaTemporalStasis]`, `Eyes … orb`, `SimOmen:`, `Game:`, `Cast:`, `Kill:`, `MapController`,
 `LoadZone`). `AiManager` logs planned bot moves (`Move@… <role>`). `DiagnosticLog` writes session
 logs; the Debug menu can capture positions and action effects to
 `anomech-logs/captures/positions-*.csv`. Typical diagnosis: find the seed and scenario start, `rg`

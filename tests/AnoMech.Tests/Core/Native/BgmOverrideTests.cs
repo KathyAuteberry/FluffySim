@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Native.Implementations;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Dsr;
-using AnoMech.Scenarios.Dsr.Strength;
-using AnoMech.Scenarios.Dsr.Strength2;
-using AnoMech.Scenarios.Fru;
-using AnoMech.Scenarios.Fru.DiamondDust;
+using AnoMech.Scenarios.DsrNative;
+using AnoMech.Scenarios.DsrNative.Strength1;
+using AnoMech.Scenarios.DsrNative.Strength2;
+using AnoMech.Scenarios.FruNative;
+using AnoMech.Scenarios.FruNative.DiamondDust;
 
 namespace AnoMech.Tests;
 
@@ -95,7 +95,7 @@ public class BgmOverrideTests
     {
         foreach (var scenario in new IScenario[] { new SilentScenario() })
             Assert.That(PhaseMusic.TrackFor(scenario), Is.Zero);
-        Assert.That(PhaseMusic.TrackFor(new DsrStrengthScenario()), Is.EqualTo(921));
+        Assert.That(PhaseMusic.TrackFor(new DsrStrength1Scenario()), Is.EqualTo(921));
         Assert.That(PhaseMusic.TrackFor(new DsrStrength2Scenario()), Is.EqualTo(921));
         Assert.That(PhaseMusic.TrackFor(new FruDiamondDustScenario()), Is.EqualTo(20135));
         Assert.That(FruZone.P2.Bgm, Is.EqualTo(20135));

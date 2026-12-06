@@ -4,7 +4,7 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
-using AnoMech.Scenarios.UcobNative.HeavensfallIntermission;
+using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;

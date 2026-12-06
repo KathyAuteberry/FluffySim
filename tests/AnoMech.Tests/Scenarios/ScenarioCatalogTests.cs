@@ -10,12 +10,11 @@ public class ScenarioCatalogTests
     {
         var scenarios = ScenarioCatalog.Create().Scenarios;
         Assert.That(scenarios.Select(s => s.FullName()), Is.Unique);
-        Assert.That(scenarios.Single(s => s.GetType().Name.Contains("DiamondDust")), Is.TypeOf<global::AnoMech.Scenarios.Fru.DiamondDust.FruDiamondDustScenario>());
-        Assert.That(scenarios.Any(s => s.Name == "Akh Morn" && s.Phase == global::AnoMech.Scenarios.Fru.FruZone.P5), Is.False);
-        Assert.That(scenarios.Count(s => s.GetType().Namespace!.Contains(".Fru.Upstream.")), Is.EqualTo(7));
-        Assert.That(scenarios.Count(s => s.GetType().Namespace!.StartsWith("AnoMech.Scenarios.Fru.")
-            && !s.GetType().Namespace!.Contains(".Upstream.")), Is.EqualTo(13));
-        Assert.That(scenarios.Count(s => s.GetType().Namespace!.StartsWith("AnoMech.Scenarios.Dsr.")), Is.EqualTo(16));
+        Assert.That(scenarios.Single(s => s.GetType().Name.Contains("DiamondDust")), Is.TypeOf<global::AnoMech.Scenarios.FruNative.DiamondDust.FruDiamondDustScenario>());
+        Assert.That(scenarios.Any(s => s.Name == "Akh Morn" && s.Phase == global::AnoMech.Scenarios.FruNative.FruZone.P5), Is.False);
+        Assert.That(scenarios.Count(s => s.GetType().Namespace!.StartsWith("AnoMech.Scenarios.Fru.")), Is.EqualTo(7));
+        Assert.That(scenarios.Count(s => s.GetType().Namespace!.StartsWith("AnoMech.Scenarios.FruNative.")), Is.EqualTo(13));
+        Assert.That(scenarios.Count(s => s.GetType().Namespace!.StartsWith("AnoMech.Scenarios.DsrNative.")), Is.EqualTo(16));
     }
 
     private static IEnumerable<TestCaseData> ScenarioStrats()

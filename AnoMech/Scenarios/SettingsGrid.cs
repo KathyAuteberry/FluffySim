@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game.Party;
 using Dalamud.Bindings.ImGui;
@@ -104,4 +105,17 @@ internal static class SettingsGrid
         Row(PerRole.SeatsActive ? label : char.ToUpperInvariant(label[0]) + label[1..]);
 
     public static void End() => ImGui.EndTable();
+
+    // One row of radio buttons: Auto (null) followed by the named choices.
+    public static void ChoiceRow<T>(string label, string id, T? current, Action<T?> set, IReadOnlyList<(T Value, string Name)> choices)
+        where T : struct
+    {
+        Row(label);
+        if (ImGui.RadioButton($"Auto{id}", current == null)) set(null);
+        foreach (var (value, name) in choices)
+        {
+            ImGui.SameLine();
+            if (ImGui.RadioButton($"{name}{id}{value}", current is { } c && EqualityComparer<T>.Default.Equals(c, value))) set(value);
+        }
+    }
 }

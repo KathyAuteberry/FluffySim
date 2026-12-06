@@ -13,11 +13,11 @@ public sealed class UcobNaelDivebombsSettingsWindow
     public void Draw()
     {
         if (!SettingsGrid.Begin("##ucobdivebombs")) return;
-        UwuSettings.ChoiceRow("Line:", "##ucobdiveline", Overrides.MeteorFirst, v => Overrides.MeteorFirst = v,
+        SettingsGrid.ChoiceRow("Line:", "##ucobdiveline", Overrides.MeteorFirst, v => Overrides.MeteorFirst = v,
             [(true, "Meteor → Dalamud"), (false, "Dalamud → Beam")]);
-        UwuSettings.ChoiceRow("First bait:", "##ucobdive1", Overrides.FirstBait, v => Overrides.FirstBait = v, Baiters);
-        UwuSettings.ChoiceRow("Second bait:", "##ucobdive2", Overrides.SecondBait, v => Overrides.SecondBait = v, Baiters);
-        UwuSettings.ChoiceRow("Third bait:", "##ucobdive3", Overrides.ThirdBait, v => Overrides.ThirdBait = v, Baiters);
+        SettingsGrid.ChoiceRow("First bait:", "##ucobdive1", Overrides.FirstBait, v => Overrides.FirstBait = v, Baiters);
+        SettingsGrid.ChoiceRow("Second bait:", "##ucobdive2", Overrides.SecondBait, v => Overrides.SecondBait = v, Baiters);
+        SettingsGrid.ChoiceRow("Third bait:", "##ucobdive3", Overrides.ThirdBait, v => Overrides.ThirdBait = v, Baiters);
         SettingsGrid.End();
     }
 }

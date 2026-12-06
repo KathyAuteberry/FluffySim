@@ -1,7 +1,7 @@
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Native.Interfaces;
-using AnoMech.Scenarios.Fru.UltimateRelativity;
+using AnoMech.Scenarios.FruNative.UltimateRelativity;
 
 namespace AnoMech.Tests;
 

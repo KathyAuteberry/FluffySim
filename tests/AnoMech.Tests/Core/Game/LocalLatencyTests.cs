@@ -7,9 +7,9 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.UserActions;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Dsr;
-using AnoMech.Scenarios.Dsr.P5Death;
-using AnoMech.Scenarios.Fru.Darklit;
+using AnoMech.Scenarios.DsrNative;
+using AnoMech.Scenarios.DsrNative.DeathOfTheHeavens;
+using AnoMech.Scenarios.FruNative.Darklit;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Tests;
@@ -205,12 +205,12 @@ public class LocalLatencyTests
     [TestCase(100, .03f, false)] [TestCase(150, .03f, false)]
     public void NativeProvokeMustReachThordanBeforeHisActualCleaveSnapshot(int rtt, float lead, bool swapped)
     {
-        var scenario = new DsrP5DeathScenario();
+        var scenario = new DsrDeathOfTheHeavensScenario();
         FakeGame native = null!;
         UserActions? actions = null;
         try
         {
-            ScenarioRun.Execute(typeof(DsrP5DeathScenario), 0, 0, new()
+            ScenarioRun.Execute(typeof(DsrDeathOfTheHeavensScenario), 0, 0, new()
             {
                 ScenarioFactory = () => scenario, PlayerRole = PartyRole.OffTank, UserActionsEnabled = true,
                 Configure = c => c.SimulatedPingRttMs = rtt,

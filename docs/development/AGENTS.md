@@ -102,7 +102,11 @@ communicate that with user and try to verify first.
   scenarios in `ScenarioCatalog`. Whenever a scenario is added, removed, renamed or re-verified, update
   `docs/user-guide/SUPPORTED-ENCOUNTERS.md` in the same change: its mechanic rows, status, menu
   entry, notes and overview counts. A family folder (`Scenarios/Top/`) holds `<Family>Zone.cs`,
-  `<Family>Constants.cs` (IDs) and `<Family>Actions.cs` (`EnemyAction` definitions). Each scenario
+  `<Family>Constants.cs` (IDs) and `<Family>Actions.cs` (`EnemyAction` definitions). Upstream
+  families keep upstream's folders; FluffySim Native families live in `Scenarios/<Family>Native/`
+  (namespace `AnoMech.Scenarios.<Family>Native`). A native scenario folder is named after the
+  mechanic with no phase prefix (`TeaNative/LivingLiquid`), and its classes are
+  `<Family><Folder>Scenario`, `…Ai` and so on. Each scenario
   folder holds `*Scenario` (timeline, spawns, casts), `*Ai` (party strats), `*State` (per-run
   rolls) and `*StateOverrides` + `*SettingsWindow` (user-forced rolls).
 - **Strats live only in `*Ai`.** `*Scenario` and `*State` describe what the fight does, the same

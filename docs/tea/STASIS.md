@@ -2,7 +2,7 @@
 
 The shared scenario rolls one support and one DPS for each debuff category,
 freezes movement and status timers, resolves proximity conditions and delayed
-boss attacks, then releases time. Mana choices live in `TeaI2TemporalStasisAi`:
+boss attacks, then releases time. Mana choices live in `TeaTemporalStasisAi`:
 no debuff goes to the left robot, green/House Arrest to the right; supports stand
 north and DPS south. Blue/Restraining Order uses support left and DPS right,
 independent of where those players happened to be standing. On Cruise Chaser's

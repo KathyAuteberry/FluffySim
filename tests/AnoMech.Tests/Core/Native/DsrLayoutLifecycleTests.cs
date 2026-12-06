@@ -2,7 +2,7 @@
 using AnoMech.Core.Game;
 using AnoMech.Core.Native.Implementations;
 using AnoMech.Core.Native.Interfaces;
-using AnoMech.Scenarios.Dsr;
+using AnoMech.Scenarios.DsrNative;
 
 namespace AnoMech.Tests;
 

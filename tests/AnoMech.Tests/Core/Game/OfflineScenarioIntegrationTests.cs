@@ -11,7 +11,7 @@ namespace AnoMech.Tests;
 public class OfflineScenarioIntegrationTests
 {
     public static IEnumerable<Type> FluffyScenarios() => ScenarioCatalog.Create().Scenarios
-        .Where(s => s.Phase.Zone is AnoMech.Scenarios.Fru.FruZone or AnoMech.Scenarios.Dsr.DsrZone)
+        .Where(s => s.Phase.Zone is AnoMech.Scenarios.FruNative.FruZone or AnoMech.Scenarios.DsrNative.DsrZone)
         .Select(s => s.GetType());
 
     [TestCaseSource(nameof(FluffyScenarios))]

@@ -5,7 +5,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Dsr.Sanctity2;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
 using AnoMech.Windows;
 
 namespace AnoMech.Tests;
@@ -14,19 +14,19 @@ public class SharedPracticeTests
 {
     // These diagnostics consume the original drills' Completed and LastState contracts.
     public static IEnumerable<TestCaseData> AllScenarios() => ScenarioCatalog.Create().Scenarios
-        .Where(s => s is AnoMech.Scenarios.Fru.FallOfFaith.FruFallOfFaithScenario
-            or AnoMech.Scenarios.Fru.LightRampant.FruLightRampantScenario
-            or AnoMech.Scenarios.Fru.UltimateRelativity.FruUltimateRelativityScenario
-            or AnoMech.Scenarios.Fru.Apocalypse.FruApocalypseScenario
-            or AnoMech.Scenarios.Fru.Darklit.FruDarklitScenario
-            or AnoMech.Scenarios.Dsr.Strength.DsrStrengthScenario
-            or AnoMech.Scenarios.Dsr.Strength2.DsrStrength2Scenario
-            or AnoMech.Scenarios.Dsr.Sanctity1.DsrSanctity1Scenario
-            or AnoMech.Scenarios.Dsr.Sanctity2.DsrSanctity2Scenario)
+        .Where(s => s is AnoMech.Scenarios.FruNative.FallOfFaith.FruFallOfFaithScenario
+            or AnoMech.Scenarios.FruNative.LightRampant.FruLightRampantScenario
+            or AnoMech.Scenarios.FruNative.UltimateRelativity.FruUltimateRelativityScenario
+            or AnoMech.Scenarios.FruNative.Apocalypse.FruApocalypseScenario
+            or AnoMech.Scenarios.FruNative.Darklit.FruDarklitScenario
+            or AnoMech.Scenarios.DsrNative.Strength1.DsrStrength1Scenario
+            or AnoMech.Scenarios.DsrNative.Strength2.DsrStrength2Scenario
+            or AnoMech.Scenarios.DsrNative.Sanctity1.DsrSanctity1Scenario
+            or AnoMech.Scenarios.DsrNative.Sanctity2.DsrSanctity2Scenario)
         .Select(s => new TestCaseData(s.GetType()).SetName("SharedPractice_" + s.GetType().Name));
 
     public static IEnumerable<TestCaseData> DelayedMovementScenarios() => AllScenarios()
-        .Where(t => t.Arguments[0] is Type type && type != typeof(AnoMech.Scenarios.Fru.FallOfFaith.FruFallOfFaithScenario));
+        .Where(t => t.Arguments[0] is Type type && type != typeof(AnoMech.Scenarios.FruNative.FallOfFaith.FruFallOfFaithScenario));
 
     [TestCaseSource(nameof(AllScenarios))]
     public void HardInvisibleBotsClearAllEightSeats(Type type)
@@ -56,7 +56,7 @@ public class SharedPracticeTests
                     }, WriteArtifactsOnFailure=false,
                 });
                 Assert.That(run.Passed,run.ToString);
-                Assert.That(delayed, type == typeof(AnoMech.Scenarios.Fru.FallOfFaith.FruFallOfFaithScenario) ? Is.Zero : Is.GreaterThan(0), type.Name);
+                Assert.That(delayed, type == typeof(AnoMech.Scenarios.FruNative.FallOfFaith.FruFallOfFaithScenario) ? Is.Zero : Is.GreaterThan(0), type.Name);
             }
     }
 
@@ -135,7 +135,7 @@ public class SharedPracticeTests
         foreach(var difficulty in new[]{BotDifficulty.Easy,BotDifficulty.Hard})
         {
             Vector3 start=default;
-            ScenarioRun.Execute(typeof(AnoMech.Scenarios.Dsr.Strength.DsrStrengthScenario),0,0,new()
+            ScenarioRun.Execute(typeof(AnoMech.Scenarios.DsrNative.Strength1.DsrStrength1Scenario),0,0,new()
             {
                 BotDifficulty=difficulty,StopAt=12.6f,
                 Probe=p=>
@@ -153,7 +153,7 @@ public class SharedPracticeTests
     public void InvisiblePartyKeepsTheHumanSoftmarkerAndSuppressesBotOnlyIcons()
     {
         var observed=false;
-        ScenarioRun.Execute(typeof(AnoMech.Scenarios.Fru.UltimateRelativity.FruUltimateRelativityScenario),0,0,new()
+        ScenarioRun.Execute(typeof(AnoMech.Scenarios.FruNative.UltimateRelativity.FruUltimateRelativityScenario),0,0,new()
         {
             ShowSimulatedParty=false,StopAt=15,
             Probe=p=>{if(p.Crossed(14.5f))

@@ -2,16 +2,16 @@
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Game;
-using AnoMech.Scenarios.Dsr.P3Nidhogg;
-using AnoMech.Scenarios.Dsr.Strength;
-using AnoMech.Scenarios.Fru.LightRampant;
+using AnoMech.Scenarios.DsrNative.Nidhogg;
+using AnoMech.Scenarios.DsrNative.Strength1;
+using AnoMech.Scenarios.FruNative.LightRampant;
 
 namespace AnoMech.Tests;
 
 public class SpectatorPartyLifecycleTests
 {
     private static IEnumerable<TestCaseData> Seats() =>
-        from scenario in new[] { typeof(DsrP3NidhoggScenario), typeof(FruLightRampantScenario) }
+        from scenario in new[] { typeof(DsrNidhoggScenario), typeof(FruLightRampantScenario) }
         from role in Enum.GetValues<PartyRole>()
         select new TestCaseData(scenario, role);
 
@@ -53,7 +53,7 @@ public class SpectatorPartyLifecycleTests
         var requestedAt = 0;
         var killed = false;
         var checkedFinal = false;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 7391, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 7391, new()
         {
             Spectator = true, PlayerRole = PartyRole.CasterDps, StopAt = 4,
             WriteArtifactsOnFailure = false,
@@ -80,9 +80,9 @@ public class SpectatorPartyLifecycleTests
                 requestedAt = starts;
                 p.Game.StartScenario(starts switch
                 {
-                    1 => current! with { Scenario = new DsrStrengthScenario(), WatchedRole = PartyRole.MainTank },
+                    1 => current! with { Scenario = new DsrStrength1Scenario(), WatchedRole = PartyRole.MainTank },
                     2 => current! with { Party = new LocalPartyProvider { RoleOverride = PartyRole.CasterDps }, WatchedRole = null },
-                    _ => current! with { Scenario = new DsrP3NidhoggScenario(), Party = new LocalPartyProvider { Spectator = true }, WatchedRole = PartyRole.CasterDps },
+                    _ => current! with { Scenario = new DsrNidhoggScenario(), Party = new LocalPartyProvider { Spectator = true }, WatchedRole = PartyRole.CasterDps },
                 });
             },
         });

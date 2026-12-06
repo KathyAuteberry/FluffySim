@@ -3,7 +3,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Fru.FallOfFaith;
+using AnoMech.Scenarios.FruNative.FallOfFaith;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Windows;
 

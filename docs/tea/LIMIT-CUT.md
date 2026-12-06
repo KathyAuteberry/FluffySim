@@ -4,7 +4,7 @@ The scenario identity is `The Epic of Alexander (Ultimate) — I1 Limit Cut`;
 its separately saved strategy key is `Mana\n1211`. Existing group/name preference
 storage is sufficient for a future Elemental AI. The timeline, native actors,
 number rolls, random starting axis, collision and failure logic are shared.
-Only `TeaI1LimitCutAi` owns Mana paths and priorities. The inherited 1256 AI is
+Only `TeaLimitCutAi` owns Mana paths and priorities. The inherited 1256 AI is
 retained for explicit legacy regression fixtures and is not a selectable strategy.
 
 ## Assignment and route authority

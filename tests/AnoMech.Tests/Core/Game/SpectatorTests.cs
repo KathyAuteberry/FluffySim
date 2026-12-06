@@ -4,16 +4,16 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Dsr.P3Nidhogg;
-using AnoMech.Scenarios.Dsr.Strength;
-using AnoMech.Scenarios.Fru.LightRampant;
+using AnoMech.Scenarios.DsrNative.Nidhogg;
+using AnoMech.Scenarios.DsrNative.Strength1;
+using AnoMech.Scenarios.FruNative.LightRampant;
 
 namespace AnoMech.Tests;
 
 public class SpectatorTests
 {
     private static IEnumerable<TestCaseData> Runs() =>
-        from scenario in new[] { typeof(DsrP3NidhoggScenario), typeof(DsrStrengthScenario), typeof(FruLightRampantScenario) }
+        from scenario in new[] { typeof(DsrNidhoggScenario), typeof(DsrStrength1Scenario), typeof(FruLightRampantScenario) }
         from role in Enum.GetValues<PartyRole>()
         from difficulty in new[] { BotDifficulty.Easy, BotDifficulty.Hard }
         select new TestCaseData(scenario, role, difficulty);
@@ -59,7 +59,7 @@ public class SpectatorTests
         var restarted = false;
         var returned = false;
         RunScenarioParams? restart = null;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 73, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 73, new()
         {
             Spectator = true, PlayerRole = PartyRole.MeleeDpsA, StopAt = 5,
             ConfigureNative = f => { fake = f; f.BattleCharas.Player.IsDrawObjectVisible = !hiddenBefore; },
@@ -114,7 +114,7 @@ public class SpectatorTests
         RunScenarioParams? current = null;
         var requested = false;
         var checkedTransition = false;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 73, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 73, new()
         {
             PlayerRole = PartyRole.MeleeDpsA, StopAt = 4,
             ConfigureNative = f => fake = f,
@@ -146,7 +146,7 @@ public class SpectatorTests
     public void MissingCameraRefusesBeforeCreatingPartyActors()
     {
         FakeGame? fake = null;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 0, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 0, new()
         {
             Spectator = true, StopAt = 1, WriteArtifactsOnFailure = false,
             ConfigureNative = f => { fake = f; f.SpectatorCamera.Available = false; },
@@ -161,7 +161,7 @@ public class SpectatorTests
     public void WatchedBotStillDiesAndFailsTheRun()
     {
         var killed = false;
-        var run = ScenarioRun.Execute(typeof(DsrP3NidhoggScenario), 0, 0, new()
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, 0, new()
         {
             Spectator = true, PlayerRole = PartyRole.MeleeDpsA, GodMode = true,
             WriteArtifactsOnFailure = false,

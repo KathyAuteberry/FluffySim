@@ -26,13 +26,13 @@ public sealed record ScenarioSidebarSection(string Title, IReadOnlyList<Scenario
 
     private static int ReleasePatch(IZone zone) => zone switch
     {
-        Umad.UmadZone or Dmu.DmuZone => 751,
-        Fru.FruZone or Fru.Upstream.FruZone => 711,
+        Umad.UmadZone or DmuNative.DmuZone => 751,
+        FruNative.FruZone or Fru.FruZone => 711,
         Top.TopZone or TopNative.TopNativeZone => 631,
-        Dsr.DsrZone => 611,
+        DsrNative.DsrZone => 611,
         { TerritoryId: AlexanderTerritory } => 511,
-        Uwu.UwuZone or Uwu.UwuNativeZone => 431,
-        Ucob.UcobZone => 411,
+        Uwu.UwuZone or UwuNative.UwuNativeZone => 431,
+        Ucob.UcobZone or UcobNative.UcobNativeZone => 411,
         _ => 0,
     };
 }

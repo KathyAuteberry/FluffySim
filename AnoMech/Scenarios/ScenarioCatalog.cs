@@ -1,42 +1,42 @@
 using System.Collections.Generic;
 using System.Linq;
-using AnoMech.Scenarios.Aloalo.KetudukeAngrySeas;
-using AnoMech.Scenarios.Aloalo.KetudukeBlowingBubbles;
-using AnoMech.Scenarios.Aloalo.KetudukeFlukeGale;
-using AnoMech.Scenarios.Aloalo.KetudukeFlukeTyphoon;
-using AnoMech.Scenarios.Aloalo.KetudukeRoar;
-using AnoMech.Scenarios.Aloalo.KetudukeStrewnBubbles;
-using AnoMech.Scenarios.Aloalo.LalaAnalysis;
-using AnoMech.Scenarios.Aloalo.LalaArcaneBlight;
-using AnoMech.Scenarios.Aloalo.LalaPlanarTactics;
-using AnoMech.Scenarios.Aloalo.LalaSpatialTactics;
-using AnoMech.Scenarios.Aloalo.LalaSymmetricSurge;
-using AnoMech.Scenarios.Aloalo.StaticeDartboard;
-using AnoMech.Scenarios.Aloalo.StaticePinwheel;
-using AnoMech.Scenarios.Aloalo.StaticePresentBox;
-using AnoMech.Scenarios.Aloalo.StaticeTrickReload;
-using AnoMech.Scenarios.Fru.Upstream.P2LightRampant;
-using AnoMech.Scenarios.Fru.Upstream.P3Apocalypse;
-using AnoMech.Scenarios.Fru.Upstream.P3UltimateRelativity;
-using AnoMech.Scenarios.Fru.CrystallizeTime;
-using AnoMech.Scenarios.Fru.Upstream.P4DarklitDragonsong;
-using AnoMech.Scenarios.Fru.FulgentBlade;
-using AnoMech.Scenarios.Fru.ParadiseRegained;
+using AnoMech.Scenarios.AloaloNative.KetudukeAngrySeas;
+using AnoMech.Scenarios.AloaloNative.KetudukeBlowingBubbles;
+using AnoMech.Scenarios.AloaloNative.KetudukeFlukeGale;
+using AnoMech.Scenarios.AloaloNative.KetudukeFlukeTyphoon;
+using AnoMech.Scenarios.AloaloNative.KetudukeRoar;
+using AnoMech.Scenarios.AloaloNative.KetudukeStrewnBubbles;
+using AnoMech.Scenarios.AloaloNative.LalaAnalysis;
+using AnoMech.Scenarios.AloaloNative.LalaArcaneBlight;
+using AnoMech.Scenarios.AloaloNative.LalaPlanarTactics;
+using AnoMech.Scenarios.AloaloNative.LalaSpatialTactics;
+using AnoMech.Scenarios.AloaloNative.LalaSymmetricSurge;
+using AnoMech.Scenarios.AloaloNative.StaticeDartboard;
+using AnoMech.Scenarios.AloaloNative.StaticePinwheel;
+using AnoMech.Scenarios.AloaloNative.StaticePresentBox;
+using AnoMech.Scenarios.AloaloNative.StaticeTrickReload;
+using AnoMech.Scenarios.Fru.P2LightRampant;
+using AnoMech.Scenarios.Fru.P3Apocalypse;
+using AnoMech.Scenarios.Fru.P3UltimateRelativity;
+using AnoMech.Scenarios.FruNative.CrystallizeTime;
+using AnoMech.Scenarios.Fru.P4DarklitDragonsong;
+using AnoMech.Scenarios.FruNative.FulgentBlade;
+using AnoMech.Scenarios.FruNative.ParadiseRegained;
 using AnoMech.Scenarios.Top.P2PartySynergy;
 using AnoMech.Scenarios.Top.P5Delta;
 using AnoMech.Scenarios.Top.P5Omega;
 using AnoMech.Scenarios.Top.P5Sigma;
-using AnoMech.Scenarios.Tea.P1LivingLiquid;
-using AnoMech.Scenarios.Tea.I1LimitCut;
-using AnoMech.Scenarios.Tea.I2TemporalStasis;
-using AnoMech.Scenarios.Tea.P2BjCc;
-using AnoMech.Scenarios.Tea.P3AlexanderPrime;
-using AnoMech.Scenarios.Tea.P4PerfectAlexander;
+using AnoMech.Scenarios.TeaNative.LivingLiquid;
+using AnoMech.Scenarios.TeaNative.LimitCut;
+using AnoMech.Scenarios.TeaNative.TemporalStasis;
+using AnoMech.Scenarios.TeaNative.BjCc;
+using AnoMech.Scenarios.TeaNative.AlexanderPrime;
+using AnoMech.Scenarios.TeaNative.PerfectAlexander;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
-using AnoMech.Scenarios.UcobNative.HeavensfallIntermission;
+using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
@@ -101,45 +101,45 @@ public sealed class ScenarioCatalog
 
     public static ScenarioCatalog Create() => new(
     [
-        new Fru.FallOfFaith.FruFallOfFaithScenario(),
-        new Fru.DiamondDust.FruDiamondDustScenario(),
-        new Fru.MirrorMirror.FruMirrorMirrorScenario(),
-        new Fru.LightRampant.FruLightRampantScenario(),
-        new Fru.UltimateRelativity.FruUltimateRelativityScenario(),
-        new Fru.Apocalypse.FruApocalypseScenario(),
-        new Fru.Darklit.FruDarklitScenario(),
-        new Dsr.P1Knights.DsrP1KnightsScenario(),
-        new Dsr.Strength.DsrStrengthScenario(),
-        new Dsr.Strength2.DsrStrength2Scenario(),
-        new Dsr.Sanctity1.DsrSanctity1Scenario(),
-        new Dsr.Sanctity2.DsrSanctity2Scenario(),
-        new Dsr.P3Nidhogg.DsrP3NidhoggScenario(),
-        new Dsr.P4Eyes.DsrP4EyesScenario(),
-        new Dsr.P5Wrath.DsrP5WrathScenario(),
-        new Dsr.P5Death.DsrP5DeathScenario(),
-        new Dsr.P6DoubleDragons.DsrP6DoubleDragonsScenario(),
-        new Dsr.P6DoubleDragons.DsrP6CauterizeScenario(),
-        new Dsr.P7DragonKing.DsrP7DragonKingScenario(),
-        new Dsr.P7DragonKing.DsrP7DragonKingScenario(Dsr.P7DragonKing.DsrP7Practice.ExaflaresEdge),
-        new Dsr.P7DragonKing.DsrP7DragonKingScenario(Dsr.P7DragonKing.DsrP7Practice.AkhMornsEdge),
-        new Dsr.P7DragonKing.DsrP7DragonKingScenario(Dsr.P7DragonKing.DsrP7Practice.GigaflaresEdge),
-        new Dsr.P7DragonKing.DsrP7DragonKingScenario(Dsr.P7DragonKing.DsrP7Practice.MornAfahsEdge),
-        new Dmu.GravenImage1.DmuGravenImage1Scenario(),
-        new Dmu.GravenImage2.DmuGravenImage2Scenario(),
-        new Dmu.GravenImage3.DmuGravenImage3Scenario(),
-        new Dmu.Forsaken.DmuForsakenScenario(),
-        new Dmu.Trine.DmuTrineScenario(),
-        new Dmu.Elements.DmuElementsScenario(),
-        new Dmu.LimitCut.DmuLimitCutScenario(),
-        new Dmu.BlackHole.DmuBlackHoleScenario(),
-        new Dmu.KefkaSays.DmuKefkaSaysScenario(),
-        new Dmu.P5.DmuP5Scenario(),
-        new Dmu.UltimaRepeater.DmuUltimaRepeaterScenario(),
-        new Dmu.Flood.DmuFloodScenario(),
-        new Dmu.Orchestra.DmuOrchestraScenario(),
-        new Dmu.Celestriad.DmuCelestriadScenario(),
-        new Dmu.Exaflares.DmuExaflaresScenario(),
-        new Dmu.ForsakenNull.DmuForsakenNullScenario(),
+        new FruNative.FallOfFaith.FruFallOfFaithScenario(),
+        new FruNative.DiamondDust.FruDiamondDustScenario(),
+        new FruNative.MirrorMirror.FruMirrorMirrorScenario(),
+        new FruNative.LightRampant.FruLightRampantScenario(),
+        new FruNative.UltimateRelativity.FruUltimateRelativityScenario(),
+        new FruNative.Apocalypse.FruApocalypseScenario(),
+        new FruNative.Darklit.FruDarklitScenario(),
+        new DsrNative.HolySee.DsrHolySeeScenario(),
+        new DsrNative.Strength1.DsrStrength1Scenario(),
+        new DsrNative.Strength2.DsrStrength2Scenario(),
+        new DsrNative.Sanctity1.DsrSanctity1Scenario(),
+        new DsrNative.Sanctity2.DsrSanctity2Scenario(),
+        new DsrNative.Nidhogg.DsrNidhoggScenario(),
+        new DsrNative.Eyes.DsrEyesScenario(),
+        new DsrNative.WrathOfTheHeavens.DsrWrathOfTheHeavensScenario(),
+        new DsrNative.DeathOfTheHeavens.DsrDeathOfTheHeavensScenario(),
+        new DsrNative.DoubleDragons.DsrDoubleDragonsScenario(),
+        new DsrNative.DoubleDragons.DsrCauterizeScenario(),
+        new DsrNative.DragonKing.DsrDragonKingScenario(),
+        new DsrNative.DragonKing.DsrDragonKingScenario(DsrNative.DragonKing.DsrP7Practice.ExaflaresEdge),
+        new DsrNative.DragonKing.DsrDragonKingScenario(DsrNative.DragonKing.DsrP7Practice.AkhMornsEdge),
+        new DsrNative.DragonKing.DsrDragonKingScenario(DsrNative.DragonKing.DsrP7Practice.GigaflaresEdge),
+        new DsrNative.DragonKing.DsrDragonKingScenario(DsrNative.DragonKing.DsrP7Practice.MornAfahsEdge),
+        new DmuNative.GravenImage1.DmuGravenImage1Scenario(),
+        new DmuNative.GravenImage2.DmuGravenImage2Scenario(),
+        new DmuNative.GravenImage3.DmuGravenImage3Scenario(),
+        new DmuNative.Forsaken.DmuForsakenScenario(),
+        new DmuNative.Trine.DmuTrineScenario(),
+        new DmuNative.Elements.DmuElementsScenario(),
+        new DmuNative.LimitCut.DmuLimitCutScenario(),
+        new DmuNative.BlackHole.DmuBlackHoleScenario(),
+        new DmuNative.KefkaSays.DmuKefkaSaysScenario(),
+        new DmuNative.GodKefka.DmuGodKefkaScenario(),
+        new DmuNative.UltimaRepeater.DmuUltimaRepeaterScenario(),
+        new DmuNative.Flood.DmuFloodScenario(),
+        new DmuNative.Orchestra.DmuOrchestraScenario(),
+        new DmuNative.Celestriad.DmuCelestriadScenario(),
+        new DmuNative.Exaflares.DmuExaflaresScenario(),
+        new DmuNative.ForsakenNull.DmuForsakenNullScenario(),
         new TopNative.ProgramLoop.TopProgramLoopScenario(),
         new TopNative.Pantokrator.TopPantokratorScenario(),
         new TopNative.PartySynergy.TopPartySynergyScenario(),
@@ -165,41 +165,41 @@ public sealed class ScenarioCatalog
         new FruP3UltimateRelativityScenario(),
         new FruP3ApocalypseScenario(),
         new FruP4DarklitDragonsongScenario(),
-        new Fru.Upstream.P4CrystallizeTime.FruP4CrystallizeTimeScenario(),
-        new Fru.Upstream.P5FulgentBlade.FruP5FulgentBladeScenario(),
-        new Fru.Upstream.P5ParadiseRegained.FruP5ParadiseRegainedScenario(),
+        new Fru.P4CrystallizeTime.FruP4CrystallizeTimeScenario(),
+        new Fru.P5FulgentBlade.FruP5FulgentBladeScenario(),
+        new Fru.P5ParadiseRegained.FruP5ParadiseRegainedScenario(),
         new FruCrystallizeTimeScenario(),
-        new Fru.Pandora.FruPandoraSequenceScenario(),
+        new FruNative.Pandora.FruPandoraSequenceScenario(),
         new FruFulgentBladeScenario(),
         new FruParadiseRegainedScenario(),
-        new Fru.Pandora.FruPolarizingStrikesScenario(),
-        new Fru.Pandora.FruPandorasBoxScenario(),
+        new FruNative.Pandora.FruPolarizingStrikesScenario(),
+        new FruNative.Pandora.FruPandorasBoxScenario(),
         new TopP2PartySynergyScenario(),
         new TopP5DeltaScenario(),
         new TopP5SigmaScenario(),
         new TopP5OmegaScenario(),
         new TopP6WaveCannon2Scenario(),
-        new TeaP1LivingLiquidScenario(),
-        new TeaI1LimitCutScenario(),
-        new TeaP2BjCcScenario(),
-        new TeaI2TemporalStasisScenario(),
-        new TeaP3AlexanderPrimeScenario(P3Practice.Inception),
-        new TeaP3AlexanderPrimeScenario(P3Practice.Wormhole),
-        new TeaP4PerfectAlexanderScenario(),
-        new TeaP4PerfectAlexanderScenario(P4Practice.FateCalibrationAlpha),
-        new TeaP4PerfectAlexanderScenario(P4Practice.FateCalibrationBeta),
-        new TeaP4PerfectAlexanderScenario(P4Practice.Exatrines),
-        new Uwu.Friction.UwuFrictionScenario(),
-        new Uwu.Midruda.UwuMidrudaScenario(),
-        new Uwu.WakingGaruda.UwuWakingGarudaScenario(),
-        new Uwu.IfritDash.UwuIfritDashScenario(),
-        new Uwu.InfernalNails.UwuInfernalNailsScenario(),
-        new Uwu.WakingTitan.UwuWakingTitanScenario(),
-        new Uwu.WokenTitan.UwuWokenTitanScenario(),
-        new Uwu.Ultima.UwuUltimaScenario(),
-        new Uwu.Predation.UwuPredationScenario(),
-        new Uwu.Annihilation.UwuAnnihilationScenario(),
-        new Uwu.Suppression.UwuSuppressionScenario(),
+        new TeaLivingLiquidScenario(),
+        new TeaLimitCutScenario(),
+        new TeaBjCcScenario(),
+        new TeaTemporalStasisScenario(),
+        new TeaAlexanderPrimeScenario(P3Practice.Inception),
+        new TeaAlexanderPrimeScenario(P3Practice.Wormhole),
+        new TeaPerfectAlexanderScenario(),
+        new TeaPerfectAlexanderScenario(P4Practice.FateCalibrationAlpha),
+        new TeaPerfectAlexanderScenario(P4Practice.FateCalibrationBeta),
+        new TeaPerfectAlexanderScenario(P4Practice.Exatrines),
+        new UwuNative.Friction.UwuFrictionScenario(),
+        new UwuNative.Midruda.UwuMidrudaScenario(),
+        new UwuNative.WakingGaruda.UwuWakingGarudaScenario(),
+        new UwuNative.IfritDash.UwuIfritDashScenario(),
+        new UwuNative.InfernalNails.UwuInfernalNailsScenario(),
+        new UwuNative.WakingTitan.UwuWakingTitanScenario(),
+        new UwuNative.WokenTitan.UwuWokenTitanScenario(),
+        new UwuNative.Ultima.UwuUltimaScenario(),
+        new UwuNative.Predation.UwuPredationScenario(),
+        new UwuNative.Annihilation.UwuAnnihilationScenario(),
+        new UwuNative.Suppression.UwuSuppressionScenario(),
         new UltimatePredationScenario(),
         new UltimateSuppressionScenario(),
         new UcobTwintaniaScenario(),

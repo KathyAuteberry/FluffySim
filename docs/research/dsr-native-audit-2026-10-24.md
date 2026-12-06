@@ -148,7 +148,7 @@ fallback animation or speculative global offset was introduced.
 
 ## Validation
 
-Focused Debug `DsrP3NidhoggTests`: 60 passed, 0 failed/skipped; NUnit duration
+Focused Debug `DsrNidhoggTests`: 60 passed, 0 failed/skipped; NUnit duration
 15 seconds, whole successful build/test invocation 23 seconds (shell wall
 measurement, rounded to seconds). This includes the three new status-lifetime
 cases and existing dive presentation, placement, bot and lifecycle cases.

@@ -2,7 +2,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
-using AnoMech.Scenarios.Dsr.Sanctity2;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
 
 namespace AnoMech.Tests;
 

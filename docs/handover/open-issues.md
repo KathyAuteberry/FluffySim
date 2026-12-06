@@ -204,7 +204,7 @@ presentation detail added since October still awaits an in-game check. The highe
       (the one applied at 34.8 s); the scenario has the same end times on the opposite applications.
       Display only.
   - P5: no full threat swaps, mitigation budgets, exaline resistance or DPS race.
-  - Crystallize Time, Fulgent Blade and Paradise Regained are native copies (`Fru/CrystallizeTime`,
+  - Crystallize Time, Fulgent Blade and Paradise Regained are native copies (`FruNative/CrystallizeTime`,
     `FulgentBlade`, `ParadiseRegained`) of the upstream scenarios, offering Mana and Elemental only.
     They still read the upstream `FruConstants` and `FruActions`. The upstream copies stay in the
     upstream FRU duty: Crystallize Time with NA only on the upstream P4, Fulgent Blade and Paradise

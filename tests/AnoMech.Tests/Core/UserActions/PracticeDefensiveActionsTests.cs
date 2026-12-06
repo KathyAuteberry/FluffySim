@@ -3,8 +3,8 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.UserActions;
-using AnoMech.Scenarios.Fru.Darklit;
-using AnoMech.Scenarios.Dsr.Sanctity2;
+using AnoMech.Scenarios.FruNative.Darklit;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
 using AnoMech.Windows;
 
 namespace AnoMech.Tests;

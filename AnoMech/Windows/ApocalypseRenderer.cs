@@ -1,6 +1,6 @@
 using System;
 using System.Numerics;
-using AnoMech.Scenarios.Fru.Apocalypse;
+using AnoMech.Scenarios.FruNative.Apocalypse;
 using Dalamud.Bindings.ImGui;
 
 namespace AnoMech.Windows;

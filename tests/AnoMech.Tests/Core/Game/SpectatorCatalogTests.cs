@@ -4,8 +4,8 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Fru;
-using AnoMech.Scenarios.Dsr;
+using AnoMech.Scenarios.FruNative;
+using AnoMech.Scenarios.DsrNative;
 
 namespace AnoMech.Tests;
 

@@ -1,6 +1,6 @@
 using System.Globalization;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.Tea.P4PerfectAlexander;
+using AnoMech.Scenarios.TeaNative.PerfectAlexander;
 
 namespace AnoMech.Tests;
 
@@ -16,10 +16,10 @@ public class ForcedMarchTests
     [Test]
     public void APeersOwnClientMarchesItsPlayer()
     {
-        var run = MultiplayerRun.Play(typeof(TeaP4PerfectAlexanderScenario), 0, 1, Host, [Peer], immortal: true, configure: client =>
+        var run = MultiplayerRun.Play(typeof(TeaPerfectAlexanderScenario), 0, 1, Host, [Peer], immortal: true, configure: client =>
         {
             if (!client.IsHost) return;
-            var overrides = (TeaP4PerfectAlexanderStateOverrides)client.Game.Catalog.Scenarios.OfType<TeaP4PerfectAlexanderScenario>().First().SettingsOverrides;
+            var overrides = (TeaPerfectAlexanderStateOverrides)client.Game.Catalog.Scenarios.OfType<TeaPerfectAlexanderScenario>().First().SettingsOverrides;
             overrides.Practice = P4Practice.TheFinalWord;
             overrides.FinalWord[Peer.Role] = FinalWordDebuff.DarkFollower;
         });

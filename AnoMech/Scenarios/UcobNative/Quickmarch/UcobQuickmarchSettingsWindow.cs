@@ -12,8 +12,8 @@ public sealed class UcobQuickmarchSettingsWindow
     public void Draw()
     {
         if (!SettingsGrid.Begin("##ucobquickmarch")) return;
-        UwuSettings.ChoiceRow("Bosses:", "##ucobquickmarchb", Overrides.Bearing, v => Overrides.Bearing = v, UcobNativeSettings.Bearings);
-        UwuSettings.ChoiceRow("DPS without Megaflare:", "##ucobquickmarchd", Overrides.UnmarkedDps, v => Overrides.UnmarkedDps = v, Dps);
+        SettingsGrid.ChoiceRow("Bosses:", "##ucobquickmarchb", Overrides.Bearing, v => Overrides.Bearing = v, UcobNativeSettings.Bearings);
+        SettingsGrid.ChoiceRow("DPS without Megaflare:", "##ucobquickmarchd", Overrides.UnmarkedDps, v => Overrides.UnmarkedDps = v, Dps);
         SettingsGrid.End();
     }
 }

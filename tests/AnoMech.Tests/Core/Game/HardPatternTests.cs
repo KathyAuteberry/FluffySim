@@ -1,7 +1,7 @@
 #pragma warning disable CA1416
 using AnoMech.Core.Game.Ai;
-using AnoMech.Scenarios.Fru.Darklit;
-using AnoMech.Scenarios.Dsr.Sanctity2;
+using AnoMech.Scenarios.FruNative.Darklit;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
 
 namespace AnoMech.Tests;
 

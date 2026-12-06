@@ -192,7 +192,7 @@ must not be copied into AnoMech's radius-20 arena or scaled by an assumed factor
 
 ### Implemented sequence and supported randomization
 
-`Scenarios/Fru/` adds the zone/P2 phase, verified IDs/actions, scenario, state,
+`Scenarios/FruNative/` adds the zone/P2 phase, verified IDs/actions, scenario, state,
 Mana AI and settings. A three-second lead-in precedes LR cast start. The
 absolute timeline includes initial chains/Weight/Lightsteeped, five Hammer
 pairs and persistent puddles, six single-person outer towers, two four-person

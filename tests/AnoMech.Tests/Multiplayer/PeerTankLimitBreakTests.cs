@@ -4,7 +4,7 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.UserActions;
 using AnoMech.Multiplayer;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Tea.P3AlexanderPrime;
+using AnoMech.Scenarios.TeaNative.AlexanderPrime;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Tests;
@@ -23,7 +23,7 @@ public class PeerTankLimitBreakTests
     public void APeersLimitBreakReachesTheHostOneLandingAtATime()
     {
         var pressed = double.NaN;
-        var run = MultiplayerRun.Play(typeof(TeaP3AlexanderPrimeScenario), 0, 1, Host, [Peer], immortal: true,
+        var run = MultiplayerRun.Play(typeof(TeaAlexanderPrimeScenario), 0, 1, Host, [Peer], immortal: true,
             inputs: [(PressedAt, 1, client => pressed = Press(client))], scenarioName: "Wormhole");
         Assert.That(run.Failure, Is.Null);
         Assert.That(run.InputsLeft, Is.Zero, "the press the fight ended before");

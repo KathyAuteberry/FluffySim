@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.Fru.Apocalypse;
+using AnoMech.Scenarios.FruNative.Apocalypse;
 
 namespace AnoMech.Tests;
 

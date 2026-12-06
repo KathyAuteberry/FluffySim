@@ -2,7 +2,7 @@ using System.Numerics;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.UserActions;
-using AnoMech.Scenarios.Tea.P1LivingLiquid;
+using AnoMech.Scenarios.TeaNative.LivingLiquid;
 
 namespace AnoMech.Tests;
 
@@ -13,7 +13,7 @@ public class HealerSupportActionsTests
     public void PartyBarrierUsesTheActionRangeAndRefreshesOneTimedStatus(uint action, int status)
     {
         var checkedRecipients = false;
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidScenario), 0, 19, new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
             PlayerRole = PartyRole.ShieldHealer,
             StopAt = 2f,
@@ -48,7 +48,7 @@ public class HealerSupportActionsTests
     [TestCase(24291u, 2607)]
     public void SingleTargetBarrierProtectsTheSelectedPartyMember(uint action, int status)
     {
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidScenario), 0, 19, new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
             PlayerRole = PartyRole.ShieldHealer,
             StopAt = 2f,
@@ -69,7 +69,7 @@ public class HealerSupportActionsTests
     [TestCase(16012u, 1826)]
     public void RangedPartyMitigationReachesOtherSeats(uint action, int status)
     {
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidScenario), 0, 19, new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
             PlayerRole = PartyRole.PhysRangedDps,
             StopAt = 2f,
@@ -87,7 +87,7 @@ public class HealerSupportActionsTests
     [Test]
     public void TemperanceGrantsItsPartyMitigationAlthoughTheButtonTargetsSelf()
     {
-        var run = ScenarioRun.Execute(typeof(TeaP1LivingLiquidScenario), 0, 19, new ScenarioRunOptions
+        var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
             PlayerRole = PartyRole.RegenHealer,
             StopAt = 2f,

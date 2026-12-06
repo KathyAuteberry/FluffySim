@@ -1,8 +1,8 @@
 using AnoMech.Core.Game;
 using AnoMech.Scenarios;
-using AnoMech.Scenarios.Dsr.Sanctity2;
-using AnoMech.Scenarios.Fru.CrystallizeTime;
-using AnoMech.Scenarios.Fru.Upstream.P4CrystallizeTime;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
+using AnoMech.Scenarios.FruNative.CrystallizeTime;
+using AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 namespace AnoMech.Windows;
 

@@ -1,11 +1,11 @@
 #pragma warning disable CA1416
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Scenarios.Dsr.P5Wrath;
-using AnoMech.Scenarios.Dsr.P5Death;
-using AnoMech.Scenarios.Dsr.P4Eyes;
-using AnoMech.Scenarios.Fru.Pandora;
-using AnoMech.Scenarios.Fru.ParadiseRegained;
+using AnoMech.Scenarios.DsrNative.WrathOfTheHeavens;
+using AnoMech.Scenarios.DsrNative.DeathOfTheHeavens;
+using AnoMech.Scenarios.DsrNative.Eyes;
+using AnoMech.Scenarios.FruNative.Pandora;
+using AnoMech.Scenarios.FruNative.ParadiseRegained;
 
 namespace AnoMech.Tests;
 
@@ -14,7 +14,7 @@ public class SpectatorMechanicTests
     [TestCase(false)] [TestCase(true)]
     public void BotProvokeTransfersAggroAndPlaysItsAction(bool wrath)
     {
-        var scenario = wrath ? (AnoMech.Scenarios.IScenario)new DsrP5WrathScenario() : new DsrP5DeathScenario();
+        var scenario = wrath ? (AnoMech.Scenarios.IScenario)new DsrWrathOfTheHeavensScenario() : new DsrDeathOfTheHeavensScenario();
         FakeGame? native = null;
         var run = ScenarioRun.Execute(scenario.GetType(), 0, 7391, new()
         {
@@ -22,7 +22,7 @@ public class SpectatorMechanicTests
             ConfigureNative = f => native = f,
         });
         Assert.That(run.Passed, run.ToString);
-        var swap = wrath ? ((DsrP5WrathScenario)scenario).TankSwap! : ((DsrP5DeathScenario)scenario).TankSwap!;
+        var swap = wrath ? ((DsrWrathOfTheHeavensScenario)scenario).TankSwap! : ((DsrDeathOfTheHeavensScenario)scenario).TankSwap!;
         Assert.That(swap.Snapshots.First().Target, Is.EqualTo(PartyRole.MainTank));
         Assert.That(swap.Snapshots.Skip(1).Select(s => s.Target), Has.All.EqualTo(PartyRole.OffTank));
         Assert.That(native!.Timeline.Rows.Any(r => r["kind"] == "ability" && r["id"] == "7533"), Is.True);

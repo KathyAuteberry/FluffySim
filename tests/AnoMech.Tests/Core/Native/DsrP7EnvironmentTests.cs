@@ -1,8 +1,8 @@
 #pragma warning disable CA1416
 using System.Text.Json;
 using AnoMech.Core.Native.Policies;
-using AnoMech.Scenarios.Dsr;
-using AnoMech.Scenarios.Dsr.P7DragonKing;
+using AnoMech.Scenarios.DsrNative;
+using AnoMech.Scenarios.DsrNative.DragonKing;
 
 namespace AnoMech.Tests;
 
@@ -95,7 +95,7 @@ public class DsrP7EnvironmentTests
     public void ARealP7RunNeverRequestsP2Weather()
     {
         FakeGame? native = null;
-        var run = ScenarioRun.Execute(typeof(DsrP7DragonKingScenario), 0, 0, new()
+        var run = ScenarioRun.Execute(typeof(DsrDragonKingScenario), 0, 0, new()
         {
             ConfigureNative = f => native = f, StopAt = 13,
         });

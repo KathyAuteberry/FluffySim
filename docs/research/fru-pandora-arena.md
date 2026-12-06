@@ -2,7 +2,7 @@
 
 ## Implementation
 
-`AnoMech/Scenarios/Fru/FruZone.cs` owns P5 alongside the existing P1–P4 phases. The imported P5 phase is an alias of this phase, so both menu paths use the same zone, party spawn, entrance barrier, JP waymarks, arena radius and phase lifecycle. P1–P4 initializers are unchanged.
+`AnoMech/Scenarios/FruNative/FruZone.cs` owns P5 alongside the existing P1–P4 phases. The imported P5 phase is an alias of this phase, so both menu paths use the same zone, party spawn, entrance barrier, JP waymarks, arena radius and phase lifecycle. P1–P4 initializers are unchanged.
 
 P5 requests all 54 native environment slots exactly once: slot 47 enters state/timeline `0x00010001`; every other slot receives `0x00040004`. The existing map controller waits for the FRU shared-group readiness gate, preserves request ordering, cancels queued work on unload and clears pending phase work on restart. There is no scheduled T+1 initialization callback or repeated whole-arena reset.
 
