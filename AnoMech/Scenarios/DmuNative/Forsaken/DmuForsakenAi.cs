@@ -20,6 +20,10 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
     private const float PastMeleeFromCenter = 9.7f;
     private const float FutureMeleeFromCenter = 11f;
 
+    private const float PreciseReach = 0.5f;
+
+    public float ReachFor(string label) => label == "BaitAllThingsEnding" ? PlayerGuidance.DefaultReachTolerance : PreciseReach;
+
     private static readonly Vector2?[] OddTowerSpots =
     [
         new(5.66f, -4.66f),

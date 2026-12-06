@@ -6,7 +6,9 @@ using System.Numerics;
 using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.SimObjects;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using LuminaAction = Lumina.Excel.Sheets.Action;
 
@@ -17,12 +19,16 @@ namespace AnoMech.Windows.Learn;
 //   a shrinking arc and a number;
 // - the steps shown ahead of their order as fainter rings numbered 2, 3, linked in order;
 // - an arrow from the player along the way round the obstacles, which are drawn as danger rings;
-// - the actions to press as big icons in the middle of the screen, each with a countdown ring.
+// - the actions to press as big icons in the middle of the screen, each with a countdown ring;
+// - body cues on the ring: an arrow with an eye where to face for a gaze, a hand to stand still,
+//   a runner to keep moving, green once the player is doing it.
 // Ring, arc and arrow follow AsuMech's GuidanceOverlay (see THIRD-PARTY-NOTICES.md).
 internal static class LearnOverlay
 {
     private const int RingSegments = 64;
-    private const float ArcGap = 0.45f;
+    private const float ProximityPx = 8f;
+    private const float TimerPx = 12f;
+    private const float GazeArrowReach = 2.5f;
     private const float ArrowThicknessPx = 4f;
     private const float ArrowHeadPx = 14f;
     private const float UrgentSeconds = 1.5f;
@@ -54,26 +60,38 @@ internal static class LearnOverlay
             var step = chain[i];
             var fade = i == 1 ? 0.55f : 0.3f;
             var color = ImGui.GetColorU32(LearnColors.Accent with { W = fade });
-            Ring(draw, Ground(step.Aim), PlayerGuidance.ReachTolerance, color, 2.5f * scale);
+            Ring(draw, Ground(step.Aim), guidance.ReachFor(step), color, 2.5f * scale);
             Dashed(draw, Ground(chain[i - 1].Aim), Ground(step.Aim), color, 2f * scale);
             Number(draw, Ground(step.Aim), i + 1, color, scale * 1.2f);
         }
 
+        var cues = guidance.ActiveCues.ToList();
+        var ringOuter = current is not null ? guidance.ReachFor(current) : PlayerGuidance.DefaultReachTolerance;
         if (current is not null)
         {
             var spot = Ground(current.Aim);
             var remaining = current.Deadline is { } due ? due - guidance.Now : (float?)null;
             var color = LearnColors.ForStep(current.Reached, remaining, UrgentSeconds);
-            Ring(draw, spot, PlayerGuidance.ReachTolerance, color, 4f * scale);
+            var yalmsPerPx = YalmsPerPixel(spot, guidance.ReachFor(current)) * scale;
+            var proximity = ProximityPx * yalmsPerPx;
+            var timer = TimerPx * yalmsPerPx;
+            var inner = MathF.Max(0f, guidance.ReachFor(current) - proximity / 2f);
+            Band(draw, spot, inner, inner + proximity, 1f, color);
+            ringOuter = inner + proximity;
             if (remaining is { } left && current.Deadline is { } deadline)
             {
                 var span = MathF.Max(0.1f, deadline - current.IssuedAt);
-                Arc(draw, spot, PlayerGuidance.ReachTolerance + ArcGap, Math.Clamp(left / span, 0f, 1f), LearnColors.Text, 3f * scale);
+                Band(draw, spot, ringOuter, ringOuter + timer, Math.Clamp(left / span, 0f, 1f), LearnColors.Timer);
+                ringOuter += timer;
                 Countdown(draw, spot, left, color, scale);
             }
-            if (chain.Count > 1) Number(draw, spot, 1, color, scale * 1.2f);
-            if (!current.Reached) RouteArrow(draw, guidance.Route(player.Position, current).Select(Ground).ToList(), color, scale);
+            if (chain.Count > 1 && cues.Count == 0) Number(draw, spot, 1, color, scale * 1.2f);
+            if (!current.Reached) RouteArrow(draw, guidance.Route(player.Position, current).Select(Ground).ToList(), guidance.ReachFor(current), color, scale);
         }
+
+        var anchor = current?.Aim ?? player.Position;
+        foreach (var cue in cues)
+            DrawCue(draw, cue, player, anchor, current is null, ringOuter, guidance.Now, Ground, scale);
 
         DrawActions(draw, guidance, scale);
     }
@@ -86,24 +104,87 @@ internal static class LearnOverlay
                 Ring(draw, ground(new Vector3(circle.Center.X, 0f, circle.Center.Y)), circle.Radius, color, 2f * scale);
     }
 
+    private static void DrawCue(ImDrawListPtr draw, GuidanceCue cue, SimCharacter player, Vector3 anchor, bool noRing,
+        float ringOuter, float now, Func<Vector3, Vector3> ground, float scale)
+    {
+        var centre = ground(anchor);
+        if (noRing) Countdown(draw, centre, cue.ResolvesAt - now, ImGui.GetColorU32(LearnColors.Go), scale);
+        if (cue.IsGaze)
+        {
+            if (cue.FacingFrom(player.Position) is not { } facing) return;
+            var right = cue.IsFacingRight(player.Placement());
+            var color = ImGui.GetColorU32(right ? LearnColors.There : LearnColors.Gaze);
+            var tip = ground(anchor + facing * (ringOuter + GazeArrowReach));
+            if (!Plugin.GameGui.WorldToScreen(centre, out var from) || !Plugin.GameGui.WorldToScreen(tip, out var to)) return;
+            Arrow(draw, from, to, color, scale);
+            var dir = to - from;
+            var away = dir.LengthSquared() > 1e-3f ? Vector2.Normalize(dir) : Vector2.UnitY;
+            var icon = to + away * 26f * scale;
+            Text(draw, icon, FontAwesomeIcon.Eye.ToIconString(), 2.2f, color, scale);
+            Text(draw, icon + new Vector2(0f, 34f * scale), cue.Kind == CueKind.LookAway ? "LOOK AWAY" : "LOOK AT IT", 1.2f, color, scale);
+            return;
+        }
+        var acting = player is SimPlayer self && self.IsActing;
+        var still = cue.Kind == CueKind.StandStill;
+        var complying = still ? !acting : acting;
+        var pulse = 0.65f + 0.35f * MathF.Sin(now * 8f);
+        var tint = complying ? LearnColors.There : still ? LearnColors.Urgent : LearnColors.Go;
+        var stanceColor = ImGui.GetColorU32(tint with { W = complying ? 1f : pulse });
+        if (!Plugin.GameGui.WorldToScreen(centre, out var at)) return;
+        Text(draw, at, (still ? FontAwesomeIcon.HandPaper : FontAwesomeIcon.Running).ToIconString(), 2.2f, stanceColor, scale);
+        Text(draw, at + new Vector2(0f, 36f * scale), still ? "STOP" : "KEEP MOVING", 1.2f, stanceColor, scale);
+    }
+
+    private static void Arrow(ImDrawListPtr draw, Vector2 from, Vector2 tip, uint color, float scale)
+    {
+        var dir = tip - from;
+        var length = dir.Length();
+        if (length < 1e-3f) return;
+        dir /= length;
+        var head = MathF.Min(ArrowHeadPx * 1.4f * scale, length);
+        var neck = tip - dir * head;
+        draw.AddLine(from, neck, LearnColors.Shadow, (ArrowThicknessPx * 1.5f + 2f) * scale);
+        draw.AddLine(from, neck, color, ArrowThicknessPx * 1.5f * scale);
+        var normal = new Vector2(-dir.Y, dir.X);
+        draw.AddTriangleFilled(tip, neck + normal * head * 0.6f, neck - normal * head * 0.6f, color);
+    }
+
+    // How many yalms one screen pixel spans at the ring, along its least foreshortened axis.
+    private static float YalmsPerPixel(Vector3 centre, float radius)
+    {
+        if (!Plugin.GameGui.WorldToScreen(centre, out var c)) return 0.05f;
+        var widest = 0f;
+        for (var i = 0; i < 8; i++)
+            if (Plugin.GameGui.WorldToScreen(centre + Offset(i * MathF.Tau / 8f, radius), out var p))
+                widest = MathF.Max(widest, Vector2.Distance(p, c));
+        return widest > 1f ? radius / widest : 0.05f;
+    }
+
+    // A band on the ground between two radii, clockwise from north for `fraction` of a turn.
+    // Ground quads rather than screen lines, so neighbouring bands meet flush at any camera angle.
+    private static void Band(ImDrawListPtr draw, Vector3 centre, float inner, float outer, float fraction, uint color)
+    {
+        var turn = RingSegments * fraction;
+        var segments = (int)MathF.Ceiling(turn);
+        var step = MathF.Tau / RingSegments;
+        for (var i = 0; i < segments; i++)
+        {
+            var a0 = MathF.PI - i * step;
+            var a1 = MathF.PI - MathF.Min(i + 1, turn) * step;
+            if (Plugin.GameGui.WorldToScreen(centre + Offset(a0, inner), out var i0)
+                && Plugin.GameGui.WorldToScreen(centre + Offset(a0, outer), out var o0)
+                && Plugin.GameGui.WorldToScreen(centre + Offset(a1, outer), out var o1)
+                && Plugin.GameGui.WorldToScreen(centre + Offset(a1, inner), out var i1))
+                draw.AddQuadFilled(i0, o0, o1, i1, color);
+        }
+    }
+
     private static void Ring(ImDrawListPtr draw, Vector3 centre, float radius, uint color, float thickness)
     {
         for (var i = 0; i < RingSegments; i++)
         {
             var a = centre + Offset(i * MathF.Tau / RingSegments, radius);
             var b = centre + Offset((i + 1) * MathF.Tau / RingSegments, radius);
-            if (Plugin.GameGui.WorldToScreen(a, out var sa) && Plugin.GameGui.WorldToScreen(b, out var sb)) draw.AddLine(sa, sb, color, thickness);
-        }
-    }
-
-    // Clockwise from north, as much of the ring as time is left.
-    private static void Arc(ImDrawListPtr draw, Vector3 centre, float radius, float fraction, uint color, float thickness)
-    {
-        var segments = (int)MathF.Ceiling(RingSegments * fraction);
-        for (var i = 0; i < segments; i++)
-        {
-            var a = centre + Offset(MathF.PI - i * MathF.Tau / RingSegments, radius);
-            var b = centre + Offset(MathF.PI - MathF.Min(i + 1, RingSegments * fraction) * MathF.Tau / RingSegments, radius);
             if (Plugin.GameGui.WorldToScreen(a, out var sa) && Plugin.GameGui.WorldToScreen(b, out var sb)) draw.AddLine(sa, sb, color, thickness);
         }
     }
@@ -133,18 +214,18 @@ internal static class LearnOverlay
 
     // Along the way a bot would walk, so it never points through a hazard; the head sits on the
     // ring's edge.
-    private static void RouteArrow(ImDrawListPtr draw, List<Vector3> route, uint color, float scale)
+    private static void RouteArrow(ImDrawListPtr draw, List<Vector3> route, float reach, uint color, float scale)
     {
         if (route.Count < 2) return;
         var target = route[^1];
         var points = new List<Vector2>();
         foreach (var point in route)
         {
-            if (Vector2.Distance(new Vector2(point.X, point.Z), new Vector2(target.X, target.Z)) < PlayerGuidance.ReachTolerance) break;
+            if (Vector2.Distance(new Vector2(point.X, point.Z), new Vector2(target.X, target.Z)) < reach) break;
             if (Plugin.GameGui.WorldToScreen(point, out var screen)) points.Add(screen);
         }
         var before = points.Count > 0 ? route[Math.Min(points.Count, route.Count - 1) - 1] : route[0];
-        var edgeWorld = target + Offset(MathF.Atan2(before.X - target.X, before.Z - target.Z), PlayerGuidance.ReachTolerance);
+        var edgeWorld = target + Offset(MathF.Atan2(before.X - target.X, before.Z - target.Z), reach);
         if (!Plugin.GameGui.WorldToScreen(edgeWorld, out var tip)) return;
         points.Add(tip);
         if (points.Count < 2) return;

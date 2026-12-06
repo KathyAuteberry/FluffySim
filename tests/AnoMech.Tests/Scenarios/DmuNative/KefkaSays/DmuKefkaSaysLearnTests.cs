@@ -1,4 +1,5 @@
 using System.Linq;
+using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.DmuNative.KefkaSays;
@@ -87,4 +88,45 @@ public class DmuKefkaSaysLearnTests
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds
         => AllSeats.SelectMany(seat => new[] { 1, 2, 3 }.Select(seed => new object[] { seat, seed + 10 * (int)seat }));
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    public void BothDeathShrieksTellTheStudentWhereToFaceAndTheStudentFacesThere(int seed)
+    {
+        var seen = new System.Collections.Generic.List<(float Time, bool Right)>();
+        var run = ScenarioRun.Execute(typeof(DmuKefkaSaysScenario), 0, seed, new()
+        {
+            Learn = true,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (!p.Crossed(80.35f) && !p.Crossed(104.25f)) return;
+                if (p.World.Guidance?.ActiveCues.FirstOrDefault(c => c.IsGaze) is { } cue && p.World.Party.Player is { } player)
+                    seen.Add((p.Time, cue.IsFacingRight(player.Placement())));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(seen, Has.Count.EqualTo(2), string.Join(", ", seen));
+        Assert.That(seen.All(s => s.Right), string.Join(", ", seen));
+    }
+
+    [Test]
+    public void AnAccelerationBombHolderIsToldToStandStillOrKeepMoving()
+    {
+        var cued = new System.Collections.Generic.HashSet<CueKind>();
+        foreach (var seat in System.Enum.GetValues<PartyRole>())
+            ScenarioRun.Execute(typeof(DmuKefkaSaysScenario), 0, 5, new()
+            {
+                Learn = true,
+                PlayerRole = seat,
+                WriteArtifactsOnFailure = false,
+                Probe = p =>
+                {
+                    foreach (var cue in p.World.Guidance?.ActiveCues ?? []) if (!cue.IsGaze) cued.Add(cue.Kind);
+                },
+            });
+        Assert.That(cued, Is.Not.Empty);
+    }
 }
+

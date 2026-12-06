@@ -33,6 +33,8 @@ public class DmuForsakenLearnTests
 
         Assert.That(run.Passed, run.ToString);
         Assert.That(guidance!.Cleared, Is.True);
+        Assert.That(guidance.Steps.Where(s => s.Label == "BaitAllThingsEnding").Select(guidance.ReachFor), Is.All.EqualTo(PlayerGuidance.DefaultReachTolerance));
+        Assert.That(guidance.Steps.Where(s => s.Label == "TowerSpots").Select(guidance.ReachFor), Is.All.EqualTo(0.5f));
         Assert.That(guidance.Steps.Count(s => s.Grade == StepGrade.OnTime), Is.GreaterThan(8), Describe(guidance));
         Assert.That(guidance.Steps.Where(s => s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
         Assert.That(guidance.Steps.Where(s => s.Deadline is null), Is.Empty, Describe(guidance));

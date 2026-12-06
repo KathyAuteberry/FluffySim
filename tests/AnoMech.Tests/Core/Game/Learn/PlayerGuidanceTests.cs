@@ -37,6 +37,17 @@ public class PlayerGuidanceTests
     }
 
     [Test]
+    public void ATighterReachToleranceRejectsAHalfYalmMiss()
+    {
+        var guidance = new PlayerGuidance(() => now, () => null, position: () => here, reachTolerance: 0.25f);
+        using (guidance.Order("DodgeSlap", 5f)) guidance.Moved(new Vector3(9f, 0f, 0f));
+        At(guidance, 4f, new Vector3(8.5f, 0f, 0f));
+        At(guidance, 5f);
+        At(guidance, 5f + PlayerGuidance.LateGraceSeconds + 0.1f);
+        Assert.That(guidance.Steps.Single().Grade, Is.EqualTo(StepGrade.WrongPlace));
+    }
+
+    [Test]
     public void ArrivingWithinTheGraceIsLate()
     {
         var guidance = Guidance();

@@ -17,6 +17,7 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILear
     public string Group => "Mana";
 
     private static readonly Vector3 AveMariaStatue = new(-5f, 0f, -75f);
+    private const float GazeLands = 42.2f;
     private static readonly Vector3 IndolentWillStatue = new(5.25f, 0f, -66f);
 
     private DmuGravenImage3State state = null!;
@@ -34,6 +35,7 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILear
         ai.Move(24.4f, TeleportSpread, jitter: 0f, deadline: 28.3f);
         ai.Move(35.3f, FinalMysteryMagic, arrivalTime: 40.6f, deadline: 41f);
         world.Events.Add(41.1f, FaceTheGaze);
+        ai.Gaze(35.3f, GazeLands, () => [state.AveMaria ? AveMariaStatue : IndolentWillStatue], lookAway: !state.AveMaria);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

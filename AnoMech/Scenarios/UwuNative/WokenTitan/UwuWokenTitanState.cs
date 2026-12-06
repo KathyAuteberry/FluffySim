@@ -16,7 +16,7 @@ public sealed class UwuWokenTitanState
 {
     public static readonly int[] Cardinals = [0, 90, 180, 270];
 
-    // The party gathers on the side the gaol chain left Titan.
+    // Positions read as if Titan stood north; local west is the side the party stacks on.
     public UwuTitanFrame Frame { get; }
     // UNVERIFIED which players: every logged pull shows two puddles per set.
     public IReadOnlyList<PartyRole> FirstWeights { get; }
@@ -28,7 +28,7 @@ public sealed class UwuWokenTitanState
     public UwuWokenTitanState(Rng rng, UwuWokenTitanStateOverrides overrides)
     {
         var landing = overrides.Landing is { } l && l != overrides.Jump ? l : rng.NextObj(Cardinals.Where(c => c != overrides.Jump).ToArray());
-        Frame = new UwuTitanFrame(landing, rng.NextObj(1, -1));
+        Frame = new UwuTitanFrame(landing, 1);
         var order = rng.Shuffle(PerRole.All).ToArray();
         FirstWeights = order[..2];
         SecondWeights = order[2..4];

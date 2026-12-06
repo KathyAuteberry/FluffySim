@@ -161,6 +161,23 @@ public sealed class AiManager
         }, file, line);
     }
 
+    // Learn Mode: where the player's seat has to face for a gaze, shown from `showAt` until it
+    // resolves. Bots set their own facing through the strat's moves.
+    public void Gaze(float showAt, float resolvesAt, Func<IReadOnlyList<Vector3>> sources, bool lookAway,
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (world.Guidance is null) return;
+        world.Events.Add(showAt, () => world.Guidance?.Cue(new GuidanceCue(lookAway ? CueKind.LookAway : CueKind.LookAt, showAt, resolvesAt, sources)), file, line);
+    }
+
+    // Learn Mode: the player's seat has to stand still (or keep moving) when the mechanic resolves.
+    public void Stance(float showAt, float resolvesAt, bool keepMoving,
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (world.Guidance is null) return;
+        world.Events.Add(showAt, () => world.Guidance?.Cue(new GuidanceCue(keepMoving ? CueKind.KeepMoving : CueKind.StandStill, showAt, resolvesAt)), file, line);
+    }
+
     // Learn Mode: how long ahead the player is told to press a strat's action, and how late a
     // press still counts as on time.
     private const float ActionWarningSeconds = 5f;

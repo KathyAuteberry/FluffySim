@@ -5,6 +5,7 @@ using System.Numerics;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -28,6 +29,13 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public FruApocalypseStateOverrides Overrides { get; } = new();
     public object SettingsOverrides => Overrides;
     public FruApocalypseState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(22.87f, "Water 1"), new(24.95f, "Spirit Taker"), new(33.28f, "Apocalypse"), new(36.03f, "Dark Eruption"),
+        new(41.86f, "Water 2"), new(44.1f, "Darkest Dance"), new(46.9f, "Knockback"), new(50.86f, "Water 3"),
+    ];
+    public LearnSheet? LearnSheet { get; private set; }
     public FruApocalypseLights? Lights { get; private set; }
     public bool Completed { get; private set; }
     public int ResolvedWaves { get; private set; }
@@ -98,6 +106,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         var paladin = world.Party.ActiveMembers().FirstOrDefault(m => m.Proxy?.ClassJob == 19);
         state = LastState = new(world.Rng, Overrides, world.Party.PlayerRole, paladin is ISimPartyMember pm ? pm.Role : PartyRole.OffTank);
         Lights = state.Lights;
+        LearnSheet = BuildLearnSheet(world.Party.PlayerRole);
         helperIndex = 0;
         world.Events.Add(0, () =>
         {
@@ -146,6 +155,21 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.Events.Add(51.2f, () => boss.Cast(FruApocalypseActions.Pulsar));
         world.Events.Add(58, () => { Cleanup(); Completed = true; });
         if (selectedAi is { } index) ((IScenarioAi<FruApocalypseState>)AiStrats[index]).Run(state, world);
+    }
+    private static readonly float[] WaterAt = [22.87f, 41.86f, 50.86f];
+    private LearnSheet BuildLearnSheet(PartyRole role)
+    {
+        var swapped = FruApocalypseState.Swappers(state.Water)[(int)role];
+        var rows = new List<LearnSheetRow>
+        {
+            new(12.8f, 14f, 0, ["Swap", swapped ? "You swap" : "You stay", swapped ? "Your partner has the same water: change light party" : "Keep your light party"]),
+        };
+        if (state.Order(role) is var order and > 0)
+            rows.Add(new(12.8f, WaterAt[order - 1], 2461, [$"Water {order}", "Spell-in-Waiting: Dark Water III", "A four-player stack on you: your group stacks on you"]));
+        rows.Add(new(30.95f, 36.03f, 0, ["Dark Eruption", "Everyone", "Spread on the safe lane"]));
+        if (role == state.BaitTank)
+            rows.Add(new(38.65f, 44.1f, 0, ["Darkest Dance", "You bait", "Run out farthest from the boss and invuln"]));
+        return new LearnSheet(["Mechanic", "Your part", "Means"], rows.OrderBy(r => r.ResolvesAt).ToList());
     }
     private SimEnemy Spawn(uint id, Vector3 position, bool visible = false)
     {

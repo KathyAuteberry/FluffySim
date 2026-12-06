@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 
@@ -55,37 +57,79 @@ public class ApocalypseManaAssignments
     }
 }
 
-public class FruApocalypseAi : IScenarioAi<FruApocalypseState>
+public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
 {
     public virtual string Name => "Mana – Permaswap (coloured Apocalypse)";
     public virtual string Group => "JP";
     protected virtual ApocalypseManaAssignments Assignments(FruApocalypseState state) => new(state);
-    public void Run(FruApocalypseState state, SimWorld world)
+
+    private FruApocalypseState state = null!;
+    private ApocalypseManaAssignments assignments = null!;
+    private SimWorld world = null!;
+
+    public void Run(FruApocalypseState stateParam, SimWorld worldParam)
     {
-        var assignments = Assignments(state);
-        void Move(Func<PartyRole, Vector3> position, float? deadline = null)
-        { foreach (var role in FruApocalypseState.Roles) world.BotMovement.Move(world.Party.Get(role), position(role), deadline); }
-        world.Events.Add(.5f, () => Move(r => assignments.Box(r, true), 12f));
-        world.Events.Add(14f, () => Move(r => assignments.Box(r), 19f));
-        world.Events.Add(19.6f, () => Move(assignments.FirstStack));
-        world.Events.Add(22.96f, () => Move(r => assignments.Box(r)));
-        world.Events.Add(26f, () => Move(assignments.Spread, 30.1f));
-        world.Events.Add(36.12f, () => Move(assignments.Corridor));
-        world.Events.Add(37f, () => Move(assignments.SecondStack));
-        world.Events.Add(42.04f, () =>
-        {
-            var member = world.Party.Get(state.BaitTank)!;
-            ((ISimPartyMember)member).UseSprint(10); member.MoveTo(assignments.DanceBait(), 7.8f);
-        });
-        world.Events.Add(43.7f, () =>
-        {
-            var member = world.Party.Get(state.BaitTank)!;
-            if (!world.Party.IsBotDriven(member)) return;
-            var job = member.Proxy?.ClassJob;
-            var (action, status) = job switch { 19 => (30u, (ushort)82), 21 => (43u, (ushort)409), 32 => (3638u, (ushort)810), _ => (16152u, (ushort)1836) };
-            if (member is SimPartyNpc npc) npc.PlayAction(action); member.AddStatus(status, 10);
-        });
-        world.Events.Add(44.65f, () => Move(r => assignments.BehindBoss(r, ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition, 4.65f)));
-        world.Events.Add(47.7f, () => Move(r => assignments.BehindBoss(r, ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition, 7.8f)));
+        state = stateParam;
+        world = worldParam;
+        assignments = Assignments(state);
+        var ai = new AiManager(world);
+        ai.Order(.5f, 12f, () => StandInYourStartingBox());
+        ai.Order(14f, 19f, () => SwapIntoYourWaterGroupBox());
+        ai.Order(19.6f, 22.8f, () => StackForTheFirstWater());
+        ai.Order(22.96f, 24.9f, () => BackToYourBoxForSpiritTaker());
+        ai.Order(26f, 31f, () => SpreadInTheSafeLane());
+        ai.Order(36.12f, 41.8f, () => ThroughTheBurntCorridorToTheSecondWaterStack());
+        world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack)));
+        ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
+        world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
+        ai.Order(44.65f, 46.8f, () => TuckBehindTheBossForTheKnockback());
+        ai.Order(47.7f, 50.8f, () => SpreadBehindTheBossForTheThirdWater());
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["StandInYourStartingBox"] = "Stand in your starting light party box ({where})",
+        ["SwapIntoYourWaterGroupBox"] = "Swap if your water matches your partner's, then take your group's box ({where})",
+        ["StackForTheFirstWater"] = "Stack with your group for the first Water ({where})",
+        ["BackToYourBoxForSpiritTaker"] = "Spread back into your box for Spirit Taker ({where})",
+        ["SpreadInTheSafeLane"] = "Spread on the lane the lights leave safe ({where})",
+        ["ThroughTheBurntCorridorToTheSecondWaterStack"] = "Cut through the lane the first lights burnt, then stack with your group for the second Water ({where})",
+        ["TankBaitsDarkestDance"] = "Run out alone and invuln to bait Darkest Dance ({where})",
+        ["TuckBehindTheBossForTheKnockback"] = "Tuck in behind the boss, on your group's side ({where})",
+        ["SpreadBehindTheBossForTheThirdWater"] = "Ride the knockback, then stack with your group for the third Water ({where})",
+    };
+
+    private void Move(Func<PartyRole, Vector3> position, float? deadline = null)
+    {
+        foreach (var role in FruApocalypseState.Roles) world.BotMovement.Move(world.Party.Get(role), position(role), deadline);
+    }
+
+    private void StandInYourStartingBox() => Move(r => assignments.Box(r, true), 12f);
+    private void SwapIntoYourWaterGroupBox() => Move(r => assignments.Box(r), 19f);
+    private void StackForTheFirstWater() => Move(assignments.FirstStack);
+    private void BackToYourBoxForSpiritTaker() => Move(r => assignments.Box(r));
+    private void SpreadInTheSafeLane() => Move(assignments.Spread, 30.1f);
+    private static readonly GuidedOrder SecondStackOrder = new("ThroughTheBurntCorridorToTheSecondWaterStack", 41.8f);
+    private void ThroughTheBurntCorridorToTheSecondWaterStack() => Move(assignments.Corridor);
+
+    private void TankBaitsDarkestDance()
+    {
+        var member = world.Party.Get(state.BaitTank)!;
+        ((ISimPartyMember)member).UseSprint(10);
+        member.MoveTo(assignments.DanceBait(), 7.8f);
+    }
+
+    private void BaitTankGoesInvulnerable()
+    {
+        var member = world.Party.Get(state.BaitTank)!;
+        if (!world.Party.IsBotDriven(member)) return;
+        var job = member.Proxy?.ClassJob;
+        var (action, status) = job switch { 19 => (30u, (ushort)82), 21 => (43u, (ushort)409), 32 => (3638u, (ushort)810), _ => (16152u, (ushort)1836) };
+        if (member is SimPartyNpc npc) npc.PlayAction(action);
+        member.AddStatus(status, 10);
+    }
+
+    private Vector3 Boss => ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition;
+    private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f));
+    private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 7.8f));
 }

@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Umad.P3BlackHole;
@@ -9,35 +11,54 @@ using AnoMech.Scenarios.Umad;
 
 namespace AnoMech.Scenarios.DmuNative.LimitCut;
 
-public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
+public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
 {
     public string Name => "Mana – Standard";
     public string Group => "Mana";
 
     private DmuLimitCutState state = null!;
+    private AiManager ai = null!;
     private SimWorld world = null!;
 
     public void Run(DmuLimitCutState stateParam, SimWorld worldParam)
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        ai = new AiManager(world);
 
-        ai.Move(0.5f, StackAtBosses);
+        ai.Move(0.5f, StackAtBosses, deadline: 4.4f);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f);
         ai.Move(8.3f, TanksIntoStack, arrivalTime: 12.0f);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f);
         world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
         world.Events.Add(15.3f, FaceForVacuumWave);
+        ai.Gaze(15.3f, 19.85f, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
-        world.Events.Add(33.6f, FirstTankOntoExdeath);
+        ai.Order(33.6f, 37.5f, () => FirstTankOntoExdeath());
         world.Events.Add(37.9f, InvulnIfThePlanSaysSo);
-        ai.Move(38.9f, SwapThunderTanks, arrivalTime: 41.2f);
+        ai.Move(38.9f, SwapThunderTanks, arrivalTime: 41.2f, deadline: 41.8f);
         ScheduleThunderClearance(36.5f, 38.9f, 42.2f);
-        ai.Move(47.0f, GatherMidForBlackHole);
+        ai.Move(47.0f, GatherMidForBlackHole, deadline: 50.5f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["StackAtBosses"] = "Stack in front of the bosses ({where})",
+        ["BaitOut"] = "Run out to bait Umbra Smash ({where})",
+        ["TanksIntoStack"] = "Tanks join the stack ({where})",
+        ["BaitBack"] = "Come back into the stack ({where})",
+        ["StackForCyclones"] = "Stack away from Exdeath for the Cyclones ({where})",
+        ["ChargeSpots"] = "Stand on the edge at your number's safe spot ({where})",
+        ["ClearForThunder"] = "Clear Exdeath for Thunder III ({where})",
+        ["FirstTankOntoExdeath"] = "First Thunder tank: stay on Exdeath",
+        ["StayClearOfTheThunder"] = "Stay 10 y clear of Exdeath and the Thunder tanks ({where})",
+        ["SwapThunderTanks"] = "Thunder tanks swap places ({where})",
+        ["GatherMidForBlackHole"] = "Gather in the middle for Black Hole ({where})",
+    };
+
+    private IReadOnlyList<Vector3> ExdeathPosition() => state.Objects.Exdeath is { } exdeath ? [exdeath.Position] : [];
 
     private (PartyRole First, PartyRole? Second) ThunderRoles => ThunderIIIPlanning.Roles(state.ThunderPlan);
     private PartyRole ThunderBystanderTank => ThunderRoles.First == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
@@ -75,6 +96,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
         return AiMove.Create(coords).NaturalOrder();
     }
 
+    private const float FirstThunderAt = 38.57f;
+    private const float SecondThunderAt = 41.6f;
     private const float ThunderClearDistance = 10f;
     private const float ThunderClearanceInterval = 0.4f;
 
@@ -82,10 +105,10 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>
     {
         var (first, second) = ThunderRoles;
         for (var t = fromTime; t < swapTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => EnforceThunderClearanceOnce(first, second));
+            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", FirstThunderAt, () => EnforceThunderClearanceOnce(first, second)));
         var postSwapExcluded = second ?? first;
         for (var t = swapTime; t <= toTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => EnforceThunderClearanceOnce(postSwapExcluded, null));
+            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", SecondThunderAt, () => EnforceThunderClearanceOnce(postSwapExcluded, null)));
     }
 
     private void EnforceThunderClearanceOnce(PartyRole first, PartyRole? second)

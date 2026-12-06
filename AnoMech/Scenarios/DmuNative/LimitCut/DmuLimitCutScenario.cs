@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.EnemyActions;
 using System;
 using System.Collections.Generic;
@@ -59,6 +60,12 @@ public sealed class DmuLimitCutScenario : IScenario
     private static readonly float[] ExdeathAutoAt = [1.064f, 4.107f, 7.149f, 20.257f, 23.299f, 26.342f, 29.381f, 32.417f, 41.603f, 47.647f, 50.671f];
 
     public DmuLimitCutState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
+    [
+        new(8.0f, "Umbra Smash"), new(19.856f, "Vacuum Wave"), new(31.033f, "Limit Cut charges"),
+        new(38.57f, "Thunder III"), new(41.6f, "Thunder III"), new(46.49f, "Decisive Battle"),
+    ];
 
     public void RunLeadIn(SimWorld worldParam)
     {

@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.Elements;
 
-public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>
+public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 {
     public string Name => "Mana – Yan Flash (TLB3)";
     public string Group => "Mana";
@@ -25,22 +28,39 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        ai.Move(0.2f, SouthOfKefka);
+        ai.Move(0.2f, SouthOfKefka, deadline: 7.8f);
         ai.Move(8.0f, HeroSidesBesideTheirBoss, arrivalTime: 11.8f);
         ai.Move(13.0f, TanksHoldBothBossesMid, arrivalTime: 15f);
-        ai.Move(34.2f, ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal);
-        ai.Move(34.2f, ExdeathTankPullsExdeathToTheEmptyCorner);
+        ai.Move(34.2f, ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal, deadline: 39.8f);
+        ai.Move(34.2f, ExdeathTankPullsExdeathToTheEmptyCorner, deadline: 40.5f);
         ai.Move(34.2f, PartyToTlb3Spots, arrivalTime: 43f);
         ai.Move(40.0f, ChaosTankBackToTheStack, arrivalTime: 42.5f);
         ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f);
-        ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath);
-        world.Events.Add(59.6f, () => BotActions.UseInvulnerability(world, ExdeathTank));
-        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, arrivalTime: 66f);
-        ai.Move(66.2f, ExdeathTankBackToTheStack, arrivalTime: 68f);
+        ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f);
+        world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
+        ai.UseAction(59.6f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
+        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f);
+        ai.Move(67.0f, ExdeathTankBackToTheStack, arrivalTime: 68.6f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
         ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f);
         ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f);
     }
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["SouthOfKefka"] = "Start just south of Kefka ({where})",
+        ["HeroSidesBesideTheirBoss"] = "Go to your boss's side: Chaos west, Exdeath east ({where})",
+        ["TanksHoldBothBossesMid"] = "Tanks pick up both bosses, everyone else stacks south ({where})",
+        ["ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal"] = "Drag Chaos to the edge behind the wind crystal ({where})",
+        ["ExdeathTankPullsExdeathToTheEmptyCorner"] = "Drag Exdeath towards the empty corner ({where})",
+        ["PartyToTlb3Spots"] = "Go to your TLB3 spot for your element ({where})",
+        ["ChaosTankBackToTheStack"] = "Come back to the stack ({where})",
+        ["ExdeathTankBackToTheStack"] = "Come back to the stack ({where})",
+        ["ExdeathTankTakesTheBusterBeyondExdeath"] = "Take the Thunder III buster out past Exdeath and invuln ({where})",
+        ["ExdeathTankBringsExdeathToChaos"] = "Bring Exdeath over beside Chaos ({where})",
+        ["ImplosionSpots"] = "Dodge Chaos's Implosion halves ({where})",
+        ["AllToTlb3Spots"] = "Back to your TLB3 spot for the second elements ({where})",
+    };
 
     private Vector2 Wind => DmuElementsCorners.Direction(state.WindCorner);
     private Vector2 Water => DmuElementsCorners.Direction(state.WaterCorner);
@@ -87,6 +107,11 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>
     private IAiMove ExdeathTankBackToTheStack() => AiMove.ByRole((ExdeathTank, Tlb3Spot(ExdeathTank)));
 
     private IAiMove ExdeathTankTakesTheBusterBeyondExdeath() => AiMove.ByRole((ExdeathTank, Spot(-12f, 0f)));
+
+    private void ExdeathTankBotInvulnsTheBuster()
+    {
+        if (world.Party.Get(ExdeathTank) is not SimPlayer) BotActions.UseInvulnerability(world, ExdeathTank);
+    }
 
     private IAiMove ExdeathTankBringsExdeathToChaos() => AiMove.ByRole((ExdeathTank, Spot(11f, -5f)));
 

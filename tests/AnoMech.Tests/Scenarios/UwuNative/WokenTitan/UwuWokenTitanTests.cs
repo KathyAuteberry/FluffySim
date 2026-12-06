@@ -4,6 +4,8 @@ using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using static AnoMech.Tests.NegativeRun;
 using AnoMech.Scenarios.Uwu;
+using AnoMech.Scenarios.UwuNative;
+using AnoMech.Scenarios;
 
 namespace AnoMech.Tests;
 
@@ -56,4 +58,59 @@ public class UwuWokenTitanTests
             .Overrides<UwuWokenTitanStateOverrides>(o => { o.Landing = 180; o.Jump = 0; })
             .TeleportAt(UwuWokenTitanScenario.JumpAt, to: new(0f, -8f))
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
+
+    [TestCase(0)]
+    [TestCase(90)]
+    [TestCase(180)]
+    [TestCase(270)]
+    public void ThePartyStacksNorthWestOfTitanAsIfHeStoodNorth(int landing)
+    {
+        var spread = new List<float>();
+        var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, 7, new()
+        {
+            Overrides = o => ((UwuWokenTitanStateOverrides)o).Landing = landing,
+            Probe = p =>
+            {
+                if (!p.Crossed(UwuWokenTitanScenario.WeightOfTheLandAt[0] - 0.05f)) return;
+                var frame = new UwuTitanFrame(landing, 1);
+                var titan = frame.Titan;
+                foreach (var role in PerRole.All.Where(r => r != OffTank))
+                    if (p.Member(role) is { } member)
+                    {
+                        var rel = member.Position - titan;
+                        var westOfTitan = frame.World(-1f, -UwuTitanFrame.LandingRadius) - titan;
+                        spread.Add(System.Numerics.Vector3.Dot(rel, westOfTitan));
+                    }
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(spread, Has.Count.EqualTo(7));
+        Assert.That(spread, Has.All.GreaterThan(5f), string.Join(", ", spread));
+    }
+
+    [TestCase(RegenHealer)]
+    [TestCase(ShieldHealer)]
+    public void TheGaoledHealerIsJailedOnMarkerOne(PartyRole healer)
+    {
+        float? fromCentre = null;
+        var run = ScenarioRun.Execute(typeof(UwuWokenTitanScenario), 0, 11, new()
+        {
+            Overrides = o => ((UwuWokenTitanStateOverrides)o).GaolHealer = healer,
+            Probe = p =>
+            {
+                if (p.Crossed(UwuWokenTitanScenario.GaolAt) && p.Member(healer) is { } member)
+                    fromCentre = new System.Numerics.Vector2(member.Position.X, member.Position.Z).Length();
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(fromCentre, Is.LessThan(1f));
+    }
+
+    [Test]
+    public void AFreedHealerWhoStaysOnMarkerOneDiesToTheLandslide()
+        => Negative<UwuWokenTitanScenario>(RegenHealer)
+            .Overrides<UwuWokenTitanStateOverrides>(o => o.GaolHealer = RegenHealer)
+            .TeleportAt(UwuWokenTitanScenario.GaolBrokenAt + 0.1f, to: new(0f, 0f))
+            .ShouldKillSomeone(ActionId.LandslideTitan);
 }
+

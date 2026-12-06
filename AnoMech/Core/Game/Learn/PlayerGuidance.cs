@@ -14,7 +14,8 @@ namespace AnoMech.Core.Game.Learn;
 // as a strat's retries and re-asserts do.
 public sealed class PlayerGuidance
 {
-    public const float ReachTolerance = 2f;
+    public const float DefaultReachTolerance = 2f;
+    private readonly float reachTolerance;
     public const float LateGraceSeconds = 1.5f;
     // A tether's own end is the hazard it comes from (a black hole): grab it at least this far out.
     private const float TetherGrabClearance = 3f;
@@ -24,13 +25,16 @@ public sealed class PlayerGuidance
     private readonly Func<Vector3?> position;
     private readonly List<GuidanceStep> steps = [];
     private readonly List<GuidanceStep> planned = [];
+    private readonly List<GuidanceCue> cues = [];
     private readonly ObstacleField obstacles;
     private (string Label, float? Deadline)? context;
     private (string Label, float? Deadline)? sprintFor;
 
     public PlayerGuidance(Func<float> clock, Func<SimCharacter?> player, IReadOnlyList<LearnMarker>? timeline = null,
-        ILearnTexts? texts = null, Func<Vector3?>? position = null, ObstacleField? obstacles = null)
+        ILearnTexts? texts = null, Func<Vector3?>? position = null, ObstacleField? obstacles = null,
+        float reachTolerance = DefaultReachTolerance)
     {
+        this.reachTolerance = reachTolerance;
         this.obstacles = obstacles ?? ObstacleField.Empty;
         this.clock = clock;
         this.player = player;
@@ -40,6 +44,8 @@ public sealed class PlayerGuidance
     }
 
     public IReadOnlyList<LearnMarker> Timeline { get; }
+
+    public float ReachFor(GuidanceStep step) => Texts?.ReachFor(step.Label) ?? reachTolerance;
     public ILearnTexts? Texts { get; }
     public IReadOnlyList<GuidanceStep> Steps => steps;
     public float Now => clock();
@@ -55,6 +61,13 @@ public sealed class PlayerGuidance
 
     // Steps shown ahead of their order, soonest first.
     public IReadOnlyList<GuidanceStep> Upcoming => planned;
+
+    // A cue stays up this long after its mechanic resolves, so it doesn't vanish on the hit's frame.
+    private const float CueLingerSeconds = 0.3f;
+
+    public IEnumerable<GuidanceCue> ActiveCues => cues.Where(c => Now >= c.ShownAt && Now <= c.ResolvesAt + CueLingerSeconds);
+
+    public void Cue(GuidanceCue cue) => cues.Add(cue);
 
     // The way round the obstacles from `from` to the step's aim, as a bot would walk it.
     public IReadOnlyList<Vector3> Route(Vector3 from, GuidanceStep step)
@@ -234,11 +247,11 @@ public sealed class PlayerGuidance
         {
             case GuidanceKind.Stand:
                 step.Aim = Clear(step.Spot);
-                return Planar(here, step.Aim) <= ReachTolerance;
+                return Planar(here, step.Aim) <= ReachFor(step);
             case GuidanceKind.Follow:
                 if (step.Target is not { } target || !target.IsAlive()) return step.Reached;
                 step.Spot = step.Aim = target.Position;
-                return Planar(here, target.Position) <= target.HitboxRadius + (player()?.HitboxRadius ?? 0f) + ReachTolerance;
+                return Planar(here, target.Position) <= target.HitboxRadius + (player()?.HitboxRadius ?? 0f) + ReachFor(step);
             case GuidanceKind.Tether:
                 if (step.Tether is not { IsActive: true, A: { } source } tether) return step.Reached;
                 step.Spot = source.Position;

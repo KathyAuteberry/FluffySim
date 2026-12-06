@@ -11,8 +11,10 @@ internal static class LearnColors
     internal static readonly Vector4 There = new(0.35f, 0.90f, 0.45f, 1f);
     internal static readonly Vector4 Muted = new(0.65f, 0.65f, 0.70f, 1f);
     internal static readonly Vector4 Accent = new(0.55f, 0.75f, 1.00f, 1f);
+    internal static readonly Vector4 Gaze = new(0.80f, 0.55f, 1.00f, 1f);
 
     internal static uint Text => ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 0.95f));
+    internal static uint Timer => ImGui.GetColorU32(new Vector4(1f, 1f, 1f, 1f));
     internal static uint Shadow => ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.75f));
 
     internal static uint ForStep(bool reached, float? remaining, float urgentSeconds)

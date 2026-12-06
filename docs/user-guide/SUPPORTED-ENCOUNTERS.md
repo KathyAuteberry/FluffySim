@@ -34,8 +34,8 @@
 |  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine (Normal Practice, Learn Mode) |
-| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements |
-|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut |
+| **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements (Normal Practice, Learn Mode) |
+|  | Limit Cut | [⬜ Not implemented][dmu-p3-limit-cut-e] | 🟢 Playable | P3 › Limit Cut (Normal Practice, Learn Mode) |
 |  | Black Hole | [⬜ Not implemented][dmu-p3-black-hole-e] | 🟢 Playable | P3 › Black Hole (Normal Practice, Learn Mode) |
 | **P4** | Kefka Says | [⬜ Not implemented][dmu-p4-kefka-says-e] | 🧪 Alpha | P4 › Kefka Says (Normal Practice, Learn Mode) |
 | **P5** | Ultima Repeater | [⬜ Not implemented][dmu-p5-ultima-repeater-e] | 🧪 Alpha | P5 › Ultima Repeater, P5 › Full Phase |
@@ -72,8 +72,8 @@
 | **P2 Usurper of Frost** | Diamond Dust | ✅ Verified | ✅ Verified | P2 › Diamond Dust |
 |  | Mirror, Mirror | ✅ Verified | ✅ Verified | P2 › Mirror, Mirror |
 |  | Light Rampant | ✅ Verified | ✅ Verified | P2 › Light Rampant |
-| **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
-|  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
+| **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity (Normal Practice, Learn Mode) |
+|  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse (Normal Practice, Learn Mode) |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
 |  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time (Normal Practice, Learn Mode) |
 | **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade (Normal Practice, Learn Mode), P5 › Full Phase |

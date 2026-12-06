@@ -19,9 +19,9 @@ public sealed class UwuWokenTitanScenario : IScenario
     public const float JumpLandsAt = 24.67f;
     public const float RockThrowAt = 27.11f;
     public const float GaolAt = 33.40f;
-    // UNVERIFIED: when the party breaks the gaol depends on its damage; early enough to clear the
-    // Landslides, as the strategy asks.
-    public const float GaolBrokenAt = 38.0f;
+    // When the party breaks the gaol depends on its damage: here as the Landslide cast starts, so
+    // the freed healer still clears it.
+    public const float GaolBrokenAt = 39.4f;
     public const float SecondLandslideAt = 39.37f;
     public const float TumultAt = 46.72f;
     public const float RockBusterAt = 54.43f;
@@ -82,8 +82,8 @@ public sealed class UwuWokenTitanScenario : IScenario
         world.Events.Add(28.0f, () => titan?.MoveTo(Vector3.Zero));
         world.Events.Add(GaolAt, Gaol);
         world.Events.Add(GaolAt + 0.80f, () => gaol?.Cast(Actions.GraniteImpact));
-        world.Events.Add(GaolBrokenAt, BreakGaol);
         world.Events.Add(SecondLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: true));
+        world.Events.Add(GaolBrokenAt, BreakGaol);
         for (var k = 0; k < 8; k++) world.Events.Add(TumultAt + 1.1f * k, () => titan?.Cast(Actions.Tumult));
         world.Events.Add(RockBusterAt, () => titan?.Cast(Actions.RockBuster, tank));
         world.Events.Add(MountainBusterAt, () => titan?.Cast(Actions.MountainBuster, tank));
