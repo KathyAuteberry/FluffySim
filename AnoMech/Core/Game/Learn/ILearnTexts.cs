@@ -8,4 +8,8 @@ namespace AnoMech.Core.Game.Learn;
 public interface ILearnTexts
 {
     IReadOnlyDictionary<string, string> LearnTexts { get; }
+
+    // How close to an order's spot counts as there, and its hint ring's radius; a precise mechanic
+    // shrinks it.
+    float ReachFor(string label) => PlayerGuidance.DefaultReachTolerance;
 }

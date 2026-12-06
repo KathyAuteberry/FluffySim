@@ -60,22 +60,22 @@ internal static class LearnOverlay
             var step = chain[i];
             var fade = i == 1 ? 0.55f : 0.3f;
             var color = ImGui.GetColorU32(LearnColors.Accent with { W = fade });
-            Ring(draw, Ground(step.Aim), PlayerGuidance.ReachTolerance, color, 2.5f * scale);
+            Ring(draw, Ground(step.Aim), guidance.ReachFor(step), color, 2.5f * scale);
             Dashed(draw, Ground(chain[i - 1].Aim), Ground(step.Aim), color, 2f * scale);
             Number(draw, Ground(step.Aim), i + 1, color, scale * 1.2f);
         }
 
         var cues = guidance.ActiveCues.ToList();
-        var ringOuter = PlayerGuidance.ReachTolerance;
+        var ringOuter = current is not null ? guidance.ReachFor(current) : PlayerGuidance.DefaultReachTolerance;
         if (current is not null)
         {
             var spot = Ground(current.Aim);
             var remaining = current.Deadline is { } due ? due - guidance.Now : (float?)null;
             var color = LearnColors.ForStep(current.Reached, remaining, UrgentSeconds);
-            var yalmsPerPx = YalmsPerPixel(spot, PlayerGuidance.ReachTolerance) * scale;
+            var yalmsPerPx = YalmsPerPixel(spot, guidance.ReachFor(current)) * scale;
             var proximity = ProximityPx * yalmsPerPx;
             var timer = TimerPx * yalmsPerPx;
-            var inner = PlayerGuidance.ReachTolerance - proximity / 2f;
+            var inner = MathF.Max(0f, guidance.ReachFor(current) - proximity / 2f);
             Band(draw, spot, inner, inner + proximity, 1f, color);
             ringOuter = inner + proximity;
             if (remaining is { } left && current.Deadline is { } deadline)
@@ -86,7 +86,7 @@ internal static class LearnOverlay
                 Countdown(draw, spot, left, color, scale);
             }
             if (chain.Count > 1 && cues.Count == 0) Number(draw, spot, 1, color, scale * 1.2f);
-            if (!current.Reached) RouteArrow(draw, guidance.Route(player.Position, current).Select(Ground).ToList(), color, scale);
+            if (!current.Reached) RouteArrow(draw, guidance.Route(player.Position, current).Select(Ground).ToList(), guidance.ReachFor(current), color, scale);
         }
 
         var anchor = current?.Aim ?? player.Position;
@@ -214,18 +214,18 @@ internal static class LearnOverlay
 
     // Along the way a bot would walk, so it never points through a hazard; the head sits on the
     // ring's edge.
-    private static void RouteArrow(ImDrawListPtr draw, List<Vector3> route, uint color, float scale)
+    private static void RouteArrow(ImDrawListPtr draw, List<Vector3> route, float reach, uint color, float scale)
     {
         if (route.Count < 2) return;
         var target = route[^1];
         var points = new List<Vector2>();
         foreach (var point in route)
         {
-            if (Vector2.Distance(new Vector2(point.X, point.Z), new Vector2(target.X, target.Z)) < PlayerGuidance.ReachTolerance) break;
+            if (Vector2.Distance(new Vector2(point.X, point.Z), new Vector2(target.X, target.Z)) < reach) break;
             if (Plugin.GameGui.WorldToScreen(point, out var screen)) points.Add(screen);
         }
         var before = points.Count > 0 ? route[Math.Min(points.Count, route.Count - 1) - 1] : route[0];
-        var edgeWorld = target + Offset(MathF.Atan2(before.X - target.X, before.Z - target.Z), PlayerGuidance.ReachTolerance);
+        var edgeWorld = target + Offset(MathF.Atan2(before.X - target.X, before.Z - target.Z), reach);
         if (!Plugin.GameGui.WorldToScreen(edgeWorld, out var tip)) return;
         points.Add(tip);
         if (points.Count < 2) return;
