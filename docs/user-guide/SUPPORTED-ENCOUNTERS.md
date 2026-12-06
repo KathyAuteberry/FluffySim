@@ -188,7 +188,7 @@
 | **P2 Brute Justice and Cruise Chaser** | Nisi, water and lightning | [⬜ Not implemented][tea-p2-nisi-water-and-lightning-e] | ✅ Verified | P2 › BJ/CC |
 | **Intermission 2** | Temporal Stasis | [⬜ Not implemented][tea-intermission-2-temporal-stasis-e] | ✅ Verified | I2 › Temporal Stasis |
 | **P3 Alexander Prime** | Inception Formation | [⬜ Not implemented][tea-p3-inception-formation-e] | ✅ Verified | P3 › Inception |
-|  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Wormhole |
+|  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Wormhole (Normal Practice, Learn Mode) |
 | **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Full Phase |
 |  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Full Phase |
 |  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Full Phase |

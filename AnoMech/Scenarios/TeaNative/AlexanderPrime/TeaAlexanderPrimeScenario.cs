@@ -7,6 +7,7 @@ using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -98,6 +99,31 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
     public bool SupportsMultiplayer => true;
     private readonly IScenarioAi strategy;
     public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
+    public bool SupportsLearnMode => settingsWindow.Overrides.Practice == P3Practice.Wormhole;
+    public LearnSheet? LearnSheet { get; private set; }
+
+    public IReadOnlyList<LearnMarker> LearnTimeline => SupportsLearnMode ? WormholeTimeline : [];
+
+    private static readonly LearnMarker[] WormholeTimeline =
+    [
+        new(96.67f, "Chastening Heat"),
+        new(111.03f, "Divine Spears"),
+        new(132.45f, "Limit Cut numbers"),
+        new(141.90f, "Number 1 + Super Jump"),
+        new(143.37f, "Number 2"),
+        new(146.13f, "Number 3"),
+        new(146.50f, "Repentance 1"),
+        new(147.60f, "Number 4"),
+        new(150.38f, "Number 5"),
+        new(150.74f, "Repentance 2"),
+        new(151.85f, "Number 6"),
+        new(154.61f, "Number 7"),
+        new(154.97f, "Repentance 3"),
+        new(156.08f, "Incinerating Heat + Number 8"),
+        new(165.64f, "Enumeration"),
+        new(169.92f, "Mega Holy"),
+        new(177.06f, "Mega Holy"),
+    ];
 
     public TeaAlexanderPrimeScenario() : this(new TeaAlexanderPrimeAi()) { }
 
@@ -172,6 +198,7 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
         party = world.Party;
         state = new TeaAlexanderPrimeState(world.Rng, party, settingsWindow.Overrides);
         LastState = state;
+        LearnSheet = TeaAlexanderPrimeLearnSheet.Build(state, party.PlayerRole);
         alexanderPrime = bruteJustice = cruiseChaser = shanoa = trueHeart = punisher = alexander = countdown = null;
         alexanderPrimeTank = PartyRole.MainTank;
         alexanderPrimeHelpers.Clear();

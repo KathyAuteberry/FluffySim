@@ -56,7 +56,7 @@ internal sealed class LearnPanelWindow : Window
         else DrawInstructions(guidance, width);
 
         ImGui.Spacing();
-        LearnTimelineBar.Draw(guidance.Timeline, guidance.Now, width);
+        LearnTimelineBar.Draw(guidance.Timeline, guidance.StartedAt, guidance.Now, width);
         if (Plugin.Game.ActiveScenario?.LearnSheet is { } sheet) LearnSheetTable.Draw(sheet, guidance.Now, width);
         Plugin.Game.ActiveScenario?.DrawLearnPanel(guidance);
     }

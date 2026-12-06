@@ -43,6 +43,8 @@ public sealed class PlayerGuidance
     public ILearnTexts? Texts { get; }
     public IReadOnlyList<GuidanceStep> Steps => steps;
     public float Now => clock();
+    // The run's clock on its first tick: later than zero when a scenario starts partway in.
+    public float StartedAt { get; private set; } = float.NaN;
 
     public bool PlayerDown { get; private set; }
     public bool Finished { get; private set; }
@@ -165,6 +167,12 @@ public sealed class PlayerGuidance
             return;
         }
         if (current is not null) Supersede(current, now);
+        // The tail of a walk the strat ordered, landing just after its step was graded.
+        if (current is null && steps.LastOrDefault(s => s.IsMove) is { Deadline: { } graded } last && now <= graded + LateGraceSeconds)
+        {
+            apply(last);
+            return;
+        }
         Add(kind.ToString(), kind, now, null, apply);
     }
 
@@ -198,6 +206,7 @@ public sealed class PlayerGuidance
     public void Tick()
     {
         var now = clock();
+        if (float.IsNaN(StartedAt)) StartedAt = now;
         planned.RemoveAll(p => p.Deadline is { } due && due < now);
         if (position() is not { } here) return;
         foreach (var step in planned) step.Aim = Clear(step.Spot);

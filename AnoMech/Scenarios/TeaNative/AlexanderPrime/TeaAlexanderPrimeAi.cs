@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
@@ -14,8 +15,18 @@ using static AnoMech.Core.Game.Planar;
 
 namespace AnoMech.Scenarios.TeaNative.AlexanderPrime;
 
-public sealed class TeaAlexanderPrimeAi : IScenarioAi<TeaAlexanderPrimeState>
+public sealed class TeaAlexanderPrimeAi : IScenarioAi<TeaAlexanderPrimeState>, ILearnTexts
 {
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["TakeSecondSetSpots"] = "Take your spot for Chastening Heat and the Divine Spears: {where}",
+        ["RegroupOnTheMidRing"] = "Regroup on the mid ring: {where}",
+        ["TakeNumberSpots"] = "Take your Limit Cut number's spot: {where}",
+        ["StepOutOfChakramLines"] = "Step out of the chakram lines: {where}",
+        ["TakeEnumerationSpots"] = "Enumeration: take your group's spot, {where}",
+        ["TakeMegaHolySpots"] = "Mega Holy: take your spot, {where}",
+    };
+
     public string Name => "Mana – 3/4 fixed";
     public string Group => "Mana";
 
@@ -107,17 +118,17 @@ public sealed class TeaAlexanderPrimeAi : IScenarioAi<TeaAlexanderPrimeState>
         At(73.0f, ReadTheHeartsFlightAndSplit);
         At(80.35f, TakeSwordAndJumpSpots);
         At(88.5f, StepAwayFromTheJump);
-        At(91.6f, () => GoAll(SecondSetSpot));
+        At(91.6f, 96.6f, () => TakeSecondSetSpots());
         Use(93.5f, SecondHeatTank, Enmity.ProvokeActionId, () => state.Objects.AlexanderPrime);
         Use(103.5f, SecondHeatTank, Invulnerability);
         Use(111.9f, FirstHeatTank, Enmity.ProvokeActionId, () => state.Objects.AlexanderPrime);
-        At(112.3f, () => Go(OffTank, new Vector2(-0.7f, -7.0f)));
-        At(123.5f, () => GoAll(MidRing));
+        At(112.3f, 116f, () => OffTankStepsNorthAfterTheSwap());
+        At(123.5f, 131.6f, () => RegroupOnTheMidRing());
 
         PlanWormhole();
 
-        At(161.2f, TakeEnumerationSpots);
-        At(166.3f, () => GoAll(MegaHolySpot));
+        At(161.2f, 165.5f, () => TakeEnumerationSpots());
+        At(166.3f, 172f, () => TakeMegaHolySpots());
         Use(169.4f, MainTank, Enmity.ProvokeActionId, () => state.Objects.AlexanderPrime);
         At(194.8f, () => GoAll(role => AddStackSpot(role, AddStackCentre)));
         At(199.0f, () => WhenRobotLeaves(() => state.Objects.CruiseChaser, () =>
@@ -388,60 +399,82 @@ public sealed class TeaAlexanderPrimeAi : IScenarioAi<TeaAlexanderPrimeState>
 
     private void PlanWormhole()
     {
-        At(132.95f, TakeNumberSpots);
-        At(133.75f, StepOutOfChakramLines);
-        At(134.8f, StepOutOfChakramLines);
+        At(132.95f, 137.5f, () => TakeNumberSpots());
+        At(133.75f, 137.5f, () => StepOutOfChakramLines());
+        At(134.8f, 137.5f, () => StepOutOfChakramLines());
         Use(137.6f, Number(1), KnockbackImmunity.ActionId);
         Use(139.0f, Number(2), KnockbackImmunity.ActionId);
-        At(140.65f, () =>
-        {
-            Go(Number(5), FirstSoakWest);
-            Go(Number(6), FirstSoakEast);
-            Go(Number(7), SevenWaitsForSecondSoak);
-            Go(Number(8), EightWaitsForSecondSoak);
-        });
+        At(140.65f, 146.4f, () => FiveAndSixSoakTheFirstWormholes());
         Use(142.0f, Number(3), KnockbackImmunity.ActionId);
-        At(142.1f, StepThirdAndFourthAfterJump);
+        At(142.1f, 146.0f, () => StepThirdAndFourthAfterJump());
         Use(143.4f, Number(4), KnockbackImmunity.ActionId);
-        At(Mirrored ? 146.6f : 146.25f, () => Go(Number(3), ThreeWaitsOnTheWestWall));
+        At(Mirrored ? 146.6f : 146.25f, 150.3f, () => ThreeWaitsOnTheWall());
         Use(146.4f, Number(5), KnockbackImmunity.ActionId);
-        At(146.6f, () =>
-        {
-            GoFacing(Number(5), FacingNorthWest, true, NorthWestDot);
-            Go(Number(6), NorthEastDot);
-            Go(Number(7), SecondSoakWest);
-            Go(Number(8), SecondSoakEast);
-            Go(Number(1), OneWaitsForThirdSoak);
-            Go(Number(2), TwoWaitsForThirdSoak);
-        });
+        At(146.6f, 150.3f, () => SevenAndEightSoakTheSecondWormholes());
         Use(147.6f, Number(6), KnockbackImmunity.ActionId);
-        At(147.7f, () => Go(Number(4), FourWaitsOnTheEastWall));
+        At(147.7f, 151.7f, () => FourWaitsOnTheWall());
         Use(150.6f, Number(7), KnockbackImmunity.ActionId);
-        At(150.85f, () =>
-        {
-            GoFacing(Number(7), FacingSouthWest, true, SouthWestSlashSpot);
-            Go(Number(8), SouthEastChargeSpot);
-        });
+        At(150.85f, 154.5f, () => SevenAndEightBaitTheLastHits());
         Use(152.0f, Number(8), KnockbackImmunity.ActionId);
-        At(152.0f, () =>
-        {
-            Go(Number(5), MidRing(Number(5)));
-            Go(Number(6), MidRing(Number(6)));
-        });
-        At(152.3f, () =>
-        {
-            Go(Number(1), ThirdSoakWest);
-            Go(Number(2), ThirdSoakEast);
-        });
-        At(155.1f, () =>
-        {
-            Go(Number(1), MidRing(Number(1)));
-            Go(Number(2), MidRing(Number(2)));
-        });
-        At(156.25f, () =>
-        {
-            foreach (var number in new[] { 3, 4, 7, 8 }) Go(Number(number), MidRing(Number(number)));
-        });
+        At(152.0f, 155.9f, () => FiveAndSixBackToTheMidRing());
+        At(152.3f, 154.9f, () => OneAndTwoSoakTheThirdWormholes());
+        At(155.1f, 159f, () => OneAndTwoBackToTheMidRing());
+        At(156.25f, 159f, () => EveryoneElseBackToTheMidRing());
+    }
+
+    private void TakeSecondSetSpots() => GoAll(SecondSetSpot);
+    private void OffTankStepsNorthAfterTheSwap() => Go(OffTank, new Vector2(-0.7f, -7.0f));
+    private void RegroupOnTheMidRing() => GoAll(MidRing);
+    private void TakeMegaHolySpots() => GoAll(MegaHolySpot);
+
+    private void FiveAndSixSoakTheFirstWormholes()
+    {
+        Go(Number(5), FirstSoakWest);
+        Go(Number(6), FirstSoakEast);
+        Go(Number(7), SevenWaitsForSecondSoak);
+        Go(Number(8), EightWaitsForSecondSoak);
+    }
+
+    private void ThreeWaitsOnTheWall() => Go(Number(3), ThreeWaitsOnTheWestWall);
+    private void FourWaitsOnTheWall() => Go(Number(4), FourWaitsOnTheEastWall);
+
+    private void SevenAndEightSoakTheSecondWormholes()
+    {
+        GoFacing(Number(5), FacingNorthWest, true, NorthWestDot);
+        Go(Number(6), NorthEastDot);
+        Go(Number(7), SecondSoakWest);
+        Go(Number(8), SecondSoakEast);
+        Go(Number(1), OneWaitsForThirdSoak);
+        Go(Number(2), TwoWaitsForThirdSoak);
+    }
+
+    private void SevenAndEightBaitTheLastHits()
+    {
+        GoFacing(Number(7), FacingSouthWest, true, SouthWestSlashSpot);
+        Go(Number(8), SouthEastChargeSpot);
+    }
+
+    private void FiveAndSixBackToTheMidRing()
+    {
+        Go(Number(5), MidRing(Number(5)));
+        Go(Number(6), MidRing(Number(6)));
+    }
+
+    private void OneAndTwoSoakTheThirdWormholes()
+    {
+        Go(Number(1), ThirdSoakWest);
+        Go(Number(2), ThirdSoakEast);
+    }
+
+    private void OneAndTwoBackToTheMidRing()
+    {
+        Go(Number(1), MidRing(Number(1)));
+        Go(Number(2), MidRing(Number(2)));
+    }
+
+    private void EveryoneElseBackToTheMidRing()
+    {
+        foreach (var number in new[] { 3, 4, 7, 8 }) Go(Number(number), MidRing(Number(number)));
     }
 
     private void StepThirdAndFourthAfterJump()
@@ -529,6 +562,12 @@ public sealed class TeaAlexanderPrimeAi : IScenarioAi<TeaAlexanderPrimeState>
     private void At(float time, Action action, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         if (TeaAlexanderPrimePractice.Covers(state.Practice, time)) world.Events.Add(time, action, file, line);
+    }
+
+    private void At(float time, float deadline, Action action, [CallerArgumentExpression(nameof(action))] string order = "",
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (TeaAlexanderPrimePractice.Covers(state.Practice, time)) ai.Order(time, deadline, action, order, file, line);
     }
 
     private void Use(float time, PartyRole role, uint actionId, Func<SimCharacter?>? target = null,

@@ -19,7 +19,7 @@ internal static class LearnTimelineBar
     private const float TickHeightPx = 7f;
     private const int NamedAhead = 2;
 
-    internal static void Draw(IReadOnlyList<LearnMarker> markers, float now, float width)
+    internal static void Draw(IReadOnlyList<LearnMarker> markers, float start, float now, float width)
     {
         if (markers.Count == 0) return;
         var scale = ImGuiHelpers.GlobalScale;
@@ -32,8 +32,9 @@ internal static class LearnTimelineBar
         var left = origin.X;
         var right = origin.X + width;
         var end = markers[^1].Time + TailSeconds;
+        if (float.IsNaN(start) || start >= end) start = 0f;
 
-        float X(float time) => left + Math.Clamp(time / end, 0f, 1f) * width;
+        float X(float time) => left + Math.Clamp((time - start) / (end - start), 0f, 1f) * width;
 
         var muted = ImGui.GetColorU32(LearnColors.Muted with { W = 0.45f });
         var upcoming = ImGui.GetColorU32(LearnColors.Go);
