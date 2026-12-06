@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game.Ai;
@@ -103,11 +104,21 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         ai.Move(111f, () => StraySprayAndMystery(state.TsunamiMystery, state.Mystery[4]), jitter: 0.3f, arrivalTime: 114.5f, previewAt: 106f);
 
         ScheduleAccelerationBombDodge(ai, state, world);
+        ai.Gaze(72f, FirstShriek + ShriekLands, () => ShriekSources(state.Wave1), lookAway: state.Wave1True);
+        ai.Gaze(98f, SecondShriek + ShriekLands, () => ShriekSources(state.Wave2), lookAway: state.Wave2True);
     }
+
+    private const float ShriekLands = 0.2f;
+    private const float BombWarning = 5f;
+
+    private static IReadOnlyList<Vector3> ShriekSources(RoleList wave)
+        => [.. new[] { wave.Get(0), wave.Get(4) }.OfType<SimCharacter>().Select(holder => holder.Position)];
 
     private static void ScheduleAccelerationBombDodge(AiManager ai, DmuKefkaSaysState state, SimWorld world)
     {
         var role = world.Party.PlayerRole;
+        if (state.AccelerationBomb(role) is { } held)
+            ai.Stance(held.ResolvesAt - BombWarning, held.ResolvesAt, keepMoving: !held.Real);
         if (state.AccelerationBomb(role) is not { Real: false } bomb) return;
         ai.Order(bomb.ResolvesAt - 0.6f, bomb.ResolvesAt, () => KeepMovingThroughFakeBomb(world, role));
     }

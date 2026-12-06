@@ -24,6 +24,7 @@ public sealed class PlayerGuidance
     private readonly Func<Vector3?> position;
     private readonly List<GuidanceStep> steps = [];
     private readonly List<GuidanceStep> planned = [];
+    private readonly List<GuidanceCue> cues = [];
     private readonly ObstacleField obstacles;
     private (string Label, float? Deadline)? context;
     private (string Label, float? Deadline)? sprintFor;
@@ -55,6 +56,13 @@ public sealed class PlayerGuidance
 
     // Steps shown ahead of their order, soonest first.
     public IReadOnlyList<GuidanceStep> Upcoming => planned;
+
+    // A cue stays up this long after its mechanic resolves, so it doesn't vanish on the hit's frame.
+    private const float CueLingerSeconds = 0.3f;
+
+    public IEnumerable<GuidanceCue> ActiveCues => cues.Where(c => Now >= c.ShownAt && Now <= c.ResolvesAt + CueLingerSeconds);
+
+    public void Cue(GuidanceCue cue) => cues.Add(cue);
 
     // The way round the obstacles from `from` to the step's aim, as a bot would walk it.
     public IReadOnlyList<Vector3> Route(Vector3 from, GuidanceStep step)

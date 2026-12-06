@@ -1,4 +1,5 @@
 using System.Linq;
+using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.DmuNative.GravenImage3;
@@ -48,4 +49,25 @@ public class DmuGravenImage3LearnTests
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds
         => AllSeats.SelectMany(seat => new[] { 1, 2, 3 }.Select(seed => new object[] { seat, seed + 10 * (int)seat }));
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public void TheStatueGazeTellsTheStudentWhereToFaceAndTheStudentFacesThere(int seed)
+    {
+        bool? right = null;
+        var run = ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), 0, seed, new()
+        {
+            Learn = true,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (!p.Crossed(41.55f)) return;
+                if (p.World.Guidance?.ActiveCues.FirstOrDefault(c => c.IsGaze) is { } cue && p.World.Party.Player is { } player)
+                    right = cue.IsFacingRight(player.Placement());
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(right, Is.True);
+    }
 }
+
