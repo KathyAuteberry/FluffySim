@@ -72,8 +72,8 @@
 | **P2 Usurper of Frost** | Diamond Dust | ✅ Verified | ✅ Verified | P2 › Diamond Dust |
 |  | Mirror, Mirror | ✅ Verified | ✅ Verified | P2 › Mirror, Mirror |
 |  | Light Rampant | ✅ Verified | ✅ Verified | P2 › Light Rampant |
-| **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity |
-|  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse |
+| **P3 Oracle of Darkness** | Ultimate Relativity | 🧪 Alpha | ✅ Verified | P3 › Ultimate Relativity (Normal Practice, Learn Mode) |
+|  | Apocalypse | 🧪 Alpha | ✅ Verified | P3 › Apocalypse (Normal Practice, Learn Mode) |
 | **P4 Gaia and Shiva** | Darklit Dragonsong | 🧪 Alpha | ✅ Verified | P4 › Darklit Dragonsong |
 |  | Crystallize Time | 🧪 Alpha | ✅ Verified | P4 › Crystallize Time (Normal Practice, Learn Mode) |
 | **P5 Pandora** | Fulgent Blade | 🧪 Alpha | ✅ Verified | P5 › Fulgent Blade (Normal Practice, Learn Mode), P5 › Full Phase |

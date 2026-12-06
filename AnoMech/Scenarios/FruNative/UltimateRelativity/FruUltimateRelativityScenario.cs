@@ -5,6 +5,7 @@ using System.Numerics;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -24,6 +25,9 @@ public sealed class FruUltimateRelativityScenario : IScenario
     public object SettingsOverrides => settings.Overrides;
     public void DrawSettings() => settings.Draw();
     public FruUltimateRelativityState? LastState { get; private set; }
+    public bool SupportsLearnMode => true;
+    public IReadOnlyList<LearnMarker> LearnTimeline => FruUltimateRelativityLearnSheet.Timeline;
+    public LearnSheet? LearnSheet { get; private set; }
     public bool Completed { get; private set; }
     public IReadOnlyDictionary<PartyRole, Vector3> ReturnPositions => returns;
     public IReadOnlyList<(float Time, uint Action)> Resolutions => resolutions;
@@ -47,6 +51,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
         world = worldParam;
         state = new(world.Rng, settings.Overrides);
         LastState = state;
+        LearnSheet = FruUltimateRelativityLearnSheet.Build(state, world.Party.PlayerRole);
         Completed = timeResumed = false;
         returns.Clear(); resolutions.Clear(); tethers.Clear(); laserSnapshots.Clear();
         Array.Clear(glasses); Array.Clear(lasers); Array.Clear(helpers);
