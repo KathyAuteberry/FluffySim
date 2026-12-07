@@ -76,6 +76,27 @@ public class DmuLimitCutLearnTests
         Assert.That(guidance.Steps.Where(s => s.Kind == GuidanceKind.Action).Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 
+    [TestCase(PartyRole.MainTank, true)]
+    [TestCase(PartyRole.OffTank, true)]
+    [TestCase(PartyRole.MeleeDpsA, false)]
+    public void ATankSeatIsAskedForLimitBreakThreeBeforeTheCyclones(PartyRole seat, bool asked)
+    {
+        var (run, guidance) = Learn(0, 9, seat);
+        Assert.That(run.Passed, run.ToString);
+        var steps = guidance!.Steps.Where(s => s.Label == "LimitBreakForTheCyclones").ToList();
+        Assert.That(steps, Has.Count.EqualTo(asked ? 1 : 0), Describe(guidance));
+        Assert.That(steps.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
+    }
+
+    [Test]
+    public void TheWindFacingIsShownThreeSecondsBeforeVacuumWaveAndGoesWithIt()
+    {
+        var (_, guidance) = Learn(0, 9, PartyRole.CasterDps);
+        var gaze = guidance!.Cues.Single(c => c.IsGaze);
+        Assert.That(gaze.ResolvesAt - gaze.ShownAt, Is.EqualTo(3f).Within(0.1f));
+        Assert.That(gaze.ResolvesAt, Is.EqualTo(16.13f).Within(0.05f));
+    }
+
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> StratsSeatsAndSeeds

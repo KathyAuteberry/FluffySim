@@ -28,11 +28,11 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
 
         ai.Move(0.5f, StackAtBosses, deadline: 4.4f);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f);
-        ai.Move(8.3f, TanksIntoStack, arrivalTime: 12.0f);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f);
+        ai.Order(11.0f, 14.94f, LimitBreakForTheCyclones);
         world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
-        world.Events.Add(15.3f, FaceForVacuumWave);
-        ai.Gaze(15.3f, 19.85f, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
+        world.Events.Add(13.1f, FaceForVacuumWave);
+        ai.Gaze(13.1f, VacuumWaveAt, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
@@ -54,7 +54,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         ["StackAtBosses"] = "Stack in front of the bosses ({where})",
         ["BaitOut"] = "Run out to bait Umbra Smash ({where})",
-        ["TanksIntoStack"] = "Tanks join the stack ({where})",
+        ["LimitBreakForTheCyclones"] = "Cyclones: tank LB3 ({action}) now, so it covers the stack",
         ["BaitBack"] = "Come back into the stack ({where})",
         ["StackForCyclones"] = "Stack away from Exdeath for the Cyclones ({where})",
         ["ChargeSpots"] = "Stand on the edge at your number's safe spot ({where})",
@@ -231,18 +231,15 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     private IAiMove StackAtBosses()
     {
         var coords = new Vector2?[8];
-        coords[(int)state.ChaosTank] = Flat(OnCircle(Hold, 7.5f));
-        coords[(int)state.ExdeathTank] = Flat(OnCircle(Hold, 9.1f) + OnCircle(Hold + MathF.PI / 2f, 2.5f));
-        for (var slot = 2; slot < 8; slot++) coords[slot] = StackSpot(slot);
+        for (var slot = 0; slot < 8; slot++) coords[slot] = StackSpot(slot);
         return AiMove.Create(coords).NaturalOrder();
     }
 
-    private IAiMove TanksIntoStack()
+    private const float VacuumWaveAt = 16.13f;
+
+    private void LimitBreakForTheCyclones()
     {
-        var coords = new Vector2?[8];
-        coords[(int)PartyRole.MainTank] = StackSpot((int)PartyRole.MainTank);
-        coords[(int)PartyRole.OffTank] = StackSpot((int)PartyRole.OffTank);
-        return AiMove.Create(coords).NaturalOrder();
+        if (world.Party.PlayerRole.IsTank()) BotActions.ExpectLimitBreak(world, world.Party.PlayerRole, 3);
     }
 
     private IAiMove StackForCyclones()

@@ -67,6 +67,8 @@ public sealed class PlayerGuidance
 
     public IEnumerable<GuidanceCue> ActiveCues => cues.Where(c => Now >= c.ShownAt && Now <= c.ResolvesAt + CueLingerSeconds);
 
+    public IReadOnlyList<GuidanceCue> Cues => cues;
+
     public void Cue(GuidanceCue cue) => cues.Add(cue);
 
     // The way round the obstacles from `from` to the step's aim, as a bot would walk it.

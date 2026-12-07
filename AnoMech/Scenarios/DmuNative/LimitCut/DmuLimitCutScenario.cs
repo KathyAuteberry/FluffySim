@@ -63,7 +63,7 @@ public sealed class DmuLimitCutScenario : IScenario
     public bool SupportsLearnMode => true;
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
     [
-        new(8.0f, "Umbra Smash"), new(19.856f, "Vacuum Wave"), new(31.033f, "Limit Cut charges"),
+        new(8.0f, "Umbra Smash"), new(16.13f, "Vacuum Wave"), new(19.856f, "Cyclones"), new(31.033f, "Limit Cut charges"),
         new(38.57f, "Thunder III"), new(41.6f, "Thunder III"), new(46.49f, "Decisive Battle"),
         new(55.75f, "Thunder III"), new(58.78f, "Thunder III"),
     ];
