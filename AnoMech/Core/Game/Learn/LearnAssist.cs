@@ -84,8 +84,8 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
         return 1f - (1f - x) * (1f - x) * (1f - x);
     }
 
-    private bool ShouldBeSlow(float now) => pacing is { } p
-        ? p.SlowWindows.Any(w => now >= w.From && now <= w.To)
+    private bool ShouldBeSlow(float now) => pacing?.SlowWindows is { } windows
+        ? windows.Any(w => now >= w.From && now <= w.To)
         : guidance.Steps.Any(s =>
             s.IsOpen && s.Kind is GuidanceKind.Stand or GuidanceKind.Follow && !reached.Contains(s) && s.IssuedAt <= now && s.Deadline is { } due
             && now >= due - SlowLead && now <= due + PlayerGuidance.LateGraceSeconds);

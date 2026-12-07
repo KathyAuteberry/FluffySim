@@ -15,7 +15,9 @@ internal static class FruCrystallizeTimeRoutes
     private static CrystallizeTimeDestination At(float north, float east) => new(new(east * ReferenceScale, 0, -north * ReferenceScale));
     private static CrystallizeTimeDestination Puddle(CrystallizeTimeAssignment source) => new(default, source);
 
-    public static CrystallizeTimeDestination JustNorthOfTheWaymark(bool east) => At(2f, east ? 30f : -30f);
+    // On the dragons' flight circle. Any farther north and the Longing of the Lost from the head that catches
+    // her (12 y, cast from the head just north of her) reaches the Fragment's 3.5 y hitbox.
+    public static CrystallizeTimeDestination JustNorthOfTheWaymark(bool east) => new(new(east ? 12.35f : -12.35f, 0, -2.5f));
 
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> PRE_HG_1_NW = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>
     {

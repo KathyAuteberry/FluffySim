@@ -12,7 +12,6 @@ public sealed class FruCrystallizeTimeElementalAi : FruCrystallizeTimeAi
     protected override bool UsesNumberMarkers => false;
     protected override bool TanksWaitAtTheRecordingArms => false;
     protected override bool BotsAreKnockbackImmuneForTheRewind => false;
-    protected override bool LonelyIceSprintsForTheDragon => false;
     protected override IReadOnlyList<PartyRole> Priority { get; } =
         [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
 
