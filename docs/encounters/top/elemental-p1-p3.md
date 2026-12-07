@@ -92,8 +92,9 @@ tethers +10.23, Sagittarius cast +10.36 aimed at the party, Bladedance +18.46, f
 jump +29.50, Pile Pitch +32.63, Cosmo Memory +41.43. Tanks take tethers 56° clockwise of their clone at 19 y
 (adjusted to clear the arrow), party dodges the arrow inside the target circle; the hit tank leaves sideways.
 
-Simplification (owner's request): 1 s after Cosmo Memory, Omega-F's Laser Shower bar is recast as a 3 s
-cast; retail's runs on for ~30 s with nothing left to do.
+Omega-F's Laser Shower keeps its retail 60 s bar, which runs on for ~28 s after Cosmo Memory with
+nothing left to do. From 1 s after Cosmo Memory the client clock runs at 4x until the bar ends (local
+runs only; a multiplayer run plays it at normal speed).
 
 ## P3 transition
 

@@ -27,6 +27,10 @@ public sealed class TopLimitlessSynergyScenario : IMultiplayerReplayable
     public const float MeteorHit = LimitlessCast + 32.40f;
     public const float PilePitchAt = LimitlessCast + 32.63f;
     public const float CosmoMemoryHit = LimitlessCast + 41.43f;
+    public const float LaserShowerCast = LimitlessCast + 10.01f;
+    public const float LaserShowerEnd = LaserShowerCast + 60f;
+    public const float FastForwardFrom = CosmoMemoryHit + 1f;
+    public const float FastForwardSpeed = 4f;
     public const float CloneRadius = 22f;
 
     public string Name => "Limitless Synergy";
@@ -107,15 +111,9 @@ public sealed class TopLimitlessSynergyScenario : IMultiplayerReplayable
             omegaF?.SetPosition(new Placement(new Vector3(0f, 0f, -10f), 0f));
         });
         world.Events.Add(LimitlessCast + 10.01f, () => omegaM?.Cast(ActionId.OptimizedPassageOfArms, animationLock: 0.3f));
-        world.Events.Add(LimitlessCast + 10.01f, () => omegaF?.Cast(ActionId.LaserShower, animationLock: 0.3f));
-        world.Events.Add(CosmoMemoryHit + 1f, HurryLaserShower);
-    }
-
-    // Simplification: retail's Laser Shower bar runs ~30 s past Cosmo Memory with nothing left to do.
-    private void HurryLaserShower()
-    {
-        omegaF?.CancelCast(CastCancelReason.Cancelled);
-        omegaF?.Cast(Actions.LaserShowerHurried);
+        world.Events.Add(LaserShowerCast, () => omegaF?.Cast(ActionId.LaserShower, animationLock: 0.3f));
+        world.Events.Add(FastForwardFrom, () => world.ClockSpeed = FastForwardSpeed);
+        world.Events.Add(LaserShowerEnd, () => world.ClockSpeed = 1f);
     }
 
     private SimEnemy? SpawnClone(bool female, float bearing, float radius, float despawn)

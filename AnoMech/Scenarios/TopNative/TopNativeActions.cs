@@ -160,11 +160,6 @@ public static class TopNativeActions
         Effects = [Damage()],
     };
 
-    public static readonly EnemyAction LaserShowerHurried = new(ActionId.LaserShower)
-    {
-        Cast = new() { CastSecondsOverride = 3f, AnimationLock = 0.3f },
-    };
-
     public static readonly EnemyAction CosmoMemoryAoe = new(ActionId.CosmoMemoryAoe)
     {
         Cast = new() { AnimationLock = 0.1f },
