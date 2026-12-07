@@ -21,6 +21,7 @@ public class LearnPacingTests
             Learn = true,
             PlayerRole = seat,
             WriteArtifactsOnFailure = false,
+            Configure = c => c.LearnSlowMotion = true,
             Probe = p =>
             {
                 scenario ??= p.Game.ActiveScenario;

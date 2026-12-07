@@ -137,7 +137,8 @@ Built on it (2026-12-07):
   the rate each frame: a scenario's `SimWorld.ClockSpeed` first, then Learn Mode's slow motion; 1
   while paused, outside a run and in multiplayer. The fake (`FakeClientClock`) scales the test frame
   time the same way, so headless runs exercise it.
-- `LearnAssist` (Learn Mode, two options under the Learn mode button, both on by default): pauses
+- `LearnAssist` (Learn Mode, two options under the Learn mode button; the pause is on by default,
+  slow motion off, because the owner found it takes a while to get used to): pauses
   0.3 s after new debuffs are out (not within 2 s of a deadline) and runs at 0.5x around the moments
   the player must move. A scenario names those moments in `IScenario.LearnPacing` (pause times and
   slow windows in scenario seconds); without one, pauses follow its `LearnSheet` rows and slow
