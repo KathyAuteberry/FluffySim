@@ -16,7 +16,12 @@ public class DmuLimitCutLearnTests
             PlayerRole = seat,
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
-            Probe = p => guidance ??= p.World.Guidance,
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                if (guidance is null) return;
+                foreach (var action in guidance.OpenActions.ToList()) guidance.ActionUsed(action.ActionId);
+            },
         });
         return (run, guidance);
     }
@@ -42,6 +47,21 @@ public class DmuLimitCutLearnTests
         var (_, guidance) = Learn(0, seed: 3, PartyRole.MeleeDpsA, [new Takeover(At: 0f, TeleportTo: null)]);
         Assert.That(guidance!.Cleared, Is.False);
         Assert.That(guidance.Steps.Any(s => s.Grade is StepGrade.WrongPlace or StepGrade.Failed), Describe(guidance));
+    }
+
+    [TestCase(PartyRole.MainTank, 7, 38.57f)]
+    [TestCase(PartyRole.OffTank, 8, 41.6f)]
+    public void EachSharedThunderTankIsAskedForARampartThatLastsIntoTheNextSet(PartyRole seat, int seed, float hit)
+    {
+        var (run, guidance) = Learn(0, seed, seat);
+        Assert.That(run.Passed, run.ToString);
+        var mits = guidance!.Steps.Where(s => s.Kind == GuidanceKind.Action).ToList();
+        var rampart = mits.Single(s => s.Label == "RampartThroughBothThunderSets");
+        Assert.That(rampart.Deadline, Is.InRange(hit - 1f, hit), Describe(guidance));
+        Assert.That(rampart.IssuedAt, Is.GreaterThanOrEqualTo(hit + 17.2f - 20f - 0.05f), Describe(guidance));
+        Assert.That(mits.Select(s => s.Label), Does.Contain("ShortMitigationForSharedThunder"), Describe(guidance));
+        Assert.That(mits.Any(s => s.Label == "ReprisalForSharedThunder"), Is.EqualTo(seat == PartyRole.MainTank), Describe(guidance));
+        Assert.That(mits.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();

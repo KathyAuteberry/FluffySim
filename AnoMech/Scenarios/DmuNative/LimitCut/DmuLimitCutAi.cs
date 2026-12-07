@@ -38,6 +38,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
         ai.Order(33.6f, 37.5f, () => FirstTankOntoExdeath());
         world.Events.Add(37.9f, InvulnIfThePlanSaysSo);
+        MitigateSharedThunder();
         ai.Move(38.9f, SwapThunderTanks, arrivalTime: 41.2f, deadline: 41.8f);
         ScheduleThunderClearance(36.5f, 38.9f, 42.2f);
         ai.Move(47.0f, GatherMidForBlackHole, deadline: 50.5f);
@@ -55,6 +56,9 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ["FirstTankOntoExdeath"] = "First Thunder tank: stay on Exdeath",
         ["StayClearOfTheThunder"] = "Stay 10 y clear of Exdeath and the Thunder tanks ({where})",
         ["SwapThunderTanks"] = "Thunder tanks swap places ({where})",
+        ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
+        ["RampartThroughBothThunderSets"] = "Thunder III: {action} now, so it lasts through your hit in the next set too",
+        ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
         ["GatherMidForBlackHole"] = "Gather in the middle for Black Hole ({where})",
     };
 
@@ -82,6 +86,20 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan)) BotActions.UseInvulnerability(world, ThunderRoles.First);
     }
+
+    private void MitigateSharedThunder()
+    {
+        if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan) || ThunderRoles is not (var first, { } second)) return;
+        ai.Order(FirstThunderAt - 5.5f, FirstThunderAt - 3.2f, () => ReprisalForSharedThunder(first));
+        ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => RampartThroughBothThunderSets(first));
+        ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => ShortMitigationForSharedThunder(first));
+        ai.Order(SecondThunderAt - 2.8f, SecondThunderAt - 0.3f, () => RampartThroughBothThunderSets(second));
+        ai.Order(SecondThunderAt - 2.8f, SecondThunderAt - 0.3f, () => ShortMitigationForSharedThunder(second));
+    }
+
+    private void ReprisalForSharedThunder(PartyRole tank) => BotActions.ExpectReprisal(world, tank);
+    private void RampartThroughBothThunderSets(PartyRole tank) => BotActions.ExpectRampart(world, tank);
+    private void ShortMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectShortMitigation(world, tank);
 
     private IAiMove SwapThunderTanks()
     {

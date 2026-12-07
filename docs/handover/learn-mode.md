@@ -155,8 +155,13 @@ Built on it (2026-12-07):
 - Black Hole tank mitigation hints, from retail logs: Thunder III set 1 is the Chaos tank's
   invuln (pressed about 2-3 s before); set 2 hits MT then ST about 3 s apart, each with Rampart and
   a short mitigation, plus Reprisal about 4 s before the first hit. Which tank presses Reprisal is
-  UNVERIFIED (the hint asks the first-hit tank). The MT-ST-MT-ST pattern with one Rampart covering
-  hits 17 s apart belongs to Limit Cut, not Black Hole.
+  UNVERIFIED (the hint asks the first-hit tank).
+- Limit Cut tank mitigation hints, from the same logs: Limit Cut has two shared sets, MT-ST-MT-ST,
+  the second 17.2 s after the first ("SS" in ISSIS; Black Hole's sets are the final "IS"). Each
+  tank presses Rampart within about 3 s before its first hit, so the 20 s Rampart still covers its
+  hit in the next set; a short mitigation goes with it, and the MT adds Reprisal (seen in one of
+  two pulls). The second set gets each tank's 40% cooldown. The scenario ends before the second
+  set lands (its cast starts at 50.75 s), so only the first set's hints exist.
 - Music pauses and resumes with every pause (`IBgm.Pause`/`Resume`); a track on the game's own
   output resumes on ours from the estimated position.
 - Multiplayer: the clock is not shared, so a multiplayer run never changes it.
