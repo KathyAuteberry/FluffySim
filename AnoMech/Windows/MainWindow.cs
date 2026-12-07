@@ -113,8 +113,7 @@ public unsafe class MainWindow : Window, IDisposable
         : base(TitleWithVersion())
     {
         var uiScale = ImGuiHelpers.GlobalScale;
-        SizeConstraints = MainWindowConstraints;
-        Flags |= ImGuiWindowFlags.AlwaysAutoResize;
+        Flags |= ImGuiWindowFlags.NoResize;
 
         this.plugin = plugin;
         ScenarioPanel = new ScenarioPanelWindow(this);
@@ -278,17 +277,23 @@ public unsafe class MainWindow : Window, IDisposable
             ? StyleColor(ImGuiCol.Text)
             : StyleColor(ImGuiCol.TextDisabled);
 
-        SizeConstraints = MainWindowConstraints;
+        ImGui.SetNextWindowSize(MainWindowSize(), ImGuiCond.Always);
     }
 
-    // A portrait golden rectangle, so the scenario list beside the window, which takes the
-    // window's height, stays usable. Dalamud applies the UI scale.
+    // A fixed portrait golden rectangle, wide enough for the run-mode buttons with room to spare,
+    // so the scenario list beside the window, which takes the window's height, stays usable.
+    // Content that does not fit scrolls.
     private const float MinimumWidth = 380f;
-    private static readonly WindowSizeConstraints MainWindowConstraints = new()
+    private const float RunModeBreathingRoom = 1.15f;
+
+    private static Vector2 MainWindowSize()
     {
-        MinimumSize = new Vector2(MinimumWidth, MinimumWidth * 1.618034f),
-        MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
-    };
+        var style = ImGui.GetStyle();
+        var width = MathF.Max(
+            MinimumWidth * ImGuiHelpers.GlobalScale,
+            SegmentWidths(RunModes).Sum() * RunModeBreathingRoom + style.WindowPadding.X * 2f + style.ScrollbarSize);
+        return new Vector2(width, width * 1.618034f);
+    }
 
     public override void PostDraw()
     {
@@ -703,15 +708,14 @@ public unsafe class MainWindow : Window, IDisposable
 
         DrawScenarioPanelToggle();
         ImGui.SameLine();
-        ImGui.TextDisabled($"{scenario.Phase.Zone.DisplayName} —");
-        ImGui.SameLine(0f, 4f * uiScale);
-        ImGui.TextUnformatted(scenario.DisplayName());
+        var statusGap = 12f * uiScale;
+        var titleWidth = MathF.Max(0f,
+            contentStart.X + contentWidth - statusGap - StatusOverlayWidth() - ImGui.GetCursorScreenPos().X);
+        var titleStart = ImGui.GetCursorScreenPos().X;
+        var drawnTitleWidth = DrawScenarioTitle(
+            $"{scenario.Phase.Zone.DisplayName} —", scenario.DisplayName(), titleWidth, rowHeight);
 
-        var minimumStatusX = ImGui.GetItemRectMax().X + 12f * uiScale;
-        // Room for the widest status, or an auto-sized window whose widest row is this one would
-        // leave the overlay no space and it would not be drawn.
-        ImGui.SameLine(0f, 12f * uiScale);
-        ImGui.Dummy(new Vector2(StatusOverlayWidth(), rowHeight));
+        var minimumStatusX = titleStart + drawnTitleWidth + statusGap;
         DrawStatusOverlay(
             statusLabel,
             statusColor,
@@ -892,11 +896,15 @@ public unsafe class MainWindow : Window, IDisposable
         var mode = _spectator ? 2 : _learn && learnable ? 1 : 0;
         Segment[] modes =
         [
-            new(FontAwesomeIcon.Gamepad, "Practice", "Normal Practice: play your seat alongside the bots."),
-            new(FontAwesomeIcon.GraduationCap, "Learn", learnable
-                ? "Learn Mode: you play your seat; the strat shows you where to go and grades you."
-                : "Learn Mode isn't available for this scenario yet.", Enabled: learnable),
-            new(FontAwesomeIcon.Dharmachakra, "JESUS TAKE THE WHEEL", "A bot plays your seat while you watch. Mouse camera control retained."),
+            RunModes[0],
+            RunModes[1] with
+            {
+                Tooltip = learnable
+                    ? "Learn Mode: you play your seat; the strat shows you where to go and grades you."
+                    : "Learn Mode isn't available for this scenario yet.",
+                Enabled = learnable,
+            },
+            RunModes[2],
         ];
         ImGui.BeginDisabled(locked);
         if (DrawSegmented("run-mode", modes, ref mode, ImGui.GetContentRegionAvail().X))
@@ -928,20 +936,43 @@ public unsafe class MainWindow : Window, IDisposable
 
     private readonly record struct Segment(FontAwesomeIcon Icon, string Label, string? Tooltip = null, bool Enabled = true);
 
+    private static readonly Segment[] RunModes =
+    [
+        new(FontAwesomeIcon.Gamepad, "Practice", "Normal Practice: play your seat alongside the bots."),
+        new(FontAwesomeIcon.GraduationCap, "Learn"),
+        new(FontAwesomeIcon.Dharmachakra, "JESUS TAKE THE WHEEL", "A bot plays your seat while you watch. Mouse camera control retained."),
+    ];
+
+    private static float SegmentIconGap => 5f * ImGuiHelpers.GlobalScale;
+
+    private static float[] SegmentIconWidths(IReadOnlyList<Segment> segments)
+    {
+        ImGui.PushFont(UiBuilder.IconFont);
+        var widths = segments.Select(s => ImGui.CalcTextSize(s.Icon.ToIconString()).X).ToArray();
+        ImGui.PopFont();
+        return widths;
+    }
+
+    private static float[] SegmentContentWidths(IReadOnlyList<Segment> segments, float[] iconWidths) =>
+        segments.Select((s, i) => iconWidths[i] + SegmentIconGap + ImGui.CalcTextSize(s.Label).X).ToArray();
+
+    // Each segment's width before spare track width is shared out.
+    private static float[] SegmentWidths(IReadOnlyList<Segment> segments, float[]? contentWidths = null) =>
+        (contentWidths ?? SegmentContentWidths(segments, SegmentIconWidths(segments)))
+            .Select(w => w + ImGui.GetStyle().FramePadding.X * 4f).ToArray();
+
     // A pill track with one highlighted option, in place of a combo whose choices hide behind a click.
     private static bool DrawSegmented(string id, IReadOnlyList<Segment> segments, ref int selected, float width)
     {
         var uiScale = ImGuiHelpers.GlobalScale;
         var style = ImGui.GetStyle();
         var inset = 2f * uiScale;
-        var iconGap = 5f * uiScale;
+        var iconGap = SegmentIconGap;
         var height = ImGui.GetFrameHeight() + 2f * inset;
 
-        ImGui.PushFont(UiBuilder.IconFont);
-        var iconWidths = segments.Select(s => ImGui.CalcTextSize(s.Icon.ToIconString()).X).ToArray();
-        ImGui.PopFont();
-        var contentWidths = segments.Select((s, i) => iconWidths[i] + iconGap + ImGui.CalcTextSize(s.Label).X).ToArray();
-        var widths = contentWidths.Select(w => w + style.FramePadding.X * 4f).ToArray();
+        var iconWidths = SegmentIconWidths(segments);
+        var contentWidths = SegmentContentWidths(segments, iconWidths);
+        var widths = SegmentWidths(segments, contentWidths);
         var spare = MathF.Max(0f, width - widths.Sum()) / segments.Count;
         for (var i = 0; i < widths.Length; i++) widths[i] += spare;
 
@@ -1001,6 +1032,46 @@ public unsafe class MainWindow : Window, IDisposable
         ImGui.EndDisabled();
         if (refusal != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(refusal);
+    }
+
+    // Reserves no layout width, so a long title cannot push the row past the window's width.
+    private static float DrawScenarioTitle(string zone, string name, float width, float height)
+    {
+        var uiScale = ImGuiHelpers.GlobalScale;
+        var gap = 4f * uiScale;
+        var start = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(0f, height));
+        var hovered = ImGui.IsWindowHovered()
+            && ImGui.IsMouseHoveringRect(start, start + new Vector2(width, height));
+
+        var draw = ImGui.GetWindowDrawList();
+        var y = start.Y + (height - ImGui.GetTextLineHeight()) * 0.5f;
+        var zoneText = FitText(zone, width);
+        draw.AddText(new Vector2(start.X, y), ImGui.GetColorU32(ImGuiCol.TextDisabled), zoneText);
+        var nameX = ImGui.CalcTextSize(zoneText).X + gap;
+        var nameText = zoneText == zone ? FitText(name, width - nameX) : "";
+        if (nameText.Length > 0)
+            draw.AddText(new Vector2(start.X + nameX, y), ImGui.GetColorU32(ImGuiCol.Text), nameText);
+
+        if (hovered && (zoneText != zone || nameText != name))
+            ImGui.SetTooltip($"{zone} {name}");
+        return nameText.Length > 0 ? nameX + ImGui.CalcTextSize(nameText).X : ImGui.CalcTextSize(zoneText).X;
+    }
+
+    private static string FitText(string text, float width)
+    {
+        if (ImGui.CalcTextSize(text).X <= width) return text;
+        const string ellipsis = "...";
+        if (ImGui.CalcTextSize(ellipsis).X > width) return "";
+        var low = 0;
+        var high = text.Length;
+        while (low < high)
+        {
+            var mid = (low + high + 1) / 2;
+            if (ImGui.CalcTextSize(text[..mid].TrimEnd() + ellipsis).X <= width) low = mid;
+            else high = mid - 1;
+        }
+        return text[..low].TrimEnd() + ellipsis;
     }
 
     private static (string Label, Vector4 Color) Status(bool paused, bool active) =>
