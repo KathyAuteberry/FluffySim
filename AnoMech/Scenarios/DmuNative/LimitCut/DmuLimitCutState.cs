@@ -36,6 +36,8 @@ public sealed class DmuLimitCutState
     public int BossSpot { get; }
     public PartyRole BaitRole { get; }
     public ThunderIIIAssignment ThunderPlan { get; }
+    // The set 17 s later: shared sets share again; an invuln can't come back, so the other tank's does.
+    public ThunderIIIAssignment NextThunderPlan => DmuP3Actions.SwapInvulnTank(ThunderPlan);
     public PartyRole ChaosTank { get; }
     public PartyRole ExdeathTank { get; }
 

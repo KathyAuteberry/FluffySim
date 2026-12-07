@@ -36,12 +36,18 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
-        ai.Order(33.6f, 37.5f, () => FirstTankOntoExdeath());
-        world.Events.Add(37.9f, InvulnIfThePlanSaysSo);
-        MitigateSharedThunder();
-        ai.Move(38.9f, SwapThunderTanks, arrivalTime: 41.2f, deadline: 41.8f);
-        ScheduleThunderClearance(36.5f, 38.9f, 42.2f);
-        ai.Move(47.0f, GatherMidForBlackHole, deadline: 50.5f);
+        ai.Order(33.6f, 37.5f, () => FirstTankOntoExdeath(state.ThunderPlan));
+        world.Events.Add(37.9f, () => InvulnIfThePlanSaysSo(state.ThunderPlan));
+        MitigateFirstSharedSet();
+        ai.Move(38.9f, () => SwapThunderTanks(state.ThunderPlan), arrivalTime: 41.2f, deadline: 41.8f);
+        ScheduleThunderClearance(state.ThunderPlan, 36.5f, 38.9f, 42.2f, FirstThunderAt, SecondThunderAt);
+        ai.Move(47.0f, TakeExdeathEastForTheNextThunder, arrivalTime: 50.3f);
+        ai.Move(51.0f, NextThunderBystanderToTheMiddle, arrivalTime: 54.0f);
+        ai.Order(51.0f, 54.7f, () => FirstTankOntoExdeath(state.NextThunderPlan));
+        world.Events.Add(55.08f, () => InvulnIfThePlanSaysSo(state.NextThunderPlan));
+        MitigateNextSharedSet();
+        ai.Move(56.08f, () => SwapThunderTanks(state.NextThunderPlan), arrivalTime: 58.4f, deadline: 59.0f);
+        ScheduleThunderClearance(state.NextThunderPlan, 53.7f, 56.08f, 59.4f, NextFirstThunderAt, NextSecondThunderAt);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
@@ -59,37 +65,67 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
         ["RampartThroughBothThunderSets"] = "Thunder III: {action} now, so it lasts through your hit in the next set too",
         ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
-        ["GatherMidForBlackHole"] = "Gather in the middle for Black Hole ({where})",
+        ["BigMitigationForTheNextThunder"] = "Thunder III: {action} for your hit; Rampart is still up",
+        ["ShortMitigationAgainForTheNextThunder"] = "Thunder III: {action} just before your hit",
+        ["TakeExdeathEastForTheNextThunder"] = "Next Thunder III: Exdeath goes east, everyone else west of the middle ({where})",
+        ["NextThunderBystanderToTheMiddle"] = "Next Thunder III: wait in the middle for the swap ({where})",
     };
 
     private IReadOnlyList<Vector3> ExdeathPosition() => state.Objects.Exdeath is { } exdeath ? [exdeath.Position] : [];
 
-    private (PartyRole First, PartyRole? Second) ThunderRoles => ThunderIIIPlanning.Roles(state.ThunderPlan);
-    private PartyRole ThunderBystanderTank => ThunderRoles.First == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
+    private static (PartyRole First, PartyRole? Second) ThunderRoles(ThunderIIIAssignment plan) => ThunderIIIPlanning.Roles(plan);
+    private static PartyRole ThunderBystanderTank(ThunderIIIAssignment plan) => ThunderRoles(plan).First == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
 
     private IAiMove ClearForThunder()
     {
         var coords = new Vector2?[8];
-        coords[(int)ThunderBystanderTank] = Flat(OnCircle(Hold, 10.6f));
+        coords[(int)ThunderBystanderTank(state.ThunderPlan)] = Flat(OnCircle(Hold, 10.6f));
         for (var slot = 2; slot < 8; slot++)
             coords[slot] = Flat(OnCircle(Hold + MathF.PI, 4f) + OnCircle(Hold + MathF.PI / 2f, (slot % 3 - 1) * 1.5f) + OnCircle(Hold + MathF.PI, slot / 3 * 1.5f));
         return AiMove.Create(coords).NaturalOrder();
     }
 
-    private void FirstTankOntoExdeath()
+    private static readonly Vector2 ExdeathEastSpot = new(11.5f, 0f);
+
+    private IAiMove TakeExdeathEastForTheNextThunder()
+    {
+        var coords = new Vector2?[8];
+        coords[(int)state.ExdeathTank] = ExdeathEastSpot;
+        coords[(int)state.ChaosTank] = new Vector2(0.5f, 0f);
+        for (var slot = 2; slot < 8; slot++)
+            coords[slot] = new Vector2(-2.5f - slot / 3 * 1.2f, (slot % 3 - 1) * 1.5f);
+        return AiMove.Create(coords).NaturalOrder();
+    }
+
+    private IAiMove NextThunderBystanderToTheMiddle()
+        => AiMove.Single(ThunderBystanderTank(state.NextThunderPlan), new Vector2(0.5f, 0f));
+
+    private void FirstTankOntoExdeath(ThunderIIIAssignment plan)
     {
         if (state.Objects.Exdeath is not { } exdeath) return;
-        if (world.Party.Get(ThunderRoles.First) is { } first && first.IsAlive()) first.Follow(exdeath);
+        if (world.Party.Get(ThunderRoles(plan).First) is { } first && first.IsAlive()) first.Follow(exdeath);
     }
 
-    private void InvulnIfThePlanSaysSo()
+    private void InvulnIfThePlanSaysSo(ThunderIIIAssignment plan)
     {
-        if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan)) BotActions.UseInvulnerability(world, ThunderRoles.First);
+        if (DmuP3Actions.IsInvulnPlan(plan)) BotActions.UseInvulnerability(world, ThunderRoles(plan).First);
     }
 
-    private void MitigateSharedThunder()
+    private void MitigateNextSharedSet()
     {
-        if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan) || ThunderRoles is not (var first, { } second)) return;
+        if (DmuP3Actions.IsInvulnPlan(state.NextThunderPlan) || ThunderRoles(state.NextThunderPlan) is not (var first, { } second)) return;
+        ai.Order(NextFirstThunderAt - 7f, NextFirstThunderAt - 3f, () => BigMitigationForTheNextThunder(first));
+        ai.Order(NextFirstThunderAt - 2.8f, NextFirstThunderAt - 0.3f, () => ShortMitigationAgainForTheNextThunder(first));
+        ai.Order(NextSecondThunderAt - 7f, NextSecondThunderAt - 3f, () => BigMitigationForTheNextThunder(second));
+        ai.Order(NextSecondThunderAt - 2.8f, NextSecondThunderAt - 0.3f, () => ShortMitigationAgainForTheNextThunder(second));
+    }
+
+    private void BigMitigationForTheNextThunder(PartyRole tank) => BotActions.ExpectBigMitigation(world, tank);
+    private void ShortMitigationAgainForTheNextThunder(PartyRole tank) => BotActions.ExpectShortMitigationAgainAfter(world, tank, NextFirstThunderAt - FirstThunderAt);
+
+    private void MitigateFirstSharedSet()
+    {
+        if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan) || ThunderRoles(state.ThunderPlan) is not (var first, { } second)) return;
         ai.Order(FirstThunderAt - 5.5f, FirstThunderAt - 3.2f, () => ReprisalForSharedThunder(first));
         ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => RampartThroughBothThunderSets(first));
         ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => ShortMitigationForSharedThunder(first));
@@ -101,9 +137,9 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     private void RampartThroughBothThunderSets(PartyRole tank) => BotActions.ExpectRampart(world, tank);
     private void ShortMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectShortMitigation(world, tank);
 
-    private IAiMove SwapThunderTanks()
+    private IAiMove SwapThunderTanks(ThunderIIIAssignment plan)
     {
-        var (first, second) = ThunderRoles;
+        var (first, second) = ThunderRoles(plan);
         if (second is not { } secondRole) return AiMove.Create().NaturalOrder();
         var a = world.Party.Get(first);
         var b = world.Party.Get(secondRole);
@@ -116,17 +152,19 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
 
     private const float FirstThunderAt = 38.57f;
     private const float SecondThunderAt = 41.6f;
+    private const float NextFirstThunderAt = 55.75f;
+    private const float NextSecondThunderAt = 58.78f;
     private const float ThunderClearDistance = 10f;
     private const float ThunderClearanceInterval = 0.4f;
 
-    private void ScheduleThunderClearance(float fromTime, float swapTime, float toTime)
+    private void ScheduleThunderClearance(ThunderIIIAssignment plan, float fromTime, float swapTime, float toTime, float firstHit, float secondHit)
     {
-        var (first, second) = ThunderRoles;
+        var (first, second) = ThunderRoles(plan);
         for (var t = fromTime; t < swapTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", FirstThunderAt, () => EnforceThunderClearanceOnce(first, second)));
+            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", firstHit, () => EnforceThunderClearanceOnce(first, second)));
         var postSwapExcluded = second ?? first;
         for (var t = swapTime; t <= toTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", SecondThunderAt, () => EnforceThunderClearanceOnce(postSwapExcluded, null)));
+            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", secondHit, () => EnforceThunderClearanceOnce(postSwapExcluded, null)));
     }
 
     private void EnforceThunderClearanceOnce(PartyRole first, PartyRole? second)
@@ -198,12 +236,6 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         for (var slot = 2; slot < 8; slot++) coords[slot] = StackSpot(slot);
         return AiMove.Create(coords).NaturalOrder();
     }
-
-    private static IAiMove GatherMidForBlackHole() =>
-        AiMove.Create(
-            new(2.5f, 0f), new(-2.5f, 0f),
-            new(0f, 1.5f), new(0f, -1.5f),
-            new(1f, 1f), new(-1f, 1f), new(1f, -1f), new(-1f, -1f)).NaturalOrder();
 
     private IAiMove TanksIntoStack()
     {

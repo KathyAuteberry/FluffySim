@@ -65,6 +65,7 @@ public sealed class DmuLimitCutScenario : IScenario
     [
         new(8.0f, "Umbra Smash"), new(19.856f, "Vacuum Wave"), new(31.033f, "Limit Cut charges"),
         new(38.57f, "Thunder III"), new(41.6f, "Thunder III"), new(46.49f, "Decisive Battle"),
+        new(55.75f, "Thunder III"), new(58.78f, "Thunder III"),
     ];
 
     public void RunLeadIn(SimWorld worldParam)
@@ -136,8 +137,8 @@ public sealed class DmuLimitCutScenario : IScenario
         }
         world.Events.Add(33.29f, () => state.Objects.Exdeath?.Follow());
         world.Events.Add(33.49f, () => state.Objects.Exdeath?.Cast(ActionId.ThunderIII_Cast, animationLock: 3.1f));
-        world.Events.Add(38.57f, ResolveThunder);
-        world.Events.Add(41.60f, ResolveThunder);
+        world.Events.Add(38.57f, () => ResolveThunder(state.ThunderPlan));
+        world.Events.Add(41.60f, () => ResolveThunder(state.ThunderPlan));
         world.Events.Add(42.10f, () => state.Objects.Exdeath?.Follow(party.Get(state.ExdeathTank)));
         world.Events.Add(43.30f, () =>
         {
@@ -161,6 +162,9 @@ public sealed class DmuLimitCutScenario : IScenario
             state.Objects.Exdeath?.Follow();
             state.Objects.Exdeath?.Cast(ActionId.ThunderIII_Cast, animationLock: 3.1f);
         });
+        world.Events.Add(55.75f, () => ResolveThunder(state.NextThunderPlan));
+        world.Events.Add(58.78f, () => ResolveThunder(state.NextThunderPlan));
+        world.Events.Add(59.28f, () => state.Objects.Exdeath?.Follow(party.Get(state.ExdeathTank)));
     }
 
     public void RunInstanceEvents(SimWorld instanceWorld)
@@ -260,10 +264,10 @@ public sealed class DmuLimitCutScenario : IScenario
     }
 
     // Black Hole's buster, on whoever is closest to Exdeath.
-    private void ResolveThunder()
+    private void ResolveThunder(ThunderIIIAssignment plan)
     {
         if (state.Objects.Exdeath is not { } exdeath) return;
-        thunderHelper?.Cast(DmuP3Actions.LimitCutThunderIIIFor(state.ThunderPlan), party.Find.Closest(exdeath.Position));
+        thunderHelper?.Cast(DmuP3Actions.LimitCutThunderIIIFor(plan), party.Find.Closest(exdeath.Position));
     }
 
     private void ResolveDecisiveBattle()

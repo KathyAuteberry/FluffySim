@@ -64,6 +64,18 @@ public class DmuLimitCutLearnTests
         Assert.That(mits.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 
+    [TestCase(PartyRole.MainTank, 7, 55.75f)]
+    [TestCase(PartyRole.OffTank, 8, 58.78f)]
+    public void TheNextSharedSetAsksEachTankForItsFortyPercent(PartyRole seat, int seed, float hit)
+    {
+        var (run, guidance) = Learn(0, seed, seat);
+        Assert.That(run.Passed, run.ToString);
+        var big = guidance!.Steps.Single(s => s.Label == "BigMitigationForTheNextThunder");
+        Assert.That(big.Deadline, Is.EqualTo(hit - 3f).Within(0.05f), Describe(guidance));
+        Assert.That(guidance.Steps.Count(s => s.Label == "RampartThroughBothThunderSets"), Is.EqualTo(1), Describe(guidance));
+        Assert.That(guidance.Steps.Where(s => s.Kind == GuidanceKind.Action).Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
+    }
+
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> StratsSeatsAndSeeds

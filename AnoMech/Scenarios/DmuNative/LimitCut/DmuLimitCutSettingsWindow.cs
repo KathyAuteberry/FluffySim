@@ -127,8 +127,9 @@ public sealed class DmuLimitCutSettingsWindow
         Overrides.Wind.Mine = null;
     }
 
-    // Black Hole's planner for the one Thunder III set here (the two hits at ~38.6s and ~41.6s):
-    // which tank stands on Exdeath, with an invuln or a swap. Only the host's pick is read.
+    // Black Hole's planner for the first Thunder III set here (~38.6s and ~41.6s): which tank
+    // stands on Exdeath, with an invuln or a swap. The set at ~55.8s follows from it. Only the
+    // host's pick is read.
     public void DrawThunderIIIPlan()
     {
         ImGui.Separator();
@@ -144,6 +145,7 @@ public sealed class DmuLimitCutSettingsWindow
         DrawThunderIIIOption("Share, MT first##lcthunder", ThunderIIIAssignment.ShareMtFirst);
         ImGui.SameLine();
         DrawThunderIIIOption("Share, ST first##lcthunder", ThunderIIIAssignment.ShareOtFirst);
+        ImGui.TextDisabled("The next set (~55.8s) is shared the same way; after an invuln, the other tank invulns it.");
         ImGui.EndDisabled();
         if (mpGuest && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip("Only the host's plan is used in multiplayer.");

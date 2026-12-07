@@ -16,6 +16,11 @@ public static class BotActions
     public static void ExpectRampart(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Rampart);
     public static void ExpectReprisal(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Reprisal);
     public static void ExpectShortMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.ShortTankMitigation);
+    public static void ExpectBigMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.BigTankMitigation);
+
+    // Only when the short mitigation pressed for the previous hit is back by now.
+    public static void ExpectShortMitigationAgainAfter(SimWorld world, PartyRole role, float secondsSinceLast)
+        => ExpectTankAction(world, role, job => PracticeDefensiveActions.ShortTankMitigationRecast(job) <= secondsSinceLast ? PracticeDefensiveActions.ShortTankMitigation(job) : 0);
 
     private static void ExpectTankAction(SimWorld world, PartyRole role, System.Func<uint, uint> action)
     {

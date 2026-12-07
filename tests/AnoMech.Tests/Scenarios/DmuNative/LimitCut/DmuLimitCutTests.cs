@@ -3,6 +3,7 @@ using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.DmuNative.LimitCut;
 using AnoMech.Scenarios.Umad;
+using AnoMech.Scenarios.Umad.P3BlackHole;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Tests.NegativeRun;
 
@@ -24,6 +25,31 @@ public class DmuLimitCutTests
         Assert.That(run.Passed, run.ToString);
     }
 
+    private static System.Collections.Generic.IEnumerable<TestCaseData> PlansAndSplits()
+    {
+        foreach (var plan in System.Enum.GetValues<ThunderIIIAssignment>())
+            foreach (var mainTankOnChaos in new[] { false, true })
+                foreach (var seed in new[] { 3, 4 })
+                    yield return new TestCaseData(plan, mainTankOnChaos, seed);
+    }
+
+    [TestCaseSource(nameof(PlansAndSplits))]
+    public void BothThunderSetsAreSurvivedUnderEveryPlan(ThunderIIIAssignment plan, bool mainTankOnChaos, int seed)
+    {
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            Overrides = o =>
+            {
+                var overrides = (DmuLimitCutStateOverrides)o;
+                overrides.ThunderPlan = plan;
+                overrides.MainTankOnChaos = mainTankOnChaos;
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(run.Elapsed, Is.GreaterThan(58.78f));
+    }
+
     [Test]
     public void CyclonesWithoutATankLimitBreakKillTheStack()
         => Negative<DmuLimitCutScenario>(CasterDps)
@@ -39,6 +65,8 @@ public class DmuLimitCutTests
     private const float BeforeFirstThunder = 38.0f;
     // The off tank has swapped in for the second hit at ~41.6s.
     private const float BeforeSecondThunder = 41.4f;
+    // The bots take the seat back for the next set, 17 s later.
+    private const float AfterTheFirstSet = 42.0f;
 
     private static void Give(ScenarioProbe p, params ushort[] statuses)
     {
@@ -58,7 +86,11 @@ public class DmuLimitCutTests
             PlayerRole = role,
             UserActionsEnabled = true,
             Takeovers = [new Takeover(freezeAt, null)],
-            Probe = p => { if (p.Crossed(freezeAt)) setUp(p); },
+            Probe = p =>
+            {
+                if (p.Crossed(freezeAt)) setUp(p);
+                if (p.Crossed(AfterTheFirstSet)) DebugBotControl.Enabled = true;
+            },
             WriteArtifactsOnFailure = false,
         });
 

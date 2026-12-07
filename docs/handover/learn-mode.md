@@ -160,8 +160,12 @@ Built on it (2026-12-07):
   the second 17.2 s after the first ("SS" in ISSIS; Black Hole's sets are the final "IS"). Each
   tank presses Rampart within about 3 s before its first hit, so the 20 s Rampart still covers its
   hit in the next set; a short mitigation goes with it, and the MT adds Reprisal (seen in one of
-  two pulls). The second set gets each tank's 40% cooldown. The scenario ends before the second
-  set lands (its cast starts at 50.75 s), so only the first set's hints exist.
+  two pulls). The second set gets each tank's 40% cooldown, plus the short mitigation where it is
+  back after 17 s (Holy Sheltron, The Blackest Night; not Bloodwhetting or Heart of Corundum).
+- Limit Cut now runs through the second set: hits at 55.75 s and 58.78 s (retail, relative to the
+  first set). Retail parties park Exdeath about 9 y east of the middle with everyone else in the
+  middle; the bots do the same, the Chaos tank waiting in the middle for the swap. A plan with an
+  invuln on the first set gives the second set to the other tank's invuln (`NextThunderPlan`).
 - Music pauses and resumes with every pause (`IBgm.Pause`/`Resume`); a track on the game's own
   output resumes on ours from the estimated position.
 - Multiplayer: the clock is not shared, so a multiplayer run never changes it.

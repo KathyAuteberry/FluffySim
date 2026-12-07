@@ -20,7 +20,7 @@ public sealed class DmuLimitCutStateOverrides
     // Who the bots send out as the Umbra Smash bait; null = the physical ranged. One seat is
     // named, but the choice is the fight's, not that player's own setting.
     public PartyRole? BaitRole { get; set; } = null;
-    // The Thunder III set that follows the charges. ISSIS default: shared, MT first.
+    // The first of the two Thunder III sets after the charges. ISSIS default: shared, MT first.
     public ThunderIIIAssignment ThunderPlan { get; set; } = ThunderIIIAssignment.ShareMtFirst;
     public bool MainTankOnChaos { get; set; }
 
