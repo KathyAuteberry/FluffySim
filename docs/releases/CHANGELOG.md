@@ -1,3 +1,27 @@
+# FluffySim 4.0.2.0 — release prepared
+
+## Added
+
+- **Learn Mode pauses when your debuffs are handed out.** The run stops a moment after your new debuffs appear, so you can read them before you have to act, and the Learn panel has its own Resume button. On by default; turn it off under the Learn mode button.
+  - Dancing Mad Black Hole pauses once, when the debuffs land; Kefka Says pauses at each hand-out.
+- **Learn Mode slow motion.** An option under the Learn mode button, off by default: the game slows to half speed, easing in and out, around the moments you have to move. Everything slows together, you included, so it buys thinking time rather than reach. Kefka Says and Black Hole pick their own moments: getting out from under Kefka, the Thunder III clearance, Damning Edict, Implosion and the towers.
+- **Music pauses with the run.** Any pause, by hand or by Learn Mode, holds the music; resuming carries on from the same spot.
+- **Tank mitigation hints in Dancing Mad Limit Cut and Black Hole.** Learn Mode asks each tank for Rampart, Reprisal, a short mitigation and their 40% cooldown at the shared Thunder III sets, timed from retail clears, and for LB3 before Limit Cut's Cyclones.
+- **Dancing Mad Limit Cut plays its second shared Thunder III.** Limit Cut has two shared sets 17 seconds apart, so a well-timed Rampart covers both. The scenario now runs through the second set: Exdeath is taken east, everyone else waits in the middle and the tanks swap again.
+
+## Changed
+
+- **TOP Limitless Synergy.** Laser Shower keeps its full 60-second cast bar from the game; once Cosmo Memory has landed, the rest of the bar is fast-forwarded at 4x.
+
+## Fixed
+
+- **Dancing Mad Limit Cut Learn Mode.** The Headwind/Tailwind facing appears 3 seconds before Vacuum Wave and goes with it, and both tanks open in the stack under Chaos with everyone else.
+
+## Known issues
+
+- Slow motion and fast-forward are solo-only: a multiplayer run never changes speed, so multiplayer Limitless Synergy waits out the whole Laser Shower bar.
+- Learn Mode's pauses and slow motion in Kefka Says and Black Hole, and the new Limit Cut tank hints, have not been tested in game. Which tank presses Reprisal in the shared Thunder III sets is our guess.
+
 # FluffySim 4.0.1.0 — release prepared
 
 ## Added
