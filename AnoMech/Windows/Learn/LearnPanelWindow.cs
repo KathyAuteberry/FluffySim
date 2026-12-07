@@ -53,12 +53,34 @@ internal sealed class LearnPanelWindow : Window
         }
 
         if (guidance.Finished || guidance.PlayerDown || Plugin.Game.Status is SessionStatus.Failed or SessionStatus.Frozen) DrawReport(guidance, width);
-        else DrawInstructions(guidance, width);
+        else
+        {
+            DrawPause(width);
+            DrawInstructions(guidance, width);
+        }
 
         ImGui.Spacing();
         LearnTimelineBar.Draw(guidance.Timeline, guidance.StartedAt, guidance.Now, width);
         if (Plugin.Game.ActiveScenario?.LearnSheet is { } sheet) LearnSheetTable.Draw(sheet, guidance.Now, width);
         Plugin.Game.ActiveScenario?.DrawLearnPanel(guidance);
+    }
+
+    // The main window is collapsed during a run, so Resume lives here too.
+    private static void DrawPause(float width)
+    {
+        var game = Plugin.Game;
+        if (!game.Paused) return;
+        var pause = Windows.ScenarioPauseControls.Evaluate(game, Plugin.Multiplayer.InSession);
+        using (LearnFonts.Push(1.35f))
+            ImGui.TextColored(LearnColors.Accent, game.LearnAssist is { PausedForRows.Count: > 0 }
+                ? "Paused: new debuffs. Read them below, then resume."
+                : "Paused.");
+        ImGui.BeginDisabled(!pause.Enabled);
+        using (LearnFonts.Push(1.2f))
+            if (ImGui.Button("Resume##learn-resume", new Vector2(width, 0f)))
+                Windows.ScenarioPauseControls.Press(game, Plugin.Multiplayer.InSession);
+        ImGui.EndDisabled();
+        ImGui.Spacing();
     }
 
     private static void DrawInstructions(PlayerGuidance guidance, float width)

@@ -30,6 +30,7 @@ public static class Natives
     public static ILimitBreakController LimitBreak { get; internal set; } = null!;
     public static IWaymarks Waymarks { get; internal set; } = null!;
     public static IBgm Bgm { get; internal set; } = null!;
+    public static IClientClock ClientClock { get; internal set; } = null!;
 
     // Only the services that must run every frame whether or not a sim is; the sim ticks the
     // ones it drives (Bgm, weather) itself, so they stop with it. Each tick is isolated: the
@@ -40,6 +41,8 @@ public static class Natives
         catch (Exception e) { DiagnosticLog.Warn($"[Natives] Zone.TickGuard threw: {e}"); }
         try { UserActions.Tick(deltaSeconds); }
         catch (Exception e) { DiagnosticLog.Warn($"[Natives] UserActions.Tick threw: {e}"); }
+        try { ClientClock?.Tick(); }
+        catch (Exception e) { DiagnosticLog.Warn($"[Natives] ClientClock.Tick threw: {e}"); }
     }
 
     // After the sim's own teardown, which still writes through these. Null-tolerant for a load
@@ -49,6 +52,7 @@ public static class Natives
         SpectatorCamera?.Dispose();
         (PartyHud as IDisposable)?.Dispose();
         Bgm?.Dispose();
+        (ClientClock as IDisposable)?.Dispose();
         MapEffects?.Dispose();
         Zone?.Dispose();
         // Before PlayerInput: it unsubscribes from the hooks' event.

@@ -38,6 +38,28 @@ public class ScenarioMusicTests
     }
 
     [Test]
+    public void PauseHoldsTheMusicAndResumeCarriesOn()
+    {
+        var music = new FakeBgm();
+        (int Pauses, int Resumes)? whilePaused = null;
+        var run = ScenarioRun.Execute(typeof(DsrStrength1Scenario), 0, 42, new()
+        {
+            ConfigureNative = _ => Natives.Bgm = music,
+            Probe = p =>
+            {
+                if (!p.Crossed(10f)) return;
+                p.Game.Paused = true;
+                whilePaused = (music.Pauses, music.Resumes);
+                p.Game.Paused = false;
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(whilePaused, Is.EqualTo((1, 0)));
+        Assert.That(music.Resumes, Is.EqualTo(1));
+    }
+
+    [Test]
     public void DisabledOptionDoesNotStartMusic()
     {
         var music = new FakeBgm();

@@ -284,6 +284,8 @@ public class PauseControlsTests
         public void Play(ushort bgmId, float secondsIn = 0) { }
         public void Sync(float secondsIn) { }
         public void Reset() { }
+        public void Pause() { }
+        public void Resume() { }
         public void Tick(float deltaSeconds) => throw new InvalidOperationException("Pause recovery test");
         public void LogPosition(string label) { }
     }

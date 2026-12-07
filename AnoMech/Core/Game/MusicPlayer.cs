@@ -87,6 +87,9 @@ internal sealed class MusicPlayer : IDisposable
         }
     }
 
+    public void Pause() { lock (gate) if (!disposed) output.Pause(); }
+    public void Resume() { lock (gate) if (!disposed) output.Play(); }
+
     public void FadeOut(float seconds)
     {
         lock (gate)

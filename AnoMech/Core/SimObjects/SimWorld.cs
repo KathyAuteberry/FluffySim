@@ -259,6 +259,10 @@ public sealed class SimWorld : ISimObject, IDisposable
         Guidance?.Tick();
     }
 
+    // The client clock's rate for this run (IClientClock): above 1 fast-forwards the whole run, client
+    // included. Local runs only; 1 again at the run's teardown.
+    public float ClockSpeed { get; set; } = 1f;
+
     // Learn Mode's record of what the strat wants from the player; null outside it.
     public PlayerGuidance? Guidance { get; private set; }
 
@@ -295,6 +299,7 @@ public sealed class SimWorld : ISimObject, IDisposable
         Obstacles.Clear();
         deathRules.Clear();
         NpcKnockbackStopRadius = null;
+        ClockSpeed = 1f;
         Party.EndRun();
     }
 

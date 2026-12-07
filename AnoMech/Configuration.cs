@@ -16,6 +16,8 @@ public class Configuration : IPluginConfiguration
     public bool OpenSimMenuOnSupportedInstanceSolo { get; set; } = false;
     public bool EnableEventLogging { get; set; } = false;
     public bool SuppressBgm { get; set; }
+    public bool LearnPauseOnNewDebuffs { get; set; } = true;
+    public bool LearnSlowMotion { get; set; } = true;
     public bool EnableMechanicResultMarks { get; set; } = false;
     public Core.Game.Ai.BotDifficulty BotDifficulty { get; set; }
     public bool ShowSimulatedParty { get; set; } = true;

@@ -16,6 +16,7 @@ internal sealed class FakeGame
     public FakeUserActions UserActions { get; } = new();
     public FakeLocalPlayerInput PlayerInput { get; } = new();
     public FakePlayerConditions PlayerConditions { get; }
+    public FakeClientClock ClientClock { get; }
 
     public FakeVfxFunctions Vfx { get; } = new();
     private readonly FakeRsvFunctions rsv = new();
@@ -41,6 +42,7 @@ internal sealed class FakeGame
         director = new FakeInstanceContentDirector(Zone, Timeline);
         haterList = new FakeHaterList(Timeline);
         bgm = new FakeBgm(Timeline);
+        ClientClock = new FakeClientClock(Zone);
     }
 
     public static FakeGame Install()
@@ -75,13 +77,16 @@ internal sealed class FakeGame
         Natives.LimitBreak = limitBreak;
         Natives.Waymarks = waymarks;
         Natives.Bgm = bgm;
+        Natives.ClientClock = ClientClock;
         DalamudServices.Install(nameof(Plugin.Framework), Framework);
     }
 
     // One client frame in the real order: Dalamud drains queued Framework.Run work, then raises
-    // Update (the plugin), then the game runs its own update (cast bars, carries, spawns).
+    // Update (the plugin), then the game runs its own update (cast bars, carries, spawns). The
+    // client clock scales the frame time all of them see.
     public void Frame(float deltaSeconds, Action<float> update)
     {
+        deltaSeconds *= ClientClock.Speed;
         Framework.RunPending();
         update(deltaSeconds);
         WalkSteeredPlayer(deltaSeconds);

@@ -30,5 +30,6 @@ internal static class GameNatives
         Natives.LimitBreak = new LimitBreakController();
         Natives.Waymarks = new Waymarks();
         Natives.Bgm = new Bgm();
+        Natives.ClientClock = new ClientClock();
     }
 }

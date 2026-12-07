@@ -48,6 +48,8 @@ internal sealed record ScenarioRunOptions
 
     // Runs in Learn Mode, so World.Guidance records the player's orders.
     public bool Learn { get; init; }
+    // A student who presses Resume as soon as Learn Mode pauses for new debuffs; the probe sees the pause first.
+    public bool ResumeLearnPauses { get; init; } = true;
 
     // Writes what the sim sent to the fakes here, as a replay-timeline-shaped CSV (SimTimeline).
     public string? TimelinePath { get; init; }
@@ -166,6 +168,8 @@ internal sealed record ScenarioRun(
                     probeAction(probe);
                     probe.EndFrame();
                 }
+                if (options.ResumeLearnPauses && game.Paused && game.LearnAssist is { PausedForRows.Count: > 0 })
+                    game.Paused = false;
                 if (options.StopWhen?.Invoke(probe) == true) break;
             }
         }

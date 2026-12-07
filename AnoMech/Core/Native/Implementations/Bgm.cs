@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Sound;
@@ -30,6 +31,10 @@ internal sealed unsafe class Bgm : IBgm
     // The track a Switch moved away from, fading out on our output as the game's own output would.
     private MusicPlayer? fading;
     private float fadingTrackVolume;
+    // When the game's own output started the current track from its top, to resume it on our
+    // output from where a pause caught it.
+    private long gameOutputStartedAt;
+    private float? pausedAt;
 
     public void Play(ushort bgmId, float secondsIn = 0f)
     {
@@ -44,10 +49,39 @@ internal sealed unsafe class Bgm : IBgm
             return;
         }
         StopPlayer();
+        pausedAt = null;
         if (secondsIn > 0f) StopFading();
         var started = secondsIn > 0f && StartPlayer(bgmId, secondsIn);
         if (!started && secondsIn > 0f) playback.Play(bgmId);
+        if (!started) gameOutputStartedAt = Stopwatch.GetTimestamp();
         current = bgmId;
+    }
+
+    public void Pause()
+    {
+        if (current == 0 || pausedAt is not null) return;
+        StopFading();
+        if (player != null)
+        {
+            player.Pause();
+            pausedAt = (float)player.PositionSeconds;
+        }
+        else
+        {
+            pausedAt = (float)Stopwatch.GetElapsedTime(gameOutputStartedAt).TotalSeconds;
+            playback.Play(SilentBgmId);
+        }
+        DiagnosticLog.Info($"[Bgm] Track {current} paused at {pausedAt:F2}s.");
+    }
+
+    public void Resume()
+    {
+        if (pausedAt is not { } at) return;
+        pausedAt = null;
+        if (current == 0) return;
+        if (player != null) player.Resume();
+        else if (!StartPlayer(current, at)) playback.Play(current);
+        DiagnosticLog.Info($"[Bgm] Track {current} resumed at {at:F2}s.");
     }
 
     public void Sync(float secondsIn)
@@ -67,6 +101,7 @@ internal sealed unsafe class Bgm : IBgm
 
     public void Reset()
     {
+        pausedAt = null;
         StopPlayer();
         StopFading();
         playback.Reset();

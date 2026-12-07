@@ -1,3 +1,4 @@
+using AnoMech.Core.Native.Interfaces;
 using System.Linq;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Learn;
@@ -8,7 +9,8 @@ namespace AnoMech.Tests;
 
 public class DmuKefkaSaysLearnTests
 {
-    private static (ScenarioRun Run, PlayerGuidance? Guidance, DmuKefkaSaysScenario Scenario) Learn(int seed, PartyRole? seat = null, Takeover[]? takeovers = null)
+    private static (ScenarioRun Run, PlayerGuidance? Guidance, DmuKefkaSaysScenario Scenario) Learn(int seed, PartyRole? seat = null, Takeover[]? takeovers = null,
+        Action<ScenarioProbe>? probe = null, Action<Configuration>? configure = null)
     {
         PlayerGuidance? guidance = null;
         var scenario = new DmuKefkaSaysScenario();
@@ -19,9 +21,69 @@ public class DmuKefkaSaysLearnTests
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
             ScenarioFactory = () => scenario,
-            Probe = p => guidance ??= p.World.Guidance,
+            Configure = configure,
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                probe?.Invoke(p);
+            },
         });
         return (run, guidance, scenario);
+    }
+
+    [TestCaseSource(nameof(AllSeats))]
+    public void LearnModePausesOnceTheSeatsNewDebuffsAreOut(PartyRole seat)
+    {
+        var pauses = new List<(float At, IReadOnlyList<LearnSheetRow> Rows)>();
+        var (run, guidance, scenario) = Learn(seed: 7, seat, probe: p =>
+        {
+            if (p.Game.Paused && p.Game.LearnAssist is { PausedForRows.Count: > 0 } assist && (pauses.Count == 0 || pauses[^1].At != p.Time))
+                pauses.Add((p.Time, assist.PausedForRows));
+        });
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Cleared, Is.True);
+        var handedOut = scenario.LearnSheet!.Rows.Select(r => r.GivenAt).Distinct().ToArray();
+        Assert.That(pauses, Has.Count.InRange(handedOut.Length - 2, handedOut.Length), string.Join(", ", pauses.Select(x => x.At.ToString("F2"))));
+        foreach (var (at, rows) in pauses)
+        {
+            Assert.That(rows, Is.Not.Empty);
+            Assert.That(rows.Select(r => r.GivenAt).Distinct().Single(), Is.EqualTo(at - LearnAssist.PauseDelay).Within(0.05f));
+        }
+    }
+
+    [Test]
+    public void SlowMotionRunsWhileThePlayerIsOnTheWayAndNeverOtherwise()
+    {
+        var slowAt = new List<float>();
+        var (run, guidance, _) = Learn(seed: 5, PartyRole.RegenHealer, probe: p =>
+        {
+            if (Natives.ClientClock.Speed < 1f) slowAt.Add(p.Time);
+        });
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Cleared, Is.True);
+        Assert.That(slowAt, Is.Not.Empty);
+        Assert.That(Natives.ClientClock.Speed, Is.EqualTo(1f));
+        var windows = guidance.Steps.Where(s => s.Deadline is not null)
+            .Select(s => (From: MathF.Max(s.IssuedAt, s.Deadline!.Value - LearnAssist.SlowLead), To: s.Deadline!.Value + PlayerGuidance.LateGraceSeconds)).ToArray();
+        // The ramp back to 1 lasts a fraction of a second past the window.
+        Assert.That(slowAt.Where(t => !windows.Any(w => t >= w.From && t <= w.To + 0.5f)), Is.Empty);
+    }
+
+    [Test]
+    public void WithTheAssistsOffTheRunNeitherPausesNorSlows()
+    {
+        var paused = false;
+        var slowed = false;
+        var (run, _, _) = Learn(seed: 7, PartyRole.MainTank, configure: c => { c.LearnPauseOnNewDebuffs = false; c.LearnSlowMotion = false; }, probe: p =>
+        {
+            paused |= p.Game.Paused;
+            slowed |= Natives.ClientClock.Speed < 1f;
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(paused, Is.False);
+        Assert.That(slowed, Is.False);
     }
 
     private static string Describe(PlayerGuidance guidance)

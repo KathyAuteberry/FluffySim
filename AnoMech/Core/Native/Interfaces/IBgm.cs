@@ -19,6 +19,11 @@ public interface IBgm : IDisposable
     // Hands the scene back so the territory's own BGM resumes.
     void Reset();
 
+    // Holds the scenario track where it is, for a pause; Resume carries on from there. Nothing to do
+    // while no scenario track plays.
+    void Pause();
+    void Resume();
+
     void Tick(float deltaSeconds);
     void LogPosition(string label);
 }

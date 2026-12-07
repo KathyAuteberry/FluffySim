@@ -174,6 +174,8 @@ public sealed class Plugin : IDalamudPlugin
         }
         finally
         {
+            try { (Natives.ClientClock as IDisposable)?.Dispose(); }
+            catch (Exception e) { Log.Warning($"[Plugin] Handing back the client clock threw: {e.Message}"); }
             try { if (Game is { } game) game.CancelPause(); }
             finally { ZoneControl.Current?.Dispose(); }
         }

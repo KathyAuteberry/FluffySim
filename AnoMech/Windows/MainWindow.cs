@@ -906,7 +906,24 @@ public unsafe class MainWindow : Window, IDisposable
             if (_spectator || _learn) _soloMode = false;
         }
         ImGui.EndDisabled();
+        if (_learn && learnable && !_spectator) DrawLearnAssists(locked);
         ImGui.Spacing();
+    }
+
+    private static void DrawLearnAssists(bool locked)
+    {
+        var config = Plugin.Config;
+        var pause = config.LearnPauseOnNewDebuffs;
+        var slow = config.LearnSlowMotion;
+        ImGui.BeginDisabled(locked);
+        if (ImGui.Checkbox("Pause on new debuffs", ref pause)) { config.LearnPauseOnNewDebuffs = pause; config.Save(); }
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            ImGui.SetTooltip("Pauses once your debuffs are handed out, so you can read them. Resume from the Learn Mode panel.");
+        ImGui.SameLine();
+        if (ImGui.Checkbox("Slow motion when it's time to move", ref slow)) { config.LearnSlowMotion = slow; config.Save(); }
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            ImGui.SetTooltip("The whole game, you included, runs at half speed from shortly before a spot is due until you reach it. More time to think, not more reach.");
+        ImGui.EndDisabled();
     }
 
     private readonly record struct Segment(FontAwesomeIcon Icon, string Label, string? Tooltip = null, bool Enabled = true);

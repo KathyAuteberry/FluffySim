@@ -41,6 +41,7 @@ public sealed class Game : IDisposable
     public IReadOnlyList<PausedCharacterStatuses> PauseStatuses { get; private set; } = [];
     public bool CanPause => run is not null && Status is SessionStatus.Running or SessionStatus.RunningWithMistake
         && instance?.IsLoaded == true;
+    public LearnAssist? LearnAssist { get; private set; }
     public bool Paused
     {
         get => paused || (run?.Paused ?? false);
@@ -63,6 +64,7 @@ public sealed class Game : IDisposable
                 World.PracticeAntiKnockback.Suspended = true;
                 Events.Suspended = true;
                 paused = true;
+                Natives.Bgm.Pause();
             }
             catch { ReleasePause(); throw; }
         }
@@ -73,6 +75,9 @@ public sealed class Game : IDisposable
     private void ReleasePause(bool restorePoses = false)
     {
         paused = false;
+        LearnAssist?.OnResumed();
+        try { Natives.Bgm.Resume(); }
+        catch (Exception e) { DiagnosticLog.Warn($"[Game] Resuming the music threw: {e.Message}"); }
         try
         {
             if (restorePoses && instance?.IsLoaded == true)
@@ -290,12 +295,15 @@ public sealed class Game : IDisposable
     {
         if (!p.Learn || mode != SessionMode.Local || p.WatchedRole is not null || p.SelectedAi is not { } strat) return;
         var texts = strat < p.Scenario.AiStrats.Count ? p.Scenario.AiStrats[strat] as ILearnTexts : null;
-        World.BeginGuidance(p.Scenario.LearnTimeline, texts);
+        var guidance = World.BeginGuidance(p.Scenario.LearnTimeline, texts);
+        LearnAssist = new LearnAssist(guidance, () => p.Scenario.LearnSheet,
+            new LearnAssistOptions(Plugin.Config.LearnPauseOnNewDebuffs, Plugin.Config.LearnSlowMotion));
         Natives.UserActions.Acted += OnPlayerActed;
     }
 
     private void EndLearn()
     {
+        LearnAssist = null;
         if (World.Guidance is null) return;
         Natives.UserActions.Acted -= OnPlayerActed;
         World.EndGuidance();
@@ -310,6 +318,7 @@ public sealed class Game : IDisposable
     {
         CancelPause();
         EndLearn();
+        Natives.ClientClock?.SetSpeed(1f);
         if (run is { } ending)
         {
             run = null;
@@ -329,7 +338,7 @@ public sealed class Game : IDisposable
     public void Tick(float deltaSeconds)
     {
         try { TickCore(deltaSeconds); }
-        catch { CancelPause(); throw; }
+        catch { CancelPause(); Natives.ClientClock?.SetSpeed(1f); throw; }
     }
 
     private void TickCore(float deltaSeconds)
@@ -354,6 +363,9 @@ public sealed class Game : IDisposable
         }
         if (instance?.CatchFall() == true && run is not null)
             World.Party.Player?.Die(SimCharacterDeathExtensions.Environment, "Fell off the arena");
+        if (!Paused && run is not null && LearnAssist?.ShouldPause(Events.Elapsed) == true && CanPause) Paused = true;
+        if (!Paused) LearnAssist?.Tick(Events.Elapsed, deltaSeconds);
+        ApplyClientClock();
         if (Paused)
         {
             World.RefreshPartyPresentation();
@@ -365,6 +377,16 @@ public sealed class Game : IDisposable
         if (Paused) return;
         World.Tick(deltaSeconds * EventTimeScale);
         run?.Tick(deltaSeconds * EventTimeScale);
+    }
+
+    // A scenario's own fast-forward wins over Learn Mode's slow motion. Normal speed while paused,
+    // outside a run and in multiplayer, where every client would need the same clock.
+    private void ApplyClientClock()
+    {
+        var speed = run is null || Paused || Mode != SessionMode.Local ? 1f
+            : MathF.Abs(World.ClockSpeed - 1f) > 0.001f ? World.ClockSpeed
+            : LearnAssist?.Speed ?? 1f;
+        Natives.ClientClock?.SetSpeed(speed);
     }
 
     // Reports the death even in godmode, so the user learns what would have killed them; only the
