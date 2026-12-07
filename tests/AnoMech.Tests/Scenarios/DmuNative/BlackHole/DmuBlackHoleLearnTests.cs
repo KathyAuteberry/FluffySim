@@ -93,6 +93,22 @@ public class DmuBlackHoleLearnTests
         Assert.That(invuln.Deadline, Is.EqualTo(42.63f).Within(0.01f));
     }
 
+    [TestCase(PartyRole.MainTank, 7)]
+    [TestCase(PartyRole.OffTank, 8)]
+    public void TheSharedThunderAsksEachTankForRampartAndAShortMitigation(PartyRole seat, int seed)
+    {
+        var (run, guidance) = Learn(seed, seat);
+        Assert.That(run.Passed, run.ToString);
+        var mits = guidance!.Steps.Where(s => s.Kind == GuidanceKind.Action && s.Deadline > 75f).ToList();
+        var labels = mits.Select(s => s.Label).ToList();
+        Assert.That(labels, Does.Contain("RampartForSharedThunder").And.Contain("ShortMitigationForSharedThunder"), Describe(guidance));
+        Assert.That(labels.Contains("ReprisalForSharedThunder"), Is.EqualTo(seat == PartyRole.MainTank), Describe(guidance));
+        Assert.That(mits.Single(s => s.Label == "RampartForSharedThunder").Deadline, Is.LessThan(83.94f - 3f));
+        Assert.That(mits.Single(s => s.Label == "ShortMitigationForSharedThunder").Deadline,
+            seat == PartyRole.MainTank ? Is.LessThan(83.94f) : Is.InRange(83.94f, 86.94f));
+        Assert.That(mits.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
+    }
+
     [TestCaseSource(nameof(AllSeats))]
     public void ATetherIsNeverAimedAtItsBlackHole(PartyRole seat)
     {

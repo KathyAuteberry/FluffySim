@@ -37,7 +37,7 @@ public class DmuKefkaSaysLearnTests
         var pauses = new List<(float At, IReadOnlyList<LearnSheetRow> Rows)>();
         var (run, guidance, scenario) = Learn(seed: 7, seat, probe: p =>
         {
-            if (p.Game.Paused && p.Game.LearnAssist is { PausedForRows.Count: > 0 } assist && (pauses.Count == 0 || pauses[^1].At != p.Time))
+            if (p.Game.Paused && p.Game.LearnAssist is { AutoPaused: true } assist && (pauses.Count == 0 || pauses[^1].At != p.Time))
                 pauses.Add((p.Time, assist.PausedForRows));
         });
 
@@ -48,27 +48,8 @@ public class DmuKefkaSaysLearnTests
         foreach (var (at, rows) in pauses)
         {
             Assert.That(rows, Is.Not.Empty);
-            Assert.That(rows.Select(r => r.GivenAt).Distinct().Single(), Is.EqualTo(at - LearnAssist.PauseDelay).Within(0.05f));
+            Assert.That(rows.Max(r => r.GivenAt), Is.EqualTo(at - LearnAssist.PauseDelay).Within(0.05f));
         }
-    }
-
-    [Test]
-    public void SlowMotionRunsWhileThePlayerIsOnTheWayAndNeverOtherwise()
-    {
-        var slowAt = new List<float>();
-        var (run, guidance, _) = Learn(seed: 5, PartyRole.RegenHealer, probe: p =>
-        {
-            if (Natives.ClientClock.Speed < 1f) slowAt.Add(p.Time);
-        });
-
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(guidance!.Cleared, Is.True);
-        Assert.That(slowAt, Is.Not.Empty);
-        Assert.That(Natives.ClientClock.Speed, Is.EqualTo(1f));
-        var windows = guidance.Steps.Where(s => s.Deadline is not null)
-            .Select(s => (From: MathF.Max(s.IssuedAt, s.Deadline!.Value - LearnAssist.SlowLead), To: s.Deadline!.Value + PlayerGuidance.LateGraceSeconds)).ToArray();
-        // The ramp back to 1 lasts a fraction of a second past the window.
-        Assert.That(slowAt.Where(t => !windows.Any(w => t >= w.From && t <= w.To + 0.5f)), Is.Empty);
     }
 
     [Test]

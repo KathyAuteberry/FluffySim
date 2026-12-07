@@ -31,6 +31,9 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["ResolveFirstThunder"] = "Thunder III: get on Exdeath and take both hits",
         ["ResolveSecondThunder"] = "Thunder III: get on Exdeath and take the first hit",
         ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
+        ["RampartForSharedThunder"] = "Thunder III: {action} now, so it still covers your hit",
+        ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
+        ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
         ["ExpectInvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["SwapFirstThunderTanks"] = "Tank swap for the second Thunder III: {where}",
         ["SwapSecondThunderTanks"] = "Tank swap for the second Thunder III: {where}",
@@ -98,6 +101,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Order(39.4f, 42.63f, ResolveFirstThunder);
         ai.Order(37.6f, 42.63f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet1));
         ai.Order(41.9f, 42.63f, () => InvulnIfThePlanSaysSo(state.ThunderSet1));
+        MitigateSharedThunder(ai, state.ThunderSet1, firstHit: 42.63f);
         ai.Move(43.19f, SwapFirstThunderTanks, deadline: 45.63f);
         {
             var (set1First, set1Second) = ThunderIIIPlanning.Roles(state.ThunderSet1);
@@ -123,6 +127,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Order(82f, 83.94f, ResolveSecondThunder);
         ai.Order(78.9f, 83.94f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet2));
         ai.Order(83.2f, 83.94f, () => InvulnIfThePlanSaysSo(state.ThunderSet2));
+        MitigateSharedThunder(ai, state.ThunderSet2, firstHit: 83.94f);
         ai.Move(84.5f, SwapSecondThunderTanks, deadline: 86.94f);
         {
             var (set2First, set2Second) = ThunderIIIPlanning.Roles(state.ThunderSet2);
@@ -231,6 +236,20 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         (firstMember as ISimPartyMember)?.UseSprint(3.5f);
         firstMember.Follow(exdeath, speed: AiManager.SprintSpeed);
     }
+
+    private void MitigateSharedThunder(AiManager ai, ThunderIIIAssignment plan, float firstHit)
+    {
+        if (DmuP3Actions.IsInvulnPlan(plan) || ThunderIIIPlanning.Roles(plan) is not (var first, { } second)) return;
+        ai.Order(firstHit - 7f, firstHit - 4.5f, () => RampartForSharedThunder(first));
+        ai.Order(firstHit - 6f, firstHit - 3.5f, () => RampartForSharedThunder(second));
+        ai.Order(firstHit - 4.3f, firstHit - 2.5f, () => ReprisalForSharedThunder(first));
+        ai.Order(firstHit - 2.9f, firstHit - 0.3f, () => ShortMitigationForSharedThunder(first));
+        ai.Order(firstHit + 0.1f, firstHit + 2.7f, () => ShortMitigationForSharedThunder(second));
+    }
+
+    private void RampartForSharedThunder(PartyRole tank) => BotActions.ExpectRampart(world, tank);
+    private void ReprisalForSharedThunder(PartyRole tank) => BotActions.ExpectReprisal(world, tank);
+    private void ShortMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectShortMitigation(world, tank);
 
     private void ExpectInvulnIfThePlanSaysSo(ThunderIIIAssignment plan)
     {

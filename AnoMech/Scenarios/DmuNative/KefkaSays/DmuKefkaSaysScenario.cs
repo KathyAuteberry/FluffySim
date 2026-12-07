@@ -43,6 +43,19 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
 
     public LearnSheet? LearnSheet { get; private set; }
 
+    public LearnPacing LearnPacing { get; } = new(Pauses: null, SlowWindows:
+    [
+        new(13.0f, 16.1f),
+        new(27.9f, 31.0f),
+        new(43.0f, 46.2f),
+        new(59.9f, 63.0f),
+        new(68.3f, 71.5f),
+        new(78.4f, 80.6f),
+        new(89.6f, 96.6f),
+        new(102.4f, 104.5f),
+        new(111.9f, 115.2f),
+    ]);
+
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
     private readonly DmuKefkaSaysSettingsWindow settingsWindow = new();

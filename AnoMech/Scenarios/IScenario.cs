@@ -84,6 +84,9 @@ public interface IScenario
     // The current run's debuffs and what they mean for the player's seat, shown below the timeline.
     LearnSheet? LearnSheet => null;
 
+    // When Learn Mode pauses and slows down; null for the generic rules (LearnAssist).
+    LearnPacing? LearnPacing => null;
+
     // Extra Learn Mode panel content below the sheet, drawn with ImGui.
     void DrawLearnPanel(PlayerGuidance guidance) { }
 }

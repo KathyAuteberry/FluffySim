@@ -46,6 +46,19 @@ public sealed class DmuBlackHoleScenario : IScenario
 
     public bool SupportsLearnMode => true;
 
+    public LearnPacing LearnPacing { get; } = new(Pauses: [8.37f], SlowWindows:
+    [
+        new(21.2f, 24.9f),
+        new(40.6f, 42.7f),
+        new(48.3f, 55.3f),
+        new(75.0f, 78.0f),
+        new(81.9f, 84.0f),
+        new(116.8f, 123.3f),
+        new(134.6f, 137.5f),
+        new(147.4f, 152.2f),
+        new(155.4f, 157.8f),
+    ]);
+
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
     [
         new(24.81f, "Slap Happy 1"),

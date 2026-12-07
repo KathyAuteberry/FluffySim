@@ -296,7 +296,7 @@ public sealed class Game : IDisposable
         if (!p.Learn || mode != SessionMode.Local || p.WatchedRole is not null || p.SelectedAi is not { } strat) return;
         var texts = strat < p.Scenario.AiStrats.Count ? p.Scenario.AiStrats[strat] as ILearnTexts : null;
         var guidance = World.BeginGuidance(p.Scenario.LearnTimeline, texts);
-        LearnAssist = new LearnAssist(guidance, () => p.Scenario.LearnSheet,
+        LearnAssist = new LearnAssist(guidance, () => p.Scenario.LearnSheet, p.Scenario.LearnPacing,
             new LearnAssistOptions(Plugin.Config.LearnPauseOnNewDebuffs, Plugin.Config.LearnSlowMotion));
         Natives.UserActions.Acted += OnPlayerActed;
     }

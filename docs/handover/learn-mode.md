@@ -138,10 +138,25 @@ Built on it (2026-12-07):
   while paused, outside a run and in multiplayer. The fake (`FakeClientClock`) scales the test frame
   time the same way, so headless runs exercise it.
 - `LearnAssist` (Learn Mode, two options under the Learn mode button, both on by default): pauses
-  0.3 s after the seat's `LearnSheet` rows are handed out (not within 2 s of a deadline), and runs
-  at 0.5x from 5 s before an open step's deadline until the player first reaches it. The Learn
-  panel shows the pause and a Resume button. Countdowns stay in sim seconds, which is what the
-  slowed player experiences.
+  0.3 s after new debuffs are out (not within 2 s of a deadline) and runs at 0.5x around the moments
+  the player must move. A scenario names those moments in `IScenario.LearnPacing` (pause times and
+  slow windows in scenario seconds); without one, pauses follow its `LearnSheet` rows and slow
+  motion runs from 5 s before each open Stand/Follow step's deadline until the player first reaches
+  it. Speed changes ease out (cubic, 0.8 s to slow, 0.6 s back, real time): most of the change at
+  once, settling into the target. The Learn panel shows the pause and a Resume button. Countdowns
+  stay in sim seconds, which is what the slowed player experiences.
+- Pacing chosen for DMU (owner left the choice to Claude; not yet owner-tested):
+  - P4 Kefka Says: a pause at each debuff hand-out (the LearnSheet default), slow windows for every
+    Simon Says resolution that asks for a move out of the middle or to a spot.
+  - P3 Black Hole: one pause, when the debuffs land (8.37 s). Slow windows for getting out from
+    under Kefka (Slap Happy 1-3, Look Upon Me and Despair 1-2), the Thunder III clearance, Damning
+    Edict, Implosion, the Blizzard III / Knock Down towers and Knock Down 2. Tether moves are left
+    at full speed on purpose.
+- Black Hole tank mitigation hints, from retail logs: Thunder III set 1 is the Chaos tank's
+  invuln (pressed about 2-3 s before); set 2 hits MT then ST about 3 s apart, each with Rampart and
+  a short mitigation, plus Reprisal about 4 s before the first hit. Which tank presses Reprisal is
+  UNVERIFIED (the hint asks the first-hit tank). The MT-ST-MT-ST pattern with one Rampart covering
+  hits 17 s apart belongs to Limit Cut, not Black Hole.
 - Music pauses and resumes with every pause (`IBgm.Pause`/`Resume`); a track on the game's own
   output resumes on ours from the estimated position.
 - Multiplayer: the clock is not shared, so a multiplayer run never changes it.

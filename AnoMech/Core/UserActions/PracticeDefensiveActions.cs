@@ -15,6 +15,10 @@ internal static class PracticeDefensiveActions
         _ => [3, 7559],
     };
 
+    public const uint Rampart = 7531;
+    public const uint Reprisal = 7535;
+    // Each tank's short, single-hit mitigation: Holy Sheltron, Bloodwhetting, The Blackest Night, Heart of Corundum.
+    public static uint ShortTankMitigation(uint job) => job switch { 19 => 25746, 21 => 25751, 32 => 7393, 37 => 25758, _ => 0 };
     public static uint TankAction(uint job) => job switch { 19 => 30, 21 => 43, 32 => 3638, 37 => 16152, _ => 0 };
     public static bool IsSupported(uint action) => Status(action) != 0;
     private static int Status(uint action) => action switch { 30 => 82, 43 => 409, 3638 => 810, 16152 => 1836, 7548 => 1209, 7559 => 160, _ => 0 };

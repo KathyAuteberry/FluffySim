@@ -72,7 +72,7 @@ internal sealed class LearnPanelWindow : Window
         if (!game.Paused) return;
         var pause = Windows.ScenarioPauseControls.Evaluate(game, Plugin.Multiplayer.InSession);
         using (LearnFonts.Push(1.35f))
-            ImGui.TextColored(LearnColors.Accent, game.LearnAssist is { PausedForRows.Count: > 0 }
+            ImGui.TextColored(LearnColors.Accent, game.LearnAssist is { AutoPaused: true }
                 ? "Paused: new debuffs. Read them below, then resume."
                 : "Paused.");
         ImGui.BeginDisabled(!pause.Enabled);

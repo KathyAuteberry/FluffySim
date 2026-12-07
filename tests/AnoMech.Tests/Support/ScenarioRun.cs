@@ -168,7 +168,7 @@ internal sealed record ScenarioRun(
                     probeAction(probe);
                     probe.EndFrame();
                 }
-                if (options.ResumeLearnPauses && game.Paused && game.LearnAssist is { PausedForRows.Count: > 0 })
+                if (options.ResumeLearnPauses && game.Paused && game.LearnAssist is { AutoPaused: true })
                     game.Paused = false;
                 if (options.StopWhen?.Invoke(probe) == true) break;
             }

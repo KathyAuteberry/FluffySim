@@ -12,6 +12,16 @@ public static class BotActions
         if (world.Party.Get(role) is SimPlayer player) player.Expect(PracticeDefensiveActions.TankAction(player.ClassJob));
     }
 
+    // Learn Mode: asks a human tank in the seat for a mitigation; bots' mitigation is the damage model's.
+    public static void ExpectRampart(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Rampart);
+    public static void ExpectReprisal(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Reprisal);
+    public static void ExpectShortMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.ShortTankMitigation);
+
+    private static void ExpectTankAction(SimWorld world, PartyRole role, System.Func<uint, uint> action)
+    {
+        if (world.Party.Get(role) is SimPlayer player && action(player.ClassJob) is var id and > 0) player.Expect(id);
+    }
+
     public static bool UseInvulnerability(SimWorld world, PartyRole role)
     {
         if (world.Party.Get(role) is SimPlayer player)
