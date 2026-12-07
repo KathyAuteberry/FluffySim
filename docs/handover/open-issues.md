@@ -474,6 +474,8 @@ presentation detail added since October still awaits an in-game check. The highe
 | Sparse pose interpolation for TEA 1211 Limit Cut routes | Unreliable; a procedural clockwise pack with measured lanes is used |
 | Splatoon "Full Toolers" script as an Exaline timing source | Its action IDs drive Polarizing Strikes, not Exalines |
 | Copying bot movement-command times into wall-clock cue schedules | Mixes AI wait time with encounter timing and drifts with replay speed |
+| Slowing the client through `Framework.GameSpeedMultiplier` | The client recomputes it every frame (1 outside replay playback); writes have little or no effect, also for freezing a pause. Use `FrameDeltaFactor` |
+| Freezing a pause with a near-zero `FrameDeltaFactor` | Also slows the camera; pause leaves native idle animation running |
 
 ## 4. Repository and environment state at handover
 

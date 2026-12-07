@@ -107,3 +107,37 @@ Scenarios with Learn Mode: DMU P1 Graven Image 1, 2 and 3, DMU P2 Forsaken, DMU 
 
 Needs the owner in game: ring/arrow/arc placement and readability, panel layout and position,
 timeline-bar label legibility, action icon, confetti look and performance.
+
+## Client slow-down and fast-forward (2026-12-07, owner-tested)
+
+`Framework.FrameDeltaFactor` (ClientStructs offset 0x16CC; 0 means unused) multiplies the client's
+`FrameDeltaTime`. Set to 0.5 inside a stay, it slowed boss animations, cast bars and the player's
+own movement (3 y/s instead of 6) with no visible camera, UI or other side effects. The sim ticks on
+`FrameDeltaTime` (`Plugin.OnFrameworkUpdate`), so it slows with the client by itself:
+`EventTimeScale` stays 1 and no cast or status needs re-sending. Values above 1 fast-forward the
+same way.
+
+- It is true slow motion: the player slows too, so it buys thinking time, not movement time. A
+  "slow while the player is behind" trigger (AsuMech's Guided level) therefore can't help a late
+  player; trigger on decision moments instead (from an order appearing until the player is moving
+  the right way, or fixed windows around a mechanic).
+- `Framework.GameSpeedMultiplier` is not a control: the client recomputes it every frame (1
+  outside replay playback), so writes are overwritten. See open-issues, Do not retry.
+- Values above 1 work the same way (owner-tested at 1.5x and 2x).
+- Not for freezing a pause: a near-zero factor (0.001) also slows the camera. Pause keeps the
+  bosses' native idle animation running.
+- Still to check in game: HUD status timers and timed VFX (lock-on markers, bomb visuals) under
+  the factor.
+- Writing it is client-wide: allow it only inside a local stay and restore the original value on
+  run end, Reset, Leave, zone exit, exceptions and unload.
+
+Planned uses: Learn Mode auto-pause on newly handed-out debuffs (from `IScenario.LearnSheet`), a
+Resume button on the Learn panel, BGM paused with any pause (the music is not on the client clock,
+so slow-down leaves it at normal speed), and Learn Mode slow-down at decision moments, first on
+DMU P4 Kefka Says.
+
+**TOP P2 Limitless Synergy:** `HurryLaserShower` cancels the retail Laser Shower cast after Cosmo
+Memory and recasts it as `LaserShowerHurried`, because retail's bar runs about 30 s past the last
+mechanic. With the factor, the scenario could keep the retail cast and fast-forward (for example
+4x) from Cosmo Memory to the end of the bar instead.
+
