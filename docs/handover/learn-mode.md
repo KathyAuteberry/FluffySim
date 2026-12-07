@@ -114,8 +114,7 @@ timeline-bar label legibility, action icon, confetti look and performance.
 `FrameDeltaTime`. Set to 0.5 inside a stay, it slowed boss animations, cast bars and the player's
 own movement (3 y/s instead of 6) with no visible camera, UI or other side effects. The sim ticks on
 `FrameDeltaTime` (`Plugin.OnFrameworkUpdate`), so it slows with the client by itself:
-`EventTimeScale` stays 1 and no cast or status needs re-sending. Values above 1 fast-forward the
-same way.
+`EventTimeScale` stays 1 and no cast or status needs re-sending.
 
 - It is true slow motion: the player slows too, so it buys thinking time, not movement time. A
   "slow while the player is behind" trigger (AsuMech's Guided level) therefore can't help a late
@@ -131,13 +130,23 @@ same way.
 - Writing it is client-wide: allow it only inside a local stay and restore the original value on
   run end, Reset, Leave, zone exit, exceptions and unload.
 
-Planned uses: Learn Mode auto-pause on newly handed-out debuffs (from `IScenario.LearnSheet`), a
-Resume button on the Learn panel, BGM paused with any pause (the music is not on the client clock,
-so slow-down leaves it at normal speed), and Learn Mode slow-down at decision moments, first on
-DMU P4 Kefka Says.
+Built on it (2026-12-07):
 
-**TOP P2 Limitless Synergy:** `HurryLaserShower` cancels the retail Laser Shower cast after Cosmo
-Memory and recasts it as `LaserShowerHurried`, because retail's bar runs about 30 s past the last
-mechanic. With the factor, the scenario could keep the retail cast and fast-forward (for example
-4x) from Cosmo Memory to the end of the bar instead.
+- `IClientClock` (`Natives.ClientClock`, `ClientClock`) writes the factor only inside a stay and
+  hands it back every frame outside one, at run end and on unload. `Game.ApplyClientClock` picks
+  the rate each frame: a scenario's `SimWorld.ClockSpeed` first, then Learn Mode's slow motion; 1
+  while paused, outside a run and in multiplayer. The fake (`FakeClientClock`) scales the test frame
+  time the same way, so headless runs exercise it.
+- `LearnAssist` (Learn Mode, two options under the Learn mode button, both on by default): pauses
+  0.3 s after the seat's `LearnSheet` rows are handed out (not within 2 s of a deadline), and runs
+  at 0.5x from 5 s before an open step's deadline until the player first reaches it. The Learn
+  panel shows the pause and a Resume button. Countdowns stay in sim seconds, which is what the
+  slowed player experiences.
+- Music pauses and resumes with every pause (`IBgm.Pause`/`Resume`); a track on the game's own
+  output resumes on ours from the estimated position.
+- Multiplayer: the clock is not shared, so a multiplayer run never changes it.
 
+**TOP P2 Limitless Synergy:** the retail 60 s Laser Shower bar runs about 28 s past Cosmo Memory
+with nothing left to do. It used to be recast as a 3 s bar (`HurryLaserShower`); now the scenario
+keeps the retail cast and sets `ClockSpeed` to 4x from 1 s after Cosmo Memory until the bar ends
+(`FastForwardFrom`/`FastForwardSpeed`). Speeds above 2x are not yet owner-tested.
