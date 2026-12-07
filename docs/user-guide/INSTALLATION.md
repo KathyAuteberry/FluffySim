@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> | <a href="ja/INSTALLATION.md">日本語</a></p>
+
 # Install FluffySim
 
 Add this custom repository URL under Dalamud settings →

@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> | <a href="ja/SUPPORTED-ENCOUNTERS.md">日本語</a></p>
+
 <p align="center"><img src="../../images/icon.png" alt="FluffySim logo" width="128" height="128" /></p>
 
 # Supported encounters

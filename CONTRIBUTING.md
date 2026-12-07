@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> | <a href="CONTRIBUTING.ja.md">日本語</a></p>
+
 # Contributing to FluffySim
 
 **Would you like to see more fights in FluffySim?** You can help, and you don't need to write a

@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> | <a href="ja/README.md">日本語</a></p>
+
 <p align="center"><img src="../../images/icon.png" alt="FluffySim logo" width="192" height="192" /></p>
 
 # FluffySim — Final Fantasy XIV Ultimate Mechanics Simulator

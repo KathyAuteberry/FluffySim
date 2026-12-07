@@ -8,6 +8,8 @@
 - [Spectator mode](features/spectator/MODE.md), [coverage](features/spectator/COVERAGE.md)
   and [party projection](features/spectator/PARTY-PROJECTION.md)
 - [Contributing bug reports and fight data](../CONTRIBUTING.md)
+- 日本語：[ユーザーガイド](user-guide/ja/README.md)、[対応コンテンツ](user-guide/ja/SUPPORTED-ENCOUNTERS.md)、
+  [インストール](user-guide/ja/INSTALLATION.md)、[協力のお願い](../CONTRIBUTING.ja.md)
 
 ## Development and verification
 
