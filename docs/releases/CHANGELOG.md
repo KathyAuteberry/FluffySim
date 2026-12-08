@@ -1,3 +1,29 @@
+# FluffySim 4.0.3.0 — release prepared
+
+## Added
+
+- **Upstream AnoMech 0.5.2.0.** New upstream scenarios: DSR P3 Nidhogg (NA – Westhogg, EU – Easthogg), TEA Limit Cut (NA – 1256) and Wormhole (NA – NAUR), and UWU Titan Gaols (NA – Zeal (The Balance)) and Ultimate Annihilation (NA – NAUR). They sit under the "(upstream)" duties, beside the native TEA and UWU scenarios. The upstream FRU scenarios also get the upstream Mana – Standard strategy, and upstream TOP Delta and Sigma get Elemental – Tuufless.
+- **Run status in the collapsed title bar.** While the main window is collapsed, the title bar shows how the run is going, so you can see it without expanding the window.
+- **Run results.** When a run ends, the main window says whether you cleared it, cleared it with mistakes, failed or stopped it, and a tooltip lists what went wrong.
+
+## Changed
+
+- **Main window.** The window has a fixed size and scrolls when the content does not fit. A long scenario title is cut short rather than widening the window. Restart collapses the window, the same as Start.
+- **FRU waymarks follow the strategy.** Picking an Elemental strategy places the Elemental waymarks (1 NW, 2 NE, 3 SE, 4 SW); Mana keeps its own. Elemental Ultimate Relativity places no markers, because it uses a priority.
+- **Another Aloalo Island follows plain game8.** Fluke Gale, Fluke Typhoon, Symmetric Surge and Dartboard now follow game8 rather than the replay contributor's static.
+
+## Fixed
+
+- **FRU Crystallize Time, red Ice with nobody north.** The lone red Ice waits just north of her waymark, presses Sprint early and runs north as soon as the dragon cleanses her, instead of setting off early.
+- **FRU Crystallize Time, the Fragment of Fate's hitbox.** The Fragment now has a hitbox of about 3.5 yalms, measured from retail hits, so an attack that only clips its edge breaks it.
+- **FRU Crystallize Time Learn Mode.** The run pauses for your debuffs only, not again for Return.
+- **UWU Garuda.** Midruda and Waking Garuda start with the three Aetherially Charged stacks Friction gives her.
+
+## Known issues
+
+- The run results, the new title-bar status and the Crystallize Time red Ice route have not been tested in game.
+- Some Aloalo positions still differ from game8 and wait for an in-game check: Trick Reload, the balloon Trapshooting spread, the Spatial Tactics two-stack and Pinwheel's chain side.
+
 # FluffySim 4.0.2.0 — release prepared
 
 ## Added
