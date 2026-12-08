@@ -29,6 +29,7 @@ public sealed class FruCrystallizeTimeState
     public const float DragonContactRadius = 1f;
     public const float DragonHitCooldown = 2f;
     public static readonly Vector3 FragmentPosition = new(0, 0, -16);
+    public const float FragmentHitbox = 3.5f;
 
     private readonly Dictionary<PartyRole, CrystallizeDebuff> debuffs = new();
     private readonly Dictionary<PartyRole, Vector3> dragonPuddles = new();

@@ -335,7 +335,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     private bool BreaksFragment(Vector3 position, float radius, uint actionId, float innerRadius = 0f)
     {
         var distance = Vector3.Distance(position, FragmentPosition);
-        if (distance > radius || distance < innerRadius) return false;
+        if (distance - FragmentHitbox > radius || distance + FragmentHitbox < innerRadius) return false;
         world.Party.WipeAllPlayers(actionId, "the Fragment of Fate was hit");
         return true;
     }

@@ -84,7 +84,7 @@ public class FruCrystallizeTimeLearnTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public void ARedIceWithNobodyNorthSprintsNorthToTheDragonAfterTheFirstHourglasses(bool slowNorthwest)
+    public void ARedIceWithNobodyNorthPreSprintsAndRunsNorthOnceTheDragonCleansesHer(bool slowNorthwest)
     {
         var (run, guidance, scenario) = Learn(0, seed: 71, PartyRole.CasterDps, overrides: o =>
         {
@@ -96,17 +96,18 @@ public class FruCrystallizeTimeLearnTests
 
         Assert.That(run.Passed, run.ToString);
         var sprint = guidance!.Steps.SingleOrDefault(s => s.Kind == GuidanceKind.Action && s.ActionId == 3);
-        var chase = guidance.Steps.SingleOrDefault(s => s.Label == "SprintNorthToMeetTheDragon");
+        var runNorth = guidance.Steps.SingleOrDefault(s => s.Label == "SprintNorthAlongYourSide");
         if (east != slowNorthwest)
         {
             Assert.That(sprint, Is.Null, Describe(guidance));
-            Assert.That(chase, Is.Null, Describe(guidance));
+            Assert.That(runNorth, Is.Null, Describe(guidance));
             return;
         }
         Assert.That(sprint?.Grade, Is.EqualTo(StepGrade.OnTime), Describe(guidance));
-        Assert.That(chase?.Grade, Is.EqualTo(StepGrade.OnTime), Describe(guidance));
-        Assert.That(chase!.Deadline, Is.LessThan(25f));
-        Assert.That(chase.Spot.Z, Is.LessThan(-4f));
+        Assert.That(runNorth?.Grade, Is.EqualTo(StepGrade.OnTime), Describe(guidance));
+        Assert.That(sprint!.Deadline, Is.LessThan(runNorth!.IssuedAt));
+        Assert.That(runNorth.IssuedAt, Is.GreaterThan(25.5f));
+        Assert.That(runNorth.Spot.Z, Is.LessThan(-17f));
     }
 
     [Test]
