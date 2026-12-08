@@ -40,6 +40,26 @@ public class FruCrystallizeTimeLearnTests
         Assert.That(guidance.Steps.Where(s => s.Deadline is null), Is.Empty, Describe(guidance));
     }
 
+    [TestCase(0)]
+    [TestCase(1)]
+    public void LearnModePausesOnlyWhenTheDebuffsAreHandedOut(int strat)
+    {
+        var pauses = new List<float>();
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), strat, seed: 4, new()
+        {
+            Learn = true,
+            PlayerRole = PartyRole.MeleeDpsB,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (p.Game.LearnAssist?.AutoPaused == true && !pauses.Contains(p.Time)) pauses.Add(p.Time);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(pauses.Distinct().Select(t => MathF.Round(t, 1)).Distinct(),
+            Is.EqualTo(new[] { MathF.Round(FruCrystallizeTimeState.DebuffsAt + LearnAssist.PauseDelay, 1) }));
+    }
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {

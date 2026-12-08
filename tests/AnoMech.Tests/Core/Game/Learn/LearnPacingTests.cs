@@ -46,7 +46,7 @@ public class LearnPacingTests
     {
         var (run, samples, scenario) = Learn(type, seat, seed);
         Assert.That(run.Passed, run.ToString);
-        var windows = scenario.LearnPacing!.SlowWindows;
+        var windows = scenario.LearnPacing!.SlowWindows!;
         var tail = LearnAssist.SpeedingUpSeconds;
         Assert.That(samples.Where(s => s.Speed < 0.999f && !windows.Any(w => s.Time >= w.From && s.Time <= w.To + tail)).Select(s => s.Time), Is.Empty);
         foreach (var window in windows)

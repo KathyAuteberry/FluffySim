@@ -48,6 +48,8 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     public FruCrystallizeTimeState LastState => state;
     public bool SupportsLearnMode => true;
     public LearnSheet? LearnSheet { get; private set; }
+    // Return and Spirit Taker need no reading, so only the debuffs pause.
+    public LearnPacing LearnPacing { get; } = new(Pauses: [DebuffsAt], SlowWindows: null);
 
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } =
     [
