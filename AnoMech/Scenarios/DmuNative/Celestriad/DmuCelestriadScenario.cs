@@ -198,7 +198,7 @@ public sealed class DmuCelestriadScenario : IMultiplayerReplayable
     }
 
     private SimEnemy? SpawnHelper(Placement placement) => world.SpawnEnemy(new EnemySpawnConfig(
-        BNpcBaseId: BNpcBaseId.KefkaHelper,
+        BNpcBaseId: DmuConstants.BNpcBaseId.Helper,
         NameId: BNpcNameId.Kefka,
         Level: 1,
         Targetable: false,

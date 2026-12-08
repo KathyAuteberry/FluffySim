@@ -231,7 +231,7 @@ public sealed class DmuLimitCutScenario : IScenario
                 Placement: new Placement(WindCrystalPos, 0f)));
         // The strike's VFX sits on the target, so the helper's model never matters.
         thunderHelper = world.SpawnEnemy(new EnemySpawnConfig(
-            BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Exdeath, Level: 1,
+            BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Exdeath, Level: 1,
             Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
             Placement: new Placement(WindCrystalPos, 0f)));
         // The fire and water crystals faded when their elements resolved, before this window.

@@ -99,7 +99,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         });
         world.Events.Add(JumpLandsAt + 0.5f, () => world.EnforceArenaBoundary(ShrunkArenaRadius, "Stood outside the shrunken arena"));
         world.Events.Add(22.04f, () => titan?.Cast(ActionId.BoulderTitan, animationLock: 0.6f));
-        world.Events.Add(UpheavalAt, () => titan?.Cast(Actions.Upheaval));
+        world.Events.Add(UpheavalAt, () => titan?.Cast(Actions.UpheavalNative));
         world.Events.Add(BouldersAt, () =>
         {
             foreach (var spot in BoulderSpots) boulders.Add(Boulder(spot));
@@ -123,7 +123,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         world.Events.Add(GaolsAt, Gaols);
         world.Events.Add(GaolsAt + 0.78f, () =>
         {
-            foreach (var gaol in gaols) gaol?.Cast(Actions.GraniteImpactLong);
+            foreach (var gaol in gaols) gaol?.Cast(Actions.GraniteImpactLongNative);
         });
         for (var k = 0; k < 8; k++) world.Events.Add(TumultAt + 1.1f * k, () => titan?.Cast(Actions.Tumult));
         world.Events.Add(GraniteImpactAt, () =>
@@ -138,7 +138,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         titan?.Cast(Actions.WeightOfTheLandTitan);
         for (var i = 0; i < targets.Count; i++)
             if (world.Party.Get(targets[i]) is { } member && member.IsAlive())
-                helpers[firstHelper + i]?.Cast(Actions.WeightOfTheLand, member.Position);
+                helpers[firstHelper + i]?.Cast(Actions.WeightOfTheLandNative, member.Position);
     });
 
     private SimEnemy? Boulder(Vector2 local)
@@ -195,7 +195,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         exploded[index] = true;
         DiagnosticLog.Info($"[UwuWakingTitan] Gaol {index + 1} explodes.");
         gaol.CancelCast(CastCancelReason.Cancelled);
-        gaol.Cast(Actions.Freefire);
+        gaol.Cast(Actions.FreefireNative);
         world.Events.Add(0.7f, () => UwuSpawn.Puddle(world, EObjId.GaolSludge, gaol.Position));
         world.Events.Add(3.0f, () =>
         {

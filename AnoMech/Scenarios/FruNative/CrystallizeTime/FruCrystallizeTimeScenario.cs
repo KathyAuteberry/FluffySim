@@ -250,7 +250,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     }
 
     private SimEnemy? SpawnHelper(uint nameId) => world.SpawnEnemy(new EnemySpawnConfig(
-        BNpcBaseId: BNpcBaseId.Helper,
+        BNpcBaseId: AnoMech.Scenarios.FruNative.FruConstants.BNpcBaseId.Helper,
         NameId: nameId,
         Level: 1,
         EnemyList: EnemyListMode.Never,

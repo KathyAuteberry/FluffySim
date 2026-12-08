@@ -135,7 +135,7 @@ public sealed class FruFulgentBladeScenario : IScenario
     }
 
     private SimEnemy? SpawnHelper(Placement placement) => world.SpawnEnemy(new EnemySpawnConfig(
-        BNpcBaseId: BNpcBaseId.Helper,
+        BNpcBaseId: AnoMech.Scenarios.FruNative.FruConstants.BNpcBaseId.Helper,
         NameId: BNpcNameId.Pandora,
         Level: 1,
         EnemyList: EnemyListMode.Never,

@@ -319,18 +319,23 @@
 |  | P5 | Celestriad | Standard |
 |  | P5 | Exaflares | Spread |
 |  | P5 | Forsaken Null | Visual only: no bots, no damage |
-| Futures Rewritten | P2 | Light Rampant | NA conga |
-|  | P3 | Ultimate Relativity | NA |
-|  | P3 | Apocalypse | NA priority, static spreads, ST bait |
-|  | P4 | Darklit Dragonsong | NA, optionally with you taking Somber Dance |
-|  | P4 | Crystallize Time | NA priority, 7-1 Akh Morn (MT solo) |
-|  | P5 | Fulgent Blade | Mana – Nukemaru |
-|  | P5 | Paradise Regained | Mana – Nukemaru |
+| Futures Rewritten | P2 | Light Rampant | NA conga, Mana – Standard |
+|  | P3 | Ultimate Relativity | NA, Mana – Standard |
+|  | P3 | Apocalypse | NA priority, static spreads, ST bait; Mana – Standard |
+|  | P4 | Darklit Dragonsong | NA, optionally with you taking Somber Dance; Mana – Standard |
+|  | P4 | Crystallize Time | NA – Priority (7-1 Akh Morn, MT solo), Mana – Standard |
+|  | P5 | Fulgent Blade | NA – Standard, Mana – Standard |
+|  | P5 | Paradise Regained | NA – H first (M1-R1 NW, M2-R2 NE, lines T-M-R-H), Mana – Standard |
 | The Omega Protocol | P2 | Party Synergy | NA PF, LPDU |
-|  | P5 | Delta | Standard |
-|  | P5 | Sigma | Standard |
+|  | P5 | Delta | Standard, Elemental – Tuufless |
+|  | P5 | Sigma | Standard, Elemental – Tuufless |
 |  | P5 | Omega | Standard |
 |  | P6 | Exasquares / Wave Cannon 2 | Standard |
-| The Weapon's Refrain | P4 | Ultimate Predation | NAUR |
+| Dragonsong's Reprise | P3 | Nidhogg | Westhogg, Easthogg |
+| The Epic of Alexander | I1 | Limit Cut | 1256 |
+|  | P3 | Wormhole | NAUR |
+| The Weapon's Refrain | P3 | Titan Gaols | Zeal (The Balance) |
+|  | P4 | Ultimate Predation | NAUR |
+|  | P4 | Ultimate Annihilation | NAUR |
 |  | P4 | Ultimate Suppression | NAUR |
 | The Unending Coil of Bahamut | P5 | Exaflares | Dodge |

@@ -15,6 +15,7 @@ internal sealed class DataminingGameData(FakeRsvFunctions rsv) : IGameData
     private static readonly Lazy<Sheet> CharaMakeCustomizes = Load("CharaMakeCustomize");
     private static readonly Lazy<Sheet> CharaMakeTypes = Load("CharaMakeType");
     private static readonly Lazy<Sheet> ClassJobs = Load("ClassJob");
+    private static readonly Lazy<Sheet> ClassJobCategories = Load("ClassJobCategory");
     private static readonly Lazy<Sheet> Knockbacks = Load("Knockback");
     private static readonly Lazy<Sheet> ModelCharas = Load("ModelChara");
     private static readonly Lazy<Sheet> ModelSkeletons = Load("ModelSkeleton");
@@ -41,7 +42,9 @@ internal sealed class DataminingGameData(FakeRsvFunctions rsv) : IGameData
             row.Bool("CanTargetParty"),
             row.SByte("AttackType"),
             row.Bool("TargetArea"),
-            row.Bool("IsPlayerAction"));
+            row.Bool("IsPlayerAction"),
+            row.Byte("ClassJobLevel"),
+            row.UInt("ClassJobCategory"));
     }
 
     // The character creator's list options for one body, keyed by customize byte index.
@@ -102,7 +105,7 @@ internal sealed class DataminingGameData(FakeRsvFunctions rsv) : IGameData
     public StatusRow? Status(ushort statusId)
         => Statuses.Value.Row(statusId) is { } row
             ? new StatusRow(statusId, Resolve(row.Text("Name")) ?? "", row.Bool("LockMovement"), row.Bool("LockActions"), row.Bool("LockControl"), row.Byte("MaxStacks"),
-                row.Byte("ParamEffect"))
+                row.Byte("ParamEffect"), row.Bool("CanDispel"))
             : null;
 
     public TerritoryTypeRow? TerritoryType(uint territoryId)
@@ -114,6 +117,12 @@ internal sealed class DataminingGameData(FakeRsvFunctions rsv) : IGameData
         => ContentFinderConditions.Value.Row(contentFinderConditionId) is { } row
             ? new ContentFinderConditionRow(contentFinderConditionId, row.Byte("ClassJobLevelSync"))
             : null;
+
+    // A column per ClassJob, named by its Abbreviation.
+    public bool ClassJobCategoryIncludes(uint classJobCategoryId, byte classJob)
+        => ClassJobCategories.Value.Row(classJobCategoryId) is { } category
+           && ClassJobs.Value.Row(classJob) is { } job
+           && category.Bool(job.Text("Abbreviation"));
 
     public string? BNpcName(uint nameId) => NonEmpty(Resolve(BNpcNames.Value.Row(nameId)?.Text("Singular")));
 

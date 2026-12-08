@@ -130,7 +130,7 @@ public sealed class FruParadiseRegainedScenario : IScenario
     }
 
     private SimEnemy? SpawnHelper(Vector3 position, float rotation = 0f) => world.SpawnEnemy(new EnemySpawnConfig(
-        BNpcBaseId: BNpcBaseId.Helper,
+        BNpcBaseId: AnoMech.Scenarios.FruNative.FruConstants.BNpcBaseId.Helper,
         NameId: BNpcNameId.Pandora,
         Level: 1,
         EnemyList: EnemyListMode.Never,
@@ -178,7 +178,7 @@ public sealed class FruParadiseRegainedScenario : IScenario
         if (wingTether?.B is { } bait) pandora?.SetTarget(bait, follow: false);
     }
 
-    private void WingCleave(int wing) => pandora?.Cast(PracticeWingAction(state.IsDark(wing) ? Actions.WingsCleaveDark : Actions.WingsCleaveLight));
+    private void WingCleave(int wing) => pandora?.Cast(PracticeWingAction(state.IsDark(wing) ? FruActions.WingsCleaveDark : FruActions.WingsCleaveLight));
 
     private void WingBuster(int wing)
     {

@@ -15,7 +15,7 @@ public class HealerSupportActionsTests
         var checkedRecipients = false;
         var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
-            PlayerRole = PartyRole.ShieldHealer,
+            PlayerRole = PartyRole.RegenHealer,
             StopAt = 2f,
             Probe = p =>
             {
@@ -50,7 +50,7 @@ public class HealerSupportActionsTests
     {
         var run = ScenarioRun.Execute(typeof(TeaLivingLiquidScenario), 0, 19, new ScenarioRunOptions
         {
-            PlayerRole = PartyRole.ShieldHealer,
+            PlayerRole = PartyRole.RegenHealer,
             StopAt = 2f,
             Probe = p =>
             {

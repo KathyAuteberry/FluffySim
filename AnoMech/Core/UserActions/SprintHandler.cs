@@ -3,28 +3,19 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Core.UserActions;
 
-// Sprint's status, which the server would grant on use. Runs even when the module is disabled.
+// The player's Sprint resolves through JobActions; this keeps its practice recast fresh at each
+// run's start and gives bots a sprint lasting as long as their walk needs.
 internal sealed class SprintHandler : IUserActionHandler
 {
-    private const uint SprintActionId = 3;
-    public const ushort SprintStatusId = 50;
-    private const float SprintDuration = 10f;
+    public const ushort SprintStatusId = JobActions.SprintStatus;
     private const ushort SprintStatusParam = 30; // speed magnitude, carried in Status.Param
 
     public bool RunsWhenDisabled => true;
 
-    public void OnAction(ActionType actionType, uint actionId)
-    {
-        // Effect lands on the scenario's SimPlayer (null off-scenario, so this no-ops).
-        if (actionType == ActionType.Action && actionId == SprintActionId)
-            if (Plugin.Game?.Player is { } player) Apply(player, SprintDuration);
-    }
+    public void OnAction(ActionType actionType, uint actionId) { }
 
     public static void Apply(SimCharacter character, float duration)
-    {
-        character.AddStatus(SprintStatusId, duration, SprintStatusParam);
-        if (character is ISimPartyMember member) HostReport.RoleStatus([member.Role], SprintStatusId, duration, SprintStatusParam);
-    }
+        => character.AddStatus(SprintStatusId, duration, SprintStatusParam);
 
-    public void OnScenarioStart() => Core.Native.Interfaces.Natives.Zone.ResetPracticeRecast(SprintActionId);
+    public void OnScenarioStart() => Core.Native.Interfaces.Natives.Zone.ResetPracticeRecast(JobActions.Sprint);
 }

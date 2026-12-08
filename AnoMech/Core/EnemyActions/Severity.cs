@@ -6,6 +6,7 @@ public enum SeverityKind
     TankBuster,
     Lethal,
     Harmless,
+    NoHit,
 }
 
 // How big a hit is, coarsely: who can live through it, and on how much mitigation.
@@ -19,6 +20,9 @@ public sealed record Severity(SeverityKind Kind, float MinMitigation = 0f)
     public static readonly Severity Lethal = new(SeverityKind.Lethal);
     // A hit that lands for 0: survivable unless the action's vulns say otherwise.
     public static readonly Severity Harmless = new(SeverityKind.Harmless);
+    // Lands on nobody: no damage and no ActionEffect entry, unless a distribution swaps in another hit
+    // or the target carries one of the action's vulnerabilities.
+    public static readonly Severity NoHit = new(SeverityKind.NoHit);
 
     public Severity MinMit(float required, bool includeBots = false)
         => this with { MinMitigation = required, CheckBotMitigation = includeBots };

@@ -37,7 +37,7 @@ namespace AnoMech.Core.Native.Interfaces
     {
         public bool ProcessDirectorUpdate(uint category,uint a,uint b,uint c,uint d,uint e,uint f)
             => VirtualGame.Current.NativeDirectorUpdate(category);
-        public bool BattleTalk(uint speakerNameId,uint textId,uint durationMs)
+        public bool BattleTalk(uint speakerNameId,uint textId,uint durationMs,uint speakerEntityId = 0)
             => VirtualGame.Current.NativeBattleTalk(speakerNameId,textId,durationMs);
     }
     internal class FakeBattleCharas { public FakeChara LocalPlayer => new(); }

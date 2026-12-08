@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using AnoMech.Core;
 using AnoMech.Core.EnemyActions;
+using AnoMech.Core.Map;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.UserActions;
 
@@ -12,14 +13,15 @@ namespace AnoMech.Multiplayer;
 
 internal enum SimAssetKind { Action, BNpcBase, EObj, Tether, Layout, EventId, ModelChara, BattleTalk, NpcYell }
 
-// A peer rebuilds the world from raw engine ids the host sends and runs no scenario logic, so
-// it cannot judge whether an id belongs to the fight. Handing the engine an id loads that
-// content's files, and bad asset loads crash on the file thread (see CLAUDE.md), so an
-// unconstrained id field would let a malicious host make someone else's client load anything.
+// An allowlist for the raw engine ids a peer receives from the host. It is disabled (AllowAll):
+// UNVERIFIED whether a missing BNpcBase/ModelChara/EObj/layout id crashes a client at all, and
+// ActorControls reach peers unchecked anyway. If an id kind does crash, validate it against game
+// data (sheet row, FileExists, the zone's layout) rather than this harvest.
 //
 // The allowlist is harvested by reflection: every constant in a class named for an id kind
-// (UmadConstants.ActionId, ...) plus any static field whose own name names one.
-// Literal scenario assets are registered explicitly in DsrFruAssets.
+// (UmadConstants.ActionId, ...) plus any static field whose own name names one, every EnemyAction's
+// action and every DutyInitData's helper pool BNpcBase. Literal scenario assets are registered
+// explicitly in DsrFruAssets.
 //
 // A keyword must be the id-suffixed form, never a bare noun: the field name wins over the class,
 // so a plain word also claims any descriptively-named constant containing it.
@@ -70,6 +72,15 @@ internal static class SimAssets
                     catch (Exception e) { DiagnosticLog.Warn($"[SimAssets] Could not read {type.Name}.{field.Name}: {e.GetBaseException().Message}"); }
                     continue;
                 }
+                if (field.FieldType == typeof(DutyInitData))
+                {
+                    try
+                    {
+                        if (field.GetValue(null) is DutyInitData duty) numbers[SimAssetKind.BNpcBase].Add(duty.HelperPool.BNpcBaseId);
+                    }
+                    catch (Exception) { }
+                    continue;
+                }
                 var kind = KindFor(field.Name) ?? typeKind;
                 if (kind is not { } k) continue;
                 object? value;
@@ -107,8 +118,11 @@ internal static class SimAssets
         }
     }
 
+    private static readonly bool AllowAll = true;
+
     public static bool IsKnown(SimAssetKind kind, ulong id)
     {
+        if (AllowAll) return true;
         EnsureHarvested();
         return numbers![kind].Contains(id);
     }

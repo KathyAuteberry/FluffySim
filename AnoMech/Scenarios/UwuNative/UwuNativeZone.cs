@@ -27,7 +27,7 @@ public sealed class UwuNativeZone : IZone
         new WaymarkLayout("Default", UwuConstants.NaurWaymarks),
     ];
 
-    public DutyInitData DutyInitData => UwuReplayData.DutyInitData;
+    public DutyInitData DutyInitData => UwuReplayData.DutyInitData with { HelperPool = default };
 
     public void Run(SimWorld world)
     {

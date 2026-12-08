@@ -29,8 +29,8 @@ public sealed class UwuPredationScenario : IScenario
     private SimParty party = null!;
 
     // Lazy off `world`: RunInstanceEvents is scheduled separately from Run.
-    private UwuUtils? utilsInstance;
-    private UwuUtils utils => utilsInstance ??= new UwuUtils(world);
+    private UwuNativeUtils? utilsInstance;
+    private UwuNativeUtils utils => utilsInstance ??= new UwuNativeUtils(world);
     private UwuPredationState state = null!;
 
     public UwuPredationState? LastState { get; private set; }
@@ -176,7 +176,6 @@ public sealed class UwuPredationScenario : IScenario
             {
                 EObjId = EObjId.Arena,
                 Placement = new(new(0.16f, 0, 1.4434f), 0),
-                ObjectIndex = 1,
                 TargetableStatus = 5,
                 EntityId = 0x4000829C,
                 LayoutId = EObjId.ArenaLayoutId,

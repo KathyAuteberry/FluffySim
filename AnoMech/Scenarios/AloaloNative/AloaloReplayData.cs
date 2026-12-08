@@ -14,6 +14,7 @@ public static class AloaloReplayData
 {
     public static readonly DutyInitData DutyInitData = new(
         new EntranceBarrier(2007457, 0x9A0ED6, 0x9A0ECD, new Vector3(0f, 0f, 23.75f), 0f),
+        new HelperPool(0, 0),
         [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
         [],
         []);

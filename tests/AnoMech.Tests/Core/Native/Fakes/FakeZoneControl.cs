@@ -17,6 +17,8 @@ internal sealed class FakeZoneControl(FakeCharacter player, SimTimeline timeline
     public void NotePracticeAction(uint action) { }
     public void SetPracticeRecastsPaused(bool paused) { }
 
+    public bool IsReady(bool mapEffects) => IsActive;
+
     public bool IsInInn() => !IsActive;
 
     public string? StartBlockedReason(out string? settling)

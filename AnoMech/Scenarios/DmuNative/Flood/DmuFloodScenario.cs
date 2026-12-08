@@ -252,7 +252,7 @@ public sealed class DmuFloodScenario : IMultiplayerReplayable
     private SimEnemy? SpawnHelper(Vector3 position, float rotation)
     {
         var real = world.SpawnEnemy(new EnemySpawnConfig(
-            BNpcBaseId: BNpcBaseId.KefkaHelper,
+            BNpcBaseId: DmuConstants.BNpcBaseId.Helper,
             NameId: BNpcNameId.Kefka,
             Level: 1,
             Targetable: false,

@@ -24,7 +24,7 @@ public sealed class TopNativeZone : IZone
     public string Name => "The Omega Protocol (Ultimate)";
     public uint TerritoryId => 1122;
     public Vector3 Origin => new(100f, 0f, 100f);
-    public DutyInitData DutyInitData => Top.TopReplayData.DutyInitData;
+    public DutyInitData DutyInitData => Top.TopReplayData.DutyInitData with { HelperPool = default };
     public IReadOnlyList<(ushort Layer, uint Instance)> ZoneInSettlingInstances => TopNativeZoneInLayout.SettledOff;
     // Retail zones the party in around the barrier's centre, 5 y west of its EObj.
     public Vector3 PlayerSpawn => new(0f, 0f, 15f);

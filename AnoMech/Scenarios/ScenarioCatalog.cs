@@ -15,6 +15,8 @@ using AnoMech.Scenarios.AloaloNative.StaticeDartboard;
 using AnoMech.Scenarios.AloaloNative.StaticePinwheel;
 using AnoMech.Scenarios.AloaloNative.StaticePresentBox;
 using AnoMech.Scenarios.AloaloNative.StaticeTrickReload;
+using AnoMech.Scenarios.Dsr.P3Nidhogg;
+using AnoMech.Scenarios.Fru.P2DiamondDust;
 using AnoMech.Scenarios.Fru.P2LightRampant;
 using AnoMech.Scenarios.Fru.P3Apocalypse;
 using AnoMech.Scenarios.Fru.P3UltimateRelativity;
@@ -32,6 +34,8 @@ using AnoMech.Scenarios.TeaNative.TemporalStasis;
 using AnoMech.Scenarios.TeaNative.BjCc;
 using AnoMech.Scenarios.TeaNative.AlexanderPrime;
 using AnoMech.Scenarios.TeaNative.PerfectAlexander;
+using AnoMech.Scenarios.Tea.I1LimitCut;
+using AnoMech.Scenarios.Tea.P3Wormhole;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.UcobNative.Blackfire;
@@ -51,6 +55,8 @@ using AnoMech.Scenarios.Umad.P4KefkaSays;
 using AnoMech.Scenarios.Umad.P5Celestriad;
 using AnoMech.Scenarios.Umad.P5Exaflares;
 using AnoMech.Scenarios.Umad.P5Flood;
+using AnoMech.Scenarios.Uwu.P3TitanGaols;
+using AnoMech.Scenarios.Uwu.UltimateAnnihilation;
 using AnoMech.Scenarios.Uwu.UltimatePredation;
 using AnoMech.Scenarios.Uwu.UltimateSuppression;
 
@@ -200,7 +206,12 @@ public sealed class ScenarioCatalog
         new UwuNative.Predation.UwuPredationScenario(),
         new UwuNative.Annihilation.UwuAnnihilationScenario(),
         new UwuNative.Suppression.UwuSuppressionScenario(),
+        new DsrP3NidhoggScenario(),
+        new TeaI1LimitCutScenario(),
+        new TeaP3WormholeScenario(),
+        new UwuP3TitanGaolsScenario(),
         new UltimatePredationScenario(),
+        new UltimateAnnihilationScenario(),
         new UltimateSuppressionScenario(),
         new UcobTwintaniaScenario(),
         new UcobHeavensfallScenario(),

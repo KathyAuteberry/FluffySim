@@ -21,10 +21,10 @@ public class AiActionTests
             for (var i = 0; i < 32; i++)
             {
                 var time = 1f + i * .2f;
-                world.Events.Add(time, () => world.Party.Get(role)!.RemoveStatus(1234));
-                if (scheduled) ai.UseAction(time, role, 7505);
-                else world.Events.Add(time, () => ((ISimPartyMember)world.Party.Get(role)!).UseAction(7505));
-                world.Events.Add(time, () => Procs.Add(world.Party.Get(role)!.HasStatus(1234)));
+                world.Events.Add(time, () => world.Party.Get(role)!.RemoveStatus(1820));
+                if (scheduled) ai.UseAction(time, role, 16007);
+                else world.Events.Add(time, () => ((ISimPartyMember)world.Party.Get(role)!).UseAction(16007));
+                world.Events.Add(time, () => Procs.Add(world.Party.Get(role)!.HasStatus(1820)));
             }
             world.Events.Add(8f, () => { });
         }

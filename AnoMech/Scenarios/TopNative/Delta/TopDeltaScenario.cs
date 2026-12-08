@@ -64,8 +64,8 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
     private List<SimEnemy?>? armUnits;
     private List<SimTether> tethersShort = [];
     private List<SimTether> tethersLong = [];
-    private Top.HelloWorld? nearSolver;
-    private Top.HelloWorld? farSolver;
+    private Top.HelloWorldNative? nearSolver;
+    private Top.HelloWorldNative? farSolver;
     private readonly Dictionary<SimCharacter, SimEnemy?> tetherHelpers = [];
     private List<SimEnemy?> monitorHelpers = [];
     private SimEnemy? nearHelloHelper;
@@ -331,7 +331,7 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
 
     private SimEnemy? SpawnHelper()
         => world.SpawnEnemy(new EnemySpawnConfig(
-            BNpcBaseId: BNpcBaseId.OmegaHelper, Visibility: SpawnVisibility.InvisibleHelper,
+            BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, Visibility: SpawnVisibility.InvisibleHelper,
             Targetable: false,
             EnemyList: EnemyListMode.Never,
             Placement: new Placement(Vector3.Zero, 0f)));
@@ -495,9 +495,9 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
     private void DropHelloPuddle(PartyRole role, bool near)
     {
         if (near)
-            nearSolver = new Top.HelloWorld(world.Party, role, true);
+            nearSolver = new Top.HelloWorldNative(world.Party, role, true);
         else
-            farSolver = new Top.HelloWorld(world.Party, role, false);
+            farSolver = new Top.HelloWorldNative(world.Party, role, false);
         HopHelloPuddle(near);
     }
 

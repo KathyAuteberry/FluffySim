@@ -34,7 +34,9 @@ public sealed class FruZone : IZone
     public Vector3 Origin => new(100f, 0f, 100f);
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
-        [new WaymarkLayout("Inner Circle", InnerCircleWaymarks)];
+        [new WaymarkLayout("Inner Circle", InnerCircleWaymarks), FruJpWaymarks.Layout];
+
+    public DutyInitData DutyInitData => FruReplayData.DutyInitData;
 
     public EntranceBarrier EntranceBarrier => new(2007457, 0xA58C08, 0xA58C07, new Vector3(0f, 0f, 15f));
 
@@ -44,6 +46,5 @@ public sealed class FruZone : IZone
         4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
     ];
 
-    public void Run(SimWorld world) => world.EnforceArenaBoundary(Geometry.ArenaRadius);
-
+    public void Run(SimWorld world) => world.EnforceArenaBoundary(new CircleArena(Geometry.ArenaRadius));
 }

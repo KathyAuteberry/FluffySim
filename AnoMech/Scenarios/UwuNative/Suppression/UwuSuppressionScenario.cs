@@ -29,8 +29,8 @@ public sealed class UwuSuppressionScenario : IScenario
     private SimParty party = null!;
 
     // Lazy off `world`: RunInstanceEvents is scheduled separately from Run.
-    private UwuUtils? utilsInstance;
-    private UwuUtils utils => utilsInstance ??= new UwuUtils(world);
+    private UwuNativeUtils? utilsInstance;
+    private UwuNativeUtils utils => utilsInstance ??= new UwuNativeUtils(world);
     private UwuSuppressionState state = null!;
 
     public UwuSuppressionState? LastState { get; private set; }
@@ -275,7 +275,6 @@ public sealed class UwuSuppressionScenario : IScenario
             {
                 EObjId = 2007457,
                 Placement = new(new(0.16f, 0, 1.4434f), 0),
-                ObjectIndex = 1,
                 TargetableStatus = 5,
                 EntityId = 0x4000829C,
                 LayoutId = 7538913,
@@ -423,7 +422,7 @@ public sealed class UwuSuppressionScenario : IScenario
             state.MesohighTether!.Resolved = true;
             var holder = state.MesohighTether.B;
             state.MesohighHolder = holder;
-            garuda?.Cast(Actions.Mesohigh, holder);
+            garuda?.Cast(Actions.MesohighNative, holder);
             state.MesohighTether.Despawn();
 
             // After the cast: Mesohigh checks Thermal Low as it resolves, inside Cast().

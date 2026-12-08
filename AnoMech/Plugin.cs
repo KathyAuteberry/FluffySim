@@ -1,6 +1,9 @@
 using System;
 using AnoMech.Offline;
 using System.Linq;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Native.Implementations;
@@ -20,7 +23,7 @@ using CSFramework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework;
 
 namespace AnoMech;
 
-public sealed class Plugin : IDalamudPlugin
+public sealed class Plugin : IAsyncDalamudPlugin
 {
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] internal static IGameGui GameGui { get; private set; } = null!;
@@ -66,6 +69,7 @@ public sealed class Plugin : IDalamudPlugin
     internal static LogManager LogManager { get; private set; } = null!;
     private ConfigWindow ConfigWindow { get; init; }
     internal static MainWindow MainWindow { get; private set; } = null!;
+    private FailureBanner? FailureBanner { get; init; }
 #if DEBUG
     private DamageDebugWindow DamageDebugWindow { get; init; }
 #endif
@@ -100,6 +104,8 @@ public sealed class Plugin : IDalamudPlugin
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
             windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
+            FailureBanner = new FailureBanner();
+            windowSystem.AddWindow(FailureBanner);
 #if DEBUG
             DamageDebugWindow = new DamageDebugWindow(this);
             windowSystem.AddWindow(DamageDebugWindow);
@@ -139,6 +145,7 @@ public sealed class Plugin : IDalamudPlugin
             ModelContainerPointers.Initialize();
             PacketDispatcherPointers.Initialize();
             ResolvedStringPointers.Initialize();
+            TerritoryResidentPointers.Initialize();
 
             Log.Information($"===A cool log message from {PluginInterface.Manifest.Name}===");
             // The diagnostic log's own header is written before any hook exists, so it alone
@@ -162,9 +169,49 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    public Task LoadAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // Dalamud keeps this plugin's services and hooks until this completes, so an unload during a
+    // stay leaves it as the Leave button does and frames tick on until the guarded lift is done.
+    public async ValueTask DisposeAsync()
+    {
+        var since = Stopwatch.GetTimestamp();
+        try
+        {
+            while (!await Framework.RunOnFrameworkThread(() => DisposeOnceOutOfStay(since)))
+                await Framework.DelayTicks(1);
+        }
+        catch (OperationCanceledException)
+        {
+            // The game began closing mid-wait.
+            await Framework.RunOnFrameworkThread(Dispose);
+        }
+    }
+
+    // Leaving and the check share one callback, so no tick can start another stay in between.
+    // The lift dies by itself well inside the timeout when it can't verify the inn.
+    private bool DisposeOnceOutOfStay(long since)
+    {
+        if (ZoneControl.Current is { } zone && !Framework.IsFrameworkUnloading
+            && Stopwatch.GetElapsedTime(since) < UnloadLiftTimeout)
+        {
+            if (zone.IsActive)
+            {
+                Log.Information("[Plugin] Unloaded during a stay -- leaving it before teardown.");
+                Game?.LeaveNow();
+                zone.Revert();
+            }
+            if (ZoneControl.GuardArmed) return false;
+        }
+        Dispose();
+        return true;
+    }
+
+    private static readonly TimeSpan UnloadLiftTimeout = TimeSpan.FromSeconds(10);
+
     // Null-tolerant throughout: the constructor's failure path calls this on a half-built
     // instance, where anything past the throwing step was never assigned.
-    public void Dispose()
+    private void Dispose()
     {
         disposing = true;
         try
@@ -211,6 +258,7 @@ public sealed class Plugin : IDalamudPlugin
         LogManager?.Dispose();
         ConfigWindow?.Dispose();
         MainWindow?.Dispose();
+        FailureBanner?.Dispose();
 #if DEBUG
         DamageDebugWindow?.Dispose();
 #endif

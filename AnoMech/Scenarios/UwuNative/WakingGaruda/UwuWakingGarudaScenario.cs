@@ -36,7 +36,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
 
     private SimWorld world = null!;
     private UwuWakingGarudaState state = null!;
-    private UwuUtils utils = null!;
+    private UwuNativeUtils utils = null!;
     private UwuThermalLow thermalLow = null!;
     private SimEnemy? garuda;
     private readonly SimEnemy?[] sisters = new SimEnemy?[2];
@@ -49,7 +49,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
     {
         world = worldParam;
         state = LastState = new UwuWakingGarudaState(world.Rng);
-        utils = new UwuUtils(world);
+        utils = new UwuNativeUtils(world);
         garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi));
         sisters[0] = UwuSpawn.Sister(world, chirada: true, new Placement(ChiradaSpot, UwuSpawn.FacingCentre(ChiradaSpot)));
         sisters[1] = UwuSpawn.Sister(world, chirada: false, new Placement(SuparnaSpot, UwuSpawn.FacingCentre(SuparnaSpot)));
@@ -76,7 +76,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
         {
             for (var i = 0; i < 2; i++) mesohighs[i] = world.Tether(sisters[i], End.Passable(), TetherId.Mesohigh);
         });
-        world.Events.Add(12.44f, () => helpers[7]?.Cast(Actions.EyeOfTheStorm));
+        world.Events.Add(12.44f, () => helpers[7]?.Cast(Actions.EyeOfTheStormNative));
         world.Events.Add(MesohighAt, Mesohigh);
         world.Events.Add(DownburstAt, () => garuda?.Cast(Actions.Downburst, world.Party.Get(PartyRole.MainTank)));
         world.Events.Add(19.00f, () =>
@@ -114,7 +114,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
         {
             if (mesohighs[i] is not { B: { } holder } tether) continue;
             tether.Resolved = true;
-            sisters[i]?.Cast(Actions.Mesohigh, holder);
+            sisters[i]?.Cast(Actions.MesohighNative, holder);
             tether.Despawn();
             world.Events.Add(1.03f, () => thermalLow.Cleanse(holder));
         }

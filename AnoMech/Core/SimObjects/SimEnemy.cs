@@ -75,7 +75,9 @@ public record struct EnemySpawnConfig(
     IReadOnlyList<SpawnStatus>? Statuses = null,
     byte ModelState = 0,
     // ModelScale row; retail sends 0 for most BNpcs.
-    byte ModelScale = 0)
+    byte ModelScale = 0,
+    // What SetAnimationState sets, already in place at spawn: 4 bits per slot.
+    byte AnimationState = 0)
 {
     public bool IsVisible => Visibility == SpawnVisibility.Visible;
 }
@@ -88,6 +90,7 @@ public sealed class SimEnemy : SimNpc
     // they go out and what the action does.
     private readonly EnemyActionHandler actions;
     private readonly EventScheduler events;
+    private readonly SimWorld world;
 
     // The server's own ceiling: bosses turn at most ~145° per ~0.3s movement tick.
     private const float BossTurnSpeed = MathF.PI * 8f / 3f;
@@ -155,6 +158,8 @@ public sealed class SimEnemy : SimNpc
         EnemyListMode = enemyListMode;
         actions = new EnemyActionHandler(this, Casting, world);
         events = world.Events;
+        this.world = world;
+        SimEvents = world.SimEvents;
     }
 
     // Spawns the BattleChara through the engine's own NpcSpawn handler (see
@@ -195,7 +200,7 @@ public sealed class SimEnemy : SimNpc
             ActorControl.SetInCombat(true);
         }
         DiagnosticLog.Info($"[SimEnemy.SpawnFromPacket] {DisplayName} (goid 0x{GameObjectId.ObjectId:X}) created by the engine after {PacketSpawnFrames} frames: {DescribeDrawState()} "
-            + $"Targetable=0x{targetableBefore:X}->0x{chara.TargetableStatus:X} name=\"{chara.Name}\" pos {chara.Position}.");
+            + $"Targetable=0x{targetableBefore:X}->0x{chara.TargetableStatus:X} name=\"{chara.Name}\" pos {chara.Position} hitbox={chara.HitboxRadius:F2}.");
     }
 
     /// <summary>
@@ -225,15 +230,25 @@ public sealed class SimEnemy : SimNpc
         manualInEnemyList = inEnemyList;
     }
 
+    // Nothing reads it on its own: a cast aims at it only when the scenario passes it.
+    public SimCharacter? Target { get; private set; }
+
+    private bool provokable;
+    private bool followsTarget = true;
+    private float followSpeed = 6f;
+
     /// <summary>
     /// Sets the target of this <see cref="SimEnemy"/>.
     /// </summary>
-    /// <remarks>For now, this is purely visual and does not contain any logic relating to auto-attacks or similar.</remarks>
+    /// <remarks>A provokable enemy (<see cref="SetProvokable"/>) changes it again when a tank provokes it.</remarks>
     /// <param name="target">The <see cref="SimCharacter.GameObjectId"/> will be retrieved and used as the TargetId. If <see langword="null"/>, then the target is cleared.</param>
     /// <param name="follow">If <paramref name="target"/> is valid, this will determine if the <see cref="SimEnemy"/> should now follow <paramref name="target"/> or not.</param>
     /// <param name="speed">If <paramref name="target"/> is valid and <paramref name="follow"/> is <see langword="true"/>, this will be the speed that the <see cref="SimEnemy"/> will follow the <paramref name="target"/></param>
     public void SetTarget(SimCharacter? target, bool follow = true, float speed = 6f)
     {
+        Target = target;
+        followsTarget = follow;
+        followSpeed = speed;
         if (target == null)
         {
             ActorControl.ClearTarget();
@@ -244,7 +259,7 @@ public sealed class SimEnemy : SimNpc
 
             if (follow)
             {
-                Follow(target);
+                Follow(target, speed);
             }
         }
     }
@@ -264,10 +279,18 @@ public sealed class SimEnemy : SimNpc
         motion.HomeIn(target, speed);
     }
 
-    // A Provoke landed on this enemy. Nothing changes unless a scenario models the enmity it moves.
+    // Off by default: the scenario picks every target itself.
+    public void SetProvokable(bool provokable) => this.provokable = provokable;
+
+    // A Provoke landed on this enemy. A provokable enemy hands its target to the provoker, followed
+    // as the last SetTarget asked; otherwise nothing changes unless a scenario models the enmity.
     public event Action<SimCharacter>? Provoked;
 
-    public void Provoke(SimCharacter by) => Provoked?.Invoke(by);
+    public void Provoke(SimCharacter by)
+    {
+        if (provokable && !Dead && by != Target) SetTarget(by, followsTarget, followSpeed);
+        Provoked?.Invoke(by);
+    }
 
     // A party member's attack landed on this enemy, for a scenario that hands it to its first attacker.
     public event Action<SimCharacter>? Attacked;
@@ -351,10 +374,34 @@ public sealed class SimEnemy : SimNpc
     public EnemyActionCast Cast(EnemyAction action, CastTarget target = default, byte animationVariation = 0) =>
         actions.Start(action, target, animationVariation);
 
+    // The BNpcName row its pooled helpers are shown under where retail follows a form it took rather
+    // than its spawn name (TOP's Omega-M in its Omega-F form); null = its spawn NameId.
+    public uint? HelperName { get; set; }
+
+    // The action cast by one of the zone's pooled helpers acting for this enemy, standing at `at`
+    // (this enemy's placement by default). A dead or despawned enemy still casts, unlinked.
+    public void CastFromHelper(EnemyAction action, CastTarget target = default, Placement? at = null, byte animationVariation = 0) =>
+        world.CastFromHelper(this, action, target, at ?? this.Placement(), animationVariation);
+
+    public void CastFromHelper(uint actionId, CastTarget target = default, Placement? at = null, float animationLock = 0.6f) =>
+        CastFromHelper(new EnemyAction(actionId) { Cast = new() { AnimationLock = animationLock } }, target, at);
+
+    // A line (InstanceContentTextData textId) this enemy says. Retail names the speaker after the
+    // form it is in, which can differ from its spawn NameId (TOP's Omega in its Omega-F form):
+    // shownAs is that BNpcName.
+    public void BattleTalk(uint textId, uint durationMs, uint? shownAs = null) =>
+        world.Map.BattleTalk(shownAs ?? SpawnConfig.NameId, textId, durationMs, EntityId);
+
     // Interrupts the cast still on its bar: neither its effect nor its mechanics go out.
-    public void CancelCast(CastCancelReason reason) => actions.CancelCast(reason);
+    public void CancelCast(CastCancelReason reason)
+    {
+        if (actions.CancelCast(reason)) world.HelperCastCancelled(this);
+    }
 
     public override bool AnimationLock => Casting.IsBusy || actions.AwaitingRelease;
+
+    // Seconds until AnimationLock ends; infinite while the bar is up or the ActionEffect pending.
+    internal float BusyFor => Casting.IsCasting || actions.AwaitingRelease ? float.PositiveInfinity : Casting.RemainingAnimationLock;
 
     // Stays turned toward the target, holding still while casting or animation-locked; null releases it.
     public void KeepFacing(SimCharacter? target) => motion.KeepFacing(target);

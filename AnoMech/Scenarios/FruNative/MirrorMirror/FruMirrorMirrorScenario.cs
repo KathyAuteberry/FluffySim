@@ -121,7 +121,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
         red[0] = SpawnMirror(state.Red);
         red[1] = SpawnMirror(state.OtherRed);
         for (var i = 0; i < helpers.Length; i++) helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(
-            Fru.FruConstants.BNpcBaseId.Helper, Fru.FruConstants.BNpcNameId.Usurper,
+            AnoMech.Scenarios.FruNative.FruConstants.BNpcBaseId.Helper, Fru.FruConstants.BNpcNameId.Usurper,
             Level: 1, Visibility: SpawnVisibility.InvisibleHelper, EnemyList: EnemyListMode.Never));
     }
     private SimEnemy? SpawnMirror(int octant) => world.SpawnEnemy(new EnemySpawnConfig(

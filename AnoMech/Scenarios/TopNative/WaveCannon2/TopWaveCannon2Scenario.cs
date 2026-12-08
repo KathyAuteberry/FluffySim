@@ -100,7 +100,7 @@ public sealed class TopWaveCannon2Scenario : IMultiplayerReplayable
         for (int i = 0; i < 12; i++)
         {
             SimEnemy? alpha_Omega_4000A40B = null;
-            world.Events.Add(0f, () => alpha_Omega_4000A40B = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.OmegaHelper, NameId: BNpcNameId.AlphaOmega, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.200f, -0.000f, 19.320f), 3.140f))));
+            world.Events.Add(0f, () => alpha_Omega_4000A40B = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, NameId: BNpcNameId.AlphaOmega, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.200f, -0.000f, 19.320f), 3.140f))));
             
             var offset = initial[i/4];
             var e = early[i/4];
@@ -148,7 +148,7 @@ public sealed class TopWaveCannon2Scenario : IMultiplayerReplayable
         {
             SimEnemy? alpha_Omega_4000A40C = null;
             var i = index;
-            world.Events.Add(0f, () => alpha_Omega_4000A40C = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.OmegaHelper, NameId: BNpcNameId.AlphaOmega, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, -0.000f, 0.000f), 1.570f))));
+            world.Events.Add(0f, () => alpha_Omega_4000A40C = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, NameId: BNpcNameId.AlphaOmega, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, -0.000f, 0.000f), 1.570f))));
             world.Events.Add(19.07f, () => CastProtean(alpha_Omega_4000A40C, state.ProteanOrder.Get(i)));
             world.Events.Add(21.07f, () => CastProtean(alpha_Omega_4000A40C, state.ProteanOrder.Get(i + 4)));
         }

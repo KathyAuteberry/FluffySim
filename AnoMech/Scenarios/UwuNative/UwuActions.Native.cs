@@ -75,7 +75,7 @@ public static partial class UwuActions
 
     public static readonly EnemyAction AerialBlast = Raidwide(ActionId.AerialBlast, 2.1f, damage: 1.0f);
 
-    public static readonly EnemyAction EyeOfTheStorm = new(ActionId.EyeOfTheStorm)
+    public static readonly EnemyAction EyeOfTheStormNative = new(ActionId.EyeOfTheStorm)
     {
         Cast = new() { AnimationLock = 0.1f },
         Area = new() { CastTypeOverride = CastType.Donut, Size = 12f },
@@ -122,12 +122,12 @@ public static partial class UwuActions
         Timing = new() { DamageDelay = 0.5f },
     };
 
-    public static readonly EnemyAction InfernoHowl = new(ActionId.InfernoHowl)
+    public static readonly EnemyAction InfernoHowlNative = new(ActionId.InfernoHowl)
     {
         Cast = new() { AnimationLock = 1.1f },
     };
 
-    public static readonly EnemyAction SearingWind = new(ActionId.SearingWind)
+    public static readonly EnemyAction SearingWindNative = new(ActionId.SearingWind)
     {
         Cast = new() { AnimationLock = 0.1f },
         Area = new() { CastTypeOverride = CastType.Circle, ExcludeCaster = true },
@@ -170,7 +170,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 0.6f },
     };
 
-    public static readonly EnemyAction WeightOfTheLand = new(ActionId.WeightOfTheLand)
+    public static readonly EnemyAction WeightOfTheLandNative = new(ActionId.WeightOfTheLand)
     {
         Cast = new() { AnimationLock = 0.1f },
         Area = SparesGaoled,
@@ -178,7 +178,7 @@ public static partial class UwuActions
         Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
     };
 
-    public static readonly EnemyAction Upheaval = new(ActionId.Upheaval)
+    public static readonly EnemyAction UpheavalNative = new(ActionId.Upheaval)
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(), Push(distance: 24, speed: 24), ApplyStatus(StatusId.Stun, 2f)], // UNVERIFIED push speed
@@ -188,7 +188,7 @@ public static partial class UwuActions
     // Breaks the gaols it catches instead of hurting their prisoners.
     public static readonly EnemyAction BurstSparesGaoled = Burst with { Area = SparesGaoled };
 
-    public static readonly EnemyAction Freefire = new(ActionId.Freefire)
+    public static readonly EnemyAction FreefireNative = new(ActionId.Freefire)
     {
         Cast = new() { AnimationLock = 0.1f },
         Area = SparesGaoled,
@@ -197,7 +197,9 @@ public static partial class UwuActions
     };
 
     // Cancelled before it goes off: the gaols always break in time.
-    public static readonly EnemyAction GraniteImpactLong = new(ActionId.GraniteImpactLong);
+    public static readonly EnemyAction GraniteImpact = new(ActionId.GraniteImpact);
+
+    public static readonly EnemyAction GraniteImpactLongNative = new(ActionId.GraniteImpactLong);
 
     public static readonly EnemyAction LandslideBossLethal = LandslideLethal(ActionId.LandslideBoss);
     public static readonly EnemyAction LandslideHelperLethal = LandslideLethal(ActionId.LandslideLine);
@@ -210,5 +212,11 @@ public static partial class UwuActions
         Area = SparesGaoled,
         Effects = [Damage(Lethal)],
         Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+    };
+
+    // Thermal Low is consumed by UwuThermalLow's own Cleanse, which counts the stacks first.
+    public static readonly EnemyAction MesohighNative = Mesohigh with
+    {
+        Effects = [Damage(ProtectedBy(StatusId.ThermalLow), Lethal)],
     };
 }

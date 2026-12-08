@@ -38,7 +38,7 @@ public sealed class UwuFrictionScenario : IScenario
     private readonly UwuFrictionSettingsWindow settings = new();
     private SimWorld world = null!;
     private UwuFrictionState state = null!;
-    private UwuUtils utils = null!;
+    private UwuNativeUtils utils = null!;
     private UwuThermalLow thermalLow = null!;
     private SimEnemy? garuda;
     private SimEnemy? spinyPlume;
@@ -51,7 +51,7 @@ public sealed class UwuFrictionScenario : IScenario
     {
         world = worldParam;
         state = LastState = new UwuFrictionState(world.Rng, settings.Overrides);
-        utils = new UwuUtils(world);
+        utils = new UwuNativeUtils(world);
         garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi));
         helpers = UwuSpawn.Helpers(world, 9);
         thermalLow = new UwuThermalLow(world, helpers[6..9]);

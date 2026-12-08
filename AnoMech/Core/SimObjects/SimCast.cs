@@ -55,6 +55,8 @@ public sealed class SimCast : ISimObject
     // the moment one goes out, not the lock it leaves.
     public int ActionsSent { get; private set; }
 
+    internal float RemainingAnimationLock => remainingAnimationLock;
+
     // Owned and ticked by its SimCharacter, never reaped by liveness.
     public bool IsActive => true;
 

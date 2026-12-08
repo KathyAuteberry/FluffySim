@@ -453,6 +453,58 @@ presentation detail added since October still awaits an in-game check. The highe
   - Offline party consumers (native HUD names, Dalamud party list, DelvUI) are separate checkpoints and were never all confirmed.
   - Discord Chat Bridge is suspended through Dalamud internals by reflection (fragile).
   - Changing debug sim speed while a latency-delayed action is pending changes its wall-clock delay.
+- **Upstream AnoMech 0.5.2.0 merge (2026-12-08).** Decisions taken while merging the tag; each needs the owner's
+  confirmation and the UNVERIFIED ones an in-game check.
+  - Not adopted: upstream's ZoneControl `gameClosing` guard skip (safety: the guard keeps its shutdown branch),
+    upstream's 15 s zone-load auto-leave (our pending-start/preparation gating stays), and upstream's MainWindow
+    layout (ours restored). Its features are ported onto ours: run status (Cleared, Cleared with mistakes, Failed,
+    Stopped) with an issue tooltip in our right-aligned status slot, "— Failed" in the title, auto-expand only from
+    Frozen on, Stop while a local run is live and Leave otherwise, Start reading "Restart" for the loaded scenario.
+    UNVERIFIED in game. Upstream's graceful async unload is adopted, using our static
+    `ZoneControl.GuardArmed`.
+  - BattleTalk now passes speaker entity 0 instead of our `0xE0000000` for lines no actor says, as upstream does.
+    UNVERIFIED in game.
+  - Upstream scenarios carry only upstream strategies, with our names. Our strategy code that had leaked into them is
+    removed: Fulgent Blade and Paradise Regained "Mana – Nukemaru" (back to upstream's NA AIs), the Crystallize Time
+    and Paradise Regained strategy/settings edits (practice invulnerability, polarizing-only, cleanse checks, the
+    anti-knockback and invulnerability practice buttons), the Diamond Dust Mana/continuation variant (now native
+    `FruDiamondDustContinuationAi`), the 225° wings cleave (now native `FruActions.WingsCleaveLight/Dark`; upstream
+    keeps its 240°) and the Elemental waymarks on the upstream UWU zone. The native copies are unaffected.
+    Upstream Crystallize Time, Fulgent Blade and Paradise Regained keep our `SupportsMultiplayer => true`, like the
+    other upstream FRU scenarios. The multiplayer test that bots leave spread room around human seats in Crystallize
+    Time is removed: that behaviour was our edit to upstream's AI, and the native Crystallize Time AI does not have
+    it.
+  - Upstream's Sage Eukrasia gauge entries for Eukrasian Diagnosis/Prognosis reused the keys of our barrier entries in
+    the same `JobActions` table and silently replaced them; both now apply the barrier and spend the gauge.
+  - Upstream's Mesohigh now removes Thermal Low on impact. Native UWU counts the stacks in `UwuThermalLow.Cleanse`
+    after the hit, so it uses `MesohighNative` (no removal); otherwise Garuda never wakes.
+  - Upstream hits NPCs anywhere on their hitbox; that query is reported to `AoeQuery.Evaluated` again so the NPC-hit
+    timeline tests still see it.
+  - Upstream's new strategies are renamed to the naming convention (FRU JP AIs "Mana – Standard", TOP Delta/Sigma
+    "NA – Standard" and "Elemental – Tuufless", DSR Nidhogg "NA – Westhogg"/"EU – Easthogg", TEA "NA – 1256" and
+    "NA – NAUR", UWU "NA – Zeal (The Balance)" and "NA – NAUR"). Upstream's own NA AIs are renamed "NA – Partner Swap" (Diamond Dust), "NA – Priority (7-1 Akh Morn, MT solo)"
+    (Crystallize Time), "NA – Standard" (Fulgent Blade) and "NA – H first (M1-R1 NW, M2-R2 NE, lines T-M-R-H)"
+    (Paradise Regained).
+  - The new upstream scenarios (DSR P3 Nidhogg, TEA I1 Limit Cut and P3 Wormhole, UWU P3 Titan Gaols and Ultimate
+    Annihilation) are registered under the "(upstream)" zones. They overlap native TEA/UWU scenarios.
+  - The multiplayer discriminator of upstream's TEA Limit Cut replay state is `teaUpstreamI1LimitCutAiReplayState`,
+    because ours already uses `teaI1LimitCutAiReplayState`. Peers on plain upstream builds cannot share that run.
+  - Native zones spawn no upstream helper pool (`HelperPool(0, 0)`, or `with { HelperPool = default }` where they
+    reuse upstream's replay data): native scenarios spawn their own helpers.
+  - Native copies kept where upstream changed shared code natives use: `UwuNativeUtils` (old UwuUtils),
+    `HelloWorldNative` and `HelloWorldHolderDeaths` (TOP), `FruNativeHolyPuddles` (instant death; upstream now
+    applies a Bleeding DoT that kills 1.5 s later, which may be more retail-like), and UWU native actions renamed
+    `*Native` where upstream added the same names with other timings (upstream's are measured; ours are UNVERIFIED
+    and could adopt them). UWU native `Aetheroplasm` layout and `SistersArrive` timeline differ from upstream's
+    values and were renamed `AnnihilationAetheroplasm` and `GarudaSistersArrive`.
+  - Upstream tethers now end on their own when an end dies. Native scenarios that checked `SimTether.IsAnyDead`
+    themselves keep `Resolved`/`IsAnyDead`, but now see the tether already inactive.
+  - Upstream gated every `JobActions.ApplyEffects` call on the local-actions setting and resolved limit breaks
+    there. Kept ours: bots always resolve their actions and limit breaks (`SimParty.UseLimitBreak`), the player's
+    limit break resolves in `LimitBreakHandler.OnAction`, and only the player's own presses honour the setting
+    (`JobActionHandler`, with upstream's always-resolved Sprint, Arm's Length, Surecast and Provoke).
+  - Upstream removed `EventObjectSpawnConfig.ObjectIndex` (every EObj takes a free slot); UWU native arena floors
+    that asked for slot 1 now take a free slot. UNVERIFIED in game.
 
 ## 3. Do not retry
 

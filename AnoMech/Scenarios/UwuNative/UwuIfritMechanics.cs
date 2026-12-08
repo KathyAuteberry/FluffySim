@@ -22,14 +22,14 @@ public sealed class UwuIfritMechanics(SimWorld world)
     public void SearingWind(SimEnemy? ifrit, SimEnemy? helper, PartyRole healer, float duration)
     {
         var holder = world.Party.Get(healer);
-        ifrit?.Cast(Actions.InfernoHowl, holder);
+        ifrit?.Cast(Actions.InfernoHowlNative, holder);
         world.Events.Add(SearingWindLands, () => holder?.AddStatus(StatusId.SearingWind, duration));
         for (var t = FirstPulse; t < SearingWindLands + duration; t += PulseEvery)
             world.Events.Add(t, () =>
             {
                 if (holder == null || !holder.IsAlive()) return;
                 helper?.SetPosition(holder.Position);
-                helper?.Cast(Actions.SearingWind);
+                helper?.Cast(Actions.SearingWindNative);
             });
     }
 

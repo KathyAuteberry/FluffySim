@@ -94,7 +94,7 @@ public sealed class UwuWokenTitanScenario : IScenario
         titan?.Cast(Actions.WeightOfTheLandTitan);
         for (var i = 0; i < targets.Count; i++)
             if (world.Party.Get(targets[i]) is { } member && member.IsAlive())
-                helpers[firstHelper + i]?.Cast(Actions.WeightOfTheLand, member.Position);
+                helpers[firstHelper + i]?.Cast(Actions.WeightOfTheLandNative, member.Position);
     });
 
     private void Gaol()

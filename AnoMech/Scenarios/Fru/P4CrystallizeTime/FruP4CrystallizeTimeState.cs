@@ -19,7 +19,7 @@ public sealed class FruP4CrystallizeTimeState
 {
     public const float DebuffsAt = 11.8f;
     public const float DragonsSpawnAt = 15.3f;
-    public const float DragonsMoveAt = 20.1f;
+    public const float DragonsMoveAt = 20.2f;
     public const float RedIceCleanseBy = 28.8f;
     public const float CleanseBy = 51.8f;
     public const float ReturnSavedAt = 44.8f;
@@ -32,17 +32,6 @@ public sealed class FruP4CrystallizeTimeState
 
     private readonly Dictionary<PartyRole, CrystallizeDebuff> debuffs = new();
     private readonly Dictionary<PartyRole, Vector3> dragonPuddles = new();
-    private readonly Dictionary<PartyRole, int> cleanseNumbers = new();
-    public IReadOnlyDictionary<PartyRole, int> CleanseNumbers => cleanseNumbers;
-    public bool RequireTankMitigation { get; }
-    private readonly Dictionary<PartyRole, Vector3> allDragonPuddles = new();
-    private readonly Dictionary<PartyRole, Vector3> cleansedAt = new();
-    public IReadOnlyDictionary<PartyRole, Vector3> AllDragonPuddles => allDragonPuddles;
-    public IReadOnlyDictionary<PartyRole, Vector3> CleansedAt => cleansedAt;
-    private readonly Dictionary<PartyRole, PartyRole> puddleConsumers = new();
-    public IReadOnlyDictionary<PartyRole, PartyRole> PuddleConsumers => puddleConsumers;
-    internal void RecordPuddleConsumption(PartyRole catcher, PartyRole consumer) => puddleConsumers[catcher] = consumer;
-    internal void RecordCleanse(PartyRole role, Vector3 position) => cleansedAt[role] = position;
 
     public bool SlowNorthwest { get; }
     public CrystallizeCorner Corner { get; }
@@ -59,17 +48,13 @@ public sealed class FruP4CrystallizeTimeState
             var chosen = choices[rng.Next(choices.Length)];
             (deck[(int)playerRole], deck[chosen]) = (deck[chosen], deck[(int)playerRole]);
         }
-        foreach (var role in Enum.GetValues<PartyRole>()) debuffs[role] = deck[(int)role];
+        foreach (var role in Enum.GetValues<PartyRole>()) debuffs[role] = overrides.Debuffs?[role] ?? deck[(int)role];
         SlowNorthwest = rng.NextBool();
         Corner = (CrystallizeCorner)rng.Next(4);
         if (overrides.SlowNorthwest is { } slowNorthwest) SlowNorthwest = slowNorthwest;
         if (overrides.Corner is { } corner) Corner = corner;
-        Quietus = rng.Shuffle(Enum.GetValues<PartyRole>()).Take(3).ToList();
-        SpiritTakerTarget = rng.NextRole();
-        RequireTankMitigation = overrides.RequireTankMitigation;
-        var numbers = rng.Shuffle(1, 2, 3, 4).ToArray();
-        var blues = debuffs.Where(d => !IsRed(d.Value)).Select(d => d.Key).ToArray();
-        for (var i = 0; i < blues.Length; i++) cleanseNumbers[blues[i]] = numbers[i];
+        Quietus = overrides.Quietus ?? rng.Shuffle(Enum.GetValues<PartyRole>()).Take(3).ToList();
+        SpiritTakerTarget = overrides.SpiritTakerTarget ?? rng.NextRole();
     }
 
     public CrystallizeDebuff Debuff(PartyRole role) => debuffs[role];
@@ -103,16 +88,12 @@ public sealed class FruP4CrystallizeTimeState
     }
 
     private const float DragonStartAngle = 0.1526f;
-    private const float DragonAngularSpeed = 0.2275f;
+    private const float DragonAngularSpeed = 0.237f;
     public const float DragonSpeed = 12.6f * DragonAngularSpeed;
     public const float DragonsReachSouthAt = DragonsMoveAt + (3.1415927f - DragonStartAngle) / DragonAngularSpeed;
 
     // Live: where each head dropped the puddle of the player it caught, as the scenario spawns them.
     public IReadOnlyDictionary<PartyRole, Vector3> DragonPuddles => dragonPuddles;
-    internal void AddDragonPuddle(PartyRole catcher, Vector3 position)
-    {
-        dragonPuddles[catcher] = position;
-        allDragonPuddles[catcher] = position;
-    }
+    internal void AddDragonPuddle(PartyRole catcher, Vector3 position) => dragonPuddles[catcher] = position;
     internal void RemoveDragonPuddle(PartyRole catcher) => dragonPuddles.Remove(catcher);
 }

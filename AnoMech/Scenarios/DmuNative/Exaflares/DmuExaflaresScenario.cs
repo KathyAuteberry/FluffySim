@@ -182,7 +182,7 @@ public sealed class DmuExaflaresScenario : IMultiplayerReplayable
     {
         foreach (var _ in helperFreeAt)
             helpers.Add(world.SpawnEnemy(new EnemySpawnConfig(
-                BNpcBaseId: BNpcBaseId.KefkaHelper,
+                BNpcBaseId: DmuConstants.BNpcBaseId.Helper,
                 NameId: BNpcNameId.Kefka,
                 Level: 1,
                 Targetable: false,

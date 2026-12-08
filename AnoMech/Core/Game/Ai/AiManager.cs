@@ -7,6 +7,7 @@ using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.UserActions;
 
 namespace AnoMech.Core.Game.Ai;
 
@@ -37,8 +38,9 @@ public sealed class AiManager
     /// <param name="sprint">Ignored if arrivalTime is set. Sprint towards target instead of walking</param>
     /// <param name="deadline">When the player must be there, for Learn Mode; arrivalTime or hardArrivalTime stand in for it</param>
     /// <param name="previewAt">Learn Mode only: when to show the player this step ahead of its order. positions runs then too, so it must not depend on state that changes in between</param>
+    /// <param name="facing">Rotation the bots turn to on arrival</param>
     public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false, float? hardArrivalTime = null,
-        float? deadline = null, float? previewAt = null, [CallerArgumentExpression(nameof(positions))] string order = "",
+        float? deadline = null, float? previewAt = null, float? facing = null, [CallerArgumentExpression(nameof(positions))] string order = "",
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         var label = GuidanceText.Label(order);
@@ -82,9 +84,9 @@ public sealed class AiManager
                 if (delay > 0f) world.Events.Add(delay, () =>
                 {
                     using var later = world.Guidance?.Order(label, due);
-                    member.MoveTo(target, speed: speed);
+                    member.MoveTo(target, speed, facing);
                 }, file, line);
-                else member.MoveTo(target, speed: speed);
+                else member.MoveTo(target, speed, facing);
             }
         }, file, line);
     }
@@ -182,6 +184,28 @@ public sealed class AiManager
     // press still counts as on time.
     private const float ActionWarningSeconds = 5f;
     private const float ActionGraceSeconds = 1f;
+
+    // Arm's Length or Surecast, whichever each one's job has. No roles = the whole party.
+    public void Kbi(float time, IReadOnlyCollection<PartyRole>? roles = null, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        world.Events.Add(time, () =>
+        {
+            foreach (var role in roles ?? Enum.GetValues<PartyRole>())
+                if (world.Party.Get(role) is ISimPartyMember member)
+                    member.UseAction(Natives.Data.CanUse(member.ClassJob, JobActions.ArmsLength) ? JobActions.ArmsLength : JobActions.Surecast);
+        }, file, line);
+    }
+
+    // A human in the seat provokes for themselves. The enemy is looked up when it fires: adds
+    // spawn mid-run.
+    public void Provoke(float time, PartyRole role, Func<SimEnemy?> enemy, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        world.Events.Add(time, () =>
+        {
+            if (world.Party.Get(role) is ISimPartyMember member && enemy() is { } target)
+                member.UseAction(JobActions.Provoke, target);
+        }, file, line);
+    }
 
     public void Automarker(float time, Func<Dictionary<PartyRole, Sign>> mapping, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {

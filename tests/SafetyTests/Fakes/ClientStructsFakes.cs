@@ -359,3 +359,14 @@ namespace FFXIVClientStructs.FFXIV.Client.LayoutEngine
         public uint TerritoryTypeId;
     }
 }
+
+namespace FFXIVClientStructs.FFXIV.Client.Game.InstanceContent
+{
+    // Only what ZoneControl.IsReady reads; the harness never hands one out.
+    public unsafe struct ContentDirector
+    {
+        public MapEffectList* MapEffects;
+
+        public struct MapEffectList { }
+    }
+}

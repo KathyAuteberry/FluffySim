@@ -33,7 +33,7 @@ public class SimPartyTests
         var game = new Game();
         DalamudServices.Install(nameof(Plugin.Game), game);
         var deaths = new List<PartyRole>();
-        game.PartyMemberKilled += (r, _, _) => deaths.Add(r);
+        game.PartyMemberKilled += (r, _, _, _) => deaths.Add(r);
         string? refusal = null;
         game.EnterAndStart(new(scenario, new LocalPartyProvider { RoleOverride = role }, null, 0, 7), SessionMode.Local, r => refusal ??= r);
         for (var frame = 0; frame < 1200 && refusal is null && (game.ActiveScenario is null || game.World.Events.Elapsed < seconds); frame++)

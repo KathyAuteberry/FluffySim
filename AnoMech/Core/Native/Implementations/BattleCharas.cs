@@ -122,6 +122,7 @@ internal sealed unsafe class BattleCharas : IBattleCharas
         common.ModelState = config.ModelState;
         common.ModelScaleId = config.ModelScale;
         ApplyAppearance(ref common, config.Appearance);
+        common.AnimationState = config.AnimationState;
         if (config.Statuses is { } statuses) WriteStatuses(&packet.Common, statuses);
         return packet;
     }

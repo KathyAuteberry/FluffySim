@@ -80,7 +80,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown);
         garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)));
         helpers = UwuSpawn.Helpers(world, 13);
-        var utils = new UwuUtils(world);
+        var utils = new UwuNativeUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
 
         ultimaTank = PartyRole.OffTank;
@@ -114,12 +114,12 @@ public sealed class UwuAnnihilationScenario : IScenario
                 if (first == 0) titan?.Cast(Actions.WeightOfTheLandTitan);
                 for (var i = 0; i < targets.Count; i++)
                     if (party.Get(targets[i]) is { } member && member.IsAlive())
-                        helpers[(first + i) % helpers.Length]?.Cast(Actions.WeightOfTheLand, member.Position);
+                        helpers[(first + i) % helpers.Length]?.Cast(Actions.WeightOfTheLandNative, member.Position);
             });
         }
         world.Events.Add(FlamingCrushAt, () => ifrit?.Cast(Actions.FlamingCrush, party.Get(state.FlamingCrushTarget)));
 
-        foreach (var at in EyeOfTheStormAt) world.Events.Add(at, () => helpers[12]?.Cast(Actions.EyeOfTheStorm));
+        foreach (var at in EyeOfTheStormAt) world.Events.Add(at, () => helpers[12]?.Cast(Actions.EyeOfTheStormNative));
         for (var k = 0; k < MesohighTetherAt.Length; k++)
         {
             world.Events.Add(MesohighTetherAt[k], () => mesohigh = world.Tether(garuda, End.Passable(), TetherId.Mesohigh));
@@ -182,7 +182,7 @@ public sealed class UwuAnnihilationScenario : IScenario
 
     private void SpawnOrb()
     {
-        var orb = UwuSpawn.Add(world, BNpcBaseId.Aetheroplasm, BNpcNameId.Aetheroplasm, BNpcLayoutId.Aetheroplasm,
+        var orb = UwuSpawn.Add(world, BNpcBaseId.Aetheroplasm, BNpcNameId.Aetheroplasm, BNpcLayoutId.AnnihilationAetheroplasm,
             new Placement(OrbSpot, 0), targetable: false);
         orbs.Add((orb, world.Events.Elapsed, world.Events.Elapsed + OrbBurstsAfter));
     }

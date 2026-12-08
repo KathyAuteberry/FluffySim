@@ -53,7 +53,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private SimWorld world = null!;
     private UwuInfernalNailsState state = null!;
     private UwuIfritMechanics mechanics = null!;
-    private UwuUtils utils = null!;
+    private UwuNativeUtils utils = null!;
     private SimEnemy? ifrit;
     private readonly SimEnemy?[] nails = new SimEnemy?[4];
     private readonly int[] nailStacks = new int[4];
@@ -68,7 +68,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
         world = worldParam;
         state = LastState = new UwuInfernalNailsState(world.Rng, settings.Overrides);
         mechanics = new UwuIfritMechanics(world);
-        utils = new UwuUtils(world);
+        utils = new UwuNativeUtils(world);
         ifrit = UwuSpawn.Ifrit(world, new Placement(Vector3.Zero, 0));
         helpers = UwuSpawn.Helpers(world, 10);
         System.Array.Clear(nails);

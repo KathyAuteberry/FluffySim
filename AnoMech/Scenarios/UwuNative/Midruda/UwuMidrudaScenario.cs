@@ -35,7 +35,7 @@ public sealed class UwuMidrudaScenario : IScenario
     private readonly UwuMidrudaSettingsWindow settings = new();
     private SimWorld world = null!;
     private UwuMidrudaState state = null!;
-    private UwuUtils utils = null!;
+    private UwuNativeUtils utils = null!;
     private SimEnemy? garuda;
     private readonly SimEnemy?[] sisters = new SimEnemy?[2];
     private readonly EnemyActionCast?[] songs = new EnemyActionCast?[2];
@@ -45,7 +45,7 @@ public sealed class UwuMidrudaScenario : IScenario
     {
         world = worldParam;
         state = LastState = new UwuMidrudaState(world.Rng, settings.Overrides);
-        utils = new UwuUtils(world);
+        utils = new UwuNativeUtils(world);
         garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi));
         sisters[0] = UwuSpawn.Sister(world, chirada: true, new Placement(new(-1.5f, 0, 0), float.Pi));
         sisters[1] = UwuSpawn.Sister(world, chirada: false, new Placement(new(1.5f, 0, 0), float.Pi));
@@ -56,7 +56,7 @@ public sealed class UwuMidrudaScenario : IScenario
 
         garuda?.Follow(world.Party.Get(PartyRole.MainTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach);
         world.Events.Add(1.19f, () => garuda?.PlayActionTimeline(TimelineId.SummonSisters));
-        world.Events.Add(4.37f, () => garuda?.PlayActionTimeline(TimelineId.SistersArrive));
+        world.Events.Add(4.37f, () => garuda?.PlayActionTimeline(TimelineId.GarudaSistersArrive));
         world.Events.Add(7.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpEnd2)));
         world.Events.Add(FirstScreechAt, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
         utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], FirstScreechAt, FirstFeatherRainAt);
@@ -65,7 +65,7 @@ public sealed class UwuMidrudaScenario : IScenario
         {
             foreach (var role in state.MistralSongTargets) world.Party.Get(role)?.AttachLockonVfx(LockonId.MistralSong);
         });
-        world.Events.Add(16.40f, () => helpers[5]?.Cast(Actions.EyeOfTheStorm));
+        world.Events.Add(16.40f, () => helpers[5]?.Cast(Actions.EyeOfTheStormNative));
         world.Events.Add(WickedWheelAt, () => garuda?.Cast(Actions.WickedWheelAwaken));
         world.Events.Add(MistralSongAt, () =>
         {

@@ -67,7 +67,7 @@ public sealed class MapController
 
     private struct PendingBattleTalk
     {
-        public uint SpeakerNameId, TextId, DurationMs;
+        public uint SpeakerNameId, TextId, DurationMs, SpeakerEntityId;
         public int FramesLeft;
     }
 
@@ -198,7 +198,7 @@ public sealed class MapController
         for (int i = 0; i < pendingBattleTalks.Count; i++)
         {
             var pending = pendingBattleTalks[i];
-            if (Natives.Director.BattleTalk(pending.SpeakerNameId, pending.TextId, pending.DurationMs))
+            if (Natives.Director.BattleTalk(pending.SpeakerNameId, pending.TextId, pending.DurationMs, pending.SpeakerEntityId))
             {
                 pendingBattleTalks.RemoveAt(i);
                 i--;
@@ -259,9 +259,10 @@ public sealed class MapController
 
     // ── Map effects ───────────────────────────────────────────────────────────
 
-    // Replay a single MapEffect state change (packetFlags as in MapEffects). Queued for
-    // retry if the zone isn't ready yet; a peer whose zone load lags the host's would otherwise
-    // silently lose it.
+    // The zone is loaded before any of these can run (Game.ZoneIn waits for it), so a refusal
+    // is a bug, not a call to retry.
+
+    // Replay a single MapEffect state change (packetFlags as in MapEffects).
     public void AddEffect(uint packetFlags, byte index)
     {
         if (!InSim(nameof(AddEffect))) return;
@@ -276,8 +277,7 @@ public sealed class MapController
     }
 
     // Every slot's resting state in one packet, as the server sends at zone-in and on each reset
-    // (states[i] = slot i). Plays no timeline, so nothing transitions. Replaces a snapshot still
-    // waiting for the zone and drops queued single effects, which it overwrites.
+    // (states[i] = slot i). Plays no timeline, so nothing transitions.
     public void SetEffectSnapshot(ushort[] states, bool zoneIn = true)
     {
         if (!InSim(nameof(SetEffectSnapshot))) return;
@@ -301,8 +301,7 @@ public sealed class MapController
         DiagnosticLog.Info($"[MapController] {label} live VFX and lights: {Natives.Layout.DescribeLiveEffects()}");
     }
 
-    // Replay a native DirectorUpdate event (instance progress / state sync); retried like
-    // AddEffect.
+    // Replay a native DirectorUpdate event (instance progress / state sync).
     public void DirectorUpdate(uint category, uint arg1 = 0, uint arg2 = 0, uint arg3 = 0, uint arg4 = 0, uint arg5 = 0, uint arg6 = 0)
     {
         if (!InSim(nameof(DirectorUpdate))) return;
@@ -314,15 +313,16 @@ public sealed class MapController
         }
     }
 
-    // A boss line (IInstanceContentDirector.BattleTalk); retried like DirectorUpdate.
-    public void BattleTalk(uint speakerNameId, uint textId, uint durationMs)
+    // A boss line (IInstanceContentDirector.BattleTalk), retried like DirectorUpdate. An enemy's
+    // own goes through SimEnemy.BattleTalk.
+    public void BattleTalk(uint speakerNameId, uint textId, uint durationMs, uint speakerEntityId = 0)
     {
         if (!InSim(nameof(BattleTalk))) return;
-        if (!Natives.Director.BattleTalk(speakerNameId, textId, durationMs)
+        if (!Natives.Director.BattleTalk(speakerNameId, textId, durationMs, speakerEntityId)
             && TryReserveRetrySlot(pendingBattleTalks.Count, "BattleTalk"))
         {
             DiagnosticLog.Warn($"[MapEffect] BattleTalk text={textId} not ready yet -- queued for retry.");
-            pendingBattleTalks.Add(new PendingBattleTalk { SpeakerNameId = speakerNameId, TextId = textId, DurationMs = durationMs, FramesLeft = BattleTalkMaxFrames });
+            pendingBattleTalks.Add(new PendingBattleTalk { SpeakerNameId = speakerNameId, TextId = textId, DurationMs = durationMs, SpeakerEntityId = speakerEntityId, FramesLeft = BattleTalkMaxFrames });
         }
     }
 }

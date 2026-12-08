@@ -33,6 +33,8 @@ public unsafe class MainWindow : Window, IDisposable
     internal static readonly Vector4 StopColor = new(0.45f, 0.14f, 0.16f, 0.92f);
     private static readonly Vector4 RunningColor = new(0.35f, 0.85f, 0.45f, 1f);
     private static readonly Vector4 PausedColor = new(1f, 0.65f, 0.25f, 1f);
+    private static readonly Vector4 MistakeColor = new(1f, 0.65f, 0.25f, 1f);
+    private static readonly Vector4 FailedColor = new(1f, 0.38f, 0.35f, 1f);
     // Fixed rather than theme-derived: Dalamud's default ButtonActive is red, which reads as
     // "stop"/error next to the semantic Start/Stop buttons.
     private static readonly Vector4 SelectionColor = new(0.30f, 0.55f, 0.85f, 1f);
@@ -100,17 +102,22 @@ public unsafe class MainWindow : Window, IDisposable
 #endif
 
     // The ### id keeps the window identity "MainWindow" across versions and builds.
+    private static readonly string TitleText = TitleWithVersion();
+
     private static string TitleWithVersion()
     {
         var assembly = Assembly.GetExecutingAssembly();
         var v = assembly.GetName().Version;
         var version = v is null ? "" : $" v{v.Major}.{v.Minor}.{v.Build}.{v.Revision}";
         var build = assembly.ManifestModule.ModuleVersionId.ToString("N")[..8];
-        return $"FluffySim{version} · {build}###MainWindow";
+        return $"FluffySim{version} · {build}";
     }
 
+    // The title bar still shows while the window is collapsed for the run.
+    private static string Title(bool failed) => $"{TitleText}{(failed ? " — Failed" : "")}###MainWindow";
+
     public MainWindow(Plugin plugin)
-        : base(TitleWithVersion())
+        : base(Title(failed: false))
     {
         var uiScale = ImGuiHelpers.GlobalScale;
         SizeConstraints = MainWindowConstraints;
@@ -220,12 +227,14 @@ public unsafe class MainWindow : Window, IDisposable
         _wasPracticeVisible = practiceVisible;
         var scenarioActive = RunActive;
         var status = Plugin.Game.Status;
+        WindowName = Title(Plugin.Game.LastRun is { } lastRun && IsFailed(lastRun.Status));
         if (scenarioActive && !_wasScenarioActive)
         {
             if (Plugin.Config.AutoCollapseWhileRunning && !practiceVisible)
                 RequestCollapsed(true);
         }
-        if (status > SessionStatus.Running && status != _lastStatus)
+        // Not on a failure the run plays on from: expanding mid-fight gets in the way.
+        if (status >= SessionStatus.Frozen && status != _lastStatus)
         {
             RequestCollapsed(false);
         }
@@ -699,7 +708,7 @@ public unsafe class MainWindow : Window, IDisposable
         var rowHeight = ImGui.GetFrameHeight();
         var scenario = _selectedScenario!;
 
-        var (statusLabel, statusColor) = Status(game.Paused, RunActive);
+        var (statusLabel, statusColor) = RunStatus(game);
 
         DrawScenarioPanelToggle();
         ImGui.SameLine();
@@ -718,7 +727,8 @@ public unsafe class MainWindow : Window, IDisposable
             contentStart.X + contentWidth,
             minimumStatusX,
             contentStart.Y,
-            rowHeight);
+            rowHeight,
+            game.LastRun is { Issues.Count: > 0 } run ? run.Issues : null);
 
         var dividerColor = StyleColor(ImGuiCol.TextDisabled);
         dividerColor.W *= 0.35f;
@@ -821,7 +831,7 @@ public unsafe class MainWindow : Window, IDisposable
             if (ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X + actionSize.X <= actionsRight)
                 ImGui.SameLine();
         }
-        if (RunActive || game.IsPreparingScenario)
+        if (inSession ? RunActive || game.IsPreparingScenario : RunLive(game) || game.IsPreparingScenario)
         {
             if (DrawSemanticButton("Stop", actionSize, StopColor))
                 plugin.Runs.Reset();
@@ -845,9 +855,10 @@ public unsafe class MainWindow : Window, IDisposable
         else if (inSession)
             multiplayerUi.DrawStartButton(actionSize, Selection);
         else
-            DrawStartButton(actionSize);
+            DrawStartButton(game, actionSize);
 
-        if (game.World.Map.IsInInstance)
+        // A local run still playing has its Stop; Leave is for a run frozen, finished or not started.
+        if (game.World.Map.IsInInstance && (inSession || !RunLive(game) && !game.IsPreparingScenario))
         {
             ContinueActionRow();
             if (DrawSemanticButton(inSession ? "Return to inn###leave-instance" : "Leave###leave-instance", actionSize, StopColor))
@@ -855,7 +866,7 @@ public unsafe class MainWindow : Window, IDisposable
             if (inSession && ImGui.IsItemHovered())
                 ImGui.SetTooltip("Takes the whole party back to the inn. Everyone stays in the session.");
         }
-        else if (!inSession && !RunActive)
+        else if (!inSession && !RunActive && !game.World.Map.IsInInstance)
         {
             DrawMultiplayerButton(actionSize);
         }
@@ -990,32 +1001,54 @@ public unsafe class MainWindow : Window, IDisposable
 
     private bool SoloSelected => _selectedScenario is { SupportsSolo: true } && _soloMode;
 
-    private void DrawStartButton(Vector2 size)
+    // A start replaces whatever run is standing, so it needs no Stop first.
+    private void DrawStartButton(AnoMech.Core.Game.Game game, Vector2 size)
     {
         var solo = SoloSelected;
         var selection = Selection;
         var refusal = plugin.Runs.StartRefusal(selection, solo);
+        var restart = game.ActiveScenario is { } active && active == _selectedScenario;
+        var label = plugin.Runs.StartWaitingOn != null ? "Waiting to start..." : restart ? "Restart" : "Start";
         ImGui.BeginDisabled(refusal != null);
-        if (DrawSemanticButton($"{(plugin.Runs.StartWaitingOn != null ? "Waiting to start..." : "Start")}###start", size, StartColor))
+        if (DrawSemanticButton($"{label}###start", size, StartColor))
             plugin.Runs.Start(selection, solo);
         ImGui.EndDisabled();
         if (refusal != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(refusal);
     }
 
-    private static (string Label, Vector4 Color) Status(bool paused, bool active) =>
-        paused ? ("PAUSED", PausedColor)
-        : active ? ("Running", RunningColor)
-        : ("Idle", StyleColor(ImGuiCol.TextDisabled));
+    // The live run's state, else how the selected scenario's last run ended.
+    private (string Label, Vector4 Color) RunStatus(AnoMech.Core.Game.Game game)
+    {
+        if (game.Paused) return ("PAUSED", PausedColor);
+        var idle = ("Idle", StyleColor(ImGuiCol.TextDisabled));
+        if (game.LastRun is not { } run) return RunActive ? ("Running", RunningColor) : idle;
+        if (run.Ended && run.Scenario != _selectedScenario) return idle;
+        var status = run.Status;
+        if (IsFailed(status)) return ("Failed", FailedColor);
+        return status switch
+        {
+            SessionStatus.Succeeded => ("Cleared", RunningColor),
+            SessionStatus.CompletedWithMistake => ("Cleared with mistakes", MistakeColor),
+            _ when run.Ended => ("Stopped", StyleColor(ImGuiCol.TextDisabled)),
+            SessionStatus.RunningWithMistake => ("Running with mistakes", MistakeColor),
+            _ => ("Running", RunningColor),
+        };
+    }
+
+    private static bool IsFailed(SessionStatus status)
+        => status is SessionStatus.Failed or SessionStatus.Frozen or SessionStatus.CompletedFailed;
+
+    // A run still playing, as opposed to one frozen or finished and only left standing.
+    private static bool RunLive(AnoMech.Core.Game.Game game)
+        => game.Status is SessionStatus.Running or SessionStatus.RunningWithMistake or SessionStatus.Failed;
+
+    private static readonly string[] StatusLabels =
+        ["PAUSED", "Idle", "Running", "Running with mistakes", "Failed", "Cleared", "Cleared with mistakes", "Stopped"];
 
     // DrawStatusOverlay's dot, gap and widest label.
     private static float StatusOverlayWidth()
-    {
-        var widestLabel = MathF.Max(
-            ImGui.CalcTextSize(Status(true, false).Label).X,
-            MathF.Max(ImGui.CalcTextSize(Status(false, true).Label).X, ImGui.CalcTextSize(Status(false, false).Label).X));
-        return 10f * ImGuiHelpers.GlobalScale + widestLabel;
-    }
+        => 10f * ImGuiHelpers.GlobalScale + StatusLabels.Max(l => ImGui.CalcTextSize(l).X);
 
     private static void DrawStatusOverlay(
         string label,
@@ -1023,7 +1056,8 @@ public unsafe class MainWindow : Window, IDisposable
         float right,
         float minimumX,
         float top,
-        float height)
+        float height,
+        IReadOnlyList<RunIssue>? issues = null)
     {
         var uiScale = ImGuiHelpers.GlobalScale;
         var radius = 3f * uiScale;
@@ -1047,6 +1081,13 @@ public unsafe class MainWindow : Window, IDisposable
                 new Vector2(x + diameter + gap, top + (height - textSize.Y) * 0.5f),
                 ImGui.GetColorU32(color),
                 label);
+
+        if (issues is null || !ImGui.IsWindowHovered()
+            || !ImGui.IsMouseHoveringRect(new Vector2(x, top), new Vector2(right, top + height))) return;
+        ImGui.BeginTooltip();
+        foreach (var issue in issues)
+            ImGui.TextUnformatted($"{issue.Time,6:F1}s  {issue.Description}");
+        ImGui.EndTooltip();
     }
 
     private static bool DrawSemanticButton(string label, Vector2 size, Vector4 color)
@@ -1107,7 +1148,7 @@ public unsafe class MainWindow : Window, IDisposable
     private void DrawSoloOption(AnoMech.Core.Game.Game game)
     {
         if (!_selectedScenario!.SupportsSolo || _spectator || _learn) return;
-        var running = game.Status >= SessionStatus.Running;
+        var running = RunLive(game);
         ImGui.BeginDisabled(running);
         ImGui.Checkbox("Solo", ref _soloMode);
         ImGui.EndDisabled();
@@ -1154,7 +1195,7 @@ public unsafe class MainWindow : Window, IDisposable
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(mpActive
                 ? MpDisabledReason
-                : "Restart the same scenario immediately after a successful run. A death turns this back off.");
+                : "Restart the same scenario immediately after a successful run. A failed run turns this back off.");
         ImGui.SameLine();
         ImGui.TextDisabled($"Streak: {practice.Streak}");
     }

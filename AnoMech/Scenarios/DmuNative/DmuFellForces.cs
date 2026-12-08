@@ -29,7 +29,7 @@ public static class DmuFellForces
     }
 
     public static SimEnemy? SpawnHelper(SimWorld world) => world.SpawnEnemy(new EnemySpawnConfig(
-        BNpcBaseId: UmadConstants.BNpcBaseId.KefkaHelper, NameId: UmadConstants.BNpcNameId.Kefka, Level: 1,
+        BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: UmadConstants.BNpcNameId.Kefka, Level: 1,
         Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
         Placement: new Placement(Vector3.Zero, 0f)));
 

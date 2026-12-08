@@ -33,7 +33,7 @@ public sealed class UcobNativeZone : IZone
         new WaymarkLayout("Aether Markers", UcobConstants.AetherWaymarks),
     ];
 
-    public DutyInitData DutyInitData => UcobReplayData.DutyInitData;
+    public DutyInitData DutyInitData => UcobReplayData.DutyInitData with { HelperPool = default };
 
     // The arena's SharedGroups are bound to EObjs; unbound, they keep the layout's look before the pull.
     public void Run(SimWorld world)

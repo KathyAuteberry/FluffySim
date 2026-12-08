@@ -44,7 +44,7 @@ public sealed partial class MultiplayerManager : IDisposable
     private PeerNatives? peerNatives;
     private PacketReplay? replay;
 
-    // Host: this run's params, pinned at the enter (its seed seated the party), the peers yet to
+    // Host: this run's params, pinned at the enter, the peers yet to
     // enter, and how long its stage has stood.
     private RunScenarioParams? hostRunParams;
     private int? hostSeed;
@@ -59,7 +59,7 @@ public sealed partial class MultiplayerManager : IDisposable
     private bool peerRunStarted;
     // From our run's start until it is up, nothing more is taken from the host: the host set its
     // own run up before sending any of it, and its packets need that setup here too (the run's
-    // strings and files, its preloads).
+    // strings and files).
     private bool peerRunStartPending;
     private RunScenarioParams? peerRunParams;
     // The host's packets that came before our entry completed.
@@ -577,6 +577,9 @@ public sealed partial class MultiplayerManager : IDisposable
             foreach (var peerId in pendingRelayUnbans) _ = relay.ModerateAsync("unban", peerId);
             // The drop lost the pings in flight; nobody fell behind on those.
             foreach (var peerId in answeredPingMs.Keys.ToList()) answeredPingMs[peerId] = PingClockMs();
+            // Ping at once: a peer that joined while we were away has heard nothing from us and soon
+            // takes the session for gone (IsSessionNotFound), and the stream picks up from the ping.
+            pingTimer = PingIntervalSeconds;
         }
         pendingRelayUnbans.Clear();
         LobbyChanged?.Invoke();

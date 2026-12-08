@@ -46,7 +46,7 @@ public sealed class SimParty : ISimObject
         var level = LimitBreak.FilledBars;
         if (level == 0)
         {
-            DiagnosticLog.Info($"[SimParty] {role} limit break skipped: no bar is filled.");
+            DiagnosticLog.Info($"[SimParty] {role} limit break skipped: no limit break at {LimitBreak.FilledBars} bars.");
             return false;
         }
         var actionId = member is SimPartyNpc bot ? bot.UseLimitBreak(level)
@@ -101,12 +101,11 @@ public sealed class SimParty : ISimObject
             player.Despawn();
             player = null;
         }
-        var ring = world.Stream("party-spawn");
         for (int i = 0; i < slots.Length; i++)
         {
             var role = (PartyRole)i;
             var slot = layout.Has(role) ? roster[i] : null;
-            var placement = PartyCreator.RingPlacement(role, slot, ring);
+            var placement = PartyCreator.RingPlacement(role);
             if (Equals(slot, seated[i]) && slots[i] is { IsActive: true } kept)
             {
                 if (slot is BotSlot) kept.SetPosition(placement);
@@ -127,6 +126,8 @@ public sealed class SimParty : ISimObject
                 SetSlot(role, member);
             }
         }
+        foreach (var member in slots)
+            if (member is not null) member.SimEvents = world.SimEvents;
     }
 
     private SimWorld? world;
@@ -136,14 +137,14 @@ public sealed class SimParty : ISimObject
     private readonly Dictionary<SimCharacter, EnemyActionHandler> actionHandlers = new();
 
     // A member using an action as an enemy does: its ActionEffect, area hits, damage and deaths.
-    public EnemyActionCast Act(SimCharacter member, EnemyAction action, CastTarget target = default)
+    public void Act(SimCharacter member, EnemyAction action, CastTarget target = default)
     {
         if (!actionHandlers.TryGetValue(member, out var handler))
         {
             var w = world ?? throw new InvalidOperationException("SimParty.Act before the party was seated.");
             actionHandlers[member] = handler = new EnemyActionHandler(member, member.Casting, w);
         }
-        return handler.Start(action, target, 0);
+        handler.Start(action, target, 0);
     }
 
     internal void ForEachActive(Action<SimCharacter> action)

@@ -109,16 +109,21 @@ public sealed class Game : IDisposable
         }
     }
     public SessionStatus Status => run?.Status ?? (instance is null ? SessionStatus.Offline : SessionStatus.InZone);
+    // The current run, else the one that ended last, so its result outlives a Stop.
+    public ScenarioSession? LastRun => run ?? endedRun;
     
     // bool: a local run, not a multiplayer one.
     public event Action<RunScenarioParams, bool>? RunStarted;
     public event Action<bool>? RunFinished;
-    public event Action<PartyRole, string, uint?>? PartyMemberKilled;
+    public event Action<string>? MechanicFailed;
+    // statusId names the status that killed, for a death no action dealt (DieOfStatus).
+    public event Action<PartyRole, string, uint?, ushort?>? PartyMemberKilled;
     // Back in the inn: a Leave, or the native zone going away under the stay.
     public event Action? InstanceExited;
 
     private InstanceSession? instance;
     private ScenarioSession? run;
+    private ScenarioSession? endedRun;
 
     public static string DisplayName(IScenario scenario)
         => scenario.DisplayNameOverride ?? (string.IsNullOrEmpty(scenario.Phase.Name) ? scenario.MenuName : $"{scenario.Phase.Name} {scenario.MenuName}");
@@ -240,12 +245,15 @@ public sealed class Game : IDisposable
     {
         // Leaving always finalizes its own log segment.
         DiagnosticLog.RotateNow();
-        Plugin.Framework.Run(() =>
-        {
-            CancelPendingStart();
-            EndRun();
-            ExitInstance();
-        });
+        Plugin.Framework.Run(LeaveNow);
+    }
+
+    // Framework thread only.
+    public void LeaveNow()
+    {
+        CancelPendingStart();
+        EndRun();
+        ExitInstance();
     }
 
 
@@ -280,6 +288,7 @@ public sealed class Game : IDisposable
         GodMode = p.WatchedRole is null && Plugin.Config.PracticeGodMode;
         godMistakeTimes.Clear();
         BeginLearn(p, instance.Mode);
+        run.MechanicFailed += OnMechanicFailed;
         try
         {
             run.Start(preparedSeed);
@@ -322,7 +331,9 @@ public sealed class Game : IDisposable
         if (run is { } ending)
         {
             run = null;
+            endedRun = ending;
             ending.Finished -= OnRunFinished;
+            ending.MechanicFailed -= OnMechanicFailed;
             ending.End();
         }
     }
@@ -334,7 +345,7 @@ public sealed class Game : IDisposable
         instance = null;
         InstanceExited?.Invoke();
     }
-    
+
     public void Tick(float deltaSeconds)
     {
         try { TickCore(deltaSeconds); }
@@ -399,7 +410,7 @@ public sealed class Game : IDisposable
         Plugin.ChatGui.Print($"[FluffySim] {explanation}");
     }
 
-    public bool Kill(ISimPartyMember target, string cause, uint? actionId = null)
+    public bool Kill(ISimPartyMember target, string cause, uint? actionId = null, ushort? statusId = null)
     {
         if (target == null) return false;
         if (target.Dead) return false;
@@ -424,7 +435,7 @@ public sealed class Game : IDisposable
         var character = target as SimCharacter;
         var heldStatuses = character?.ActiveStatuses ?? [];
         target.OnKilled(byEnvironment: actionId == SimCharacterDeathExtensions.Environment);
-        PartyMemberKilled?.Invoke(target.Role, cause, actionId);
+        PartyMemberKilled?.Invoke(target.Role, cause, actionId, statusId);
         World.PracticeInvulnerability.Clear();
         World.PracticeAntiKnockback.Clear();
         run?.OnKilled();
@@ -452,6 +463,8 @@ public sealed class Game : IDisposable
         World.Guidance?.OnRunFinished();
         RunFinished?.Invoke(clean);
     }
+
+    private void OnMechanicFailed(string reason) => MechanicFailed?.Invoke(reason);
     
 
     private static string DescribeName(ISimPartyMember target) => target switch

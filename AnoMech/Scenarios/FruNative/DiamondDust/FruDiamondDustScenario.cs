@@ -29,7 +29,7 @@ public sealed class FruDiamondDustScenario : IScenario
     public object SettingsOverrides => Overrides;
     public FruDiamondDustState? LastState { get; private set; }
     public bool PrefixCompleted { get; private set; }
-    private readonly Fru.FruHolyPuddles puddles = new();
+    private readonly Fru.FruNativeHolyPuddles puddles = new();
     private const float ContinuationOffset = 1.03f;
     // UNVERIFIED: earliest puddle damage is not constrained by clean recordings.
     private const float PuddleArmsAfterShowing = 1.5f;
@@ -183,7 +183,7 @@ public sealed class FruDiamondDustScenario : IScenario
             Axe = state.Axe, SupportsMarked = state.StonesOnSupports, FirstIcicle = state.FirstIcicleAxis,
             MirrorOctant = state.OracleSector, Stillness = state.Stillness, GazeOctant = state.GazeSector,
         });
-        if (selectedAi is not null) new FruP2DiamondDustAi(mana: !state.PartnerSwapContinuation, continuationOnly: true, offset: ContinuationOffset).Run(continuation, world);
+        if (selectedAi is not null) new FruDiamondDustContinuationAi(mana: !state.PartnerSwapContinuation, continuationOnly: true, offset: ContinuationOffset).Run(continuation, world);
         void At(float time, Action action) => world.Events.Add(time + ContinuationOffset, action);
         At(25.8f, () => oracle.Cast(Fru.FruConstants.ActionId.SinboundHolyCast, animationLock: 3.1f));
         At(30.65f, () => boss.PlayActionTimeline(Fru.FruConstants.TimelineId.UsurperHide));
@@ -192,7 +192,7 @@ public sealed class FruDiamondDustScenario : IScenario
             var w = wave;
             var hit = FruP2DiamondDustState.HolyAt(w);
             var show = hit + FruP2DiamondDustState.PuddleShowsAfterHoly;
-            At(hit - Fru.FruHolyPuddles.SnapshotBeforeHit, SnapshotHealers);
+            At(hit - Fru.FruNativeHolyPuddles.SnapshotBeforeHit, SnapshotHealers);
             At(hit, () =>
             {
                 var i = 8;

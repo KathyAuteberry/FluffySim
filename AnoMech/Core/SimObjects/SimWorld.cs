@@ -4,6 +4,7 @@ using System.Linq;
 using Dalamud.Game.Text;
 using System.Numerics;
 using AnoMech.Core;
+using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Geometry;
@@ -103,7 +104,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     private SimTether CreateTether(ITetherEnd from, ITetherEnd to, ushort tetherId, float duration, ushort debuffStatusId)
     {
         var tether = new SimTether(from, to, new TetherContext(Party.Find, tetherId, Rng, member => children.OfType<SimTether>().Any(t =>
-            t.IsActive && t.TetherId == tetherId && (ReferenceEquals(t.A, member) || ReferenceEquals(t.B, member)))), debuffStatusId, duration);
+            t.IsActive && t.TetherId == tetherId && (ReferenceEquals(t.A, member) || ReferenceEquals(t.B, member)))), debuffStatusId, duration, SimEvents);
         children.Add(tether);
         return tether;
     }
@@ -118,6 +119,28 @@ public sealed class SimWorld : ISimObject, IDisposable
         if (enemy != null) children.Add(enemy);
         return enemy;
     }
+
+    // The zone's helpers, spawned at the start of every run as retail spawns them at every pull's.
+    internal void SpawnHelperPool(HelperPool pool)
+    {
+        var config = new EnemySpawnConfig(BNpcBaseId: pool.BNpcBaseId, Level: 1, EnemyList: EnemyListMode.Never,
+            Visibility: SpawnVisibility.InvisibleHelper);
+        var helpers = Enumerable.Range(0, pool.Count).Select(_ => SpawnEnemy(config)).OfType<SimEnemy>().ToList();
+        children.SetSingleton(new SimHelperPool(helpers));
+    }
+
+    // A pooled cast dropped because every helper was still busy: the zone's pool is too small for
+    // what the scenario casts at once.
+    public event Action<uint>? HelperPoolExhausted;
+
+    internal void CastFromHelper(SimEnemy parent, EnemyAction action, CastTarget target, Placement at, byte animationVariation)
+    {
+        if (children.Singleton<SimHelperPool>()?.Cast(parent, action, target, at, animationVariation) == true) return;
+        Plugin.Log.Warning($"Helper pool exhausted: {Natives.Data.ActionName(action.ActionId)} ({action.ActionId}) for {parent.DisplayName} dropped.");
+        HelperPoolExhausted?.Invoke(action.ActionId);
+    }
+
+    internal void HelperCastCancelled(SimEnemy helper) => children.Singleton<SimHelperPool>()?.Unlink(helper);
 
     // Allocates an EventObject actor in EventObjectManager's 40-slot pool and
     // wires it to the given EObj sheet row. Mirror of SpawnEnemy for the EObj
@@ -145,13 +168,16 @@ public sealed class SimWorld : ISimObject, IDisposable
     public void PlaceWaymarks(IReadOnlyList<Waymark> layout)
         => children.GetOrAdd(() => new SimWaymarks(Coordinates)).Place(layout);
 
-    // Per-frame arena fence at `radius` from ScenarioOrigin. Kills any active
-    // party member (player included) who leaves the ring.
+    // Per-frame arena fence centered on ScenarioOrigin. Kills any active
+    // party member (player included) who leaves `shape`.
+    public void EnforceArenaBoundary(IArenaShape shape, string cause = "Walked out of arena")
+        => children.SetSingleton(new SimArenaBoundary(Party, shape, cause));
+
     public void EnforceArenaBoundary(float radius, string cause = "Walked out of arena")
-        => children.SetSingleton(new SimArenaBoundary(Party, radius, cause));
+        => EnforceArenaBoundary(new CircleArena(radius), cause);
 
     public void EnforceSquareArenaBoundary(float halfWidth, string cause = "Walked out of arena")
-        => children.SetSingleton(new SimArenaBoundary(Party, halfWidth, cause, square: true));
+        => EnforceArenaBoundary(new SquareArena(halfWidth), cause);
 
     // Where the server stops an NPC a knockback pushes: a circle this far from ScenarioOrigin. Set by
     // the zone for the run; without it a push goes its full distance.
@@ -186,7 +212,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     // True when `local` (scenario-local) is outside the active arena fence; false
     // when the current scenario enforces no boundary.
     public bool IsOutsideArena(Vector3 local)
-        => children.Singleton<SimArenaBoundary>()?.IsOutside(local) ?? false;
+        => children.Singleton<SimArenaBoundary>()?.Shape.IsOutside(local) ?? false;
 
     // A scenario message the whole party should see (which arrow was missed, why everyone just
     // died). Printed here and mirrored to peers, which have no other channel for mid-run text.
@@ -197,7 +223,6 @@ public sealed class SimWorld : ISimObject, IDisposable
         Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[FluffySim] {text}" });
         Announced?.Invoke(text);
     }
-    
 
     private readonly List<(ushort StatusId, Action<SimCharacter> Handler)> deathRules = [];
 
@@ -213,6 +238,15 @@ public sealed class SimWorld : ISimObject, IDisposable
             if (heldStatuses.Any(s => s.StatusId == statusId))
                 handler(member);
     }
+
+    // The run failed without anyone dying, e.g. a puzzle retail only punishes minutes later. Play
+    // the mechanic out as retail does; `freeze` when the scenario can't go on from here, which
+    // freezes the run 5s later as a death does.
+    public event Action<string, bool>? Failed;
+
+    public void Fail(string reason, bool freeze = false) => Failed?.Invoke(reason, freeze);
+
+    internal SimEvents SimEvents { get; } = new();
 
     // A one-shot VFX sheet row at a scenario-local point, e.g. FRU's Return marker (1013) under each
     // player. Shown on this client only.
@@ -256,6 +290,7 @@ public sealed class SimWorld : ISimObject, IDisposable
         RefreshPartyPresentation();
         SoftMarkers.RemoveInactive();
         enemyList.Tick(children.OfType<SimEnemy>(), deltaSeconds);
+        SimEvents.Dispatch();
         Guidance?.Tick();
     }
 
@@ -271,9 +306,10 @@ public sealed class SimWorld : ISimObject, IDisposable
 
     public void EndGuidance() => Guidance = null;
 
-    // The run's teardown; the party stays.
+    // The run's teardown; the party stays. The listener goes first, so the teardown raises nothing.
     public void Despawn()
     {
+        SimEvents.Clear();
         Latency.Clear();
         if (Party.Player is { } localPlayer) localPlayer.Latency = null;
         if (Party.WatchedRole is not null)

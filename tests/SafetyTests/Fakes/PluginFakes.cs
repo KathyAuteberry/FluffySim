@@ -88,6 +88,16 @@ namespace AnoMech.Core.Native.Implementations.Pointers
             => VirtualGame.Current.NativeTerminateDirector(eventId);
     }
 
+    internal static class TerritoryResidentPointers
+    {
+        public delegate void RequestTerritoryDelegate(nint preloader, uint territoryTypeId);
+
+        public static RequestTerritoryDelegate RequestTerritory = (_, territory)
+            => VirtualGame.Current.Note($"native: resident preload {territory}");
+
+        public static nint Preloader => 0;
+    }
+
     internal static unsafe class GameMainPointers
     {
         public static void LoadZone(GameMain* thisPtr, uint territoryTypeId, uint transitionTerritoryFilterKey, byte a4, byte a5)
@@ -111,6 +121,9 @@ namespace AnoMech.Core.Native.Implementations.Interop
             => VirtualGame.Current.Note("native: duty data set");
 
         public static void Commence() => VirtualGame.Current.Note("native: director commenced");
+
+        // The harness models no content director; ZoneControl.IsReady reads it only for peers.
+        public static unsafe FFXIVClientStructs.FFXIV.Client.Game.InstanceContent.ContentDirector* ReadyContentDirector(EventFramework* framework) => null;
 
         public static bool ProcessDirectorUpdate(uint category, uint arg1 = 0, uint arg2 = 0, uint arg3 = 0, uint arg4 = 0, uint arg5 = 0, uint arg6 = 0)
             => VirtualGame.Current.NativeDirectorUpdate(category);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.TopNative;
 using static AnoMech.Scenarios.Top.TopConstants;
 
 namespace AnoMech.Scenarios.Top;
@@ -24,7 +25,7 @@ public sealed class HelloWorldHolderDeaths
     {
         foreach (var member in world.Party.AllMembers())
             helpers[member] = world.SpawnEnemy(new EnemySpawnConfig(
-                BNpcBaseId: BNpcBaseId.OmegaHelper, Visibility: SpawnVisibility.InvisibleHelper,
+                BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, Visibility: SpawnVisibility.InvisibleHelper,
                 Targetable: false,
                 EnemyList: EnemyListMode.Never,
                 Placement: new Placement(Vector3.Zero, 0f)));

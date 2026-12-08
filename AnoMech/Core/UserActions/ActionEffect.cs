@@ -59,25 +59,14 @@ internal sealed class StatusEffect(ushort statusId, float duration, int stacks =
     {
         ctx.Caster.RemoveStatus(statusId);
         ctx.Caster.AddStatusParam(statusId, stacks, duration);
-        if (ctx.Caster is ISimPartyMember member) HostReport.RoleStatus([member.Role], statusId, duration, stacks);
     }
 }
 
-// A peer runs no scenario logic: the host decides who lives, from the statuses on its own copy
-// of each character. Only the statuses the host acts on (mitigation, knockback immunity) and
-// Sprint, which every other client shows, are sent, with what a scenario reacts to: a provoke,
-// an enemy's first hit, a cleanse.
+// What a scenario reacts to on the host when a peer presses it: a provoke, an enemy's first hit, a
+// cleanse. Statuses a peer's press puts on a character are reported from the peer's own status list
+// (ReportedStatuses).
 internal static class HostReport
 {
-    public static bool IsReported(ushort statusId)
-        => Mitigation.ByStatusId.ContainsKey(statusId) || KnockbackImmunity.IsImmunity(statusId) || statusId == SprintHandler.SprintStatusId;
-
-    public static void RoleStatus(IReadOnlyList<PartyRole> roles, ushort statusId, float duration, int stacks)
-    {
-        if (IsReported(statusId))
-            Plugin.Multiplayer?.ReportAppliedRoleStatus(roles, statusId, duration, (ushort)stacks);
-    }
-
     // True when a host now owns the cleanse.
     public static bool Dispelled(PartyRole role) => Plugin.Multiplayer?.ReportDispelled(role) ?? false;
 
@@ -126,14 +115,11 @@ internal sealed class TargetStatusEffect(ushort statusId, float duration, int st
 {
     public void Apply(ActionContext ctx)
     {
-        var roles = new List<PartyRole>();
         foreach (var member in partyRadius is { } radius ? ActionTargets.Party(ctx, radius) : ActionTargets.Friendly(ctx))
         {
             member.RemoveStatus(statusId);
             member.AddStatusParam(statusId, stacks, duration);
-            if (member is ISimPartyMember slot) roles.Add(slot.Role);
         }
-        HostReport.RoleStatus(roles, statusId, duration, stacks);
     }
 }
 
@@ -163,7 +149,6 @@ internal sealed class LimitBreakStatusEffect(ushort statusId, float duration) : 
                 if (!member.IsAlive()) return;
                 member.RemoveStatus(statusId);
                 member.AddStatusParam(statusId, 0, duration);
-                if (member is ISimPartyMember slot) HostReport.RoleStatus([slot.Role], statusId, duration, 0);
             });
         }
     }
@@ -174,13 +159,11 @@ internal sealed class EnemyStatusEffect(ushort statusId, float duration, int sta
 {
     public void Apply(ActionContext ctx)
     {
-        var enemies = ActionTargets.Hostile(ctx);
-        foreach (var enemy in enemies)
+        foreach (var enemy in ActionTargets.Hostile(ctx))
         {
             enemy.RemoveStatus(statusId);
             enemy.AddStatusParam(statusId, stacks, duration);
         }
-        Plugin.Multiplayer?.ReportAppliedEnemyStatus(enemies, statusId, duration, (ushort)stacks);
     }
 }
 
@@ -190,6 +173,17 @@ internal sealed class ComboEffect(IActionEffect[] inner) : IActionEffect
     public void Apply(ActionContext ctx)
     {
         if (!ctx.CasterIsPlayer || !PlayerCombo.IsActiveContinuation(ctx.ActionId)) return;
+        foreach (var e in inner) e.Apply(ctx);
+    }
+}
+
+// Wrapper: apply the inner effects only once the player's level reaches the action they unlock. A
+// trait's Ready status granted below it would turn a button into an action the player can't use yet.
+internal sealed class UnlocksEffect(uint actionId, IActionEffect[] inner) : IActionEffect
+{
+    public void Apply(ActionContext ctx)
+    {
+        if (ctx.CasterIsPlayer && Plugin.ObjectTable.LocalPlayer?.Level < Natives.Data.Action(actionId)?.ClassJobLevel) return;
         foreach (var e in inner) e.Apply(ctx);
     }
 }

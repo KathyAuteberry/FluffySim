@@ -79,15 +79,17 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         return handle;
     }
 
-    public void CancelCast(CastCancelReason reason)
+    // False when nothing was on its bar.
+    public bool CancelCast(CastCancelReason reason)
     {
-        if (casting is not { } handle) return;
+        if (casting is not { } handle) return false;
         casting = null;
         if (releasing == handle) releasing = null;
         handle.Cancelled();
         cast.Cancel(reason);
         foreach (var step in handle.PendingSteps) world.Events.Remove(step);
         handle.PendingSteps.Clear();
+        return true;
     }
 
     // The server aims a cast on another character at it, whichever way the caster faces.
@@ -216,6 +218,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         foreach (var effect in action.Effects)
             effect.Apply(ctx, hits);
         handle.Resolve(origin, hits.Select((h, i) => new EnemyActionCast.Hit(h, positions[i], ctx.IsKilled(h))).ToList());
+        world.SimEvents.Raise(new ActionResolved(action, caster, origin, hits, ctx.NpcHits, hits.Where(ctx.IsKilled).ToList(), releaseDelay));
 
         delivery.Outcomes = ctx.Outcomes;
         // Ahead of the deaths it shares a time with, so the killing hit lands on a living target.
@@ -272,10 +275,15 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         return query.Run(party.Find);
     }
 
+    // Unlike a player, whose center has to be inside, an NPC is hit anywhere on its hitbox.
     private IReadOnlyList<SimEnemy> NpcAreaHits(EnemyAction action, Placement origin, float casterHitboxRadius)
     {
-        var query = new AoeQuery(action.ActionId, origin, action.Cast.Rotation + action.Area.Rotation, action.Area.Size, action.Area.CastTypeOverride, casterHitboxRadius);
-        return query.Run(new CharacterFind<SimEnemy>(() => world.Children.OfType<SimEnemy>().Where(e => e != caster && e.IsAlive())));
+        var query = new AoeQuery(action.ActionId, origin, action.Cast.Rotation + action.Area.Rotation, action.Area.Size, action.Area.CastTypeOverride, casterHitboxRadius)
+            { CandidateType = typeof(SimEnemy) };
+        AoeQuery.RaiseEvaluated(query);
+        return world.Children.OfType<SimEnemy>()
+            .Where(e => e != caster && e.IsAlive() && query.SignedDistance(e.Position) <= e.HitboxRadius)
+            .ToList();
     }
 
     private static float DistanceXZ(Vector3 a, Vector3 b)

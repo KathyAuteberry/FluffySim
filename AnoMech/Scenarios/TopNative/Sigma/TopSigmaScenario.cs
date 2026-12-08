@@ -214,9 +214,9 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
 
     private void Run_Omega_4000A408()
     {
-        Top.HelloWorld[] solvers = [
-            new Top.HelloWorld(world.Party, state.HelloWorldTargets[0], true),
-            new Top.HelloWorld(world.Party, state.HelloWorldTargets[1], false)];
+        Top.HelloWorldNative[] solvers = [
+            new Top.HelloWorldNative(world.Party, state.HelloWorldTargets[0], true),
+            new Top.HelloWorldNative(world.Party, state.HelloWorldTargets[1], false)];
         for (int index = 0; index < 6; index++)
         {
             var i = index;
@@ -226,7 +226,7 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
             var helloWorldOffset = i / 2;
             var solverId = i % 2;
             
-            world.Events.Add(1f, () => helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.OmegaHelper, NameId: BNpcNameId.OmegaBeetle, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), -0.000f))));
+            world.Events.Add(1f, () => helpers[i] = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, NameId: BNpcNameId.OmegaBeetle, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), -0.000f))));
             world.Events.Add(31.02f, () => FireWaveCannon(helpers[i], target));
             world.Events.Add(43.60f, () => helpers[i]?.SetPosition(new Placement(towerLocation ?? default, 0f)));
             world.Events.Add(43.69f, () =>
@@ -333,7 +333,7 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
         if (state.OmegaFAttack == OmegaAttack.Legs)
         {
             SimEnemy? omega_F_4000A40B_2 = null;
-            world.Events.Add(59.62f, () => omega_F_4000A40B_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.OmegaHelper, NameId: BNpcNameId.OmegaFDynamis, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenPlacement))));
+            world.Events.Add(59.62f, () => omega_F_4000A40B_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, NameId: BNpcNameId.OmegaFDynamis, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenPlacement))));
             world.Events.Add(59.66f, () => omega_F_4000A40B_2?.Cast(Actions.SuperliminalSteelR, state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenTargetR)));
         }
     }
@@ -343,7 +343,7 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
         if (state.OmegaFAttack == OmegaAttack.Legs)
         {
             SimEnemy? omega_F_4000A40C_2 = null;
-            world.Events.Add(59.62f, () => omega_F_4000A40C_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.OmegaHelper, NameId: BNpcNameId.OmegaFDynamis, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenPlacement))));
+            world.Events.Add(59.62f, () => omega_F_4000A40C_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: TopNativeConstants.BNpcBaseId.Helper, NameId: BNpcNameId.OmegaFDynamis, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenPlacement))));
             world.Events.Add(59.66f, () => omega_F_4000A40C_2?.Cast(Actions.SuperliminalSteelL, state.NewNorthB.Apply(Geometry.SuperliminalSteelOmenTargetL)));
         }
     }

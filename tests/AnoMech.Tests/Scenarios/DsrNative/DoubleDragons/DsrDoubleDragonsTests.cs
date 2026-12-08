@@ -69,8 +69,7 @@ public class DsrDoubleDragonsTests
     [TestCase(21.9f, 21.9f, false)] [TestCase(22.1f, 0f, true)] [TestCase(0f, -22.1f, true)]
     public void SquareBoundaryIncludesCorners(float x, float z, bool outside)
     {
-        var boundary = new SimArenaBoundary(null!, 22f, "wall", square: true);
-        Assert.That(boundary.IsOutside(new(x, 0, z)), Is.EqualTo(outside));
+        Assert.That(new SquareArena(22f).IsOutside(new(x, 0, z)), Is.EqualTo(outside));
     }
 
     [Test]

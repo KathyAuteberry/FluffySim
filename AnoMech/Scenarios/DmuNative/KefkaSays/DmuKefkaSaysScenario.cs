@@ -135,7 +135,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         detonatioHelperIndex = 0;
         detonationHelpers = Enumerable
             .Range(0, 4)
-            .Select(_ => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, 0f, 0f), 0f)))!)
+            .Select(_ => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, 0f, 0f), 0f)))!)
             .ToArray();
 
         ushort[] debuffs = [StatusId.AccelerationBomb, StatusId.AccelerationBomb, StatusId.ForkedLightning, StatusId.CompressedWater];
@@ -182,7 +182,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         // (debuffs[0]/[1]); Wave2 (35.28) re-stamps over Wave1 (20.36), so Wave2 wins. Each bomb's
         // lie is its source wave's truth (Wave1 -> Wave1True, Wave2 -> Wave2True). Times mirror
         // Run_OtherDebuffs (apply + duration).
-        bombHelper = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, 0f, 0f), 0f)));
+        bombHelper = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0f, 0f, 0f), 0f)));
         if (state.AccelerationBomb(party.PlayerRole) is { } bomb)
             world.Events.Add(bomb.ResolvesAt, () => ResolveAccelerationBomb(bomb.Real));
     }
@@ -330,7 +330,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
             SimEnemy? kefka_400040E6_1 = null;
             var rotation = MathF.PI / 2 * i + MathF.PI / 4;
             float[] lightTiming = [11.02f, 25.94f, 41.08f, 74.45f, 110.63f];
-            world.Events.Add(8.78f, () => kefka_400040E6_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), rotation))));
+            world.Events.Add(8.78f, () => kefka_400040E6_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), rotation))));
            
             for (int k = 0; k < 5; k++)
             {
@@ -354,7 +354,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
             SimEnemy? kefka_400040E6_1 = null;
             var rotation = MathF.PI / 2 * i + MathF.PI / 4;
             float[] blizzTiming = [11.02f, 25.94f, 41.08f, 92.41f, 110.63f];
-            world.Events.Add(10.78f, () => kefka_400040E6_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), rotation))));
+            world.Events.Add(10.78f, () => kefka_400040E6_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Kefka, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), rotation))));
            
             for (int k = 0; k < 5; k++)
             {
@@ -371,7 +371,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
     private void Run_Chaos_400040E3_1()
     {
         SimEnemy? chaos_400040E3_1 = null;
-        world.Events.Add(16.17f, () => chaos_400040E3_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Chaos, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f))));
+        world.Events.Add(16.17f, () => chaos_400040E3_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Chaos, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f))));
         world.Events.Add(16.42f, () => chaos_400040E3_1?.SetPosition(new Placement(new Vector3(0.000f, 0.000f, 0.000f), 0.000f)));
         world.Events.Add(16.51f, () => chaos_400040E3_1?.Cast(state.ChaosMysteries[0].Cast.Raidwide));
         world.Events.Add(31.43f, () => chaos_400040E3_1?.Cast(state.ChaosMysteries[1].Cast.Raidwide));
@@ -381,7 +381,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
     private void Run_Neo_Exdeath_400040E7_1()
     {
         SimEnemy? neo_Exdeath_400040E7_1 = null;
-        world.Events.Add(56.98f, () => neo_Exdeath_400040E7_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(14.140f, 0.000f, 14.140f), -2.360f))));
+        world.Events.Add(56.98f, () => neo_Exdeath_400040E7_1 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(14.140f, 0.000f, 14.140f), -2.360f))));
         world.Events.Add(57.30f, () => neo_Exdeath_400040E7_1?.SetPosition(state.NeoExdeathDirection.Apply(new Placement(new Vector3(0, 0, -20), 0))));
         world.Events.Add(57.39f, () => neo_Exdeath_400040E7_1?.Cast(UmadActions.EdgeOfDeath));
     }
@@ -391,14 +391,14 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
 
     private void Run_Neo_Exdeath_400040E8_2()
     {
-        SimEnemy? neo_Exdeath_400040E8_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(7.420f, 0.000f, 20.860f), -2.360f)));
+        SimEnemy? neo_Exdeath_400040E8_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(7.420f, 0.000f, 20.860f), -2.360f)));
         world.Events.Add(57.30f, () => neo_Exdeath_400040E8_2?.SetPosition(state.NeoExdeathDirection.Apply(new Placement(new Vector3(-9.5f, 0.000f, -20f), 0f))));
         ResolveAntilight(neo_Exdeath_400040E8_2, state.Antilights[0]);
     }
 
     private void Run_Neo_Exdeath_400040E9_2()
     {
-        SimEnemy? neo_Exdeath_400040E9_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(20.860f, 0.000f, 7.420f), -2.360f)));
+        SimEnemy? neo_Exdeath_400040E9_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(20.860f, 0.000f, 7.420f), -2.360f)));
         world.Events.Add(57.30f, () => neo_Exdeath_400040E9_2?.SetPosition(state.NeoExdeathDirection.Apply(new Placement(new Vector3(9.5f, 0.000f, -20f), 0f))));
         ResolveAntilight(neo_Exdeath_400040E9_2, state.Antilights[1]);
     }
@@ -409,7 +409,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         {
             SimEnemy? chaos_400040E2_2 = null;
             PartyRole role = (PartyRole)i;
-            world.Events.Add(87.16f, () => chaos_400040E2_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.Chaos, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.700f, 0.000f, 0.280f), -1.960f))));
+            world.Events.Add(87.16f, () => chaos_400040E2_2 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.Chaos, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(0.700f, 0.000f, 0.280f), -1.960f))));
             world.Events.Add(87.28f, () => chaos_400040E2_2?.SetPosition(party.Get(role)!.Placement()));
             world.Events.Add(87.36f, () => chaos_400040E2_2?.Cast(state.InfernoMystery.Solution));
             world.Events.Add(109.98f, () => chaos_400040E2_2?.SetPosition(party.Get(role)!.Placement()));
@@ -430,7 +430,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
             var second = DeathElement(bolt, stack: bolt ^ state.ElemTrue[1]);
             
             
-            world.Events.Add(70.09f, () => neo_Exdeath_400040E9_5 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.KefkaHelper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(-0.210f, 0.000f, 0.290f), 2.960f))));
+            world.Events.Add(70.09f, () => neo_Exdeath_400040E9_5 = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: DmuConstants.BNpcBaseId.Helper, NameId: BNpcNameId.NeoExdeath, Level: 1, Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper, Placement: new Placement(new Vector3(-0.210f, 0.000f, 0.290f), 2.960f))));
             world.Events.Add(71.28f, () => neo_Exdeath_400040E9_5?.SetPosition(state.ElemRoles[0].Get(targetId)!.Placement()));
             world.Events.Add(71.37f, () => neo_Exdeath_400040E9_5?.Cast(first, state.ElemRoles[0].Get(targetId)));
             

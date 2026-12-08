@@ -116,7 +116,7 @@ public sealed class FruPandoraSequenceScenario : IScenario
         pandora?.Cast(40327, animationLock: 9.5f);
         if (!Overrides.ResolveTerminalEnrage) return;
         var helper = world.SpawnEnemy(new EnemySpawnConfig(
-            BNpcBaseId: Constants.BNpcBaseId.Helper, NameId: Constants.BNpcNameId.Pandora,
+            BNpcBaseId: AnoMech.Scenarios.FruNative.FruConstants.BNpcBaseId.Helper, NameId: Constants.BNpcNameId.Pandora,
             Level: 1, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
             Placement: new Placement(Vector3.Zero, 0f)));
         helper?.Cast(Enrage);
