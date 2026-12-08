@@ -342,7 +342,8 @@ presentation detail added since October still awaits an in-game check. The highe
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
-  32 pulls, one of which reached Tenstrike Trio). Nothing has been checked in game yet.
+  32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
+  best Blackfire Trio, which agreed with everything below). Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
     never picked while someone else was past 18 y. The one set nobody can bait never picked a tank (23 of 23).
@@ -350,15 +351,17 @@ presentation detail added since October still awaits an in-game check. The highe
     in 4 pulls, before the second Twister in 16 and after it in 7; the sim rolls the three evenly.
   - Nael: Dooms, Lightnings and Wings of Salvation each go once round the party, and the four Fireballs to four
     different players. The Iceball order is rolled once and repeated. All eight two-part lines have been recorded.
-    Divebomb dragons dive clockwise from north, two, one, two (10 of 10).
+    Divebomb dragons dive clockwise from north, two, one, two (10 of 10), from any five of the eight slots.
   - Heavensfall: the two cone sets are rolled separately (the second repeated the first in 11 of 20).
     The tanks stood in the north-west and north-east Neurolinks and everyone else in the south one.
     Source conflict (2026-12-06): the owner remembers Heavensfall killing anyone outside a Neurolink.
     In the recordings one player stood 2 to 5 y outside every Neurolink in 13 pulls and took about 5,000
     damage each time, so the sim keeps it survivable. Tuufless does not mention the Neurolinks here.
-  - Quickmarch: Nael is clockwise from Bahamut (8 of 8); the Megaflare spreads are both healers and two DPS.
+  - Quickmarch: Nael is clockwise from Bahamut (13 of 13); the Megaflare spreads are both healers and two DPS;
+    the stack icons go on three DPS and the Earth Shakers on both healers and the fourth DPS.
     Tempest Wing tethers can start on tanks.
-  - Blackfire: the boss triangle had one shape in all six pulls, only turned. A mirror or a layout with another boss at
+  - Blackfire: the boss triangle had one shape in all ten pulls, only turned; the stack icons go on one tank, one
+    healer and two DPS. A mirror or a layout with another boss at
     the point was never recorded.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
