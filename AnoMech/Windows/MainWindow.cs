@@ -170,6 +170,7 @@ public unsafe class MainWindow : Window, IDisposable
     private bool _wasInInstance;
     private bool _wasScenarioActive;
     private SessionStatus _lastStatus;
+    private ScenarioSession? _lastRun;
     private bool _clearCollapsedRequest;
 
     // In a session the run counts from the start handshake, before Game has one.
@@ -228,7 +229,11 @@ public unsafe class MainWindow : Window, IDisposable
         var scenarioActive = RunActive;
         var status = Plugin.Game.Status;
         WindowName = Title(Plugin.Game.LastRun is { } lastRun && IsFailed(lastRun.Status));
-        if (scenarioActive && !_wasScenarioActive)
+        // A Restart replaces the run without the window ever seeing it inactive.
+        var currentRun = Plugin.Game.LastRun;
+        var runReplaced = currentRun != null && _lastRun != null && currentRun != _lastRun;
+        _lastRun = currentRun;
+        if (scenarioActive && (!_wasScenarioActive || runReplaced))
         {
             if (Plugin.Config.AutoCollapseWhileRunning && !practiceVisible)
                 RequestCollapsed(true);
