@@ -19,6 +19,9 @@ public interface IScenarioAi
     string? Group => null;
     string? Region => Group is "Mana" or "Elemental" ? "JP" : Group;
     string SelectionLabel => Name;
+    // Name of the zone's WaymarkLayout this strat plays with; picking the strat selects it. Null, or
+    // a name the zone lacks, leaves the current layout alone.
+    string? WaymarkPreset => Group;
 }
 
 public interface IScenarioAi<TState> : IScenarioAi

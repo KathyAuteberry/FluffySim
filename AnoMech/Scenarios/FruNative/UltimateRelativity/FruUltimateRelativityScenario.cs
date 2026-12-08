@@ -141,7 +141,6 @@ public sealed class FruUltimateRelativityScenario : IScenario
             member.AddStatus(state.IsIce(role) ? (ushort)2462 : (ushort)2455, state.IsIce(role) ? 21f : state.FireGroup(role) * 10f + 1f);
             member.AddStatus(2464, state.ReturnOrder(role) == 1 ? 16f : 26f);
             member.AddStatus(state.FinalStatus(role), 43f);
-            if (state.Marker(role) is { } marker) world.SoftMarkers.Set(marker, member);
         }
         for (var i = 0; i < 3; i++) world.Party.Get(state.StackTargets[i])!.AddStatus(2454, 11f + i * 10f);
     }

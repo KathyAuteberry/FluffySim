@@ -3,6 +3,8 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Game;
+using AnoMech.Scenarios.FruNative;
 using AnoMech.Scenarios.FruNative.CrystallizeTime;
 
 namespace AnoMech.Tests;
@@ -38,6 +40,44 @@ public class FruCrystallizeTimeElementalTests
                 {
                     CrystallizeDebuff.BlueEruption, CrystallizeDebuff.BlueIce, CrystallizeDebuff.BlueWater, CrystallizeDebuff.BlueDarkness,
                 }));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(inspected, Is.True);
+    }
+
+    [Test, Combinatorial]
+    public void BlueCleansesSitByTheirElementalWaymark([Values] CrystallizeCorner corner, [Values] bool slowNorthwest)
+    {
+        var waymarks = FruZone.Instance.WaymarkPresets.Single(p => p.Name == "Elemental").Markers.ToDictionary(m => m.Slot, m => m.Offset);
+        var spot = new Dictionary<CrystallizeDebuff, WaymarkSlot>
+        {
+            [CrystallizeDebuff.BlueEruption] = WaymarkSlot.D,
+            [CrystallizeDebuff.BlueDarkness] = WaymarkSlot.B,
+            [CrystallizeDebuff.BlueIce] = WaymarkSlot.Four,
+            [CrystallizeDebuff.BlueWater] = WaymarkSlot.Three,
+        };
+        var scenario = new FruCrystallizeTimeScenario();
+        var inspected = false;
+        var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), Elemental, 5, new()
+        {
+            ScenarioFactory = () => scenario,
+            Overrides = o =>
+            {
+                var settings = (FruCrystallizeTimeStateOverrides)o;
+                settings.Corner = corner;
+                settings.SlowNorthwest = slowNorthwest;
+            },
+            Probe = p =>
+            {
+                if (!p.Crossed(FruCrystallizeTimeState.ReturnSavedAt)) return;
+                inspected = true;
+                var state = scenario.LastState!;
+                foreach (var (dropper, puddle) in state.AllDragonPuddles)
+                {
+                    var debuff = state.Debuff(state.PuddleConsumers[dropper]);
+                    Assert.That(Vector3.Distance(puddle, waymarks[spot[debuff]]), Is.LessThan(5f), debuff.ToString());
+                }
             },
         });
         Assert.That(run.Passed, run.ToString);

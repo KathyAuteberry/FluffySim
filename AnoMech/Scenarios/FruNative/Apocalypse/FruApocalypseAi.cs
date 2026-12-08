@@ -61,6 +61,7 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
 {
     public virtual string Name => "Mana – Permaswap (coloured Apocalypse)";
     public virtual string Group => "JP";
+    public string WaymarkPreset => Group == "JP" ? "Mana" : Group;
     protected virtual ApocalypseManaAssignments Assignments(FruApocalypseState state) => new(state);
 
     private FruApocalypseState state = null!;

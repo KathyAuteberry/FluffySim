@@ -558,6 +558,26 @@ public unsafe class MainWindow : Window, IDisposable
             _selectedStratGroup = null;
         }
         ReconcileStrat();
+        if (!mpGuest) FollowStrategyWaymarks();
+    }
+
+    // The strat whose WaymarkPreset was last applied. Re-applied only when the strat changes, so a
+    // layout picked by hand in the dropdown stays until the next strat or scenario switch.
+    private IScenarioAi? _waymarksFollowStrat;
+
+    private void FollowStrategyWaymarks()
+    {
+        if (_selectedScenario is not { } scenario || _selectedStrat < 0 || _selectedStrat >= scenario.AiStrats.Count) return;
+        var strat = scenario.AiStrats[_selectedStrat];
+        if (ReferenceEquals(strat, _waymarksFollowStrat)) return;
+        _waymarksFollowStrat = strat;
+        var presets = scenario.Phase.Zone.WaymarkPresets;
+        var preferred = presets.ToList().FindIndex(preset => preset.Name == strat.WaymarkPreset);
+        if (preferred < 0 || preferred == _selectedWaymark) return;
+        _selectedWaymark = preferred;
+        _waymarkMemory[scenario.Phase.Zone] = preferred;
+        if (Plugin.Game.World.Map.IsInInstance)
+            Plugin.Game.World.PlaceWaymarks(presets[preferred].Markers);
     }
 
     private void DrawSeedControl()

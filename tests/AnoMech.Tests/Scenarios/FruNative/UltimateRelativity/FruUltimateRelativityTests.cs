@@ -154,6 +154,25 @@ public class FruUltimateRelativityTests
     }
 
     [TestCase(false)] [TestCase(true)]
+    public void ElementalPlaysByPriorityWithoutMarkers(bool ice)
+    {
+        var checkedMarkers = false;
+        var run = ScenarioRun.Execute(typeof(FruUltimateRelativityScenario), 1, 0, new ScenarioRunOptions
+        {
+            ScenarioFactory = () => new FruUltimateRelativityScenario(),
+            Overrides = o => ((FruUltimateRelativityStateOverrides)o).DpsIce = ice,
+            Probe = p =>
+            {
+                if (p.Time < 13.8f || p.Time > 56f) return;
+                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                checkedMarkers = true;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(checkedMarkers, Is.True);
+    }
+
+    [TestCase(false)] [TestCase(true)]
     public void FireCollisionKillsHumansAndBotsEqually(bool bot)
     {
         var role = PartyRole.MeleeDpsA;

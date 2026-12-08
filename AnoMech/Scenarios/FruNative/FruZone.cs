@@ -32,16 +32,29 @@ public sealed class FruZone : IZone
     public IReadOnlyList<ushort> ArenaMapEffectSnapshot { get; } = Enumerable.Repeat(MapEffect.Hidden, 54).ToArray();
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
-        [new("FRU (JP)", [
-            new(WaymarkSlot.A, new(0f, 0f, -10f)),
-            new(WaymarkSlot.B, new(10f, 0f, 0f)),
-            new(WaymarkSlot.C, new(0f, 0f, 10f)),
-            new(WaymarkSlot.D, new(-10f, 0f, 0f)),
-            new(WaymarkSlot.One, new(7.071f, 0f, -7.071f)),
-            new(WaymarkSlot.Two, new(7.071f, 0f, 7.071f)),
-            new(WaymarkSlot.Three, new(-7.071f, 0f, 7.071f)),
-            new(WaymarkSlot.Four, new(-7.071f, 0f, -7.071f)),
-        ])];
+        [
+            new("Mana", [
+                new(WaymarkSlot.A, new(0f, 0f, -10f)),
+                new(WaymarkSlot.B, new(10f, 0f, 0f)),
+                new(WaymarkSlot.C, new(0f, 0f, 10f)),
+                new(WaymarkSlot.D, new(-10f, 0f, 0f)),
+                new(WaymarkSlot.One, new(7.071f, 0f, -7.071f)),
+                new(WaymarkSlot.Two, new(7.071f, 0f, 7.071f)),
+                new(WaymarkSlot.Three, new(-7.071f, 0f, 7.071f)),
+                new(WaymarkSlot.Four, new(-7.071f, 0f, -7.071f)),
+            ]),
+            // Same ring as Mana with the numbers turned: 1 NW, 2 NE, 3 SE, 4 SW.
+            new("Elemental", [
+                new(WaymarkSlot.A, new(0f, 0f, -10f)),
+                new(WaymarkSlot.B, new(10f, 0f, 0f)),
+                new(WaymarkSlot.C, new(0f, 0f, 10f)),
+                new(WaymarkSlot.D, new(-10f, 0f, 0f)),
+                new(WaymarkSlot.One, new(-7.071f, 0f, -7.071f)),
+                new(WaymarkSlot.Two, new(7.071f, 0f, -7.071f)),
+                new(WaymarkSlot.Three, new(7.071f, 0f, 7.071f)),
+                new(WaymarkSlot.Four, new(-7.071f, 0f, 7.071f)),
+            ]),
+        ];
     public void Run(SimWorld world) => world.EnforceArenaBoundary(20f);
 
     private static Dictionary<byte, ushort> OracleStage() => new()

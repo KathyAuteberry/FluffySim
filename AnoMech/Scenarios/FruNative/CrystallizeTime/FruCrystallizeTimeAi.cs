@@ -5,6 +5,7 @@ using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using static AnoMech.Scenarios.Fru.FruConstants;
@@ -90,8 +91,11 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         ai.Order(26f, 26.75f, () => DodgeTheDarkWaterPuddles());
         ai.Order(26.7f, 28.45f, () => RegroupAfterTheAeroKnockback());
         ai.Order(28.5f, 29.75f, () => MoveOnAfterTheSecondHourglasses());
-        if (UsesNumberMarkers) world.Events.Add(29.7f, AssignNumberedCleansingRoutes);
-        else world.Events.Add(DebuffsAt + 0.02f, world.SoftMarkers.Clear);
+        if (UsesNumberMarkers)
+        {
+            world.Events.Add(DebuffsAt, MarkCleanseNumbers);
+            world.Events.Add(29.7f, AssignNumberedCleansingRoutes);
+        }
         ai.Order(29.8f, 31.5f, () => MoveOnAfterUnholyDarkness());
         ai.Order(31.5f, 33.55f, () => MoveOnAfterTheEarlySoak());
         ai.Order(33.6f, 34.55f, () => MoveOnAfterTheThirdHourglasses());
@@ -221,6 +225,13 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
                 3 => CrystallizeTimeAssignment.Ice,
                 _ => CrystallizeTimeAssignment.Eruption,
             };
+    }
+
+    private void MarkCleanseNumbers()
+    {
+        foreach (var (role, number) in state.CleanseNumbers)
+            if (world.Party.Get(role) is { } member && member.IsAlive())
+                world.SoftMarkers.Set((Sign)(number - 1), member);
     }
 
     private void ApplyPartyWingMitigation()

@@ -277,8 +277,6 @@ public sealed class FruCrystallizeTimeScenario : IScenario
                 _ => (StatusId.DarkBlizzardWaiting, 25.9f),
             };
             member.AddStatus(spell, at - DebuffsAt);
-            if (state.CleanseNumbers.TryGetValue(role, out var number))
-                world.SoftMarkers.Set((Sign)(number - 1), member);
             member.AddStatus(StatusId.CrystallizeReturnWaiting, ReturnSavedAt - DebuffsAt);
             member.AddStatus(StatusId.RelativityClock, 37f);
         }

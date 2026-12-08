@@ -212,6 +212,22 @@ presentation detail added since October still awaits an in-game check. The highe
   - Elemental Crystallize Time and P5 (Evansith decks, Kanabin macro) are unverified in game:
     Crystallize Time red debuffs follow H1 H2 MT ST D1 D2 D3 D4, no number markers, 4-4 Akh Morn;
     Paradise towers are fixed (healers first, ranged left, melee right).
+  - FRU waymarks follow the strategy (feedback from an Elemental raider, 2026-12-08). Elemental uses the
+    Mana ring with the numbers turned: 1 NW, 2 NE, 3 SE, 4 SW (Kanabin cheatsheet, Evansith CT deck and
+    the waymarks Falenas' group placed in the 2026-12-02 clear). The FRU zone used to offer only the
+    Mana layout, so Elemental CT's "Ice cleanses at 4 (SW)" pointed at Mana's 4 (NW) and a human
+    following the markers walked into a bot's puddle. Picking a strategy now selects the zone layout
+    named by `IScenarioAi.WaymarkPreset` (its `Group` by default); the dropdown still overrides it.
+    Elemental CT bot cleanses already matched the deck and the clear: Eruption at D, Darkness at B,
+    Ice at 4, Water at 3, red Ice pops east/west, red Aero pops by 3/4.
+  - Elemental Ultimate Relativity places no markers (priority-based); Mana keeps its local markers.
+  - Elemental CT red pairs, resolved by the owner on 2026-12-08 (Kanabin wins over Evansith wherever they
+    differ): the Evansith deck says supports west / DPS east and, for two supports or two DPS, "adjust like
+    Apoc" (T1 > T2 > H1 > H2 adjusts east). The Kanabin PF page says CT follows the HTD priority
+    `<-W: H1H2MTSTD1D2D3D4 :E->`. They disagree for MT+ST and H1+H2 red pairs; the bots follow Kanabin.
+  - The same raider said a sim uses "D4 D3 D2 D1" in Light Rampant and Darklit where the PF pastebin uses
+    D1 D2 D3 D4. FluffySim's Elemental lineups already stand D1 D2 D3 D4 west to east; ask which sim and
+    which priority they meant before changing anything.
   - Native particles keep animating during Pause (logical time is frozen).
 - **DSR**
   - Strength P2: secondary Bash cone geometry is unknown (visual only); no verified Lightning head-marker ID.

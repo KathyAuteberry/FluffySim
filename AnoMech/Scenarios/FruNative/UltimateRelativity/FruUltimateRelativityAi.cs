@@ -21,6 +21,7 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
+        if (MarksThePartyLocally) world.Events.Add(13.83f, MarkEveryAssignment);
         ai.Order(0.2f, 20.6f, () => StandOnYourClock());
         ai.Order(20.7f, 24.6f, () => FireRunsOutTheRestStayIn(1));
         ai.Order(24.99f, 29.7f, () => BaitYourLaserOrSaveYourReturn(1));
@@ -36,6 +37,14 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
     }
 
     private const float ShadoweyeAt = 56.9f;
+    protected virtual bool MarksThePartyLocally => true;
+
+    private void MarkEveryAssignment()
+    {
+        foreach (var role in state.Roles)
+            if (state.Marker(role) is { } marker && world.Party.Get(role) is { } member)
+                world.SoftMarkers.Set(marker, member);
+    }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
     {

@@ -9,6 +9,7 @@ public sealed class FruUltimateRelativityElementalAi : FruUltimateRelativityAi
 {
     public override string Name => "Elemental – Kanabin (run Y, Y north)";
     public override string Group => "Elemental";
+    protected override bool MarksThePartyLocally => false;
     private static readonly PartyRole[] Priority = [RegenHealer, ShieldHealer, MainTank, OffTank, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps];
 
     // The scenario frame puts the first-laser hourglasses at clocks 0, 3 and 5, so the Y points to 4.
