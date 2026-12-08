@@ -39,7 +39,7 @@ public sealed class StaticeDartboardState
         Triangles = [[0, outer[0], outer[1]], [outer[2], outer[3], outer[4]]];
         LitBomb = overrides.LitBomb ?? rng.Next(StaticeTrickReloadState.Bombs.Length);
         DanceRounds = overrides.DanceRounds ?? (rng.NextBool() ? 3 : 4);
-        BullsEyes = [.. rng.Shuffle(Seats).Take(3)];
+        BullsEyes = overrides.BullsEyes ?? [.. rng.Shuffle(Seats).Take(3)];
         EastBalloonFirst = overrides.EastBalloonFirst ?? rng.NextBool();
         Glitters = Seats.ToDictionary(r => r, _ => (Glitter)rng.Next(4));
         DiagnosticLog.Info($"[StaticeDartboard] Roll: stackFirst={StackFirst} slice={SafeSlice} lit={LitBomb} rounds={DanceRounds} bullsEyes={string.Join(",", BullsEyes)} eastFirst={EastBalloonFirst}");
@@ -76,4 +76,5 @@ public sealed class StaticeDartboardStateOverrides
     public int? LitBomb { get; set; }
     public int? DanceRounds { get; set; }
     public bool? EastBalloonFirst { get; set; }
+    public PartyRole[]? BullsEyes { get; set; }
 }

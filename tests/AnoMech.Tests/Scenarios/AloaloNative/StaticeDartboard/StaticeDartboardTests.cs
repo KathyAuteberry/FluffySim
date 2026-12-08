@@ -55,4 +55,38 @@ public class StaticeDartboardTests
         });
         Assert.That(run.Deaths.Any(d => d.Role == PartyRole.MainTank), run.ToString);
     }
+
+    // Tank blue, healer yellow, DPS red; D1 covers the tank's or healer's colour when they have no dart.
+    [TestCase(PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.MeleeDpsA, PartyRole.MainTank, PartyRole.RegenHealer)]
+    [TestCase(PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.PhysRangedDps, PartyRole.PhysRangedDps, PartyRole.MainTank, PartyRole.RegenHealer)]
+    [TestCase(PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps, PartyRole.PhysRangedDps, PartyRole.MeleeDpsA, PartyRole.RegenHealer)]
+    [TestCase(PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps, PartyRole.PhysRangedDps, PartyRole.MainTank, PartyRole.MeleeDpsA)]
+    public void EachDartColourHasItsRole(PartyRole a, PartyRole b, PartyRole c, PartyRole red, PartyRole blue, PartyRole yellow)
+    {
+        foreach (var stackFirst in new[] { false, true })
+        {
+            var colours = new System.Collections.Generic.Dictionary<PartyRole, int>();
+            var run = ScenarioRun.Execute(typeof(StaticeDartboardScenario), 0, 1, new()
+            {
+                Overrides = o =>
+                {
+                    var overrides = (StaticeDartboardStateOverrides)o;
+                    overrides.BullsEyes = [a, b, c];
+                    overrides.StackFirst = stackFirst;
+                },
+                Probe = p =>
+                {
+                    if (!p.Crossed(StaticeDartboardScenario.UncommonGroundAt - 0.05f)) return;
+                    foreach (var role in new[] { red, blue, yellow })
+                    {
+                        var at = p.Member(role)!.Position;
+                        colours[role] = StaticeDartboardState.Colour(new Vector2(at.X, at.Z));
+                    }
+                },
+                WriteArtifactsOnFailure = false,
+            });
+            Assert.That(run.Passed, run.ToString);
+            Assert.That(colours, Is.EqualTo(new System.Collections.Generic.Dictionary<PartyRole, int> { [red] = 0, [blue] = 1, [yellow] = 2 }), $"stackFirst={stackFirst}");
+        }
+    }
 }

@@ -464,6 +464,21 @@ presentation detail added since October still awaits an in-game check. The highe
     layout is ready, then hands them back to the client. The list comes from one settled P1 arena snapshot.
     Owner's in-game pass (2026-11-18): the TOP P1 flash is much shorter but not gone, and not down to FRU's 0.1 s. The
     owner accepts this for now. UNVERIFIED: whether P2 and P3 entries settle to the same set.
+- **Another Aloalo Island, back to plain game8 (2026-12-08).** The replays' contributor said the bots followed
+  their static's tweaks. Compared against game8 (573544, 573819, 574133) and changed:
+  - Fluke Gale: each bubble starts beside its half's lying crystal in the first-gale quadrant, fetters follow
+    game8's per-pattern tiles, and in stacks a bubble lands on the other pair's fetter. Hydrofall now marks the two
+    bubble players: the one stack-first retail run did, and game8's diagrams show it. The third crystal layout
+    (the first mirrored east–west) has no lying crystal in those quadrants; there the bots keep the older solver.
+  - Fluke Typhoon: T and D2 west, H and D1 east; D2 rides the bubble, then the towers go north to south by priority.
+  - Symmetric Surge: T with D1 on the golems' left, H with D2 on their right; the DPS swap when both stacks would
+    land in one pair.
+  - Dartboard: tank blue, healer yellow, DPS red; D1 covers the tank's or healer's colour when they have no dart.
+  - Not changed, for the owner to check in game: Trick Reload spreads on the cardinals at 9 y and stacks 4 y north
+    (game8: diagonals near the boss, stack on it); the balloon Trapshooting spread puts each role in the corner
+    opposite game8's (T NW, D2 NE, H SW, D1 SE), possibly an orientation slip; Spatial Tactics' 2-stack takes an
+    outer column (game8's sketch, on another font layout, uses the centre); Pinwheel's east/west chain side follows
+    seat order; Angry Seas and Blowing Bubbles were not compared against the code.
 - **Cross-cutting**
   - Spectator camera POV and HUD/DelvUI are unverified.
   - Offline party consumers (native HUD names, Dalamud party list, DelvUI) are separate checkpoints and were never all confirmed.

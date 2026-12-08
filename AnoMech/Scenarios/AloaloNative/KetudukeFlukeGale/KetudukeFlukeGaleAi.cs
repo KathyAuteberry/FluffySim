@@ -31,7 +31,42 @@ public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
         (MainTank, new(-2f, -7f)), (PhysRangedDps, new(2f, -9f)),
         (RegenHealer, new(-2f, 9f)), (MeleeDpsA, new(2f, 7f)));
 
-    private IAiMove CrystalSpots() => AiMove.ByRole([.. (state.SpreadFirst ? SpreadSpots() : StackSpots()).Select(kv => (kv.Key, kv.Value))]);
+    private IAiMove CrystalSpots() => AiMove.ByRole([.. (BubbleBesideTheLyingCrystal() ?? (state.SpreadFirst ? SpreadSpots() : StackSpots())).Select(kv => (kv.Key, kv.Value))]);
+
+    private Dictionary<PartyRole, Vector2>? BubbleBesideTheLyingCrystal()
+    {
+        var twoInAColumn = state.Crystals.GroupBy(c => c.Tile.X).Any(g => g.Count() == 2);
+        var spots = new Dictionary<PartyRole, Vector2>();
+        foreach (var (quadrant, bubble, fetter) in new[]
+                 {
+                     (new Vector2(-1f, -1f), state.Bubbles[0], state.Fetters.First(IsNorth)),
+                     (new Vector2(1f, 1f), state.Bubbles[1], state.Fetters.First(r => !IsNorth(r))),
+                 })
+        {
+            if (state.Crystals.FirstOrDefault(c => !c.FiresAlongRow && MathF.Sign(c.Tile.X) == quadrant.X && MathF.Sign(c.Tile.Y) == quadrant.Y) is not { } lying)
+                return null;
+            var start = new Vector2(lying.Tile.X == quadrant.X * 5f ? quadrant.X * 15f : quadrant.X * 5f, lying.Tile.Y);
+            var otherRowOfTheQuadrant = start.Y == quadrant.Y * 5f ? quadrant.Y * 15f : quadrant.Y * 5f;
+            var fetterTile = (twoInAColumn, state.SpreadFirst) switch
+            {
+                (true, false) => new Vector2(start.X, otherRowOfTheQuadrant),
+                (true, true) => new Vector2(start.X - quadrant.X * 20f, otherRowOfTheQuadrant),
+                (false, false) => lying.Tile,
+                (false, true) => new Vector2(lying.Tile.X < start.X ? 15f : -15f, start.Y),
+            };
+            if (state.SpreadFirst)
+            {
+                spots[bubble] = start + AwayFromTheOtherSafeLines(KetudukeArena.AfterGales(start));
+                spots[fetter] = fetterTile + AwayFromTheOtherSafeLines(fetterTile);
+            }
+            else
+            {
+                spots[bubble] = start;
+                spots[fetter] = fetterTile + new Vector2(0f, StackPartnerOffset * quadrant.Y);
+            }
+        }
+        return spots;
+    }
 
     private Vector2 AwayFromTheOtherSafeLines(Vector2 tile)
     {

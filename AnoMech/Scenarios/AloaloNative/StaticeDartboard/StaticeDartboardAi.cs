@@ -47,11 +47,18 @@ public sealed class StaticeDartboardAi : IScenarioAi<StaticeDartboardState>
     private static Vector2 Polar(float degrees, float radius) =>
         new Vector2(MathF.Sin(degrees * MathF.PI / 180f), MathF.Cos(degrees * MathF.PI / 180f)) * radius;
 
-    private IReadOnlyList<PartyRole> BullsEyesFirst() => [.. state.BullsEyes, .. StaticeDartboardState.Seats.Where(r => !state.BullsEyes.Contains(r))];
+    private IReadOnlyList<PartyRole> YellowRedBlueThenNoDart()
+    {
+        var darts = state.BullsEyes;
+        var red = darts.Contains(MainTank) && darts.Contains(RegenHealer) ? darts.Single(r => r is MeleeDpsA or PhysRangedDps) : PhysRangedDps;
+        var yellow = darts.Contains(RegenHealer) ? RegenHealer : MeleeDpsA;
+        var blue = darts.Contains(MainTank) ? MainTank : MeleeDpsA;
+        return [yellow, red, blue, .. StaticeDartboardState.Seats.Where(r => !darts.Contains(r))];
+    }
 
     private Vector2 ColourSpot(PartyRole role)
     {
-        var i = BullsEyesFirst().ToList().IndexOf(role);
+        var i = YellowRedBlueThenNoDart().ToList().IndexOf(role);
         return state.StackFirst ? Polar(new[] { 15f, 45f, 75f, 195f }[i], AroundTheMiddle) : Polar(new[] { 15f, 135f, 255f, 315f }[i], SpreadRadius);
     }
 

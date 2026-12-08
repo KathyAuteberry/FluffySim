@@ -3,6 +3,7 @@ using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.AloaloNative.LalaSymmetricSurge;
 
@@ -27,10 +28,11 @@ public sealed class LalaSymmetricSurgeAi : IScenarioAi<LalaSymmetricSurgeState>
 
     private PartyRole[] SouthThenNorthPairs()
     {
-        var seats = LalaSymmetricSurgeState.Seats;
-        var targets = seats.Where(state.SurgeTargets.Contains).ToArray();
-        var others = seats.Where(r => !state.SurgeTargets.Contains(r)).ToArray();
-        return [targets[0], others[0], targets[1], others[1]];
+        var healersDps = PhysRangedDps;
+        var tanksDps = MeleeDpsA;
+        if (state.SurgeTargets.Contains(MainTank) == state.SurgeTargets.Contains(tanksDps))
+            (healersDps, tanksDps) = (tanksDps, healersDps);
+        return [healersDps, RegenHealer, tanksDps, MainTank];
     }
 
     private IAiMove Spots(Vector2 southWest, Vector2 southEast, Vector2 northWest, Vector2 northEast)

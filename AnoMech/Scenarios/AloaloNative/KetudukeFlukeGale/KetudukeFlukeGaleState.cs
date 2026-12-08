@@ -91,7 +91,7 @@ public sealed class KetudukeFlukeGaleState
         var southBubble = overrides.SouthBubble ?? SouthPair[rng.Next(2)];
         Bubbles = [northBubble, southBubble];
         Fetters = [.. NorthPair.Concat(SouthPair).Where(r => !Bubbles.Contains(r))];
-        StackTargets = [NorthPair[rng.Next(2)], SouthPair[rng.Next(2)]];
+        StackTargets = Bubbles;
         DiagnosticLog.Info($"[KetudukeFlukeGale] Roll: crystals={string.Join(",", Crystals.Select(c => $"({c.Tile.X},{c.Tile.Y}){(c.FiresAlongRow ? "row" : "col")}"))} "
                            + $"spreadFirst={SpreadFirst} bubbles={string.Join(",", Bubbles)} stack={string.Join(",", StackTargets)}");
     }

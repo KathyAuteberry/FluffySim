@@ -115,7 +115,9 @@ Times from Symmetric Surge's cast start; the scenario starts it at 2 s. Two reta
 - UNVERIFIED: that Aero II and the puddles kill, and that a lit square burns whoever stands on it
   as the spreads land; in retail everyone stayed off them until they cleared.
 
-The bots copy the cleared retail pull: one Surge Vector player and a partner take the two unlit
-middle squares of the south row, the other pair the north row's. Each player then steps one square
+The bots play game8's pairs with the golems as north: tank and D1 on the left (north here, mirrored for the
+half-turned layout), healer and D2 on the right, the DPS swapping when both Surge Vectors fall in one pair.
+They stand on the cleared retail pull's squares: the right pair on the two unlit middle squares of the south
+row, the left pair on the north row's, the DPS farther from the golems. Each player then steps one square
 out (south pair into the middle row, north pair to the north edge) for the spreads, and the pairs
 stack between the puddles.

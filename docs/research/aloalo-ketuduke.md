@@ -42,13 +42,20 @@ Times from Tidal Roar's cast start (identical in both runs within 0.1 s); the sc
   (−15,15 col, −5,−15 row, 5,5 row, 15,−5 col). UNVERIFIED: other layouts.
 - Each half (tank and ranged north, healer and melee south) always had one bubble and one fetter.
   Every player finished on one of the four tiles the lines leave safe: fetters walk there, bubbles
-  start where the gales carry them onto a safe tile. For stacks, a half's bubble lands on its
-  fetter's tile.
-- UNVERIFIED: which players Hydrofall marks (the scenario marks one per half); weather and BGM;
-  whether leaving the square kills; the order markers' actors (placed at the squares' origins).
+  start where the gales carry them onto a safe tile. In the stack run each half's bubble landed on
+  its own fetter's tile: the recorded party's own variation, not game8's.
+- Hydrofall marked the two bubble players in the one stack-first run, as game8's diagrams show.
+- UNVERIFIED: weather and BGM; whether leaving the square kills; the order markers' actors (placed at
+  the squares' origins).
 
-The bots solve the spots from the rule above rather than copying game8's diagrams, which are images.
-They use game8's opening split; their exact tiles are not yet checked against the guide.
+The bots play game8: each pair takes its half's first-gale quadrant (tank and D2 north-west, healer
+and D1 south-east). The bubble starts beside the lying crystal (one firing along its column), in the
+quadrant's other column. With two crystals in one column the fetter stands a row away from the bubble
+for stacks, and that tile shifted two columns towards the arena's far side for spreads. With one crystal per
+column the fetter stands on the lying crystal's tile for stacks, and at the far end of the bubble's row
+for spreads. In stacks each bubble lands on the other pair's fetter. The third layout has no lying
+crystal in those quadrants; there the bots fall back to solving safe tiles, each bubble landing on its
+own half's fetter for stacks.
 
 ## Blowing Bubbles and Hydrobomb
 
@@ -150,8 +157,9 @@ Both runs had the same layout:
   MapEffect slots 7, 9, 10 and 11, replayed as recorded.
 - UNVERIFIED: game8's mirrored layout (not built: its slots are unknown); when a rider is let go.
 
-The bots follow game8 (a DPS rides): D1 rides the bubble, the healer takes the west tower, the tank and
-D2 the east ones, each waiting clear of the bursts and the bubbles.
+The bots follow game8: tank and D2 west, healer and D1 east. D2, the DPS on the crystals' side, rides the
+(−7.5, 12.5) bubble to the south-east tower; the tank takes the west tower, and the east towers go north to
+south by T, D1, D2, H (D1 north, healer middle). Each waits clear of the bursts and the bubbles.
 
 ## Time of day
 

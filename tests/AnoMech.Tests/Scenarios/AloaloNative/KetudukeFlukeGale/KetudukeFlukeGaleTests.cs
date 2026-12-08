@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -93,5 +94,43 @@ public class KetudukeFlukeGaleTests
             WriteArtifactsOnFailure = false,
         });
         Assert.That(run.Deaths.Any(d => d.Role == PartyRole.MainTank && d.ActionId == AloaloConstants.ActionId.SaturateRect), run.ToString);
+    }
+
+    // The two layouts whose lying crystals sit in the first-gale quadrants: each bubble starts in its own
+    // half's quadrant, and in stacks lands on the other pair's fetter.
+    [Test]
+    public void BubblesStartInTheirOwnFirstGaleQuadrant([Values(0, 1)] int layout, [Values(false, true)] bool turn, [Values(false, true)] bool spreadFirst)
+    {
+        KetudukeFlukeGaleScenario? scenario = null;
+        var tiles = new Dictionary<PartyRole, Vector2>();
+        var run = ScenarioRun.Execute(typeof(KetudukeFlukeGaleScenario), 0, 7, new()
+        {
+            ScenarioFactory = () => scenario = new KetudukeFlukeGaleScenario(),
+            Overrides = o =>
+            {
+                var overrides = (KetudukeFlukeGaleStateOverrides)o;
+                overrides.Layout = layout;
+                overrides.TurnLayout = turn;
+                overrides.SpreadFirst = spreadFirst;
+            },
+            Probe = p =>
+            {
+                if (!p.Crossed(48f)) return;
+                foreach (var role in KetudukeFlukeGaleState.NorthPair.Concat(KetudukeFlukeGaleState.SouthPair))
+                {
+                    var at = p.Member(role)!.Position;
+                    tiles[role] = new Vector2(MathF.Floor(at.X / 10f) * 10f + 5f, MathF.Floor(at.Z / 10f) * 10f + 5f);
+                }
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Passed, run.ToString);
+        var state = scenario!.LastState!;
+        var (north, south) = (tiles[state.Bubbles[0]], tiles[state.Bubbles[1]]);
+        Assert.That(north.X < 0f && north.Y < 0f, $"north bubble at {north}");
+        Assert.That(south.X > 0f && south.Y > 0f, $"south bubble at {south}");
+        if (spreadFirst) return;
+        Assert.That(KetudukeArena.AfterGales(north), Is.EqualTo(tiles[state.Fetters.Single(KetudukeFlukeGaleState.SouthPair.Contains)]));
+        Assert.That(KetudukeArena.AfterGales(south), Is.EqualTo(tiles[state.Fetters.Single(KetudukeFlukeGaleState.NorthPair.Contains)]));
     }
 }

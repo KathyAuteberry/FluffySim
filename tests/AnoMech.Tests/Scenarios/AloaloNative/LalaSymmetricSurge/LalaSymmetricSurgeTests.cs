@@ -47,4 +47,30 @@ public class LalaSymmetricSurgeTests
         });
         Assert.That(run.Deaths.Any(d => d.Role == PartyRole.MainTank), run.ToString);
     }
+
+    // Tank with D1 and healer with D2, the DPS swapping when both stacks would land in one pair.
+    [TestCase(PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsA)]
+    [TestCase(PartyRole.MeleeDpsA, PartyRole.PhysRangedDps, PartyRole.MeleeDpsA)]
+    [TestCase(PartyRole.MainTank, PartyRole.PhysRangedDps, PartyRole.MeleeDpsA)]
+    [TestCase(PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.MeleeDpsA)]
+    [TestCase(PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps)]
+    [TestCase(PartyRole.RegenHealer, PartyRole.PhysRangedDps, PartyRole.PhysRangedDps)]
+    public void TheTankStacksWithD1UnlessBothStacksWouldShareAPair(PartyRole first, PartyRole second, PartyRole tanksPartner)
+    {
+        PartyRole? partner = null;
+        var run = ScenarioRun.Execute(typeof(LalaSymmetricSurgeScenario), 0, 1, new()
+        {
+            Overrides = o => ((LalaSymmetricSurgeStateOverrides)o).SurgeTargets = [first, second],
+            Probe = p =>
+            {
+                if (!p.Crossed(LalaSymmetricSurgeScenario.SurgeResolves - 0.1f)) return;
+                var tank = p.Member(PartyRole.MainTank)!.Position;
+                partner = new[] { PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps }
+                    .OrderBy(r => Vector3.Distance(p.Member(r)!.Position, tank)).First();
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(partner, Is.EqualTo(tanksPartner));
+    }
 }

@@ -21,13 +21,13 @@ public class KetudukeFlukeTyphoonTests
         var x = 0f;
         ScenarioRun.Execute(typeof(KetudukeFlukeTyphoonScenario), 0, 1, new()
         {
-            Probe = p => { if (p.Crossed(23.85f)) x = p.Member(PartyRole.MeleeDpsA)!.Position.X; },
+            Probe = p => { if (p.Crossed(23.85f)) x = p.Member(PartyRole.PhysRangedDps)!.Position.X; },
             WriteArtifactsOnFailure = false,
         });
         Assert.That(x, Is.EqualTo(KetudukeFlukeTyphoonState.Bubbles[5].X + KetudukeFlukeTyphoonState.Push).Within(1f));
     }
 
-    // Nobody takes the healer's west tower: it bursts on everyone.
+    // Nobody takes the healer's middle-east tower: it bursts on everyone.
     [Test]
     public void AnUnsoakedTowerWipes()
     {

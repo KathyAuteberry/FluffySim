@@ -59,7 +59,8 @@ the first Aero IV). Fifteen retail pulls.
 - UNVERIFIED: that a failed Uncommon Ground kills (the one failure hit the three Bull's-eye players).
 
 The bots dodge the bursts near their colour spot, then stack around the middle with the Bull's-eye
-players in three inner segments, or spread 8 y out on three colours. They take the first Pop under
+players in three inner segments, or spread 8 y out on three colours. Colours follow game8: tank blue, healer
+yellow, DPS red, with D1 taking the tank's or healer's colour when that player has no Bull's-eye. They take the first Pop under
 knockback immunity while standing in the safe slice, take the second, walk to a point 12 y from their
 Trapshooting spot, and face so the march ends on it.
 

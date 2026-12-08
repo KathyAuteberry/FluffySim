@@ -34,7 +34,7 @@ public sealed class LalaSymmetricSurgeState
     public LalaSymmetricSurgeState(Rng rng, LalaSymmetricSurgeStateOverrides overrides)
     {
         HalfTurned = overrides.HalfTurned ?? rng.NextBool();
-        SurgeTargets = [.. rng.Shuffle(Seats).Take(2)];
+        SurgeTargets = overrides.SurgeTargets ?? [.. rng.Shuffle(Seats).Take(2)];
         DiagnosticLog.Info($"[LalaSymmetricSurge] Roll: halfTurned={HalfTurned} surge={string.Join(",", SurgeTargets)}");
     }
 
@@ -53,4 +53,5 @@ public sealed class LalaSymmetricSurgeState
 public sealed class LalaSymmetricSurgeStateOverrides
 {
     public bool? HalfTurned { get; set; }
+    public PartyRole[]? SurgeTargets { get; set; }
 }
