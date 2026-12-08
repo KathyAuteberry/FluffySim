@@ -8,6 +8,7 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using Actions = AnoMech.Scenarios.Uwu.UwuActions;
 using AnoMech.Scenarios.Uwu;
+using AnoMech.Scenarios.UwuNative.Friction;
 
 namespace AnoMech.Scenarios.UwuNative.Midruda;
 
@@ -46,7 +47,7 @@ public sealed class UwuMidrudaScenario : IScenario
         world = worldParam;
         state = LastState = new UwuMidrudaState(world.Rng, settings.Overrides);
         utils = new UwuNativeUtils(world);
-        garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi));
+        garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi), UwuFrictionState.ChargesAfterFriction);
         sisters[0] = UwuSpawn.Sister(world, chirada: true, new Placement(new(-1.5f, 0, 0), float.Pi));
         sisters[1] = UwuSpawn.Sister(world, chirada: false, new Placement(new(1.5f, 0, 0), float.Pi));
         helpers = UwuSpawn.Helpers(world, 8);

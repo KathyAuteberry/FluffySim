@@ -50,12 +50,11 @@ public sealed class UwuWakingGarudaScenario : IScenario
         world = worldParam;
         state = LastState = new UwuWakingGarudaState(world.Rng);
         utils = new UwuNativeUtils(world);
-        garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi));
+        garuda = UwuSpawn.Garuda(world, new Placement(Vector3.Zero, float.Pi), UwuFrictionState.ChargesAfterFriction);
         sisters[0] = UwuSpawn.Sister(world, chirada: true, new Placement(ChiradaSpot, UwuSpawn.FacingCentre(ChiradaSpot)));
         sisters[1] = UwuSpawn.Sister(world, chirada: false, new Placement(SuparnaSpot, UwuSpawn.FacingCentre(SuparnaSpot)));
         helpers = UwuSpawn.Helpers(world, 8);
         thermalLow = new UwuThermalLow(world, helpers[5..7]);
-        utils.Charge(garuda, UwuFrictionState.ChargesAfterFriction);
         thermalLow.Cleansed += (_, stacks) =>
         {
             if (stacks >= 2) woken |= utils.Charge(garuda);

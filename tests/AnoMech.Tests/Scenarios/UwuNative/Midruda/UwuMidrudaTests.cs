@@ -2,7 +2,9 @@ using AnoMech.Scenarios.UwuNative.Midruda;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using static AnoMech.Tests.NegativeRun;
+using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Uwu;
+using AnoMech.Scenarios.UwuNative.Friction;
 
 namespace AnoMech.Tests;
 
@@ -56,5 +58,22 @@ public class UwuMidrudaTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(farthest, Is.LessThanOrEqualTo(3f));
+    }
+
+    [Test]
+    public void GarudaKeepsTheChargesFrictionLeftHer()
+    {
+        int? charges = null;
+        var run = ScenarioRun.Execute(typeof(UwuMidrudaScenario), 0, Random.Shared.Next(), new()
+        {
+            Probe = p =>
+            {
+                if (p.Crossed(1f))
+                    charges = p.World.Children.OfType<SimEnemy>().First(e => e.BNpcBaseId == BNpcBaseId.Garuda)
+                        .FindStatus(StatusId.AetheriallyCharged)?.Stacks;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(charges, Is.EqualTo(UwuFrictionState.ChargesAfterFriction));
     }
 }
