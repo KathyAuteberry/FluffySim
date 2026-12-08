@@ -303,6 +303,31 @@ public unsafe class MainWindow : Window, IDisposable
     {
         var window = ImGuiP.FindWindowByName(WindowName);
         IsActuallyCollapsed = !window.IsNull && window.Collapsed;
+        if (IsActuallyCollapsed && _selectedScenario != null)
+            DrawCollapsedTitleStatus(window);
+    }
+
+    // Dalamud draws two buttons of its own in every title bar, beside ours.
+    private const int DalamudTitleBarButtons = 2;
+
+    // Collapsed, the window shows only its title bar, so the run status moves there, right-aligned
+    // short of the title bar buttons.
+    private void DrawCollapsedTitleStatus(ImGuiWindowPtr window)
+    {
+        var style = ImGui.GetStyle();
+        var height = ImGui.GetFrameHeight();
+        var buttonCount = TitleBarButtons.Count + DalamudTitleBarButtons + (ShowCloseButton ? 1 : 0);
+        var buttonsWidth = buttonCount * (ImGui.GetFontSize() + style.ItemInnerSpacing.X + style.FramePadding.X);
+        var right = window.Pos.X + window.Size.X - style.FramePadding.X - buttonsWidth - 10f * ImGuiHelpers.GlobalScale;
+        var titleEnd = window.Pos.X + style.FramePadding.X + ImGui.GetFontSize() + style.ItemInnerSpacing.X
+            + ImGui.CalcTextSize(WindowName[..WindowName.IndexOf("###", StringComparison.Ordinal)]).X
+            + 12f * ImGuiHelpers.GlobalScale;
+        var (label, color) = RunStatus(Plugin.Game);
+        var drawList = window.DrawList;
+        drawList.PushClipRect(window.Pos, window.Pos + new Vector2(window.Size.X, height));
+        DrawStatusOverlay(label, color, right, titleEnd, window.Pos.Y, height, drawList,
+            Plugin.Game.LastRun is { Issues.Count: > 0 } run ? run.Issues : null, hoverChecked: false);
+        drawList.PopClipRect();
     }
 
     public override void Draw()
@@ -1058,6 +1083,18 @@ public unsafe class MainWindow : Window, IDisposable
         float top,
         float height,
         IReadOnlyList<RunIssue>? issues = null)
+        => DrawStatusOverlay(label, color, right, minimumX, top, height, ImGui.GetWindowDrawList(), issues, hoverChecked: true);
+
+    private static void DrawStatusOverlay(
+        string label,
+        Vector4 color,
+        float right,
+        float minimumX,
+        float top,
+        float height,
+        ImDrawListPtr drawList,
+        IReadOnlyList<RunIssue>? issues,
+        bool hoverChecked)
     {
         var uiScale = ImGuiHelpers.GlobalScale;
         var radius = 3f * uiScale;
@@ -1071,7 +1108,6 @@ public unsafe class MainWindow : Window, IDisposable
             x = right - diameter;
         if (x < minimumX) return;
 
-        var drawList = ImGui.GetWindowDrawList();
         drawList.AddCircleFilled(
             new Vector2(x + radius, top + height * 0.5f),
             radius,
@@ -1082,7 +1118,7 @@ public unsafe class MainWindow : Window, IDisposable
                 ImGui.GetColorU32(color),
                 label);
 
-        if (issues is null || !ImGui.IsWindowHovered()
+        if (issues is null || (hoverChecked && !ImGui.IsWindowHovered())
             || !ImGui.IsMouseHoveringRect(new Vector2(x, top), new Vector2(right, top + height))) return;
         ImGui.BeginTooltip();
         foreach (var issue in issues)
