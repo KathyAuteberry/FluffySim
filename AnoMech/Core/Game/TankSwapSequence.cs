@@ -57,7 +57,7 @@ public sealed class TankSwapSequence
                     world.NotifyActionResolved(offTank, 7533, boss.GameObjectId.ObjectId);
                 }
             })],
-            Timing = new() { DamageDelay = 0 },
+            Timing = new() { ImpactDelay = 0 },
         }, target);
     }
 
@@ -91,7 +91,7 @@ public sealed class TankSwapSequence
         boss.Cast(new EnemyAction(cleave)
         {
             Cast = new() { CastSecondsOverride = 0, FaceTarget = false },
-            Timing = new() { DamageDelay = 0 },
+            Timing = new() { ImpactDelay = 0 },
             Effects = [Resolve(ctx =>
             {
                 Record(cleave, target, ctx.Hits);

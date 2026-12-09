@@ -16,14 +16,14 @@ public static class UcobNativeActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = effects,
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
 
     private static EnemyAction Lock(uint id, float animationLock, params IEnemyActionEffect[] effects) => new(id)
     {
         Cast = new() { AnimationLock = animationLock },
         Effects = effects,
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
 
     private static EnemyAction Visual(uint id) => new(id) { Cast = new() { AnimationLock = 1.6f } };
@@ -43,7 +43,7 @@ public static class UcobNativeActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = Radians(60f) },
         Effects = [OnTarget(Damage(VulnerableTo(StatusId.SlashingResistanceDownII))), OnOthers(Damage(TankBuster))],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
     public static readonly EnemyAction DeathSentence = Lock(ActionId.DeathSentence, 1.6f, Damage(VulnerableTo(StatusId.SlashingResistanceDownII), TankBuster),
         ApplyStatus(StatusId.SlashingResistanceDownII, 15f));
@@ -65,7 +65,7 @@ public static class UcobNativeActions
         Cast = new() { AnimationLock = 0.1f },
         Area = new() { CastTypeOverride = CastType.Circle },
         Effects = [OnOnly(victim, Damage(Lethal)), OnAllBut(victim, Damage(), Knockback(TwisterKnockback, 0.6f))],
-        Timing = new() { DamageDelay = 0.2f },
+        Timing = new() { ImpactDelay = 0.2f },
         DeathExplanation = "touched a Twister",
     };
 
@@ -74,7 +74,7 @@ public static class UcobNativeActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = [OnOnly(taker, Damage(), ApplyStatus(StatusId.ManaHypersensitivity, 16f)), OnAllBut(taker, Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
 
     // -- Nael --
@@ -89,7 +89,7 @@ public static class UcobNativeActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = Radians(11.25f) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
     public static readonly EnemyAction IronChariot = Lock(ActionId.IronChariot, 1.6f, Damage(Lethal));
     public static readonly EnemyAction LunarDynamo = new(ActionId.LunarDynamo)
@@ -97,7 +97,7 @@ public static class UcobNativeActions
         Cast = new() { AnimationLock = 1.6f },
         Area = new() { Size = 6f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
     // UNVERIFIED: the smallest stack that lives.
     public static readonly EnemyAction ThermionicBeam = Lock(ActionId.ThermionicBeam, 1.1f, Damage(split: Distribution.Stack(4)));
@@ -145,7 +145,7 @@ public static class UcobNativeActions
         Cast = new() { AnimationLock = 1.6f },
         Area = new() { Size = Radians(46f) },
         Effects = [OnTarget(Damage(TankBuster)), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
     public static readonly EnemyAction Flatten = Lock(ActionId.Flatten, 1.6f, Damage(TankBuster));
     public static readonly EnemyAction Gigaflare = Lock(ActionId.Gigaflare, 2.1f, Damage());
@@ -163,7 +163,7 @@ public static class UcobNativeActions
     {
         Cast = new() { AnimationLock = 0.6f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static EnemyAction MegaflareStack(int players) => Instant(ActionId.MegaflareStack, Damage(split: Distribution.Stack(players)));
@@ -178,7 +178,7 @@ public static class UcobNativeActions
             foreach (var hit in ctx.Hits)
                 if (!alreadyHit.Add(hit)) ctx.Kill(hit, "caught by two Earth Shakers");
         })],
-        Timing = new() { DamageDelay = 0.7f },
+        Timing = new() { ImpactDelay = 0.7f },
     };
 
     public static EnemyAction Trio(uint actionId) => Visual(actionId);

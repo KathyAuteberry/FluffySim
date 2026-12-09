@@ -912,7 +912,7 @@ public class TeaBjCcScenario : IMultiplayerReplayable
     // Cruise Chaser hits everyone he can see.
     private EnemyAction PropellerWind() => TeaActions.PropellerWind with
     {
-        Area = new() { AdjustTargets = (ctx, hits) => hits.Where(h => !BehindGaol(ctx.Caster.Position, h.Position)).ToList() },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, hits) => hits.Where(h => !BehindGaol(ctx.Caster.Position, h.Position)).ToList()) },
     };
 
     // UNVERIFIED: the Gelid Gaol's shadow as BossMod draws it. In real clears Cruise Chaser stands

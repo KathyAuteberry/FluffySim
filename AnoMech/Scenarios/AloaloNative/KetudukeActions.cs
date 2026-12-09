@@ -17,7 +17,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), ApplyStatus(StatusId.Dropsy, 12f)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction SpringCrystals = new(ActionId.SpringCrystals) { Cast = new() { FaceTarget = false } };
@@ -38,7 +38,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 1.38f)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "caught in two Hydrobullet spreads",
     };
 
@@ -46,7 +46,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable, split: Stack(2)), ApplyStatus(StatusId.MagicVulnerabilityUp, 1.38f)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "a Hydrofall stack was not shared by two, or two stacks overlapped",
     };
 
@@ -58,14 +58,14 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Resolve(push)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction Saturate = new(ActionId.SaturateRect)
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "in a spring crystal's line",
     };
 
@@ -79,7 +79,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 2.96f)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "in a Hydrobomb puddle while still vulnerable",
     };
 
@@ -89,7 +89,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "in a line of strewn bubbles",
     };
 
@@ -155,7 +155,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(push)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction CrystalSphereAppear = new(ActionId.SpringCrystalSphereAppear) { Cast = new() { FaceTarget = false } };
@@ -164,7 +164,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "inside a spring crystal's burst",
     };
 
@@ -175,7 +175,7 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Resolve(push)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction Riptide = new(ActionId.Riptide) { Cast = new() { FaceTarget = false } };
@@ -184,14 +184,14 @@ public static class KetudukeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction BigBurst = new(ActionId.BigBurst)
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "a tower went unsoaked",
     };
 }

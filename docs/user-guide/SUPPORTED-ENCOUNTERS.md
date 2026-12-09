@@ -332,6 +332,10 @@
 |  | P5 | Omega | Standard |
 |  | P6 | Exasquares / Wave Cannon 2 | Standard |
 | Dragonsong's Reprise | P3 | Nidhogg | Westhogg, Easthogg |
+|  | P5 | Wrath of the Heavens | NA – Standard |
+|  | P5 | Death of the Heavens | NA – NAUR |
+|  | P6 | Wroth Flames | NA – Automarker |
+|  | P7 | Exaflare's Edge | NA – Standard |
 | The Epic of Alexander | I1 | Limit Cut | 1256 |
 |  | P3 | Wormhole | NAUR |
 | The Weapon's Refrain | P3 | Titan Gaols | Zeal (The Balance) |

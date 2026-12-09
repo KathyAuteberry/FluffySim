@@ -305,7 +305,7 @@ public class TeaManaP2Tests
                 var caster = p.World.Children.OfType<SimEnemy>().First();
                 EnemyActionContext Hit()
                 {
-                    var ctx = new EnemyActionContext(TeaBjCcActions.HiddenMine, caster, target, target.Placement(), p.World.Party, 0f, p.World.Events);
+                    var ctx = new EnemyActionContext(TeaBjCcActions.HiddenMine, caster, target, null, target.Placement(), p.World.Party, 0f, p.World.Events);
                     TeaBjCcActions.HiddenMine.Effects.Single().Apply(ctx, [target]);
                     return ctx;
                 }

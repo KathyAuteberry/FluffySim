@@ -23,7 +23,7 @@ public sealed class FruFulgentBladeScenario : IScenario
     public IPhase Phase => FruZone.P5;
     public float BgmSecondsAtStart => 15.52f;
     public bool SupportsSolo => true;
-    internal static float ExalinesCompleteAt => HitAt(GroupCount - 1, MaxHitCount - 1) + Actions.PathOfLightRest.Timing.DamageDelay;
+    internal static float ExalinesCompleteAt => HitAt(GroupCount - 1, MaxHitCount - 1) + Actions.PathOfLightRest.Timing.ImpactDelay;
 
     public bool SupportsLearnMode => true;
 

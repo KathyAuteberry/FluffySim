@@ -15,42 +15,42 @@ public static class DsrStrength2Actions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Rage = new(25551)
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(split: Distribution.Stack(5))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Bash = new(25297)
     {
         Cast = new() { AnimationLock = 1.6f },
         Effects = [OnTarget(Damage(Severity.TankBuster)), OnOthers(Damage(Severity.Lethal)), OnTarget(ApplyStatus(3165, 6f))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Blade = new(25299)
     {
         Cast = new() { AnimationLock = .5f, AnimationTargetsCaster = true },
         Area = new() { Size = MathF.PI / 4 },
-        Effects = [Damage(Severity.TankBuster)], Timing = new() { DamageDelay = 0 },
+        Effects = [Damage(Severity.TankBuster)], Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Collapse = new(25564)
     {
         Cast = new() { AnimationLock = 1.1f, AnimationTargetsCaster = true },
-        Area = new() { AdjustTargets = (ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position, 9f) },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .3f },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position, 9f)) },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .3f },
     };
     public static readonly EnemyAction Tower = new(25567)
     {
         Cast = new() { AnimationLock = 2.1f, AnimationTargetsCaster = true },
-        Effects = [Damage()], Timing = new() { DamageDelay = .3f },
+        Effects = [Damage()], Timing = new() { ImpactDelay = .3f },
     };
     public static readonly EnemyAction TowerFailure = new(25568)
     {
         Cast = new() { AnimationLock = 1.1f, TargetsPartyForPresentation = true },
-        Area = new() { AdjustTargets = (ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position, 100f) },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0 },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position, 100f)) },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0 },
     };
     private static EnemyAction Visual(uint id, float duration) => new(id)
     {

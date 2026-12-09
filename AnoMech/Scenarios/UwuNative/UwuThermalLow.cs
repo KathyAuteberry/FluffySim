@@ -27,14 +27,14 @@ public sealed class UwuThermalLow(SimWorld world, SimEnemy?[] helpers)
 
     public void AddStack(SimCharacter member)
     {
-        member.AddStatus(StatusId.ThermalLow, stacks: 1);
+        member.AddStatus(StatusId.ThermalLow);
         if (InShield(member)) Cleanse(member);
     }
 
     public void SetStacks(SimCharacter member, int stacks)
     {
         member.RemoveStatus(StatusId.ThermalLow);
-        if (stacks > 0) member.AddStatus(StatusId.ThermalLow, stacks: stacks, overrideStacks: true);
+        if (stacks > 0) member.SetStatusStacks(StatusId.ThermalLow, stacks);
     }
 
     public int Cleanse(SimCharacter member)

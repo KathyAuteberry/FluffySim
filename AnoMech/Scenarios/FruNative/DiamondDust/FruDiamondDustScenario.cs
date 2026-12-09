@@ -212,10 +212,10 @@ public sealed class FruDiamondDustScenario : IScenario
         At(34.9f, () =>
         {
             oracle.ActorControl.Transform(Fru.FruConstants.MirrorIceBNpcState);
-            oracle.AddStatusParam(Fru.FruConstants.TransfigurationStatus, Fru.FruConstants.MirrorIceTransformation);
+            oracle.AddStatus(Fru.FruConstants.TransfigurationStatus, statusParam: Fru.FruConstants.MirrorIceTransformation);
             boss.SetModeAttributeFlags(0xFC);
             boss.ActorControl.Transform(Fru.FruConstants.UsurperLightBNpcState);
-            boss.AddStatusParam(Fru.FruConstants.TransfigurationStatus, Fru.FruConstants.UsurperLightTransformation);
+            boss.AddStatus(Fru.FruConstants.TransfigurationStatus, statusParam: Fru.FruConstants.UsurperLightTransformation);
         });
         At(40.05f, () =>
         {
@@ -227,8 +227,8 @@ public sealed class FruDiamondDustScenario : IScenario
             oracle.SetModeAttributeFlags(0xF0);
             world.Map.AddEffect(Fru.FruConstants.MapEffect.FreezeFloor, Fru.FruConstants.MapEffect.P2Platform);
             foreach (var member in world.Party.ActiveMembers())
-                member.AddStatusParam(Fru.FruConstants.StatusId.ThinIce, Fru.FruConstants.ThinIceSlideParam,
-                    FruP2DiamondDustState.IceEnd - FruP2DiamondDustState.IceStart);
+                member.AddStatus(Fru.FruConstants.StatusId.ThinIce, FruP2DiamondDustState.IceEnd - FruP2DiamondDustState.IceStart,
+                    statusParam: Fru.FruConstants.ThinIceSlideParam);
         });
         At(42.9f, () => oracle.SetModeAttributeFlags(0xF3));
         At(43f, () => boss.PlayActionTimeline(Fru.FruConstants.TimelineId.UsurperHide));

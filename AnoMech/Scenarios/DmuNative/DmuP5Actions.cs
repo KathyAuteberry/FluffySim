@@ -57,7 +57,7 @@ public static class DmuP5Actions
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects =
         [
-            Damage(UmadActions.MagicVulns, split: Distribution.Stack(stack)),
+            Damage(DmuActions.MagicVulns, split: Distribution.Stack(stack)),
             ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, ShortVuln),
         ],
         DeathExplanation = "Fell Forces: role stacks overlapped, or too few in one",
@@ -72,7 +72,7 @@ public static class DmuP5Actions
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects =
         [
-            Damage(UmadActions.MagicVulns, Severity.TankBuster),
+            Damage(DmuActions.MagicVulns, Severity.TankBuster),
             ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, ShortVuln),
         ],
         DeathExplanation = "Flare: one on each tank, and they overlapped",
@@ -84,7 +84,7 @@ public static class DmuP5Actions
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects =
         [
-            Damage(UmadActions.MagicVulns, Severity.TankBuster, Distribution.Stack(2)),
+            Damage(DmuActions.MagicVulns, Severity.TankBuster, Distribution.Stack(2)),
             ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, ShortVuln),
         ],
         DeathExplanation = "Chaotic Flare: both tanks share it",
@@ -95,7 +95,7 @@ public static class DmuP5Actions
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects =
         [
-            Damage(UmadActions.MagicVulns),
+            Damage(DmuActions.MagicVulns),
             ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, HolyVuln),
         ],
         DeathExplanation = "Holy: two landed on the same player",
@@ -156,7 +156,7 @@ public static class DmuP5Actions
     public static readonly EnemyAction ForsakenBonds = new(Id.ForsakenBonds)
     {
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
-        Effects = [Damage(UmadActions.MagicVulns, split: Distribution.Stack(6))],
+        Effects = [Damage(DmuActions.MagicVulns, split: Distribution.Stack(6))],
         DeathExplanation = "Forsaken Bonds: too few in the stack",
     };
 

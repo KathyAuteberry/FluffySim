@@ -55,7 +55,7 @@ public sealed class KetudukeFlukeTyphoonScenario : IScenario
             ketuduke.Cast(KetudukeActions.BubbleNet);
             Helper(Vector2.Zero).Cast(KetudukeActions.BubbleNetHit);
         });
-        world.Events.Add(12.60f, () => KetudukeFlukeTyphoonState.BubbledCrystals.ToList().ForEach(i => crystals[i].AddStatus(StatusId.CrystalBubble, 0f, 200, overrideStacks: true)));
+        world.Events.Add(12.60f, () => KetudukeFlukeTyphoonState.BubbledCrystals.ToList().ForEach(i => crystals[i].AddStatus(StatusId.CrystalBubble, statusParam: 200)));
         world.Events.Add(12.87f, SpawnBubbles);
         world.Events.Add(14.20f, () => Slots(0x00020001, 1, 3, 4, 5));
         world.Events.Add(14.30f, () => ketuduke.Cast(KetudukeActions.FlukeTyphoon));
@@ -86,7 +86,7 @@ public sealed class KetudukeFlukeTyphoonScenario : IScenario
             bubble.Cast(KetudukeActions.Riptide, member);
             member.CarryTo(bubble.Position);
             member.AddStatus(StatusId.BubbleNet, 0f);
-            member.AddStatus(MovementLock, 0f, hidden: true);
+            member.AddHiddenStatus(MovementLock, 0f);
         }
     }
 

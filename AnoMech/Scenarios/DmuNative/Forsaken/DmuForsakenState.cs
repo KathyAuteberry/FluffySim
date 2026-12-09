@@ -40,7 +40,7 @@ public sealed record EndAttack(uint CastBarAction)
     {
         Cast = new() { AnimationLock = 6f },
         Effects = [Damage(DmuForsakenActions.MagicallyVulnerable), DmuForsakenActions.LongMagicVulnerability],
-        Timing = new() { DamageDelay = 0.75f },
+        Timing = new() { ImpactDelay = 0.75f },
     };
 
     // Snapshots as the ability lands, not at bar end: from bar end there is no time left to reach

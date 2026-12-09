@@ -17,7 +17,7 @@ public static partial class UwuActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // -- Primal phases --
@@ -28,7 +28,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = float.DegreesToRadians(45) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.6f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction Downburst = new(ActionId.Downburst)
@@ -36,7 +36,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = float.DegreesToRadians(45) },
         Effects = [Damage(TankBuster)],
-        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.6f }, // UNVERIFIED
     };
 
     // A 150° cone whose nearest target takes the tank hit (Tuufless). BossMod draws it as a 10 y wide
@@ -49,28 +49,28 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 2.1f },
         Area = new() { CastTypeOverride = CastType.Cone2, Size = float.DegreesToRadians(75) },
         Effects = [Damage(split: Distribution.WildCharge(front: 1, frontHit: TankBuster))],
-        Timing = new() { DamageDelay = 0.4f },
+        Timing = new() { ImpactDelay = 0.4f },
     };
 
     public static readonly EnemyAction Cyclone = new(ActionId.Cyclone)
     {
         Cast = new() { AnimationLock = 0.6f },
         Effects = [Damage(TankBuster)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction Gigastorm = new(ActionId.Gigastorm)
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction Friction = new(ActionId.Friction)
     {
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.4f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.4f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction AerialBlast = Raidwide(ActionId.AerialBlast, 2.1f, damage: 1.0f);
@@ -80,7 +80,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 0.1f },
         Area = new() { CastTypeOverride = CastType.Donut, Size = 12f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.6f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction Hellfire = Raidwide(ActionId.Hellfire, 2.1f, damage: 1.0f);
@@ -91,15 +91,15 @@ public static partial class UwuActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(), Push((_, target) => KnockbackImmunity.Has(target) ? null : 15f, speed: 20)], // UNVERIFIED push speed
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction Incinerate = new(ActionId.Incinerate)
     {
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = float.DegreesToRadians(60) },
-        Effects = [Damage(TankBuster), ApplyStatus(StatusId.FireResistanceDownII, 5f, delayToEffectResult: true)],
-        Timing = new() { DamageDelay = 0.6f }, // UNVERIFIED
+        Effects = [Damage(TankBuster), ApplyStatus(StatusId.FireResistanceDownII, 5f, atImpact: true)],
+        Timing = new() { ImpactDelay = 0.6f }, // UNVERIFIED
     };
 
     // Annihilation's Mesohigh lands on its holder without Thermal Low and raises a Super Cyclone;
@@ -108,7 +108,7 @@ public static partial class UwuActions
     {
         Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.99f },
+        Timing = new() { ImpactDelay = 0.99f },
         DeathExplanation = "stood with the Mesohigh tether holder",
     };
 
@@ -119,7 +119,7 @@ public static partial class UwuActions
     {
         Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction InfernoHowlNative = new(ActionId.InfernoHowl)
@@ -130,9 +130,9 @@ public static partial class UwuActions
     public static readonly EnemyAction SearingWindNative = new(ActionId.SearingWind)
     {
         Cast = new() { AnimationLock = 0.1f },
-        Area = new() { CastTypeOverride = CastType.Circle, ExcludeCaster = true },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = Targets.ExceptOnCasterSpot },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction InfernalSurge = Raidwide(ActionId.InfernalSurge, 0.6f, damage: 0.5f);
@@ -141,14 +141,14 @@ public static partial class UwuActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(split: Distribution.Falloff(lethalWithin: 16f))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction Geocrush = new(ActionId.Geocrush)
     {
         Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
         Effects = [Damage(split: Distribution.Falloff(lethalWithin: 22f))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction EarthenFury = Raidwide(ActionId.EarthenFury, 2.1f, damage: 1.0f);
@@ -162,7 +162,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = float.DegreesToRadians(45) },
         Effects = [Damage(TankBuster)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction WeightOfTheLandTitan = new(ActionId.WeightOfTheLandTitan)
@@ -175,14 +175,14 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 0.1f },
         Area = SparesGaoled,
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     public static readonly EnemyAction UpheavalNative = new(ActionId.Upheaval)
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(), Push(distance: 24, speed: 24), ApplyStatus(StatusId.Stun, 2f)], // UNVERIFIED push speed
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // Breaks the gaols it catches instead of hurting their prisoners.
@@ -193,7 +193,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 0.1f },
         Area = SparesGaoled,
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     // Cancelled before it goes off: the gaols always break in time.
@@ -211,7 +211,7 @@ public static partial class UwuActions
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
         Area = SparesGaoled,
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f }, // UNVERIFIED
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     // Thermal Low is consumed by UwuThermalLow's own Cleanse, which counts the stacks first.

@@ -76,7 +76,7 @@ public sealed class KetudukeBlowingBubblesScenario : IScenario
             var at = new Vector2(member.Position.X, member.Position.Z);
             if (!bubbles.Any(b => Vector2.Distance(at, new Vector2(b.Position.X, b.Position.Z)) < KetudukeBlowingBubblesState.BubbleTouch)) continue;
             member.AddStatus(StatusId.Bind, BubbleBindSeconds);
-            member.AddStatus(MovementLock, BubbleBindSeconds, hidden: true);
+            member.AddHiddenStatus(MovementLock, BubbleBindSeconds);
             world.Announce($"{((ISimPartyMember)member).Role} was caught by an airy bubble");
         }
     }

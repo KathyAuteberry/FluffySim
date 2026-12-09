@@ -26,7 +26,7 @@ public static class DmuP3Actions
     {
         Effects =
         [
-            Damage(UmadActions.MagicVulns.VulnerableTo(UmadConstants.StatusId.LightningResistanceDownII, 0.52f), Severity.TankBuster.MinMit(0.40f)),
+            Damage(DmuActions.MagicVulns.VulnerableTo(UmadConstants.StatusId.LightningResistanceDownII, 0.52f), Severity.TankBuster.MinMit(0.40f)),
             ApplyStatus(UmadConstants.StatusId.LightningResistanceDownII, 3.96f),
         ],
     };

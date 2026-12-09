@@ -106,7 +106,7 @@ public sealed class DmuLimitCutScenario : IScenario
         {
             state.Objects.Kefka?.ActorControl.Transform(BNpcStateId.KefkaLimitCut);
             state.Objects.Kefka?.RemoveStatus(StatusId.KefkaTrance);
-            state.Objects.Kefka?.AddStatusParam(StatusId.KefkaTrance, 0x22B);
+            state.Objects.Kefka?.AddStatus(StatusId.KefkaTrance, statusParam: 0x22B);
         });
 
         // Both bosses stand still for their casts, which lets the tanks step into the stack (at
@@ -254,7 +254,7 @@ public sealed class DmuLimitCutScenario : IScenario
     {
         world.Events.Add(0.1f, () =>
         {
-            state.Objects.Kefka?.AddStatusParam(StatusId.KefkaTrance, 0x1FF);
+            state.Objects.Kefka?.AddStatus(StatusId.KefkaTrance, statusParam: 0x1FF);
             foreach (var role in Enum.GetValues<PartyRole>())
             {
                 if (party.Get(role) is not { } member) continue;

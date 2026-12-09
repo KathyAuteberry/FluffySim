@@ -402,8 +402,8 @@ public class TeaLivingLiquidScenarioTests
         });
     }
 
-    // Real feeds: Dead at the blast, the death animation ~2.0s later, the corpse fading ~8.05s after
-    // it and gone ~1.76s after that.
+    // Real feeds: Dead (2) at the blast, the death animation ~2.0s later, the corpse fading ~8.05s
+    // after it and gone ~1.76s after that. The doll counts as dead from its death animation.
     [Test]
     public void FedDollGoesDownWithItsBlast()
     {
@@ -426,10 +426,10 @@ public class TeaLivingLiquidScenarioTests
         var corpseFade = Sent(dollId, "ac", "0x27").Select(At).ToList();
         Assert.Multiple(() =>
         {
-            Assert.That(defeatedAt - fedAt, Is.EqualTo(1.1f).Within(0.05f), "feed to blast");
             Assert.That(modes.Select(m => m["p"]), Is.EqualTo(new[] { $"{dead},0x2", dead }), "Dead with param 2 at the blast, then plain Dead");
-            Assert.That(At(modes[0]), Is.EqualTo(defeatedAt!.Value).Within(0.05f), "Dead (2) at the blast");
-            Assert.That(deathAnimation.Single() - defeatedAt, Is.EqualTo(2.1f).Within(0.05f), "blast to death animation");
+            Assert.That(At(modes[0]) - fedAt, Is.EqualTo(1.1f).Within(0.05f), "feed to blast");
+            Assert.That(deathAnimation.Single() - At(modes[0]), Is.EqualTo(2.1f).Within(0.05f), "blast to death animation");
+            Assert.That(defeatedAt, Is.EqualTo(deathAnimation.Single()).Within(0.05f), "dead from the death animation");
             Assert.That(At(modes[1]), Is.EqualTo(deathAnimation.Single()).Within(0.001f), "plain Dead with the animation");
             Assert.That(corpseFade.Single() - deathAnimation.Single(), Is.EqualTo(8f).Within(0.05f), "death animation to corpse fade");
             Assert.That(goneAt - corpseFade.Single(), Is.EqualTo(1.7f).Within(0.05f), "corpse fade to despawn");
@@ -441,7 +441,7 @@ public class TeaLivingLiquidScenarioTests
     {
         SimEnemy? doll = null;
         var defeated = false;
-        RunToDeath(RegenHealer, 45f, p =>
+        RunToDeath(RegenHealer, 46f, p =>
         {
             if (p.Crossed(32.9f)) doll = DollAt(p, 247.5f);
             if (p.Crossed(42.2f)) doll!.SetPosition(new Placement(Enemy(p, BNpcBaseId.LivingLiquid).Position + new Vector3(2f, 0f, 0f), 0f));

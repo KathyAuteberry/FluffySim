@@ -88,7 +88,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
         world.Events.Add(16.14f, () => quake.Cast(new EnemyAction(ActionId.HeavyImpact)
         {
             Cast = new() { OmenDelay = 2.7f }, Effects = [Damage(Severity.Lethal)],
-            Timing = new() { ResolveSnapshotOffset = .27f, DamageDelay = 0 },
+            Timing = new() { ResolveSnapshotOffset = .27f, ImpactDelay = 0 },
         }));
         world.Events.Add(18.01f, StaticDives);
         for (var wave = 1; wave < 5; wave++)
@@ -106,7 +106,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
         world.Events.Add(30.50f, SpawnPlaystation);
         world.Events.Add(32.05f, MarkSymbols);
         world.Events.Add(32.14f, () => { mage.Cast(ActionId.Heavensflame); boss.Cast(ActionId.DragonsGaze); });
-        world.Events.Add(33.26f, () => { meteorKnight.Cast(ActionId.HolyMeteor); knockbackKnight.Cast(new EnemyAction(ActionId.FaithUnmoving) { Effects = [Damage(), EnemyActionEffects.Knockback(169)], Timing = new() { DamageDelay = CastSpec.ActionEffectOffset } }); });
+        world.Events.Add(33.26f, () => { meteorKnight.Cast(ActionId.HolyMeteor); knockbackKnight.Cast(new EnemyAction(ActionId.FaithUnmoving) { Effects = [Damage(), EnemyActionEffects.Knockback(169)], Timing = new() { ImpactDelay = CastSpec.ActionEffectOffset } }); });
         world.Events.Add(34.30f, OpenPuddles);
         world.Events.Add(36.06f, TetherChains);
         world.Events.Add(37.22f, DragonsGaze);
@@ -118,7 +118,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
         world.Events.Add(42f, BotLimitBreak);
         for (var at = 44f; at <= 52; at += 2) world.Events.Add(at, BotMeteorDamage);
         world.Events.Add(MeteorDeadline, ResolveMeteors);
-        world.Events.Add(55f, () => { boss.SetPosition(Vector3.Zero); boss.SetTargetable(true); boss.Cast(new EnemyAction(ActionId.AncientQuaga) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }); });
+        world.Events.Add(55f, () => { boss.SetPosition(Vector3.Zero); boss.SetTargetable(true); boss.Cast(new EnemyAction(ActionId.AncientQuaga) { Effects = [Damage()], Timing = new() { ImpactDelay = 0 } }); });
         world.Events.Add(67.25f, () => TankSwap!.Heel());
         foreach (var at in new[] { 74.37f, 76.02f, 77.67f }) world.Events.Add(at, () => TankSwap!.Cleave());
         world.Events.Add(80.8f, () => boss.Cast(Instant(ActionId.ThordanAttack, OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))) with { Area = new() { Size = MathF.PI / 4 } }, world.Party.Get(TankSwap!.Holder)));
@@ -129,7 +129,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
     }
 
     private static EnemyAction Instant(uint id, params IEnemyActionEffect[] effects) => new(id)
-    { Cast = new() { CastSecondsOverride = 0 }, Effects = effects, Timing = new() { DamageDelay = 0 } };
+    { Cast = new() { CastSecondsOverride = 0 }, Effects = effects, Timing = new() { ImpactDelay = 0 } };
     private SimEnemy Spawn(uint id, uint name, Vector3 at, bool listed = false)
     {
         var enemy = world.SpawnEnemy(DsrActors.WithNativeAppearance(new(id, name, Level: 90, Targetable: false,
@@ -162,7 +162,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
     private void StaticDives()
     {
         foreach (var (caster, id) in new[] { (spear, ActionId.DeathSpearOfTheFury), (twisterDragon, ActionId.TwistingDive), (diveDragon, ActionId.CauterizeDarkscale) })
-            caster.Cast(new EnemyAction(id) { Effects = [Damage(Severity.Lethal)], Timing = new() { ResolveSnapshotOffset = .28f, DamageDelay = 0 } });
+            caster.Cast(new EnemyAction(id) { Effects = [Damage(Severity.Lethal)], Timing = new() { ResolveSnapshotOffset = .28f, ImpactDelay = 0 } });
         wings.Cast(ActionId.WingsOfSalvation); boss.Cast(ActionId.LightningStorm);
     }
     private void SnapshotPuddles()
@@ -228,7 +228,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
             foreach (var holder in new[] { chain.Tether.A, chain.Tether.B }.OfType<SimCharacter>())
             {
                 chainBurned.Add(holder);
-                Carrier(holder.Position).Cast(Instant(ActionId.HolyChain, Damage(), ApplyStatus(StatusId.DamageDown, 180)) with { Area = new() { AdjustTargets = (_, _) => [holder] } });
+                Carrier(holder.Position).Cast(Instant(ActionId.HolyChain, Damage(), ApplyStatus(StatusId.DamageDown, 180)) with { Area = new() { AdjustTargets = Targets.Custom((_, _) => [holder]) } });
             }
             chain.Tether.Despawn();
         }

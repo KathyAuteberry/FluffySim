@@ -195,7 +195,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
     private void RotateHourglasses(int wave)
     {
         for (var i = 0; i < 8; i++)
-            if (Wave(i) == wave) glasses[i].AddStatusParam(2970, state.Clockwise(i) ? 0x15C : 0x10D, 4f);
+            if (Wave(i) == wave) glasses[i].AddStatus(2970, 4f, statusParam: (ushort)(state.Clockwise(i) ? 0x15C : 0x10D));
     }
     private void CastHourglasses(int wave)
     {

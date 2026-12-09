@@ -203,7 +203,7 @@ public sealed class DsrNidhoggScenario : IScenario
             {
                 if (ctx.Hits.Count != needed) helper.Cast(TowerFailure);
             }), Damage(VulnerableTo(FireResistanceDown)), ApplyStatus(FireResistanceDown, 11.96f), ApplyStatus(PhysicalVulnerability, 7f)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
 
     private void CastDiveTowers(int line)

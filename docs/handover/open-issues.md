@@ -553,6 +553,61 @@ presentation detail added since October still awaits an in-game check. The highe
     (`JobActionHandler`, with upstream's always-resolved Sprint, Arm's Length, Surecast and Provoke).
   - Upstream removed `EventObjectSpawnConfig.ObjectIndex` (every EObj takes a free slot); UWU native arena floors
     that asked for slot 1 now take a free slot. UNVERIFIED in game.
+- **Upstream AnoMech 0.5.3.0 merge (2026-12-09).** Merged tag `v0.5.3.0` (`75bbf5ed`) under its original hash, as
+  0.5.2.0 was. Decisions taken; each needs the owner's confirmation and the UNVERIFIED ones an in-game check.
+  - No safety code changed upstream (ZoneControl, packet filter, pending-start gating untouched). Upstream's
+    `InstanceSession` entry path (`AddRsData`, entering at `DutyInitData.PlayerSpawn`) is not adopted; ours stays.
+    Our MainWindow and ConfigWindow keep their layout; upstream's "Disable auto-restart on failure" setting and the
+    matching Auto-restart tooltip are ported onto them. UNVERIFIED in game.
+  - Root `AGENTS.md` stays our pointer file. Upstream's two new authoring rules ("EnemyActions are static", "Hidden
+    server picks" as `Designation`) are not copied into `docs/development/AGENTS.md`.
+  - `DamageKind` is gone upstream in favour of `DamageType` (the sheet's attack type and aspect). Native scenarios
+    use a new `DamageType.Magic` (attack type 5, aspect 0) and `DamageType.Typeless` where they had `Unique` (both
+    are only mitigation checks there). Our `ForceMitigation`/`CheckBotMitigation`, HP-scaled shields and
+    `Mitigation.DamageTaken` are kept on the new type. `Severity.FlyTextAmount` takes upstream's 9,999,999 for
+    instant deaths and keeps our `ShownAmount` for survived hits.
+  - `EnemyActionHandler`: upstream now resolves every cast, effectless visual ones included (they list whoever the
+    area catches), so our `EnemyActionCast` handle resolves for them too. Kept: our presentation wait
+    (`RequireAnimationReady`), `AnimationTargetsCaster`, interruptible casts, instant `CastSecondsOverride = 0`,
+    cancel removing queued steps, `DamageBudget` remaining HP and God Mode in every EffectResult (now also the ones
+    carrying status slots), impact shield updates, `ctx.Hits`, `AfterResolve`. Not adopted: upstream's
+    ActionEffect position (world origin for a character-targeted action); ours still sends the aim point or the
+    caster's position, since native presentations were checked with it. UNVERIFIED which one retail sends.
+  - Upstream dropped `OnTarget`, `OnOthers`, `OnNearest`, `OnHavingStatus`, `OnFront`, `Damage(kindOverride)` and
+    `AreaSpec.ExcludeCaster`, and made `AdjustTargets` an `ITargetAdjustment`. Our helpers stay for the native
+    scenarios beside upstream's `On(ITargetAdjustment)`; native `OnFront(4, …)` became `On(Targets.Front(4), …)`,
+    native `ExcludeCaster` became a new `Targets.ExceptOnCasterSpot` (the same 0.01y rule), and native
+    `AdjustTargets` lambdas are wrapped in a new `Targets.Custom`.
+  - `TimingSpec.DamageDelay` is renamed `ImpactDelay` everywhere; no value changed.
+  - Status API unified upstream into `AddStatus(statusId, duration, statusParam)`. Native ports: `AddStatusParam` →
+    `statusParam:`; `overrideStacks` → a new `SimCharacter.SetStatusStacks` for real stack counts, or `statusParam:`
+    for param statuses (TOP Omega forms, DMU Kefka visuals, Aloalo bubbles); `stacks: -1` → `RemoveStatus(stacks: 1)`;
+    `hidden: true` (Aloalo movement locks) → a new `AddHiddenStatus`. Behaviour changes that come with upstream's
+    model and are UNVERIFIED for native scenarios in game: a plain `AddStatus` gives a non-stacking status param 0
+    (was 1); re-adding a held status refreshes it in place and announces the gain again, where some native and
+    job-action code removed and re-added it (party-radius job buffs now refresh).
+  - `IZone.PlayerSpawn` defaults to upstream's new `DutyInitData.PlayerSpawn` when a zone has duty data. Only UCoB
+    and UWU native, which reuse upstream's duty data, move (by under 0.25y); our own duty data files (Aloalo, DMU,
+    FRU, TEA) got their barrier position as `PlayerSpawn`, and TOP/DSR/FRU/Aloalo native override it anyway.
+  - New upstream scenarios DSR P5 Wrath of the Heavens, P5 Death of the Heavens, P6 Wroth Flames and P7 Exaflare's
+    Edge are registered under "Dragonsong's Reprise (upstream)". They overlap native DSR scenarios. Strategies
+    renamed "NA – Standard (stack on Vedrfolnir's side, blue NW, Altar Flare kited south)" (upstream wrote
+    "Vidofnir"), "NA – NAUR (HRMTTMRH lineup, Dooms north, Dooms plant)", "NA – Automarker (Attack spreads,
+    Bind/Ignore pairs)" and "NA – Standard (in or out beside the safe exaflare, then into it)". The region of the
+    Wrath and Exaflare's Edge strategies is a guess (upstream's author plays NA).
+  - Upstream made `UmadActions.MagicVulns` private; native DMU uses its own `DmuActions.MagicVulns` copy. The new
+    upstream DSR scenarios needed `using AnoMech.Core.Native.Interfaces` and our `MainhandWeaponModel` name for
+    `NpcAppearance`, the only edits to upstream files beyond the merge.
+  - Evernow's Light Rampant spot fixes change only upstream's Light Rampant; native Light Rampant is untouched.
+  - `tools/replay_export_duty_init.py` keeps our `--barrier-near` and gains upstream's pooled player spawn.
+  - An effectless cast's bar now stays interruptible until it goes off: upstream's always-on resolve cleared it
+    0.3s early, so TEA BJ/CC's enrage went off on robots killed in that window (real pulls show it cancelled).
+    Casts with effects keep the old rule.
+  - Upstream's self-destruct (`DefeatCaster`) marks the enemy dead only at its death animation, one animation lock
+    after the blast, so other actions still hit it. TEA Living Liquid's fed dolls follow this; their tests now time
+    the blast from the `Dead (2)` mode. UNVERIFIED whether retail treats the doll as dead in that window.
+  - ActionEffects now list a cast's target only when its area hit them (upstream rule); a FRU Darklit test that
+    expected the opposite was updated.
 
 ## 3. Do not retry
 

@@ -13,25 +13,25 @@ public static class DsrActions
     public static readonly EnemyAction Spiral = new(25556)
     {
         Cast = new() { AnimationLock = 4.1f, AnimationTargetsCaster = true, OmenDelay = 5.0f },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .3f },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .3f },
     };
     public static readonly EnemyAction Lightning = new(25549)
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Mercy = new(25545)
     {
         Cast = new() { AnimationLock = 1.1f, AnimationTargetsCaster = true },
         Area = new() { Size = MathF.PI / 12 },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .3f },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .3f },
     };
     public static EnemyAction Heavy(int pulse) => new((uint)(25557 + pulse))
     {
         Cast = new() { AnimationLock = 1.9f, AnimationTargetsCaster = true },
         Area = new() { Size = pulse == 1 ? null : (pulse - 1) * 6f },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = pulse == 1 ? .3f : 0 },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = pulse == 1 ? .3f : 0 },
     };
     private static EnemyAction Visual(uint id, float animationLock) => new(id)
     {

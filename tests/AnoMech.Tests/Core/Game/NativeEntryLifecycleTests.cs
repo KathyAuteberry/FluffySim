@@ -39,7 +39,7 @@ public class NativeEntryLifecycleTests
         game.ZoneIn(zone, SessionMode.Local);
         Frames(fake, game, 2);
         Assert.That(((FakeRsvFunctions)Natives.Rsv).Resolve(key), Is.EqualTo(text));
-        Assert.That(fake.BattleCharas.Player.Position, Is.EqualTo(data.EntranceBarrier.Position));
+        Assert.That(fake.BattleCharas.Player.Position, Is.EqualTo(data.PlayerSpawn));
         Frames(fake, game, 2);
         Assert.That(game.ActiveScenario, Is.Null);
         Assert.That(fake.EventObjects.OccupiedSlots, Is.Zero);

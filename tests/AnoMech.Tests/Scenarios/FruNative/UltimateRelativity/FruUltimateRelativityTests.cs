@@ -268,7 +268,7 @@ public class FruUltimateRelativityTests
                     for (var i = 0; i < 8; i++)
                     {
                         var status = glass[i].FindStatus(2970);
-                        if (i is 0 or 3 or 5) Assert.That(status!.Stacks, Is.EqualTo(state.Clockwise(i) ? 0x15C : 0x10D));
+                        if (i is 0 or 3 or 5) Assert.That(status!.StatusParam, Is.EqualTo(state.Clockwise(i) ? 0x15C : 0x10D));
                         else Assert.That(status, Is.Null);
                     }
                     var effects = actors.SelectMany(a => ((FakeBattleChara)a.Proxy!).ReceivedEffects).ToArray();

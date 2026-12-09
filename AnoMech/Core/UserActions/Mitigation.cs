@@ -81,26 +81,26 @@ public readonly record struct Mitigation(
         [1931] = new(Damage: 0.80f),   // Gunmetal Soul
     };
 
-    public static float DamageTaken(IEnumerable<ushort> statusIds, DamageKind kind)
+    public static float DamageTaken(IEnumerable<ushort> statusIds, DamageType type)
     {
         var taken = 1f;
         foreach (var id in statusIds)
             if (ByStatusId.TryGetValue(id, out var m))
-                taken *= (1f - m.Damage) * (1f - (kind switch { DamageKind.Magic => m.Magic, DamageKind.Physical => m.Physical, _ => 0f }));
+                taken *= (1f - m.Damage) * (1f - (type.IsMagic ? m.Magic : type.IsPhysical ? m.Physical : 0f));
         return taken;
     }
 
     // The single damage reduction that would let a full-HP target survive the same hit, 0..1:
     // 0.5 means a hit of twice its max HP is survivable. Percentage reductions stack
     // multiplicatively and shrink the hit; shields and bonus max HP add to the pool it lands on.
-    public static float Effective(IEnumerable<ushort> statusIds, DamageKind kind, float maxHp = 100_000f)
+    public static float Effective(IEnumerable<ushort> statusIds, DamageType type, float maxHp = 100_000f)
     {
         var taken = 1f;
         var pool = 1f;
         foreach (var id in statusIds)
         {
             if (!ByStatusId.TryGetValue(id, out var m)) continue;
-            taken *= (1f - m.Damage) * (1f - kind switch { DamageKind.Magic => m.Magic, DamageKind.Physical => m.Physical, _ => 0f });
+            taken *= (1f - m.Damage) * (1f - (type.IsMagic ? m.Magic : type.IsPhysical ? m.Physical : 0f));
             pool += m.ShieldFractionOfMaxHp(maxHp) + m.MaxHp;
         }
         return 1f - taken / pool;

@@ -21,7 +21,7 @@ internal static class TeaBjCcActions
 
         public void Apply(EnemyActionContext ctx, IReadOnlyList<SimCharacter> hits)
         {
-            var kind = DamageKinds.FromAttackType(Natives.Data.Action(ctx.Action.ActionId)?.AttackType ?? 0);
+            var kind = DamageType.Of(Natives.Data.Action(ctx.Action.ActionId));
             foreach (var target in hits)
             {
                 var effective = Mitigation.Effective(target.ActiveStatusSnapshot.Select(s => s.StatusId), kind, target.Proxy?.MaxHealth ?? 0);

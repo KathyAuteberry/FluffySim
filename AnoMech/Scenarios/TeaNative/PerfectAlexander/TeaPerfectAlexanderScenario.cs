@@ -989,7 +989,7 @@ public class TeaPerfectAlexanderScenario : IMultiplayerReplayable
     {
         foreach (var role in Enum.GetValues<BetaRole>())
             if (projections.GetValueOrDefault(state.BetaHolder(role)) is { } projection && projection.IsAlive())
-                projection.AddStatusParam(StatusId.FateCalibrationBeta, IsLight(role) ? StatusParam.BetaLight : StatusParam.BetaDark, 4f);
+                projection.AddStatus(StatusId.FateCalibrationBeta, 4f, statusParam: IsLight(role) ? StatusParam.BetaLight : StatusParam.BetaDark);
         TetherBetaPair(BetaRole.DarkNear, BetaRole.LightNear, TetherId.HouseArrest);
         TetherBetaPair(BetaRole.DarkFar, BetaRole.LightFar, TetherId.RestrainingOrder);
     }

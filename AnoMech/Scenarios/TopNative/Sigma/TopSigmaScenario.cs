@@ -95,7 +95,7 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
 
     private void Run_OtherDebuffs()
     {
-        state.DynamisTargets.ForEach(p => p.AddStatus(StatusId.QuickeningDynamis, stacks: 1));
+        state.DynamisTargets.ForEach(p => p.AddStatus(StatusId.QuickeningDynamis));
         world.Events.Add(0f, holderDeaths.SpawnHelpers);
         world.Events.Add(11.82f, () => state.HelloWorldTargets.Get(0)?.AddStatus(StatusId.HelloNearWorld, 56.000f));
         world.Events.Add(11.82f, () => state.HelloWorldTargets.Get(1)?.AddStatus(StatusId.HelloDistantWorld, 56.000f));
@@ -128,13 +128,13 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
         world.Events.Add(26.16f, () => omega_M_4000A63C?.Cast(ActionId.SubjectSimulationFDynamis, animationLock: 2.1f));
         world.Events.Add(27.23f, () => omega_M_4000A63C?.SetModelState(0x06));
         world.Events.Add(27.23f, () => omega_M_4000A63C?.RemoveStatus(StatusId.OmegaM));
-        world.Events.Add(27.23f, () => omega_M_4000A63C?.AddStatus(StatusId.Superfluid, stacks: 493, overrideStacks: true)?.ShownAsFrom(omega_M_4000A63C));
+        world.Events.Add(27.23f, () => omega_M_4000A63C?.AddStatus(StatusId.Superfluid, statusParam: 493)?.ShownAsFrom(omega_M_4000A63C));
         world.Events.Add(28.25f, () => omega_M_4000A63C?.Cast(ActionId.SubjectSimulationFWarpDown, animationLock: 4.1f));
         world.Events.Add(28.79f, () => omega_M_4000A63C?.SetModelState(0x0B));
         world.Events.Add(32.36f, () => omega_M_4000A63C?.Cast(ActionId.Unknown7f30, animationLock: 4.1f));
         world.Events.Add(36.02f, () => omega_M_4000A63C?.SetModelState(0x05));
         world.Events.Add(36.02f, () => omega_M_4000A63C?.RemoveStatus(StatusId.Superfluid));
-        world.Events.Add(36.02f, () => omega_M_4000A63C?.AddStatus(StatusId.OmegaF, stacks: 492, overrideStacks: true)?.ShownAsFrom(omega_M_4000A63C));
+        world.Events.Add(36.02f, () => omega_M_4000A63C?.AddStatus(StatusId.OmegaF, statusParam: 492)?.ShownAsFrom(omega_M_4000A63C));
         world.Events.Add(36.47f, () => omega_M_4000A63C?.Cast(ActionId.Unknown7b20, animationLock: 2.1f));
         world.Events.Add(37.13f, () => omega_M_4000A63C?.SetModelState(0x0B));
         world.Events.Add(38.56f, () => omega_M_4000A63C?.Cast(ActionId.Teleport7b43, Vector3.Zero, animationLock: 1.1f));

@@ -149,7 +149,7 @@ public sealed class FruDarklitScenario : IScenario
     }
     private void AssignChains()
     {
-        foreach (var member in world.Party.ActiveMembers()) member.AddStatus(2257, 12, 3, overrideStacks: true);
+        foreach (var member in world.Party.ActiveMembers()) member.SetStatusStacks(2257, 3, 12);
         foreach (var role in state.Pattern.Tethered) world.Party.Get(role)!.AddStatus(2253, 7);
         CreateChains(110);
     }
@@ -188,7 +188,7 @@ public sealed class FruDarklitScenario : IScenario
         {
             Helper(TowerPositions[i]).Cast(new EnemyAction(40213)
             {
-                Timing = new() { DamageDelay = 0 },
+                Timing = new() { ImpactDelay = 0 },
                 Effects = [Damage(), new ResolveEffect(ctx =>
                 {
                     if (ctx.Hits.Count != 2 || ctx.Hits.Any(m => !state.Pattern.IsTethered(((ISimPartyMember)m).Role)))
@@ -237,7 +237,7 @@ public sealed class FruDarklitScenario : IScenario
             pathSources[PathCones[i].Target] = helper;
             helper.Cast(new EnemyAction(40190)
             {
-                Timing = new() { DamageDelay = 0 }, Area = new() { Size = MathF.PI / 6, AdjustTargets = (_, _) => world.Party.Find.InsideCone(snapshot, MathF.PI / 6, Natives.Data.Action(40190)!.EffectRange) },
+                Timing = new() { ImpactDelay = 0 }, Area = new() { Size = MathF.PI / 6, AdjustTargets = Targets.Custom((_, _) => world.Party.Find.InsideCone(snapshot, MathF.PI / 6, Natives.Data.Action(40190)!.EffectRange)) },
                 Effects = [Damage(), new ResolveEffect(ctx => AddLight(ctx.Hits))],
             }, target);
         }
@@ -262,7 +262,7 @@ public sealed class FruDarklitScenario : IScenario
         JumpTo(spiritSnapshot);
         oracle.Cast(FruDarklitActions.Spirit with
         {
-            Area = new() { AdjustTargets = (_, _) => world.Party.Find.InsideCircle(spiritSnapshot, FruDarklitRules.SpiritRadius) },
+            Area = new() { AdjustTargets = Targets.Custom((_, _) => world.Party.Find.InsideCircle(spiritSnapshot, FruDarklitRules.SpiritRadius)) },
             Effects = [OnTarget(Damage()), new ResolveEffect(ctx =>
             {
                 foreach (var hit in ctx.Hits.Where(h => h != world.Party.Get(spiritTarget)))
@@ -289,8 +289,8 @@ public sealed class FruDarklitScenario : IScenario
         WingsVisible = true;
         shiva.Cast(new EnemyAction(state.EastWing ? 40228u : 40227u)
         {
-            Area = new() { AdjustTargets = (_, _) => world.Party.ActiveMembers().Where(m => state.EastWing ? m.Position.X >= 0 : m.Position.X <= 0).ToArray() },
-            Timing = new() { ResolveSnapshotOffset = .3f, DamageDelay = 0 }, Effects = [Damage(Severity.Lethal)],
+            Area = new() { AdjustTargets = Targets.Custom((_, _) => world.Party.ActiveMembers().Where(m => state.EastWing ? m.Position.X >= 0 : m.Position.X <= 0).ToArray()) },
+            Timing = new() { ResolveSnapshotOffset = .3f, ImpactDelay = 0 }, Effects = [Damage(Severity.Lethal)],
         });
     }
     private void ShowWaterStacks()

@@ -210,7 +210,7 @@ public sealed class DsrDragonKingScenario : IScenario
     }
 
     private void Glow(AscalonElement element)
-        => thordan?.AddStatusParam(StatusId.AscalonGlow, element == AscalonElement.Flames ? StatusId.FlamesGlow : StatusId.IceGlow);
+        => thordan?.AddStatus(StatusId.AscalonGlow, statusParam: element == AscalonElement.Flames ? StatusId.FlamesGlow : StatusId.IceGlow);
 
     private void Ascalon(AscalonElement element)
     {
@@ -295,7 +295,7 @@ public sealed class DsrDragonKingScenario : IScenario
             if (hits.Count != 1) continue;
             var lone = hits[0];
             if (!IsTank(lone)) lone.Die(action, "took Akh Morn's Edge alone (stack with your group)");
-            else if (hit > 0 && Core.UserActions.Mitigation.DamageTaken(lone.ActiveStatusSnapshot.Select(s => s.StatusId), DamageKind.Magic) > 0f)
+            else if (hit > 0 && Core.UserActions.Mitigation.DamageTaken(lone.ActiveStatusSnapshot.Select(s => s.StatusId), DamageType.Magic) > 0f)
                 lone.Die(action, "held Akh Morn's Edge alone without an invuln");
         }
     }

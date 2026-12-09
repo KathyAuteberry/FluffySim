@@ -75,7 +75,7 @@ public class FruCrystallizeCommunityTests
                 var tank = p.Member(PartyRole.MainTank)!;
                 if (vulnerable) player.AddStatus(2941, 6);
                 var action = FruCrystallizeTimeActions.Wings(strict);
-                var context = new AnoMech.Core.EnemyActions.EnemyActionContext(action, tank, player,
+                var context = new AnoMech.Core.EnemyActions.EnemyActionContext(action, tank, player, null,
                     tank.Placement(), p.World.Party, 0, p.World.Events);
                 action.Effects[0].Apply(context, vulnerable ? [tank, player] : [player, tank]);
                 Assert.That(context.IsKilled(player), Is.True);

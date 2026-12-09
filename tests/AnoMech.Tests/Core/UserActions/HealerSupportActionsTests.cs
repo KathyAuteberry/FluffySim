@@ -35,7 +35,7 @@ public class HealerSupportActionsTests
                     Assert.That(far.HasStatus((ushort)status), Is.False);
                     Assert.That(near.ActiveStatuses.Count(s => s.StatusId == status), Is.EqualTo(1));
                     Assert.That(near.FindStatus((ushort)status)!.RemainingTime, Is.EqualTo(30f).Within(0.02f));
-                    Assert.That(Mitigation.Effective([(ushort)status], DamageKind.Magic), Is.GreaterThan(0f));
+                    Assert.That(Mitigation.Effective([(ushort)status], DamageType.Magic), Is.GreaterThan(0f));
                 });
                 checkedRecipients = true;
             },

@@ -194,7 +194,7 @@ public sealed class TopHelloWorldScenario : IMultiplayerReplayable
     private EnemyAction Tower(bool blue) => new(blue ? ActionId.BlueTower : ActionId.RedTower)
     {
         Cast = new() { AnimationLock = 0.1f },
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         Effects =
         [
             Damage(),

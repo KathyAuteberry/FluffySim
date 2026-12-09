@@ -41,7 +41,7 @@ public static class LalaActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "in a Bright Pulse square",
     };
 
@@ -51,7 +51,7 @@ public static class LalaActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(judge)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction PlanarTactics = new(LalaActionId.PlanarTactics) { Cast = new() { FaceTarget = false } };
@@ -61,16 +61,16 @@ public static class LalaActions
     public static readonly EnemyAction ArcaneCombustion = new(LalaActionId.ArcaneCombustion)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { AdjustTargets = (ctx, _) => ctx.Target is { } t ? [t] : [] },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Target is { } t ? [t] : []) },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction MassiveExplosion = new(LalaActionId.MassiveExplosion)
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "stepped on a mine with no Subtractive Suppressor stacks left",
     };
 
@@ -78,9 +78,9 @@ public static class LalaActions
     public static readonly EnemyAction LeftoverExplosion = new(LalaActionId.LeftoverExplosion)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { AdjustTargets = (ctx, _) => ctx.Target is { } t ? [t] : [] },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Target is { } t ? [t] : []) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "Subtractive Suppressor stacks were left over; each needs its own mine",
     };
 
@@ -88,7 +88,7 @@ public static class LalaActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(split: Distribution.Stack(2))],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "a Symmetric Surge pair stack was not shared by two",
     };
 
@@ -99,14 +99,14 @@ public static class LalaActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(hit)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static EnemyAction RadianceToAll(Action<EnemyActionContext> hit) => new(LalaActionId.RadianceToAll)
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(hit)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction SymmetricSurge = new(LalaActionId.SymmetricSurge) { Cast = new() { FaceTarget = false } };
@@ -126,9 +126,9 @@ public static class LalaActions
     public static EnemyAction PowerfulLight(Func<IReadOnlyList<SimCharacter>> onTheSquare) => new(LalaActionId.PowerfulLight)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { AdjustTargets = (_, _) => onTheSquare() },
+        Area = new() { AdjustTargets = Targets.Custom((_, _) => onTheSquare()) },
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 1f)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction ExplosiveTheoremHit = new(LalaActionId.ExplosiveTheoremHit)
@@ -151,9 +151,9 @@ public static class LalaActions
     public static EnemyAction LitSquare(Func<IReadOnlyList<SimCharacter>> onTheSquare) => new(LalaActionId.BrightPulse)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { AdjustTargets = (_, _) => onTheSquare() },
+        Area = new() { AdjustTargets = Targets.Custom((_, _) => onTheSquare()) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "on a square lit by Arcane Plot or Powerful Light",
     };
 }

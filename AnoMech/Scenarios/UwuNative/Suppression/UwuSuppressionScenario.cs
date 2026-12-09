@@ -163,7 +163,7 @@ public sealed class UwuSuppressionScenario : IScenario
                         0))
                 );
 
-            garuda?.AddStatusParam(StatusId.Woken, 0);
+            garuda?.AddStatus(StatusId.Woken, statusParam: 0);
 
             ifrit = world.SpawnEnemy(
                 new EnemySpawnConfig(
@@ -180,7 +180,7 @@ public sealed class UwuSuppressionScenario : IScenario
                         0))
                 );
 
-            ifrit?.AddStatusParam(StatusId.Woken, 0);
+            ifrit?.AddStatus(StatusId.Woken, statusParam: 0);
 
             titan = world.SpawnEnemy(
                 new EnemySpawnConfig(
@@ -197,7 +197,7 @@ public sealed class UwuSuppressionScenario : IScenario
                         0))
             );
 
-            titan?.AddStatusParam(StatusId.Woken, 0);
+            titan?.AddStatus(StatusId.Woken, statusParam: 0);
 
             chirada = world.SpawnEnemy(
                 new EnemySpawnConfig(
@@ -524,7 +524,7 @@ public sealed class UwuSuppressionScenario : IScenario
         {
             state.PlayerGaol!.SetTargetable(false);
 
-            state.PlayerGaol!.AddStatusParam(StatusId.Fetters, 0);
+            state.PlayerGaol!.AddStatus(StatusId.Fetters, statusParam: 0);
             state.PlayerGaol.StopMoving();
         });
 

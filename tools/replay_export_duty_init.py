@@ -3,6 +3,8 @@ replays, and emit the C# file a zone's IZone.DutyInitData points at:
 
   - the entrance barrier: the spawn of the first EObj the director later opens with
     ActorControl 0x6A (p1 = 7) at commence;
+  - the player spawn: the mean of the party's zone-in PlayerSpawn positions. Retail scatters each
+    member ~1.5y around a point the replays never name; the barrier EObj can sit yards off it (TOP);
   - the helper pool: the invisible helpers (ModelChara 480) of one generic BNpcBase the server
     spawns at the start of every pull, the same count each time;
   - the MapEffect snapshot: every slot's resting state, from the first snapshot packet;
@@ -19,8 +21,8 @@ The class name comes from the output filename stem and the namespace from its pa
 project dir down to the file's folder); override with --class <Name> / --namespace <A.B.C>.
 A duty with several arenas opens one barrier per room; --barrier-near <x>,<z> picks the room's
 (the nearest opened EObj that has both layout instances) instead of the first.
-Several replays of the same duty are merged: RSV/RSF records are unioned, and the barrier, helper
-pool and snapshot must agree. A --rs replay only adds RSV/RSF records: one recorded in another client
+Several replays of the same duty are merged: RSV/RSF records are unioned, player spawn positions are
+pooled, and the barrier, helper pool and snapshot must agree. A --rs replay only adds RSV/RSF records: one recorded in another client
 language carries that language's strings, and need not reach the pull.
 """
 import base64, collections, math, os, re, struct, sys
@@ -36,6 +38,9 @@ AC_DIRECTOR_EOBJ_MOD = 0x6A
 BARRIER_OPEN = 7
 HELPER_MODEL = 480
 PULL_GAP_MS = 3000          # a pull's helper spawns all land within this of each other
+PLAYER_SPAWN_LEN = 664
+PLAYER_SPAWN_POS = 0x210
+ZONE_IN_MS = 5000           # the party's zone-in spawns all land within this of the first
 
 
 def u16(b, o): return struct.unpack_from("<H", b, o)[0]
@@ -110,7 +115,8 @@ def parse_replay(path, rsv, rsf, near=None):
     if ac is None or spawn is None or npc is None:
         missing = 'ActorControl' if ac is None else 'ObjectSpawn' if spawn is None else 'NpcSpawn'
         sys.exit(f"{path}: no {missing} packet found")
-    return barrier(path, by_op, ac, spawn, near), helper_pool(path, by_op[npc]), snapshot(by_op, ac)
+    return (barrier(path, by_op, ac, spawn, near), helper_pool(path, by_op[npc]), snapshot(by_op, ac),
+            player_spawns(path, by_op))
 
 
 def add_rs(by_op, rsv, rsf):
@@ -149,6 +155,16 @@ def pick_barrier(candidates, near=None):
         return candidates[0] if candidates else None
     walls = [c for c in candidates if c[1] and c[2]]
     return min(walls, key=lambda c: math.hypot(c[3][0] - near[0], c[3][2] - near[1]), default=None)
+
+
+def player_spawns(path, by_op):
+    # PlayerSpawn: 664 bytes on the spawned player, one per party member at zone-in.
+    packets = sorted((ms, b) for v in by_op.values() if len(v[0][2]) == PLAYER_SPAWN_LEN
+                     and {a >> 28 for _, a, _ in v} == {PLAYER} for ms, _, b in v)
+    if not packets:
+        sys.exit(f"{path}: no PlayerSpawn packet found")
+    first = packets[0][0]
+    return [struct.unpack_from("<fff", b, PLAYER_SPAWN_POS) for ms, b in packets if ms - first < ZONE_IN_MS]
 
 
 def helper_pool(path, spawns):
@@ -201,7 +217,7 @@ def flt(v):
     return ("0" if s in ("-0", "") else s) + "f"
 
 
-def emit(barrier_, pool, states, rsv, rsf, out_path, class_name, namespace):
+def emit(barrier_, spawn, pool, states, rsv, rsf, out_path, class_name, namespace):
     rsv_rows = [(base64.b64encode(rsv[key]).decode("ascii"), preview_comment(rsv[key][4 + 0x30:]))
                 for key in sorted(rsv, key=rsv_sort_key)]
     rsf_rows = [(base64.b64encode(rec).decode("ascii"), preview_comment(rec)) for rec in rsf]
@@ -245,6 +261,7 @@ def emit(barrier_, pool, states, rsv, rsf, out_path, class_name, namespace):
     w("    public static readonly DutyInitData DutyInitData = new(")
     w(f"        new EntranceBarrier({eobj}, 0x{eobj_layout:X}, 0x{wall_layout:X}, "
       f"new Vector3({flt(x)}, {flt(y)}, {flt(z)}), {flt(rotation)}),")
+    w(f"        new Vector3({flt(spawn[0])}, {flt(spawn[1])}, {flt(spawn[2])}),")
     w(f"        new HelperPool({pool[0]}, {pool[1]}),")
     w(f"        [{', '.join(map(str, states))}],")
     w("        " + ("Array.ConvertAll(RsvRecords, Convert.FromBase64String)," if rsv_rows else "[],"))
@@ -257,6 +274,7 @@ def emit(barrier_, pool, states, rsv, rsf, out_path, class_name, namespace):
 
     print(f"barrier: EObj {eobj} layout 0x{eobj_layout:X} wall 0x{wall_layout:X} "
           f"at ({x:.2f}, {y:.2f}, {z:.2f}) rotation {rotation:.2f}")
+    print(f"player spawn: ({spawn[0]:.2f}, {spawn[1]:.2f}, {spawn[2]:.2f})")
     print(f"helper pool: {pool[1]} x BNpcBase {pool[0]}")
     print(f"MapEffect snapshot: {states}")
     print(f"RSV: {len(rsv_rows)} records, RSF: {len(rsf_rows)} records")
@@ -309,13 +327,15 @@ def main(argv):
         found.append((p, *parse_replay(p, rsv, rsf, near)))
     for p in rs_paths:
         add_rs(segments_by_op(p), rsv, rsf)
-    _, barrier_, pool, states = found[0]
-    for p, b, h, s in found[1:]:
+    _, barrier_, pool, states, _ = found[0]
+    for p, b, h, s, _ in found[1:]:
         if b != barrier_ or h != pool or s != states:
             print(f"error: {os.path.basename(p)} disagrees with {os.path.basename(found[0][0])}:\n"
                   f"  barrier {b} vs {barrier_}\n  helper pool {h} vs {pool}\n  snapshot {s} vs {states}")
             return 3
-    emit(barrier_, pool, states, rsv, list(rsf.keys()), out_path, class_name, namespace)
+    positions = [pos for *_, spawns in found for pos in spawns]
+    spawn = tuple(sum(c) / len(positions) for c in zip(*positions))
+    emit(barrier_, spawn, pool, states, rsv, list(rsf.keys()), out_path, class_name, namespace)
     print(f"class {class_name} in namespace {namespace}")
     return 0
 

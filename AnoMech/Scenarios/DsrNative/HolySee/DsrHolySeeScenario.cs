@@ -46,7 +46,7 @@ public sealed class DsrHolySeeScenario : IScenario
         world.Events.Add(14.26f, () => grinnaux.Cast(DimensionCast(Dimension.Empty)));
         world.Events.Add(19.25f, () => DimensionHit(Dimension.Empty));
         world.Events.Add(19.29f, OpeningBash);
-        world.Events.Add(19.29f, () => charibert.Cast(new EnemyAction(0x62DD) { Effects = [Damage(split: Distribution.Stack(7))], Timing = new() { DamageDelay = CastSpec.ActionEffectOffset } }, FarthestFrom(charibert.Position)));
+        world.Events.Add(19.29f, () => charibert.Cast(new EnemyAction(0x62DD) { Effects = [Damage(split: Distribution.Stack(7))], Timing = new() { ImpactDelay = CastSpec.ActionEffectOffset } }, FarthestFrom(charibert.Position)));
         world.Events.Add(34.62f, () => { adelphel.SetTargetable(false); adelphel.SetModelHidden(true); grinnaux.SetPosition(Vector3.Zero); MarkSlashes(state.FirstSlashTargets); });
         world.Events.Add(34.71f, () => grinnaux.Cast(0x62D6));
         world.Events.Add(40.86f, () => Slashes(state.FirstSlashTargets));
@@ -88,7 +88,7 @@ public sealed class DsrHolySeeScenario : IScenario
             }
         });
         world.Events.Add(112.30f, () => zephirin.Cast(0x62E2));
-        world.Events.Add(112.84f, () => charibert.Cast(new EnemyAction(0x62E4) { Effects = [Damage()], Timing = new() { DamageDelay = CastSpec.ActionEffectOffset } }));
+        world.Events.Add(112.84f, () => charibert.Cast(new EnemyAction(0x62E4) { Effects = [Damage()], Timing = new() { ImpactDelay = CastSpec.ActionEffectOffset } }));
         world.Events.Add(114.26f, () => imprisoned = true);
         world.Events.Add(115.28f, () => prison?.EObjSetState(1, 0));
         world.Events.Add(121.39f, () =>
@@ -134,7 +134,7 @@ public sealed class DsrHolySeeScenario : IScenario
     private static EnemyAction DimensionCast(Dimension dimension) => new(dimension == Dimension.Empty ? 0x62DAu : 0x62DBu)
     { Cast = new() { OmenDelay = 6 } };
     private static EnemyAction Instant(uint id, params IEnemyActionEffect[] effects) => new(id)
-    { Cast = new() { CastSecondsOverride = 0, FaceTarget = false }, Effects = effects, Timing = new() { DamageDelay = 0 } };
+    { Cast = new() { CastSecondsOverride = 0, FaceTarget = false }, Effects = effects, Timing = new() { ImpactDelay = 0 } };
     private SimCharacter? FarthestFrom(Vector3 spot) => world.Party.ActiveMembers().Where(m => m.IsAlive()).MaxBy(m => Vector3.DistanceSquared(m.Position, spot));
     private void OpeningBash()
     {
@@ -209,7 +209,7 @@ public sealed class DsrHolySeeScenario : IScenario
                 world.Events.Add(times[i] + delays[i][j], () =>
                 {
                     var orb = Spawn(13070, 4385, spot);
-                    world.Events.Add(1.17f, () => orb.Cast(new EnemyAction(0x62CF) { Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0 } }));
+                    world.Events.Add(1.17f, () => orb.Cast(new EnemyAction(0x62CF) { Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0 } }));
                     if (portals.Any(p => Vector3.Distance(p.Spot, spot) < 7)) Wipe(0x62CF, "Brightsphere detonated a portal");
                     world.Events.Add(5.16f, orb.Despawn);
                 });
@@ -285,7 +285,7 @@ public sealed class DsrHolySeeScenario : IScenario
             world.Events.Add(5.48f, () =>
             {
                 var spot = target.Position; target.RemoveStatus(0xA65);
-                Helper(new(spot, 0)).Cast(new EnemyAction(0x631A) { Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0 } });
+                Helper(new(spot, 0)).Cast(new EnemyAction(0x631A) { Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0 } });
             });
         }
     }

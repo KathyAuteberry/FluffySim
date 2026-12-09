@@ -115,7 +115,7 @@ public sealed class FruLightRampantScenario : IScenario
         for (var i = 0; i < 8; i++)
         {
             var member = world.Party.Get(i)!;
-            member.AddStatus(StatusId.Lightsteeped, 36f, state.InitialLightsteeped[i], overrideStacks: true);
+            member.SetStatusStacks(StatusId.Lightsteeped, state.InitialLightsteeped[i], 36f);
             if (state.PuddleTargets.Contains((PartyRole)i)) member.AttachLockonVfx(PuddleLockon, persistent: false);
             else member.AddStatus(StatusId.Chains, 10f);
         }

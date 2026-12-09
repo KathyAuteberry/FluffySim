@@ -13,12 +13,12 @@ public static class DsrNidhoggActions
     public static readonly EnemyAction AutoAttack = new(26416)
     {
         Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Eye = new(26388)
     {
         Effects = [Damage(split: Distribution.Stack(4))],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Geirskogul = Hit(26378, Severity.Lethal) with
     {
@@ -34,17 +34,17 @@ public static class DsrNidhoggActions
     public static readonly EnemyAction SoulTether = new(26396)
     {
         Effects = [Damage(Severity.TankBuster.MinMit(1f) with { ForceMitigation = true })],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static EnemyAction Dive(DiveArrow arrow) => new((uint)(arrow switch { DiveArrow.Up => 26383, DiveArrow.Down => 26384, _ => 26382 }))
     {
         Cast = new() { FaceTarget = false, AnimationLock = 1.1f, RequireAnimationReady = true },
         Effects = [Damage(VulnerableTo(FireResistanceDown)), ApplyStatus(FireResistanceDown, 11.96f), ApplyStatus(PhysicalVulnerability, 2.96f)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static EnemyAction Hit(uint id, Severity? severity = null) => new(id)
     {
         Effects = [Damage(severity)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
 }

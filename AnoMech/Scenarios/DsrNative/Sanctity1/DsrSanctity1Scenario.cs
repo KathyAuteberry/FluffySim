@@ -176,8 +176,8 @@ public sealed class DsrSanctity1Scenario : IScenario
             knight.SetRotation(MathF.Atan2(to.X-from.X,to.Z-from.Z));
             knight.Cast(DsrSanctity1Actions.Blade with
             {
-                Area = new() { AdjustTargets = (ctx,_) => ctx.Party.ActiveMembers().Where(m => InsideCharge(m.Position,from,to)).ToArray() },
-                Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0f },
+                Area = new() { AdjustTargets = Targets.Custom((ctx,_) => ctx.Party.ActiveMembers().Where(m => InsideCharge(m.Position,from,to)).ToArray()) },
+                Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0f },
             },to);
             knight.CarryTo(to);
             ++ResolvedCharges;

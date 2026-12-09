@@ -86,6 +86,6 @@ public sealed class TeaDotPuddles
         => clocks.TryGetValue(role, out var clock) && MathF.Floor((to - clock) / TickEvery) > MathF.Floor((from - clock) / TickEvery);
 
     private static bool Invulnerable(SimCharacter member)
-        => Mitigation.Effective(member.ActiveStatusSnapshot.Select(s => s.StatusId), DamageKind.Unique) >= 1f;
+        => Mitigation.Effective(member.ActiveStatusSnapshot.Select(s => s.StatusId), DamageType.Typeless) >= 1f;
 
 }

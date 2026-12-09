@@ -450,14 +450,14 @@ public sealed class DsrEyesScenario : IScenario
     {
         leftEye?.Cast(new EnemyAction(ActionId.SteepInRage)
         {
-            Area = new() { AdjustTargets = (_, _) => AliveMembers().ToArray() },
-            Timing = new() { DamageDelay = CastSpec.ActionEffectOffset },
+            Area = new() { AdjustTargets = Targets.Custom((_, _) => AliveMembers().ToArray()) },
+            Timing = new() { ImpactDelay = CastSpec.ActionEffectOffset },
             Effects = [Resolve(ctx =>
             {
                 var bothEyes = rightEye is { Dead: false };
                 foreach (var hit in ctx.Hits)
                 {
-                    ctx.ShowDamage(hit, 30000, DamageKind.Magic);
+                    ctx.ShowDamage(hit, 30000, DamageType.Magic);
                     if (bothEyes) ctx.Kill(hit, "both eyes alive at Steep in Rage");
                 }
             })],
@@ -502,7 +502,7 @@ public sealed class DsrEyesScenario : IScenario
     }
 
     private static void PlayEffect(SimEnemy? caster, uint actionId, float animationLock, Vector3? at = null) =>
-        caster?.Cast(new EnemyAction(actionId) { Cast = new() { CastSecondsOverride = 0, AnimationLock = animationLock }, Timing = new() { DamageDelay = 0 } }, at is { } spot ? (CastTarget)spot : default);
+        caster?.Cast(new EnemyAction(actionId) { Cast = new() { CastSecondsOverride = 0, AnimationLock = animationLock }, Timing = new() { ImpactDelay = 0 } }, at is { } spot ? (CastTarget)spot : default);
 
     private void Hit(SimEnemy caster, uint id, IEnumerable<SimCharacter> hits, Action<EnemyActionContext, SimCharacter> resolve)
     {
@@ -510,13 +510,13 @@ public sealed class DsrEyesScenario : IScenario
         caster.Cast(new EnemyAction(id)
         {
             Cast = new() { CastSecondsOverride = 0 },
-            Area = new() { AdjustTargets = (_, _) => targets },
-            Timing = new() { DamageDelay = 0 },
+            Area = new() { AdjustTargets = Targets.Custom((_, _) => targets) },
+            Timing = new() { ImpactDelay = 0 },
             Effects = [Resolve(ctx =>
             {
                 foreach (var member in targets)
                 {
-                    ctx.ShowDamage(member, 30000, DamageKind.Magic);
+                    ctx.ShowDamage(member, 30000, DamageType.Magic);
                     resolve(ctx, member);
                 }
             })],

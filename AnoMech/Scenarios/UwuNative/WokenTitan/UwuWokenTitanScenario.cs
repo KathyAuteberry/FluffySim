@@ -52,7 +52,7 @@ public sealed class UwuWokenTitanScenario : IScenario
         state = LastState = new UwuWokenTitanState(world.Rng, settings.Overrides);
         var spot = state.Frame.Titan;
         titan = UwuSpawn.Titan(world, new Placement(spot, UwuSpawn.FacingCentre(spot)));
-        titan?.AddStatusParam(StatusId.Woken, 0);
+        titan?.AddStatus(StatusId.Woken, statusParam: 0);
         helpers = UwuSpawn.Helpers(world, 9);
         gaol = null;
         UwuArena.ShrinkArenaTo16(world);
@@ -101,7 +101,7 @@ public sealed class UwuWokenTitanScenario : IScenario
     {
         if (world.Party.Get(state.GaolHealer) is not { } healer || !healer.IsAlive()) return;
         healer.SetTargetable(false);
-        healer.AddStatusParam(StatusId.Fetters, 0);
+        healer.AddStatus(StatusId.Fetters, statusParam: 0);
         healer.StopMoving();
         var spawned = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.GraniteGaol, NameId: BNpcNameId.GraniteGaol,
             LayoutId: BNpcLayoutId.GraniteGaol, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,

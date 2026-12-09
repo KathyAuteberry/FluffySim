@@ -25,20 +25,20 @@ public static class FruFallOfFaithActions
     public static readonly EnemyAction PrimaryLightning = new(40142)
     {
         Effects = [Damage(VulnerableTo(MagicVulnerability)), ApplyStatus(MagicVulnerability, 4)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction LightningCone = new(40143)
     {
         Area = new() { Size = System.MathF.PI / 3 },
         Cast = new() { AnimationTargetsCaster = true, TargetsCasterForPresentation = true },
         Effects = [Damage(VulnerableTo(MagicVulnerability)), ApplyStatus(MagicVulnerability, 4)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction FireCone = new(40156)
     {
         Area = new() { Size = System.MathF.PI / 4 },
         Cast = new() { AnimationTargetsCaster = true, TargetsCasterForPresentation = true },
         Effects = [Damage(VulnerableTo(MagicVulnerability)), ApplyStatus(MagicVulnerability, 4)],
-        Timing = new() { DamageDelay = 0 },
+        Timing = new() { ImpactDelay = 0 },
     };
 }

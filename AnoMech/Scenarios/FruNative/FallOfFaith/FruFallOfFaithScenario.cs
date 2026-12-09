@@ -111,7 +111,7 @@ public sealed class FruFallOfFaithScenario : IScenario
     {
         var target = world.Party.Get(state.Targets[order])!;
         target.StopMoving();
-        target.AddStatusParam(FruFallOfFaithActions.Fetters, 0xC8, FruFallOfFaithTiming.FettersDuration);
+        target.AddStatus(FruFallOfFaithActions.Fetters, FruFallOfFaithTiming.FettersDuration, statusParam: 0xC8);
         sources[order]!.Cast(40171, target);
     }
     private void Charge(int order)
@@ -166,7 +166,7 @@ public sealed class FruFallOfFaithScenario : IScenario
             var action = state.Fire(order) ? FruFallOfFaithActions.FireCone : FruFallOfFaithActions.LightningCone;
             helper.Cast(action with
             {
-                Area = action.Area with { AdjustTargets = (_, hits) => state.Fire(order) ? hits.Append(holder).Distinct().ToArray() : hits.Where(h => h != holder).ToArray() },
+                Area = action.Area with { AdjustTargets = Targets.Custom((_, hits) => state.Fire(order) ? hits.Append(holder).Distinct().ToArray() : hits.Where(h => h != holder).ToArray()) },
                 Effects = action.Effects.Append(Resolve(ctx =>
                 {
                     var roles = ctx.Hits.OfType<ISimPartyMember>().Select(m => m.Role).ToArray();

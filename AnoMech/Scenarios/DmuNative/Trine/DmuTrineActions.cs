@@ -17,7 +17,7 @@ public static class DmuTrineActions
     public static readonly EnemyAction TrineBurst = new(ActionId.TrineBurst)
     {
         Effects = [Damage(MagicallyVulnerable, Lethal), MagicVulnerability],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "in a Trine burst",
     };
 
@@ -27,7 +27,7 @@ public static class DmuTrineActions
         Cast = new() { AnimationLock = 2.1f, FaceTarget = false },
         Area = new() { Rotation = MathF.PI / 2f },
         Effects = [Damage(MagicallyVulnerable, Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "on the cleaved half of Wings of Destruction",
     };
 
@@ -47,7 +47,7 @@ public static class DmuTrineActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [OnTarget(Damage(TankBuster)), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "inside a Wings of Destruction tankbuster",
     };
 
@@ -55,7 +55,7 @@ public static class DmuTrineActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(TankBuster, split: Stack(2))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Ultimate Embrace was not shared by two",
     };
 }

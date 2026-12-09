@@ -38,7 +38,7 @@ public sealed class FruPandoraSequenceScenario : IScenario
         {
             foreach (var member in ctx.Hits) ctx.Kill(member, "Paradise Lost enrage");
         })],
-        Timing = new() { DamageDelay = 0.3f },
+        Timing = new() { ImpactDelay = 0.3f },
     };
 
     public void DrawSettings()

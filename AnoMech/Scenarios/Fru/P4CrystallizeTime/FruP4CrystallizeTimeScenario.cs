@@ -43,7 +43,7 @@ public sealed class FruP4CrystallizeTimeScenario : IScenario
     private static readonly uint[] FragmentSurvives =
     [
         ActionId.CrystallizeTimeOracle, ActionId.Maelstrom, ActionId.TidalLightFirst, ActionId.TidalLightRest, ActionId.Quietus,
-        ActionId.HallowedWingsKnockback,
+        ActionId.HallowedWingsKnockback, ActionId.EdgeOfOblivion,
     ];
 
     private SimWorld world = null!;

@@ -14,7 +14,7 @@ internal sealed class DamageBudget
     public Result Apply(EnemyActionContext ctx, SimCharacter target, float damage, float suppliedTaken = 1f, uint? practiceMaxHp = null)
     {
         var statuses = target.ActiveStatusSnapshot.Select(s => s.StatusId).ToArray();
-        var taken = Mitigation.DamageTaken(statuses, DamageKind.Magic) * suppliedTaken;
+        var taken = Mitigation.DamageTaken(statuses, DamageType.Magic) * suppliedTaken;
         var reduced = (uint)MathF.Ceiling(damage * taken);
         var remaining = (float)reduced;
         var nativeMaxHp = target.Proxy?.MaxHealth ?? 0;
@@ -38,7 +38,7 @@ internal sealed class DamageBudget
         }
         var hpDamage = (uint)MathF.Ceiling(remaining);
         var after = hpDamage >= hp ? 0 : hp - hpDamage;
-        ctx.ShowDamage(target, reduced, DamageKind.Magic);
+        ctx.ShowDamage(target, reduced, DamageType.Magic);
         ctx.SetRemainingHealth(target, maxHp > 0 ? (uint)((ulong)after * nativeMaxHp / maxHp) : 0);
         if (after == 0) ctx.Kill(target, $"damage exceeded effective HP ({hpDamage} damage to {hp} HP)");
         return new(reduced, hpDamage, hp, after, maxHp, shieldBefore, shieldAfter, taken, statuses);

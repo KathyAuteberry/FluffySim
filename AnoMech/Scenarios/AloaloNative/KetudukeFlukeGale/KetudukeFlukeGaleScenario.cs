@@ -105,7 +105,7 @@ public sealed class KetudukeFlukeGaleScenario : IScenario
     {
         foreach (var role in state.Bubbles) world.Party.Get(role)?.AddStatus(StatusId.BubbleWeave, 24f);
         foreach (var role in state.Fetters) world.Party.Get(role)?.AddStatus(StatusId.FoamyFetters, 24f);
-        foreach (var (actor, _) in crystals) actor.AddStatus(StatusId.CrystalBubble, 0f, 200, overrideStacks: true);
+        foreach (var (actor, _) in crystals) actor.AddStatus(StatusId.CrystalBubble, statusParam: 200);
     }
 
     private void MarkHydroTargets()
@@ -156,13 +156,13 @@ public sealed class KetudukeFlukeGaleScenario : IScenario
             {
                 member.RemoveStatus(StatusId.BubbleWeave);
                 member.AddStatus(StatusId.BubbleNet, 6.22f);
-                member.AddStatus(MovementLock, 6.22f, hidden: true);
+                member.AddHiddenStatus(MovementLock, 6.22f);
             }
             if (member.HasStatus(StatusId.FoamyFetters))
             {
                 member.RemoveStatus(StatusId.FoamyFetters);
                 member.AddStatus(StatusId.Bind, 6.22f);
-                member.AddStatus(MovementLock, 6.22f, hidden: true);
+                member.AddHiddenStatus(MovementLock, 6.22f);
             }
         }
     }

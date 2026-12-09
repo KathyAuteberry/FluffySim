@@ -123,7 +123,7 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
     {
         SimEnemy? omega_4000A4E9 = null;
         world.Events.Add(0f, () => omega_4000A4E9 = world.SpawnEnemy(new EnemySpawnConfig(InitialModeAttributeFlags: 0x10, BNpcBaseId: BNpcBaseId.OmegaM, NameId: BNpcNameId.OmegaM_1DD3, Level: 90, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.OmegaM, Placement: new Placement(new Vector3(-3f, 0f, 0f), MathF.PI))));
-        world.Events.Add(1f, () => omega_4000A4E9?.AddStatus(StatusId.OmegaM_D7E, stacks: (ushort)490, overrideStacks: true));
+        world.Events.Add(1f, () => omega_4000A4E9?.AddStatus(StatusId.OmegaM_D7E, statusParam: 490));
         world.Events.Add(1.88f, () => omega_4000A4E9?.Cast(ActionId.PartySynergyM, animationLock: 3.1f));
         world.Events.Add(7.93f, () => omega_4000A4E9?.SetTargetable(false));
         world.Events.Add(8.02f, () => omega_4000A4E9?.PlayActionTimeline(ActionTimelineId.WarpStart));
@@ -132,13 +132,13 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
         world.Events.Add(14.48f, () => omega_4000A4E9?.Cast(ActionId.SubjectSimulationF, animationLock: 2.1f));
         world.Events.Add(15.54f, () => omega_4000A4E9?.SetModelState((byte)0x06));
         world.Events.Add(15.54f, () => omega_4000A4E9?.RemoveStatus(StatusId.OmegaM_D7E));
-        world.Events.Add(15.54f, () => omega_4000A4E9?.AddStatus(StatusId.Superfluid, stacks: (ushort)493, overrideStacks: true));
+        world.Events.Add(15.54f, () => omega_4000A4E9?.AddStatus(StatusId.Superfluid, statusParam: 493));
         world.Events.Add(16.61f, () => omega_4000A4E9?.Cast(ActionId.SubjectSimulationFWarpDown, animationLock: 4.1f));
         world.Events.Add(17.15f, () => omega_4000A4E9?.SetModelState((byte)0x0B));
         world.Events.Add(20.72f, () => omega_4000A4E9?.Cast(ActionId.SubjectSimulationFWarpUp, animationLock: 4.1f));
         world.Events.Add(24.41f, () => omega_4000A4E9?.SetModelState((byte)0x05));
         world.Events.Add(24.41f, () => omega_4000A4E9?.RemoveStatus(StatusId.Superfluid));
-        world.Events.Add(24.41f, () => omega_4000A4E9?.AddStatus(StatusId.OmegaF, stacks: (ushort)491, overrideStacks: true));
+        world.Events.Add(24.41f, () => omega_4000A4E9?.AddStatus(StatusId.OmegaF, statusParam: 491));
         world.Events.Add(24.82f, () => omega_4000A4E9?.Cast(ActionId.Unknown7b20, animationLock: 2.1f));
         world.Events.Add(25.44f, () => omega_4000A4E9?.SetModelState((byte)0x0B));
         world.Events.Add(28.93f, () => omega_4000A4E9?.Cast(Actions.Discharger));
@@ -149,7 +149,7 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
     {
         SimEnemy? omega_4000A4E8 = null;
         world.Events.Add(0f, () => omega_4000A4E8 = world.SpawnEnemy(new EnemySpawnConfig(InitialModeAttributeFlags: 0x10, BNpcBaseId: BNpcBaseId.OmegaF, NameId: BNpcNameId.OmegaM_1DD3, Level: 90, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.OmegaF, Placement: new Placement(new Vector3(3f, 0f, 0f), MathF.PI))));
-        world.Events.Add(1f, () => omega_4000A4E8?.AddStatus(StatusId.OmegaF, stacks: (ushort)491, overrideStacks: true));
+        world.Events.Add(1f, () => omega_4000A4E8?.AddStatus(StatusId.OmegaF, statusParam: 491));
         world.Events.Add(1.92f, () => omega_4000A4E8?.Cast(ActionId.PartySynergyF, animationLock: 3.1f));
         world.Events.Add(7.98f, () => omega_4000A4E8?.SetTargetable(false));
         world.Events.Add(8.02f, () => omega_4000A4E8?.PlayActionTimeline(ActionTimelineId.WarpStart));
@@ -158,13 +158,13 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
         world.Events.Add(14.48f, () => omega_4000A4E8?.Cast(ActionId.SubjectSimulationM, animationLock: 2.1f));
         world.Events.Add(16.12f, () => omega_4000A4E8?.SetModelState((byte)0x05));
         world.Events.Add(16.12f, () => omega_4000A4E8?.RemoveStatus(StatusId.OmegaF));
-        world.Events.Add(16.12f, () => omega_4000A4E8?.AddStatus(StatusId.Superfluid, stacks: (ushort)493, overrideStacks: true));
+        world.Events.Add(16.12f, () => omega_4000A4E8?.AddStatus(StatusId.Superfluid, statusParam: 493));
         world.Events.Add(16.61f, () => omega_4000A4E8?.Cast(ActionId.Unknown7b17, animationLock: 4.1f));
         world.Events.Add(17.24f, () => omega_4000A4E8?.SetModelState((byte)0x0B));
         world.Events.Add(20.72f, () => omega_4000A4E8?.Cast(ActionId.Unknown7b1d, animationLock: 4.1f));
         world.Events.Add(24.01f, () => omega_4000A4E8?.SetModelState((byte)0x06));
         world.Events.Add(24.01f, () => omega_4000A4E8?.RemoveStatus(StatusId.Superfluid));
-        world.Events.Add(24.01f, () => omega_4000A4E8?.AddStatus(StatusId.OmegaM_D7E, stacks: (ushort)490, overrideStacks: true));
+        world.Events.Add(24.01f, () => omega_4000A4E8?.AddStatus(StatusId.OmegaM_D7E, statusParam: 490));
         world.Events.Add(24.82f, () => omega_4000A4E8?.Cast(ActionId.Unknown7b1f, animationLock: 2.1f));
         world.Events.Add(25.62f, () => omega_4000A4E8?.SetModelState((byte)0x0B));
         world.Events.Add(31.82f, () => omega_4000A4E8?.Cast(Actions.EfficientBladework));

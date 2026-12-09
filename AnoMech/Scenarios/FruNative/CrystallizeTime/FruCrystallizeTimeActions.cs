@@ -18,7 +18,7 @@ internal static class FruCrystallizeTimeActions
     public static readonly EnemyAction MornAfah = new(40250)
     {
         Effects = [Damage(split: Stack(8))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static EnemyAction HallowedWingsKnockback => Wings(true);
@@ -28,7 +28,7 @@ internal static class FruCrystallizeTimeActions
         Effects =
         [
             new WingsDamage(requireMitigation, budget ?? new DamageBudget()),
-            OnFront(4, ApplyStatus(StatusId.MagicVulnerabilityUp, 6f, delayToEffectResult: true)),
+            On(Targets.Front(4), ApplyStatus(StatusId.MagicVulnerabilityUp, 6f, atImpact: true)),
             new WingsKnockback(),
         ],
     };
@@ -51,7 +51,7 @@ internal static class FruCrystallizeTimeActions
                 var hasFortyPercent = target.ActiveStatusSnapshot.Any(s => s.StatusId is 3829 or 3832 or 3835 or 3838);
                 var suppliedTankTaken = tank && !hasFortyPercent && (!requireMitigation || !Natives.UserActions.Enabled || ctx.Party.IsBotDriven(target)) ? .6f : 1f;
                 if (requireMitigation && tank && vulnerable && i < 4 && Natives.UserActions.Enabled && !ctx.Party.IsBotDriven(target)
-                    && Mitigation.Effective(target.ActiveStatusSnapshot.Select(s => s.StatusId), DamageKind.Magic, target.Proxy?.MaxHealth ?? 0) < .56f - .0005f)
+                    && Mitigation.Effective(target.ActiveStatusSnapshot.Select(s => s.StatusId), DamageType.Magic, target.Proxy?.MaxHealth ?? 0) < .56f - .0005f)
                     ctx.Kill(target, "not enough mitigation for strict tank practice");
                 // Doppel HP is a fixed native placeholder, so use the encounter's reference gear for bots.
                 uint? practiceMaxHp = ctx.Party.IsBotDriven(target) ? tank ? 225000u : roleModifier < 1f ? 142000u : 157000u : null;

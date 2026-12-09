@@ -30,6 +30,7 @@ public class Configuration : IPluginConfiguration
     }
     public bool AutoCollapseWhileRunning { get; set; } = false;
     public Dictionary<string, string> ScenarioStrategies { get; set; } = new();
+    public bool AutoDisableAutoRestart { get; set; } = true;
     public string LastSelectedScenario { get; set; } = "";
 
     // The player's own multiplayer server (see AnoMech.Relay.Host/README.md), used instead of

@@ -26,7 +26,7 @@ public static class DmuElementsActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction ExdeathAutoAttack = ChaosAutoAttack with { ActionId = ActionId.ExdeathAutoAttack };
@@ -35,14 +35,14 @@ public static class DmuElementsActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(MagicallyVulnerable)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction ThunderIIICircle = new(ActionId.ThunderIIICircle)
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(MagicallyVulnerable, Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "inside Exdeath's Thunder III",
     };
 
@@ -57,7 +57,7 @@ public static class DmuElementsActions
             OnTarget(Damage(DmuP3Actions.InvulnRequired), ApplyStatus(StatusId.LightningResistanceDownII, VulnerabilitySeconds)),
             OnOthers(Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.3f },
+        Timing = new() { ImpactDelay = 0.3f },
         DeathExplanation = "inside Exdeath's Thunder III tankbuster",
     };
 
@@ -66,7 +66,7 @@ public static class DmuElementsActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable), MagicVulnerability],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "hit by Stray Flames while magic vulnerable",
     };
 
@@ -84,7 +84,7 @@ public static class DmuElementsActions
         Cast = new() { FaceTarget = false },
         Area = new() { Size = InnerDonutRadius },
         Effects = [Damage(MagicallyVulnerable), MagicVulnerability, new WindExposure()],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "hit by a crystal's Inferno while magic vulnerable",
     };
 
@@ -105,7 +105,7 @@ public static class DmuElementsActions
             RemoveStatus(StatusId.Headwind, atImpact: true),
             RemoveStatus(StatusId.Tailwind, atImpact: true),
         ],
-        Timing = new() { DamageDelay = 0.63f },
+        Timing = new() { ImpactDelay = 0.63f },
         DeathExplanation = "a Cyclone needs two players, and only one at a time",
     };
 
@@ -117,7 +117,7 @@ public static class DmuElementsActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [Damage(MagicallyVulnerable, Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "in an Implosion shockwave",
     };
 

@@ -311,7 +311,7 @@ public class FruLightRampantTests
         {
             Probe = p =>
             {
-                if (p.Crossed(24.8f)) p.World.Party.Get(0)!.AddStatus(AnoMech.Scenarios.FruNative.FruConstants.StatusId.Lightsteeped, 36f, 4, overrideStacks: true);
+                if (p.Crossed(24.8f)) p.World.Party.Get(0)!.SetStatusStacks(AnoMech.Scenarios.FruNative.FruConstants.StatusId.Lightsteeped, 4, 36f);
             },
         });
         Assert.That(run.Deaths.Any(d => d.ActionId == AnoMech.Scenarios.FruNative.FruConstants.ActionId.Lightsteep), Is.True, run.ToString);

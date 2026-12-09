@@ -717,7 +717,7 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
         DiagnosticLog.Info($"[TeaAlexanderPrime] Orb {k} went off on {RoleName(touched)} at ({at.Position.X:F1},{at.Position.Z:F1}).");
         orb.Cast((orb.HasStatus(StatusId.DamageDown) ? TeaActions.Aetheroplasm : TeaActions.AetheroplasmUnshrunk) with
         {
-            Area = new() { AdjustTargets = (ctx, _) => ctx.Party.Find.InsideActionAoe(ActionId.Aetheroplasm, at) },
+            Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Party.Find.InsideActionAoe(ActionId.Aetheroplasm, at)) },
         }, OrbHolder(k));
         if (!electromagneticBurst && orbBursts.FirstOrDefault(b => Vector2.Distance(Flat(b.At), Flat(at.Position)) < OrbBurstSpacing) is { SetOffBy: { } other })
         {
@@ -752,7 +752,7 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
         {
             var inside = orbZones.Any(z => now < z.Until && Vector2.Distance(Flat(member.Position), Flat(z.At)) <= OrbZoneRadius);
             if (inside == member.HasStatus(StatusId.Heavy)) continue;
-            if (inside) member.AddStatus(StatusId.Heavy, stacks: OrbZoneSlow);
+            if (inside) member.AddStatus(StatusId.Heavy, statusParam: OrbZoneSlow);
             else member.RemoveStatus(StatusId.Heavy);
         }
     }
@@ -929,7 +929,7 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
         if (trueHeart is not { IsActive: true } heart) return;
         heartGold = true;
         heartGoldAt = world.Events.Elapsed;
-        heart.AddStatusParam(StatusId.EnigmaCodexHeart, 0x171);
+        heart.AddStatus(StatusId.EnigmaCodexHeart, statusParam: 0x171);
     }
 
     private static Vector3 SacramentSpot(int spot) => Geometry.OnCompass(22.5f + 45f * spot, SacramentRadius);

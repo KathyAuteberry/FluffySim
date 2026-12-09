@@ -31,7 +31,7 @@ public class FruDarklitTests
                 foreach (var cone in scenario.PathCones)
                 {
                     var target = p.World.Party.Get(cone.Target)!;
-                    var request = requests.Single(r => r.Effect.Targets?.Any(t => t.Id == target.GameObjectId) == true);
+                    var request = requests.Single(r => r.Effect.AnimationTarget == target.GameObjectId);
                     Assert.That(MathF.Atan2(MathF.Sin(request.Rotation - cone.Source.Rotation), MathF.Cos(request.Rotation - cone.Source.Rotation)), Is.EqualTo(0).Within(.0001f));
                     Assert.That(request.Effect.Rotation, Is.EqualTo(cone.Source.Rotation).Within(.0001f));
                     Assert.That(request.Position, Is.EqualTo(cone.Source.Position + p.World.ScenarioOrigin));

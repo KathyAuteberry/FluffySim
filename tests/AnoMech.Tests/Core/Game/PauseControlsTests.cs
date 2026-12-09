@@ -72,7 +72,7 @@ public class PauseControlsTests
         {
             var player = game.Player!;
             if (dead) player.OnKilled(false);
-            else { player.AddStatusParam(2304, 0xC8, 4); player.Tick(0); }
+            else { player.AddStatus(2304, 4, statusParam: 0xC8); player.Tick(0); }
             player.Tick(0);
             var before = player.ActiveStatuses.Select(s => s.Snapshot).ToArray();
             var input = (FakeLocalPlayerInput)Natives.PlayerInput;
@@ -117,7 +117,7 @@ public class PauseControlsTests
         var (native, game) = Start();
         using (game)
         {
-            var status = game.Player!.AddStatusParam(2941, 3, 12);
+            var status = game.Player!.AddStatus(2941, 12, statusParam: 3);
             var snapshot = status.Snapshot;
             game.Paused = true;
             native.PlayerConditions.ThrowOnNextSet=true;
@@ -155,7 +155,7 @@ public class PauseControlsTests
             {
                 member.AddStatus(2941, 12, 3, sourceObject: enemy.GameObjectId);
                 member.AddStatus(2941, 20, 2, sourceObject: game.Player!.GameObjectId);
-                member.AddStatusParam(2304, 0xC8, 4);
+                member.AddStatus(2304, 4, statusParam: 0xC8);
                 member.AddStatus(SimOnlyStatus.First + 400, 1, sourceObject: enemy.GameObjectId);
                 member.AddStatus(SimOnlyStatus.First + 400, 1, sourceObject: game.Player!.GameObjectId);
                 member.Tick(.5f);
@@ -180,7 +180,7 @@ public class PauseControlsTests
                 Assert.That(member.FindStatus(SimOnlyStatus.First + 400, enemy.GameObjectId), Is.Null);
                 Assert.That(member.FindStatus(SimOnlyStatus.First + 400, game.Player!.GameObjectId), Is.Null);
                 Assert.That(member.FindStatus(2941, enemy.GameObjectId)!.RemainingTime, Is.EqualTo(11));
-                Assert.That(member.FindStatus(2941, game.Player!.GameObjectId)!.Stacks, Is.EqualTo(2));
+                Assert.That(member.FindStatus(2941, game.Player!.GameObjectId)!.StatusParam, Is.EqualTo(2));
             }
             game.Paused = true; native.Frame(100, game.Tick); game.Paused = false;
             Assert.That(pending, Is.Zero);

@@ -177,7 +177,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         {
             if (world.Party.Get(state.GaolTargets[i]) is not { } member || !member.IsAlive()) continue;
             member.SetTargetable(false);
-            member.AddStatusParam(StatusId.Fetters, 0);
+            member.AddStatus(StatusId.Fetters, statusParam: 0);
             member.StopMoving();
             var gaol = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.GraniteGaol, NameId: BNpcNameId.GraniteGaol,
                 LayoutId: BNpcLayoutId.GraniteGaol, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,

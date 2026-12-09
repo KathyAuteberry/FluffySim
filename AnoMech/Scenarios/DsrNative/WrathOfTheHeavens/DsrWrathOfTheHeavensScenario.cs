@@ -117,7 +117,7 @@ public sealed class DsrWrathOfTheHeavensScenario : IScenario
             var touched = world.Party.Find.InsideCircle(twister.Bait.Position, WrathTwister.CollisionRadius).ToArray();
             if (touched.Length == 0) continue;
             var helper = Helper(twister.Bait.Position);
-            helper.Cast(Hit(ActionId.Twister, Severity.Lethal) with { Area = new() { AdjustTargets = (_, _) => touched } });
+            helper.Cast(Hit(ActionId.Twister, Severity.Lethal) with { Area = new() { AdjustTargets = Targets.Custom((_, _) => touched) } });
             AnoMech.Core.DiagnosticLog.Info($"[Wrath] Twister collision: owner={twister.Bait.Owner}, at={twister.Bait.Position}, touched={string.Join(",", touched.Select(m => m.ToString()))}");
             twister.Object?.Despawn(); twisters.Remove(twister); state.Twisters.Remove(twister.Bait);
         }
@@ -137,9 +137,9 @@ public sealed class DsrWrathOfTheHeavensScenario : IScenario
         actors.Add(actor); return actor;
     }
     private static EnemyAction Hit(uint id, Severity? severity = null) => new(id)
-    { Effects = [Damage(severity)], Timing = new() { DamageDelay = 0 } };
+    { Effects = [Damage(severity)], Timing = new() { ImpactDelay = 0 } };
     private static EnemyAction Instant(uint id, params IEnemyActionEffect[] effects) => new(id)
-    { Cast = new() { CastSecondsOverride = 0 }, Effects = effects, Timing = new() { DamageDelay = 0 } };
+    { Cast = new() { CastSecondsOverride = 0 }, Effects = effects, Timing = new() { ImpactDelay = 0 } };
 
     private void SpawnOpening()
     {

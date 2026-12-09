@@ -76,7 +76,7 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
         SpawnTowers();
         SpawnClones();
         ArenaEvents();
-        world.Events.Add(11.04f, () => party.ForEachActive(p => p.AddStatus(StatusId.SpellsTrouble, duration: 999f, stacks: 4, overrideStacks: true)));
+        world.Events.Add(11.04f, () => party.ForEachActive(p => p.SetStatusStacks(StatusId.SpellsTrouble, 4, 999f)));
         world.Events.Add(11.04f, () => party.ForEachActive(p => p.AddStatus(ShapeStatus(state.Lockons[((ISimPartyMember)p).Role]), duration: 9999f)));
         world.Events.Add(11.04f, () => party.ForEachActive(c => c.AttachLockonVfx(state.Lockons[((ISimPartyMember)c).Role])));
     }
@@ -177,7 +177,7 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
         };
         for (var i = 0; i < 4; i++)
         {
-            ordered[i].AddStatus(StatusId.SpellsTrouble, duration: 999f, stacks: -1);
+            ordered[i].RemoveStatus(StatusId.SpellsTrouble, stacks: 1);
             var role = ((ISimPartyMember)ordered[i]).Role;
             var lockon = ordered[i].HasStatus(StatusId.SpellsTrouble) ? lockons[deal[i]] : 0u;
             if (lockon != 0) ordered[i].AttachLockonVfx(lockon);

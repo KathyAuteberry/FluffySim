@@ -58,7 +58,7 @@ public sealed class LalaSpatialTacticsScenario : IScenario
         world.Events.Add(7.91f, () =>
         {
             foreach (var role in LalaSpatialTacticsState.Seats)
-                world.Party.Get(role)?.AddStatus(StatusId.SubtractiveSuppressorBeta, StatusSeconds, state.Stacks[role], overrideStacks: true);
+                world.Party.Get(role)?.SetStatusStacks(StatusId.SubtractiveSuppressorBeta, state.Stacks[role], StatusSeconds);
         });
         world.Events.Add(9.12f, () => lala.Cast(LalaActions.ArcaneArraySpatial));
         world.Events.Add(12.87f, () =>
@@ -144,8 +144,8 @@ public sealed class LalaSpatialTacticsScenario : IScenario
     private void TakeStack(SimCharacter member)
     {
         if (!member.IsAlive()) return;
-        if (member.HasStatus(StatusId.SubtractiveSuppressorBeta)) member.AddStatus(StatusId.SubtractiveSuppressorBeta, 0f, -1);
-        else Helper(new Vector2(member.Position.X, member.Position.Z)).Cast(LalaActions.MassiveExplosion with { Area = new() { AdjustTargets = (_, _) => [member] } }, member);
+        if (member.HasStatus(StatusId.SubtractiveSuppressorBeta)) member.RemoveStatus(StatusId.SubtractiveSuppressorBeta, stacks: 1);
+        else Helper(new Vector2(member.Position.X, member.Position.Z)).Cast(LalaActions.MassiveExplosion with { Area = new() { AdjustTargets = Targets.Custom((_, _) => [member]) } }, member);
     }
 
     private void PunishLeftovers()

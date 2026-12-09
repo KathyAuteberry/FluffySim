@@ -115,7 +115,7 @@ public sealed class LalaPlanarTacticsScenario : IScenario
             if (world.Party.Get(role) is not { } member) continue;
             member.AddStatus(StatusId.ForwardMarch, 16f);
             member.AddStatus(state.Turns[role].Multiplier == 3 ? StatusId.TimesThree : StatusId.TimesFive);
-            member.AddStatus(StatusId.SubtractiveSuppressorAlpha, StatusSeconds, state.Stacks[role], overrideStacks: true);
+            member.SetStatusStacks(StatusId.SubtractiveSuppressorAlpha, state.Stacks[role], StatusSeconds);
             if (state.SurgeTargets.Contains(role)) member.AddStatus(StatusId.SurgeVector, StatusSeconds);
         }
     }
@@ -140,10 +140,10 @@ public sealed class LalaPlanarTacticsScenario : IScenario
         if (!member.IsAlive()) return;
         if (member.HasStatus(StatusId.SubtractiveSuppressorAlpha))
         {
-            member.AddStatus(StatusId.SubtractiveSuppressorAlpha, 0f, -1);
+            member.RemoveStatus(StatusId.SubtractiveSuppressorAlpha, stacks: 1);
             Helper(mine).Cast(LalaActions.ArcaneCombustion, member);
         }
-        else Helper(mine).Cast(LalaActions.MassiveExplosion with { Area = new() { AdjustTargets = (_, _) => [member] } }, member);
+        else Helper(mine).Cast(LalaActions.MassiveExplosion with { Area = new() { AdjustTargets = Core.EnemyActions.Targets.Custom((_, _) => [member]) } }, member);
     }
 
     private void ResolveSurgeAndLeftovers()

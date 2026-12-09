@@ -115,6 +115,7 @@ public sealed class Game : IDisposable
     // bool: a local run, not a multiplayer one.
     public event Action<RunScenarioParams, bool>? RunStarted;
     public event Action<bool>? RunFinished;
+    public event Action? RunFailed;
     public event Action<string>? MechanicFailed;
     // statusId names the status that killed, for a death no action dealt (DieOfStatus).
     public event Action<PartyRole, string, uint?, ushort?>? PartyMemberKilled;
@@ -288,6 +289,7 @@ public sealed class Game : IDisposable
         GodMode = p.WatchedRole is null && Plugin.Config.PracticeGodMode;
         godMistakeTimes.Clear();
         BeginLearn(p, instance.Mode);
+        run.FailureSettled += OnRunFailed;
         run.MechanicFailed += OnMechanicFailed;
         try
         {
@@ -333,6 +335,7 @@ public sealed class Game : IDisposable
             run = null;
             endedRun = ending;
             ending.Finished -= OnRunFinished;
+            ending.FailureSettled -= OnRunFailed;
             ending.MechanicFailed -= OnMechanicFailed;
             ending.End();
         }
@@ -464,6 +467,7 @@ public sealed class Game : IDisposable
         RunFinished?.Invoke(clean);
     }
 
+    private void OnRunFailed() => RunFailed?.Invoke();
     private void OnMechanicFailed(string reason) => MechanicFailed?.Invoke(reason);
     
 

@@ -44,12 +44,12 @@ public sealed class DsrP4RescueSequence(SimWorld world)
         world.Events.Add(at + 20.3f, SpawnPrison);
         world.Events.Add(at + 21.85f, () => prisonActive = true);
         world.Events.Add(at + 55.6f, ReleasePrison);
-        world.Events.Add(at + 20f, () => charibert.Cast(new EnemyAction(25316) { Effects = [Damage()], Timing = new() { DamageDelay = CastSpec.ActionEffectOffset } }));
+        world.Events.Add(at + 20f, () => charibert.Cast(new EnemyAction(25316) { Effects = [Damage()], Timing = new() { ImpactDelay = CastSpec.ActionEffectOffset } }));
         world.Events.Add(at + 28.55f, SpawnFriend);
         world.Events.Add(at + 28.84f, BotLimitBreak);
         world.Events.Add(at + SpearImpactAt, SpearImpact);
         for (var i = 0; i < ShockwaveCount; i++)
-            world.Events.Add(at + FirstShockwaveAt + ShockwaveInterval * i, () => spear.Cast(new EnemyAction(protectedFriend ? 25368u : 25315u) { Effects = [Damage()], Timing = new() { DamageDelay = 0 } }));
+            world.Events.Add(at + FirstShockwaveAt + ShockwaveInterval * i, () => spear.Cast(new EnemyAction(protectedFriend ? 25368u : 25315u) { Effects = [Damage()], Timing = new() { ImpactDelay = 0 } }));
         foreach (var t in BrightwingTimes) world.Events.Add(at + t, Brightwing);
         for (var t = 30f; t < 54f; t += 2.5f) world.Events.Add(at + t, BotHealing);
         world.Events.Add(at + 55.5f, PureOfHeart);
@@ -188,7 +188,7 @@ public sealed class DsrP4RescueSequence(SimWorld world)
             {
                 Area = new() { Size = MathF.PI / 12 },
                 Effects = [Damage(VulnerableTo(2278)), ApplyStatus(2278, 15f), ApplyStatus(2661, 5f)],
-                Timing = new() { DamageDelay = 0 },
+                Timing = new() { ImpactDelay = 0 },
             });
             world.Events.Add(5.48f, () => DropPuddle(bait));
         }
@@ -199,7 +199,7 @@ public sealed class DsrP4RescueSequence(SimWorld world)
         if (bait.Dead) return;
         var helper = Spawn(9020, 0, bait.Position);
         helper.SetModelHidden(true);
-        helper.Cast(new EnemyAction(25370) { Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0 } }, bait.Position);
+        helper.Cast(new EnemyAction(25370) { Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0 } }, bait.Position);
     }
 
     private void PureOfHeart()

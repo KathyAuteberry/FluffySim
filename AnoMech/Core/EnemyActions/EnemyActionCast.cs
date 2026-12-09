@@ -13,7 +13,7 @@ public sealed class EnemyActionCast
     public bool IsCancelled { get; private set; }
     public Placement Origin { get; private set; }
 
-    // At = where Who stood at resolve. Killed is decided at resolve; they die TimingSpec.DamageDelay later.
+    // At = where Who stood at resolve. Killed is decided at resolve; they die TimingSpec.ImpactDelay later.
     public sealed record Hit(SimCharacter Who, Vector3 At, bool Killed);
 
     // Nearest to Origin first.

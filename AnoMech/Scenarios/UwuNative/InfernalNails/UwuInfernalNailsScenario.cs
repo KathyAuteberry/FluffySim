@@ -197,8 +197,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
             if (nails[i] is not { } nail || !nail.IsAlive() || nailStacks[i] >= 2) continue;
             if (Vector3.Distance(nail.Position, eruption) > NailHitRange) continue;
             nailStacks[i]++;
-            nail.AddStatus(StatusId.DamageUp, stacks: nailStacks[i], overrideStacks: true);
-            nail.AddStatus(StatusId.VulnerabilityDown, stacks: nailStacks[i], overrideStacks: true);
+            nail.SetStatusStacks(StatusId.DamageUp, nailStacks[i]);
+            nail.SetStatusStacks(StatusId.VulnerabilityDown, nailStacks[i]);
             nail.SetModelScale(nailStacks[i] == 1 ? 1.5f : 2f);
             DiagnosticLog.Info($"[UwuInfernalNails] Nail {i} takes an Eruption: {nailStacks[i]} stack(s).");
         }
@@ -212,7 +212,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
         if (nailStacks[index] >= 2)
             world.Events.Add(SurgeChargesIfritAfter, () =>
             {
-                if (utils.Charge(ifrit)) ifrit?.AddStatusParam(StatusId.Woken, 0);
+                if (utils.Charge(ifrit)) ifrit?.AddStatus(StatusId.Woken, statusParam: 0);
             });
     }
 

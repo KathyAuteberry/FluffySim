@@ -206,7 +206,7 @@ public sealed class DsrDoubleDragonsScenario : IScenario
     }
     private static EnemyAction Instant(uint id, params IEnemyActionEffect[] effects) => new(id)
     {
-        Cast = new() { CastSecondsOverride = 0, FaceTarget = false }, Effects = effects, Timing = new() { DamageDelay = 0 },
+        Cast = new() { CastSecondsOverride = 0, FaceTarget = false }, Effects = effects, Timing = new() { ImpactDelay = 0 },
     };
     private void Auto(SimEnemy dragon, PartyRole role, uint id) => dragon.Cast(Instant(id, OnTarget(Damage())), world.Party.Get(role));
     private static void Home(SimEnemy dragon, Vector3 position)

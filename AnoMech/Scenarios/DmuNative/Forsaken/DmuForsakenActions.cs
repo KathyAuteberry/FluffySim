@@ -18,14 +18,14 @@ public static class DmuForsakenActions
     {
         Cast = new() { AnimationLock = 3.1f },
         Effects = [Damage(MagicallyVulnerable)],
-        Timing = new() { DamageDelay = 1.91f },
+        Timing = new() { ImpactDelay = 1.91f },
     };
 
     public static readonly EnemyAction LightOfJudgment = new(ActionId.ForsakenLightOfJudgment)
     {
         Cast = new() { AnimationLock = 3.1f },
         Effects = [Damage(MagicallyVulnerable.VulnerableTo(StatusId.SpellsTrouble))],
-        Timing = new() { DamageDelay = 1.1f },
+        Timing = new() { ImpactDelay = 1.1f },
     };
 
     private static readonly EnemyAction TheRiverOfLight = new(ActionId.TheRiverOfLight)
@@ -39,28 +39,28 @@ public static class DmuForsakenActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [FollowUp(TheRiverOfLight, ctx => ctx.Hits.Count != 2)],
-        Timing = new() { DamageDelay = 0.64f },
+        Timing = new() { ImpactDelay = 0.64f },
     };
 
     public static readonly EnemyAction Spelldriver = new(ActionId.Spelldriver)
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(MagicallyVulnerable, split: Stack(3)), LongMagicVulnerability],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 
     public static readonly EnemyAction Spellscatter = new(ActionId.Spellscatter)
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(MagicallyVulnerable), LongMagicVulnerability],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 
     public static readonly EnemyAction Spellwave = new(ActionId.Spellwave)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Area = new() { Size = MathF.PI / 4, ExcludeCaster = true },
+        Area = new() { Size = MathF.PI / 4, AdjustTargets = Targets.ExceptOnCasterSpot },
         Effects = [Damage(MagicallyVulnerable), LongMagicVulnerability],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 }

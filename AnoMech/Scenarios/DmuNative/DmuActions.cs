@@ -10,6 +10,8 @@ namespace AnoMech.Scenarios.DmuNative;
 
 public static class DmuActions
 {
+    internal static readonly VulnSpec MagicVulns = VulnerableTo(Umad.UmadConstants.StatusId.MagicVulnerabilityUp);
+
     private static readonly VulnSpec MagicallyVulnerable = VulnerableTo(StatusId.MagicVulnerabilityUp);
     private static readonly IEnemyActionEffect BriefMagicVulnerability = ApplyStatus(StatusId.MagicVulnerabilityUp, 0.96f);
 
@@ -22,7 +24,7 @@ public static class DmuActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction RevoltingRuin = new(ActionId.RevoltingRuin)
@@ -30,7 +32,7 @@ public static class DmuActions
         Cast = new() { AnimationLock = 2.1f },
         Area = RuinCone,
         Effects = [OnTarget(Damage(TankBuster)), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "in Revolting Ruin III's cone",
     };
 
@@ -39,7 +41,7 @@ public static class DmuActions
         Cast = new() { AnimationLock = 2.1f, CastSecondsOverride = 0f },
         Area = RuinCone,
         Effects = [Resolve(grade), OnTarget(Damage(TankBuster)), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "in Revolting Ruin III's cone",
     };
 
@@ -73,7 +75,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable), BriefMagicVulnerability],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Flagrant Fire III spreads overlapped",
     };
 
@@ -82,7 +84,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(MagicallyVulnerable, split: Distribution.Stack(4)), BriefMagicVulnerability],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Flagrant Fire III stack",
     };
 
@@ -90,7 +92,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(Harmless), Knockback(KnockbackId.PulseWave)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // A clipped player takes the beam's vulnerability too, and can no longer soak a tower.
@@ -98,14 +100,14 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f },
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 3.96f)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "hit by two Wave Cannons",
     };
 
     public static EnemyAction Explosion(Action<EnemyActionContext> unsoaked) => new(ActionId.Explosion)
     {
         Effects = [Damage(MagicallyVulnerable), BriefMagicVulnerability, Resolve(unsoaked)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "soaked a tower under Magic Vulnerability Up",
     };
 
@@ -113,9 +115,9 @@ public static class DmuActions
     public static EnemyAction DoubleTroubleTrapBurst(Action<EnemyActionContext> pass) => new(ActionId.DoubleTroubleTrapBurst)
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
-        Area = new() { ExcludeCaster = true },
+        Area = new() { AdjustTargets = Targets.ExceptOnCasterSpot },
         Effects = [Damage(MagicallyVulnerable, split: Distribution.Stack(3)), BriefMagicVulnerability, Knockback(KnockbackId.DoubleTroubleTrap), Resolve(pass)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Double-trouble Trap",
     };
 
@@ -124,7 +126,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(split: Distribution.Stack(2))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Gravitas stack",
     };
 
@@ -132,7 +134,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Resolve(onPuddles), OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "clipped by Vitrophyre",
     };
 
@@ -142,7 +144,7 @@ public static class DmuActions
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Area = new() { Size = MathF.PI / 2f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "in the west half-room cleave",
     };
 
@@ -152,7 +154,7 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(), Resolve(unsoaked)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction BlizzardBoss = new(ActionId.BlizzardBoss) { Cast = new() { AnimationLock = 2.1f } };
@@ -164,21 +166,21 @@ public static class DmuActions
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(Harmless)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction IndulgentWill = new(ActionId.IndulgentWill)
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(Harmless)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction IdyllicWill = new(ActionId.IdyllicWill)
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
         Effects = [Damage(Harmless), ApplyStatus(StatusId.Sleep, 6f)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // Retail answers a failed gaze with Damage Down, not a death.
@@ -195,6 +197,6 @@ public static class DmuActions
                 else ctx.Dodge(target);
             }
         })],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 }

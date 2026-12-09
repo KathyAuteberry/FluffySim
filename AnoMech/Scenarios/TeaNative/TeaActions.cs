@@ -43,7 +43,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 2.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [OnTarget(WaterDamage(TankBuster with { CheckBotMitigation = true }), WaterResistanceDown), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.80f },
+        Timing = new() { ImpactDelay = 0.80f },
     };
 
     public static readonly EnemyAction FluidStrike = new(ActionId.FluidStrike)
@@ -51,7 +51,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 2.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [OnTarget(WaterDamage(TankBuster with { CheckBotMitigation = true }), WaterResistanceDown), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.78f },
+        Timing = new() { ImpactDelay = 0.78f },
     };
 
     public static readonly EnemyAction Cascade = Raidwide(ActionId.Cascade, 4.1f, 1.60f) with { Effects = [WaterDamage()] };
@@ -82,7 +82,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 2.1f },
         Area = ProteanCone,
         Effects = [LethalShortOfAnInvuln(Water), WaterResistanceDown],
-        Timing = new() { DamageDelay = 1.10f },
+        Timing = new() { ImpactDelay = 1.10f },
     };
 
     public static readonly EnemyAction ProteanWaveTornadoInvisible = Protean(ActionId.ProteanWaveTornadoInvisible, 2.1f, 0.78f);
@@ -92,9 +92,9 @@ public static class TeaActions
     public static readonly EnemyAction ExhaustOverload = new(ActionId.ExhaustOverload)
     {
         Cast = new() { AnimationLock = 0.6f },
-        Area = new() { AdjustTargets = (ctx, hits) => [ctx.Caster, .. hits] },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, hits) => [ctx.Caster, .. hits]) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.49f },
+        Timing = new() { ImpactDelay = 0.49f },
         DeathExplanation = "a second Luminous Aetheroplasm went off",
     };
 
@@ -103,7 +103,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 0.6f },
         Effects = [Damage(), new LuminousOverloadEffect(ExhaustOverload)],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 
     // The fed doll goes down with it.
@@ -126,7 +126,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Water, Lethal)],
-        Timing = new() { DamageDelay = 0.58f },
+        Timing = new() { ImpactDelay = 0.58f },
     };
 
     // -- Limit Cut --
@@ -134,7 +134,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.63f },
+        Timing = new() { ImpactDelay = 0.63f },
     };
 
     // A second Limit Cut hit lands on the first's Physical Vulnerability Up.
@@ -151,7 +151,7 @@ public static class TeaActions
                 Knockback(KnockbackId.AlphaSword, pushes: NotImmune)),
             OnAllBut(bait, Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.31f },
+        Timing = new() { ImpactDelay = 0.31f },
     };
 
     // The bait takes it, and anyone else in it dies. Facing Cruise Chaser spares the bait the
@@ -165,14 +165,14 @@ public static class TeaActions
                 Knockback(KnockbackId.SuperBlasstyCharge, pushes: NeitherImmuneNorFacingCaster)),
             OnAllBut(bait, Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.53f },
+        Timing = new() { ImpactDelay = 0.53f },
     };
 
     public static readonly EnemyAction JKick = new(ActionId.JKick)
     {
         Cast = new() { AnimationLock = 3.1f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 1.28f },
+        Timing = new() { ImpactDelay = 1.28f },
     };
 
     // -- P2 --
@@ -206,7 +206,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 0.6f },
         Effects = [Damage(Harmless)],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 
     public static readonly EnemyAction HawkBlasterP2 = LethalCircle(ActionId.HawkBlasterP2);
@@ -215,7 +215,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 1.15f },
+        Timing = new() { ImpactDelay = 1.15f },
     };
 
     // 90 degrees wide. Nobody stands in it in real clears, its bait included.
@@ -224,7 +224,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 3.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     private static readonly VulnSpec WaterTwice = VulnerableTo(StatusId.WaterResistanceDownIIP2);
@@ -234,14 +234,14 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(WaterTwice, split: Distribution.Stack(3))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     public static readonly EnemyAction CrashingThunder = new(ActionId.CrashingThunder)
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(LightningTwice, split: Distribution.Exactly(2))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // Its target and anyone within 6y of them. UNVERIFIED: the animation lock.
@@ -249,7 +249,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 0.6f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.49f },
+        Timing = new() { ImpactDelay = 0.49f },
         DeathExplanation = "stood too near a Liquid Rage as it woke",
     };
 
@@ -274,16 +274,16 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.62f },
+        Timing = new() { ImpactDelay = 0.62f },
     };
 
     // Exactly three in it and it goes off on nobody; otherwise everyone in it dies.
     public static readonly EnemyAction Enumeration = new(ActionId.Enumeration)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Area = new() { AdjustTargets = (ctx, hits) => hits.Count == 3 ? [] : hits },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, hits) => hits.Count == 3 ? [] : hits) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
         DeathExplanation = "not exactly three in an Enumeration",
     };
 
@@ -293,7 +293,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(TankBuster.MinMit(0.36f, includeBots: true))],
-        Timing = new() { DamageDelay = 0.31f },
+        Timing = new() { ImpactDelay = 0.31f },
     };
 
     // A real party mostly dies to a mine left alone, tanks aside; the sim takes everyone.
@@ -313,14 +313,14 @@ public static class TeaActions
             OnTarget(Damage(VulnerableTo(StatusId.FireResistanceDownII)), ApplyStatus(StatusId.FireResistanceDownII, 6f)),
             OnOthers(Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.85f },
+        Timing = new() { ImpactDelay = 0.85f },
     };
 
     public static readonly EnemyAction PropellerWind = new(ActionId.PropellerWind)
     {
         Cast = new() { AnimationLock = 3.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Cruise Chaser could see them past the Gelid Gaol",
     };
 
@@ -331,7 +331,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.8f },
+        Timing = new() { ImpactDelay = 0.8f },
     };
 
     // Shared by the two tanks.
@@ -339,7 +339,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(TankBuster, split: Distribution.Stack(2))],
-        Timing = new() { DamageDelay = 1.11f },
+        Timing = new() { ImpactDelay = 1.11f },
     };
 
     // Its farthest player takes it; anyone it lands on beside them dies. UNVERIFIED in P2: the animation lock.
@@ -347,7 +347,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.98f },
+        Timing = new() { ImpactDelay = 0.98f },
     };
 
     // UNVERIFIED: 90 degrees wide, and P2's animation lock.
@@ -356,7 +356,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.18f },
+        Timing = new() { ImpactDelay = 0.18f },
     };
 
     // UNVERIFIED: the animation lock.
@@ -384,7 +384,7 @@ public static class TeaActions
             OnOnly(bait, Damage(PhysicallyVulnerable.VulnerableTo(StatusId.FireResistanceDownII)), ApplyStatus(StatusId.MagicVulnerabilityUp, 5f), ApplyStatus(StatusId.PhysicalVulnerabilityUp, 5f)),
             OnAllBut(bait, Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.3f },
+        Timing = new() { ImpactDelay = 0.3f },
     };
 
     // About 90 degrees wide: everyone in it takes it, and a second one on its Fire Resistance Down II kills.
@@ -393,7 +393,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 2.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [Damage(MagicallyVulnerable.VulnerableTo(StatusId.FireResistanceDownII)), ApplyStatus(StatusId.FireResistanceDownII, 6f)],
-        Timing = new() { DamageDelay = 0.8f },
+        Timing = new() { ImpactDelay = 0.8f },
     };
 
     // Brute Justice fires it on himself along his facing, having turned to `bait`: the bait takes
@@ -411,7 +411,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 4f), ApplyStatus(StatusId.PhysicalVulnerabilityUp, 11f)],
-        Timing = new() { DamageDelay = 0.66f },
+        Timing = new() { ImpactDelay = 0.66f },
     };
 
     // On a tethered pair alone: `shown` damage each, or both die when `broken` says how the pair broke
@@ -419,9 +419,9 @@ public static class TeaActions
     public static EnemyAction PlaintOfSurety(SimCharacter first, SimCharacter second, string? broken, uint shown = 1) => new(ActionId.PlaintOfSurety)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Area = new() { AdjustTargets = (_, hits) => hits.Where(h => h == first || h == second).ToList() },
+        Area = new() { AdjustTargets = Targets.Custom((_, hits) => hits.Where(h => h == first || h == second).ToList()) },
         Effects = [Damage(broken is null ? Harmless.Showing(shown) : Lethal)],
-        Timing = new() { DamageDelay = 0.66f },
+        Timing = new() { ImpactDelay = 0.66f },
         DeathExplanation = broken,
     };
 
@@ -432,7 +432,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(TankBuster), ApplyStatus(StatusId.MagicVulnerabilityUp, 10f)],
-        Timing = new() { DamageDelay = 1.10f },
+        Timing = new() { ImpactDelay = 1.10f },
     };
 
     // UNVERIFIED: 90 degrees wide. On Chastening Heat's Magic Vulnerability Up it takes an invuln.
@@ -441,7 +441,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 2.1f },
         Area = new() { Size = MathF.PI / 4f },
         Effects = [Damage(VulnerableTo(StatusId.MagicVulnerabilityUp, 1f), TankBuster with { CheckBotMitigation = true })],
-        Timing = new() { DamageDelay = 0.80f },
+        Timing = new() { ImpactDelay = 0.80f },
     };
 
     public static readonly EnemyAction InceptionFormation = Visual(ActionId.InceptionFormation, 3.1f);
@@ -470,7 +470,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "stood in another player's Judgment Crystal",
     };
 
@@ -479,7 +479,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.3f },
         Effects = [OnTarget(Damage()), OnOthers(Damage(Lethal))],
-        Timing = new() { DamageDelay = 0.31f },
+        Timing = new() { ImpactDelay = 0.31f },
         DeathExplanation = "caught in another player's Plasmasphere",
     };
 
@@ -509,8 +509,8 @@ public static class TeaActions
     public static readonly EnemyAction DivineJudgmentRaidwide = new(ActionId.DivineJudgmentRaidwide)
     {
         Cast = new() { AnimationLock = 3.1f },
-        Effects = [Damage(Normal.MinMit(0.8f, includeBots: true)), ApplyStatus(StatusId.DownForTheCount, 57f, delayToEffectResult: true)],
-        Timing = new() { DamageDelay = 0.18f },
+        Effects = [Damage(Normal.MinMit(0.8f, includeBots: true)), ApplyStatus(StatusId.DownForTheCount, 57f, atImpact: true)],
+        Timing = new() { ImpactDelay = 0.18f },
         DeathExplanation = "no tank LB3 for Divine Judgment",
     };
 
@@ -521,7 +521,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [new TetrashatterEffect(taken, 52900f, 2370f)],
-        Timing = new() { DamageDelay = 0.80f },
+        Timing = new() { ImpactDelay = 0.80f },
         DeathExplanation = "the Judgment Crystals' shatters added up past their HP",
     };
 
@@ -533,7 +533,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [new TetrashatterEffect(taken, 86700f, 3960f, spent)],
-        Timing = new() { DamageDelay = 1.21f },
+        Timing = new() { ImpactDelay = 1.21f },
         DeathExplanation = cause,
     };
 
@@ -574,7 +574,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // Without the gold heart's flight nothing shows where it comes from, so the party can but guess
@@ -582,7 +582,7 @@ public static class TeaActions
     // dies to it wherever they stand, which the real one doesn't do. `why` says how the heart failed.
     public static EnemyAction SacramentUnforeseen(string? why, IReadOnlyDictionary<SimCharacter, string> mistakes) => SacramentInception with
     {
-        Area = new() { AdjustTargets = (_, hits) => hits.Union(mistakes.Keys.Where(m => m.IsAlive())).ToList() },
+        Area = new() { AdjustTargets = Targets.Custom((_, hits) => hits.Union(mistakes.Keys.Where(m => m.IsAlive())).ToList()) },
         Effects = [new MistakesKill(mistakes), Damage(Lethal)],
         DeathExplanation = Because("the True Heart never turned gold to show where Sacrament would come from", why),
     };
@@ -609,7 +609,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
     };
 
     // UNVERIFIED: that fewer than three in it die.
@@ -622,7 +622,7 @@ public static class TeaActions
             ApplyStatus(StatusId.MagicVulnerabilityUp, 4f),
             ApplyStatus(StatusId.PhysicalVulnerabilityUp, 11f),
         ],
-        Timing = new() { DamageDelay = 0.66f },
+        Timing = new() { ImpactDelay = 0.66f },
     };
 
     // 93-168k each on Alexander Prime powered up by the True Heart, however many share it.
@@ -643,7 +643,7 @@ public static class TeaActions
                 Knockback(KnockbackId.SuperBlasstyCharge, pushes: NeitherImmuneNorFacingCaster)),
             OnAllBut(bait, Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.53f },
+        Timing = new() { ImpactDelay = 0.53f },
     };
 
     public static readonly EnemyAction Confession = Raidwide(ActionId.Confession, 1.1f, 0.6f) with
@@ -661,7 +661,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(split: Distribution.Stack(8))],
-        Timing = new() { DamageDelay = 1.10f },
+        Timing = new() { ImpactDelay = 1.10f },
     };
 
     public static readonly EnemyAction MegaHoly = Raidwide(ActionId.MegaHoly, 2.1f, 1.19f);
@@ -693,21 +693,21 @@ public static class TeaActions
     public static readonly EnemyAction OrdainedMotionFail = new(ActionId.OrdainedMotionFail)
     {
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "stood still through Ordained Motion",
     };
 
     public static readonly EnemyAction OrdainedStillnessFail = new(ActionId.OrdainedStillnessFail)
     {
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "moved or turned during Ordained Stillness",
     };
 
     public static readonly EnemyAction DivineRetributionLight = new(ActionId.DivineRetributionLight)
     {
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction DivineRetributionDark = DivineRetributionLight with { ActionId = ActionId.DivineRetributionDark };
@@ -718,7 +718,7 @@ public static class TeaActions
     public static readonly EnemyAction IndividualReprobation = new(ActionId.IndividualReprobation)
     {
         Effects = [Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 4f)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // A heavy raidwide and a long Damage Down that kill most, so it wipes.
@@ -737,7 +737,7 @@ public static class TeaActions
             ApplyStatus(StatusId.MagicVulnerabilityUp, 4f),
             FollowUp(Faithlessness, ctx => ctx.Hits.Count < 2),
         ],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction FateProjectionLeap = Visual(ActionId.FateProjectionLeap, 2.5f);
@@ -753,7 +753,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // Only the defamation player may be in it.
@@ -765,7 +765,7 @@ public static class TeaActions
             OnTarget(Damage(MagicallyVulnerable), ApplyStatus(StatusId.MagicVulnerabilityUp, 4f), ApplyStatus(StatusId.PhysicalVulnerabilityUp, 11f)),
             OnOthers(Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.66f },
+        Timing = new() { ImpactDelay = 0.66f },
         DeathExplanation = "stood in the defamation",
     };
 
@@ -775,7 +775,7 @@ public static class TeaActions
     public static readonly EnemyAction OrdainedCapitalPunishmentHit = new(ActionId.OrdainedCapitalPunishmentHit)
     {
         Effects = [Damage(MagicallyVulnerable, TankBuster.MinMit(0.3f, includeBots: true), split: Distribution.Stack(2, understacked: TankBuster.MinMit(1f, includeBots: true)))],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // Its target alone; the Physical Vulnerability Up it leaves makes the tanks swap. A target dead by
@@ -783,13 +783,13 @@ public static class TeaActions
     public static readonly EnemyAction OrdainedPunishment = new(ActionId.OrdainedPunishment)
     {
         Cast = new() { AnimationLock = 2.1f },
-        Area = new() { AdjustTargets = (ctx, hits) => ctx.Target?.IsAlive() == true ? hits : [] },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, hits) => ctx.Target?.IsAlive() == true ? hits : []) },
         Effects =
         [
             OnTarget(Damage(MagicallyVulnerable, TankBuster.MinMit(0.3f, includeBots: true)), ApplyStatus(StatusId.PhysicalVulnerabilityUp, 30f)),
             OnOthers(Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // Its bait alone.
@@ -801,7 +801,7 @@ public static class TeaActions
             OnTarget(Damage(PhysicallyVulnerable), ApplyStatus(StatusId.PhysicalVulnerabilityUp, 5f)),
             OnOthers(Damage(Lethal)),
         ],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     // Safe within 8y of its clone.
@@ -810,7 +810,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = 1.1f },
         Area = new() { Size = 8f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction AlmightyJudgment = Visual(ActionId.AlmightyJudgment, 2.1f);
@@ -822,7 +822,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(split: Distribution.Stack(8))],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     public static readonly EnemyAction TemporalInterference = Visual(ActionId.TemporalInterference, 2.1f);
@@ -831,7 +831,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 2.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.6f },
+        Timing = new() { ImpactDelay = 0.6f },
         DeathExplanation = "Perfect Alexander still stood when Temporal Prison ended",
     };
 
@@ -839,7 +839,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 1.1f },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0.5f },
+        Timing = new() { ImpactDelay = 0.5f },
     };
 
     private static bool NotImmune(EnemyActionContext ctx, SimCharacter target) => !KnockbackImmunity.Has(target);
@@ -851,7 +851,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = 0.1f },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = damageDelay },
+        Timing = new() { ImpactDelay = damageDelay },
     };
 
     private static EnemyAction Protean(uint actionId, float animationLock, float damageDelay) => new(actionId)
@@ -859,7 +859,7 @@ public static class TeaActions
         Cast = new() { AnimationLock = animationLock },
         Area = ProteanCone,
         Effects = [WaterDamage(), WaterResistanceDown],
-        Timing = new() { DamageDelay = damageDelay },
+        Timing = new() { ImpactDelay = damageDelay },
     };
 
     // A soak on a Magic Vulnerability Up, or a second one within 3s, kills; nobody in it and the
@@ -874,7 +874,7 @@ public static class TeaActions
             ApplyStatus(StatusId.VulnerabilityUp, 3f),
             FollowUp(Confession, ctx => ctx.Hits.Count == 0),
         ],
-        Timing = new() { DamageDelay = 0.15f },
+        Timing = new() { ImpactDelay = 0.15f },
     };
 
     private static EnemyAction Visual(uint actionId, float animationLock) => new(actionId)
@@ -887,7 +887,7 @@ public static class TeaActions
     {
         Cast = new() { AnimationLock = animationLock },
         Effects = [Damage(vulns ?? VulnSpec.None)],
-        Timing = new() { DamageDelay = damageDelay },
+        Timing = new() { ImpactDelay = damageDelay },
     };
 }
 

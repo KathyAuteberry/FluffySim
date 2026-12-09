@@ -86,8 +86,8 @@ public sealed class TopOmegaScenario : IMultiplayerReplayable
     {
         world.Events.Add(0.5f, () =>
         {
-            party.ForEachActive(member => member.AddStatus(StatusId.QuickeningDynamis, stacks: 1));
-            state.DoubleDynamicTargets.ForEach(member => member.AddStatus(StatusId.QuickeningDynamis, stacks: 1));
+            party.ForEachActive(member => member.AddStatus(StatusId.QuickeningDynamis));
+            state.DoubleDynamicTargets.ForEach(member => member.AddStatus(StatusId.QuickeningDynamis));
         });
         world.Events.Add(9.21f, () =>
         {
@@ -158,7 +158,7 @@ public sealed class TopOmegaScenario : IMultiplayerReplayable
         world.Events.Add(0, () => omega_M_4000A63C = world.SpawnEnemy(new EnemySpawnConfig(InitialModeAttributeFlags: 0x32, BNpcBaseId: BNpcBaseId.OmegaMDynamis, NameId: BNpcNameId.OmegaMDynamis, Level: 90, Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.OmegaMDynamis, Placement: new Placement(new Vector3(-000f, -0.000f, 0.000f), MathF.PI))));
         world.Events.Add(0.5f, () =>
         {
-            omega_M_4000A63C?.AddStatusParam(StatusId.OmegaF, 492);
+            omega_M_4000A63C?.AddStatus(StatusId.OmegaF, statusParam: 492);
             omega_M_4000A63C?.SetModelState(0xB);
         });
         world.Events.Add(1.15f, () => omega_M_4000A63C?.Cast(Actions.RunMiOmegaVersion));

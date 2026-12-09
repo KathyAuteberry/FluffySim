@@ -27,7 +27,7 @@ public static class StaticeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(split: Distribution.Stack(4))],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "the Trapshooting stack was not shared by all four",
     };
 
@@ -35,7 +35,7 @@ public static class StaticeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(split: Distribution.Exactly(1))],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "a Trapshooting spread caught someone else",
     };
 
@@ -53,7 +53,7 @@ public static class StaticeActions
     public static readonly EnemyAction TriggerHappyFake = new(StaticeActionId.TriggerHappyFake)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { Size = MathF.PI / 6f, AdjustTargets = (_, _) => [] },
+        Area = new() { Size = MathF.PI / 6f, AdjustTargets = Targets.Custom((_, _) => []) },
     };
 
     public static readonly EnemyAction RingARingOExplosions = new(StaticeActionId.RingARingOExplosions) { Cast = new() { FaceTarget = false } };
@@ -74,16 +74,16 @@ public static class StaticeActions
         Cast = new() { FaceTarget = false },
         Area = new() { CastTypeOverride = CastType.Circle },
         Effects = [Damage()],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     // UNVERIFIED: that it kills; in the one retail failure it hit the three Bull's-eye players.
     public static EnemyAction UncommonGroundFail(Func<IReadOnlyList<SimCharacter>> bullsEyes) => new(StaticeActionId.UncommonGroundFail)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => bullsEyes() },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = Targets.Custom((_, _) => bullsEyes()) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "two Bull's-eye players stood on the same colour, or one on the cancelled colour",
     };
 
@@ -113,7 +113,7 @@ public static class StaticeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(), Resolve(scorched)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
     };
 
     public static readonly EnemyAction PresentBox =new(StaticeActionId.PresentBox) { Cast = new() { FaceTarget = false } };
@@ -132,7 +132,7 @@ public static class StaticeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(split: Distribution.Exactly(1))],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "a Fireworks spread caught someone else",
     };
 
@@ -140,25 +140,25 @@ public static class StaticeActions
     {
         Cast = new() { FaceTarget = false },
         Effects = [Damage(split: Distribution.Stack(2))],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "the Fireworks pair stack was not shared by both claw players",
     };
 
     public static EnemyAction MissileBurst(SimCharacter target) => new(StaticeActionId.MissileBurst)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => [target] },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = Targets.Custom((_, _) => [target]) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "the surprising missile caught its player",
     };
 
     public static EnemyAction DeathByClaw(SimCharacter target) => new(StaticeActionId.DeathByClaw)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => [target] },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = Targets.Custom((_, _) => [target]) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "the surprising claw caught its player",
     };
 
@@ -166,9 +166,9 @@ public static class StaticeActions
     public static EnemyAction BurningChainsFail(IReadOnlyList<SimCharacter> chained) => new(StaticeActionId.BurningChainsFail)
     {
         Cast = new() { FaceTarget = false },
-        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = (_, _) => chained },
+        Area = new() { CastTypeOverride = CastType.Circle, AdjustTargets = Targets.Custom((_, _) => chained) },
         Effects = [Damage(Lethal)],
-        Timing = new() { DamageDelay = 0f },
+        Timing = new() { ImpactDelay = 0f },
         DeathExplanation = "the Burning Chains were not broken; the missile players run to opposite rims",
     };
 }

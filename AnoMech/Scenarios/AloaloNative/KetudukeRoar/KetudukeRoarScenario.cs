@@ -110,7 +110,7 @@ public sealed class KetudukeRoarScenario : IScenario
     {
         foreach (var role in state.Bubbles) world.Party.Get(role)?.AddStatus(StatusId.BubbleWeave, 14f);
         foreach (var role in state.Fetters) world.Party.Get(role)?.AddStatus(StatusId.FoamyFetters, 14f);
-        foreach (var i in state.BubbledZaratans) zaratans[i].AddStatus(StatusId.CrystalBubble, 0f, 200, overrideStacks: true);
+        foreach (var i in state.BubbledZaratans) zaratans[i].AddStatus(StatusId.CrystalBubble, statusParam: 200);
     }
 
     private void FireCrystals()
@@ -140,7 +140,7 @@ public sealed class KetudukeRoarScenario : IScenario
             if (from == 0) continue;
             member.RemoveStatus(from);
             member.AddStatus(to, LiftedSeconds);
-            member.AddStatus(MovementLock, LiftedSeconds, hidden: true);
+            member.AddHiddenStatus(MovementLock, LiftedSeconds);
         }
     }
 

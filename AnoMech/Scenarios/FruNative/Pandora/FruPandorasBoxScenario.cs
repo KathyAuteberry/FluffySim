@@ -30,10 +30,10 @@ public sealed class FruPandorasBoxScenario : IScenario
             foreach (var member in ctx.Hits)
             {
                 if (!HasTankLimitBreakThree(member)) ctx.Kill(member, "Pandora's Box requires active tank LB3");
-                ctx.ShowDamage(member, HasTankLimitBreakThree(member) ? 60000u : 999999u, DamageKind.Magic);
+                ctx.ShowDamage(member, HasTankLimitBreakThree(member) ? 60000u : 999999u, DamageType.Magic);
             }
         })],
-        Timing = new() { DamageDelay = 0.3f },
+        Timing = new() { ImpactDelay = 0.3f },
     };
 
     internal static bool HasTankLimitBreakThree(SimCharacter member)

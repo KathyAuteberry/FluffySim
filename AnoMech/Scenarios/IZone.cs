@@ -31,7 +31,7 @@ public interface IZone
     EntranceBarrier EntranceBarrier => DutyInitData is { } data
         ? data.EntranceBarrier with { Position = data.EntranceBarrier.Position - Origin }
         : throw new InvalidOperationException("Zone must provide an entrance barrier or duty initialization data.");
-    Vector3 PlayerSpawn => EntranceBarrier.Position;
+    Vector3 PlayerSpawn => DutyInitData is { } data ? data.PlayerSpawn - Origin : EntranceBarrier.Position;
 
     // Resting state per MapEffect slot, copied from the server's MapEffect snapshot packet in a
     // replay (the same at zone-in and every wipe reset). Sent at the start of every scenario,

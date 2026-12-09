@@ -13,15 +13,15 @@ public static class DsrSanctity2Actions
     public static readonly EnemyAction CometCast = new(25576);
     public static readonly EnemyAction Storm = new(25575)
     {
-        Effects = [Damage(split: Distribution.Stack(2)), ApplyStatus(2903,3)], Timing = new() { DamageDelay = 0 },
+        Effects = [Damage(split: Distribution.Stack(2)), ApplyStatus(2903,3)], Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Fire = new(28591)
     {
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .3f },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .3f },
     };
     public static readonly EnemyAction Donut = new(28592)
     {
-        Area = new() { Size = 15 }, Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .3f },
+        Area = new() { Size = 15 }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .3f },
     };
     public static readonly EnemyAction FirstTower = Tower(29564);
     public static readonly EnemyAction SecondTower = Tower(28651);
@@ -29,25 +29,25 @@ public static class DsrSanctity2Actions
     {
         DeathExplanation = "Tower needs exactly one player",
         Cast = new() { TargetsPartyForPresentation = true },
-        Area = new() { AdjustTargets = (ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position,100f) },
-        Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = .22f },
+        Area = new() { AdjustTargets = Targets.Custom((ctx, _) => ctx.Party.Find.InsideCircle(ctx.Origin.Position,100f)) },
+        Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = .22f },
     };
     public static readonly EnemyAction Comet = new(25577)
     {
-        Cast = new() { AnimationTargetsCaster = true }, Effects = [Damage()], Timing = new() { DamageDelay = 0 },
+        Cast = new() { AnimationTargetsCaster = true }, Effects = [Damage()], Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Impact = new(25578)
     {
-        Cast = new() { TargetsPartyForPresentation = true }, Effects = [Damage(Severity.Lethal)], Timing = new() { DamageDelay = 0 },
+        Cast = new() { TargetsPartyForPresentation = true }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Knockback = new(25308)
     {
         Effects = [EnemyActionEffects.Push((ctx,target) => target == ctx.Party.Player && Plugin.Game.World.PracticeAntiKnockback.Active || target.HasStatus(160) || target.HasStatus(1209) ? null : 16f, 25f)],
-        Timing = new() { DamageDelay = .3f },
+        Timing = new() { ImpactDelay = .3f },
     };
     private static EnemyAction Tower(uint id) => new(id)
     {
-        Cast = new() { AnimationTargetsCaster = true }, Effects = [Damage()], Timing = new() { DamageDelay = .3f },
+        Cast = new() { AnimationTargetsCaster = true }, Effects = [Damage()], Timing = new() { ImpactDelay = .3f },
     };
 }
 

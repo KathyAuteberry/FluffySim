@@ -24,7 +24,7 @@ public class DamageBudgetTests
                     p.World.Children.OfType<SimEnemy>().First().Cast(FruCrystallizeTimeActions.Wings(false) with
                     {
                         Cast = new() { CastSecondsOverride = 0 },
-                        Timing = new() { DamageDelay = .5f },
+                        Timing = new() { ImpactDelay = .5f },
                         Effects = [EnemyActionEffects.Resolve(ctx => budget.Apply(ctx, player, 30000))],
                     }, player);
                 }
@@ -54,7 +54,7 @@ public class DamageBudgetTests
                     p.World.Children.OfType<SimEnemy>().First().Cast(FruCrystallizeTimeActions.Wings(false) with
                     {
                         Cast = new() { CastSecondsOverride = 0 },
-                        Timing = new() { DamageDelay = .5f },
+                        Timing = new() { ImpactDelay = .5f },
                         Effects = [EnemyActionEffects.Resolve(ctx => new DamageBudget().Apply(ctx, player, 15000))],
                     }, player);
                 if (p.Crossed(.7f)) player.Die(40332, "another hit before impact");
@@ -83,7 +83,7 @@ public class DamageBudgetTests
                     p.World.Children.OfType<SimEnemy>().First().Cast(FruCrystallizeTimeActions.Wings(false) with
                     {
                         Cast = new() { CastSecondsOverride = 0 },
-                        Timing = new() { DamageDelay = .5f },
+                        Timing = new() { ImpactDelay = .5f },
                         Effects = [EnemyActionEffects.Resolve(ctx =>
                         {
                             var budget = new DamageBudget();
@@ -117,7 +117,7 @@ public class DamageBudgetTests
                 var budget = new DamageBudget();
                 DamageBudget.Result Hit(float damage)
                 {
-                    var ctx = new EnemyActionContext(FruCrystallizeTimeActions.Wings(false), player, player,
+                    var ctx = new EnemyActionContext(FruCrystallizeTimeActions.Wings(false), player, player, null,
                         player.Placement(), p.World.Party, 0, p.World.Events);
                     return budget.Apply(ctx, player, damage);
                 }
@@ -148,7 +148,7 @@ public class DamageBudgetTests
                 var player = p.World.Party.Player!;
                 player.AddStatus(297, 1)!.Tick(expired ? 2 : 0);
                 player.AddStatus(3985, 1)!.Tick(expired ? 2 : 0);
-                var ctx = new EnemyActionContext(FruCrystallizeTimeActions.Wings(false), player, player,
+                var ctx = new EnemyActionContext(FruCrystallizeTimeActions.Wings(false), player, player, null,
                     player.Placement(), p.World.Party, 0, p.World.Events);
                 var result = new DamageBudget().Apply(ctx, player, 100000);
                 Assert.That(result.HpBefore, Is.EqualTo(80000));
