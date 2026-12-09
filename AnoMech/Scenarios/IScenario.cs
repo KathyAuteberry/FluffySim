@@ -85,6 +85,9 @@ public interface IScenario : IWorldEventListener
     // The current run's debuffs and what they mean for the player's seat, shown below the timeline.
     LearnSheet? LearnSheet => null;
 
+    // Lines to decode for the current run (a boss's quote and what it means); Learn Mode pauses on each.
+    IReadOnlyList<LearnNote> LearnNotes => [];
+
     // When Learn Mode pauses and slows down; null for the generic rules (LearnAssist).
     LearnPacing? LearnPacing => null;
 

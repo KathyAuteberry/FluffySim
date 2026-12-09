@@ -609,6 +609,15 @@ presentation detail added since October still awaits an in-game check. The highe
   - ActionEffects now list a cast's target only when its area hit them (upstream rule); a FRU Darklit test that
     expected the opposite was updated.
 
+- **UCoB Nael quote explanations in Learn Mode (2026-12-09).** `UcobNaelQuotes` decodes all ten lines the native
+  scenarios roll (NpcYell 6492–6497, 6500–6503); keywords and order follow Tuufless's Elemental UCoB doc
+  (`_elemental/ucob/02_nael`, `03_bahamut`) and agree with BossmodReborn's `UCOB/Quote.cs` mapping and the NpcYell
+  text. Learn Mode pauses on each Lines 1–3 quote with a `LearnNote`; a note pause waits until no guidance deadline
+  is within 2 s instead of being skipped (the old sheet rows at quote time never paused because of that rule), so
+  it lands 0.4–1.9 s after the quote. UNVERIFIED in game: the panel layout of the note, and how the deferred pause
+  feels mid-movement. Fellruin Trio and Divebombs carry quotes too but do not offer Learn Mode (their strats give
+  no deadlines), so they have no quote pause yet. The adds-phase quotes (6504–6507) have no native scenario.
+
 ## 3. Do not retry
 
 | Approach | Why it failed |

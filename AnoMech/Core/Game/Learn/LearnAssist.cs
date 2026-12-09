@@ -6,11 +6,12 @@ namespace AnoMech.Core.Game.Learn;
 
 public sealed record LearnAssistOptions(bool PauseOnNewDebuffs, bool SlowMotion);
 
-// Learn Mode's pacing: pauses once the seat's new debuffs are on screen, so the player can read them,
+// Learn Mode's pacing: pauses once the seat's new debuffs or a LearnNote are on screen, so the player can read them,
 // and runs the client in slow motion around the moments the player has to move. Slow motion slows the
 // player too, so it buys thinking time, never extra reach. A scenario's LearnPacing names the moments;
 // without one, the pauses follow its LearnSheet and slow motion each step that isn't a tether.
-public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet, LearnPacing? pacing, LearnAssistOptions options)
+public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet, Func<IReadOnlyList<LearnNote>> notes, LearnPacing? pacing,
+    LearnAssistOptions options)
 {
     public const float SlowSpeed = 0.5f;
     // Long enough for the new icons to show on the HUD.
@@ -32,9 +33,12 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
     public LearnAssistOptions Options => options;
     public float Speed { get; private set; } = 1f;
 
-    // Set by the last auto-pause until the run resumes, with the sheet rows it stopped for.
+    // Set by the last auto-pause until the run resumes, with the sheet rows and notes it stopped for.
     public bool AutoPaused { get; private set; }
     public IReadOnlyList<LearnSheetRow> PausedForRows { get; private set; } = [];
+    public IReadOnlyList<LearnNote> PausedForNotes { get; private set; } = [];
+
+    public IEnumerable<LearnNote> NotesShownAt(float now) => notes().Where(n => n.At <= now && now <= n.Until);
 
     // True when the run should pause now for newly handed-out debuffs.
     public bool ShouldPause(float now)
@@ -44,11 +48,15 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
         var due = PauseTimes().Where(t => t >= started && t + PauseDelay <= now && !pausedFor.Contains(t)).ToArray();
         if (due.Length == 0) return false;
         var previous = pausedFor.Where(t => t < due.Max()).DefaultIfEmpty(float.NegativeInfinity).Max();
-        foreach (var time in due) pausedFor.Add(time);
-        if (DueWithin(now, ActingWindow)) return false;
+        var acting = DueWithin(now, ActingWindow);
+        // A note is the reason to stop, so it waits for the player to finish acting rather than being skipped.
+        foreach (var time in due)
+            if (!acting || !notes().Any(n => n.At == time && now < n.Until)) pausedFor.Add(time);
+        if (acting) return false;
         var latest = due.Max();
         AutoPaused = true;
         PausedForRows = sheet()?.Rows.Where(r => r.GivenAt > previous && r.GivenAt <= latest).ToArray() ?? [];
+        PausedForNotes = notes().Where(n => n.At > previous && n.At <= latest).ToArray();
         return true;
     }
 
@@ -56,10 +64,11 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
     {
         AutoPaused = false;
         PausedForRows = [];
+        PausedForNotes = [];
     }
 
     private IEnumerable<float> PauseTimes()
-        => pacing?.Pauses ?? sheet()?.Rows.Select(r => r.GivenAt).Distinct() ?? [];
+        => (pacing?.Pauses ?? sheet()?.Rows.Select(r => r.GivenAt) ?? []).Concat(notes().Select(n => n.At)).Distinct();
 
     public void Tick(float now, float deltaSeconds)
     {

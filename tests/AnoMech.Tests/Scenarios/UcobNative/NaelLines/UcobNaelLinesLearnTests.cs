@@ -1,6 +1,7 @@
 using System.Linq;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
+using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 
 namespace AnoMech.Tests;
@@ -56,6 +57,50 @@ public class UcobNaelLinesLearnTests
                   + state.Dooms.Count(d => d.Contains(seat)) + (state.RavenDive == seat ? 1 : 0);
         Assert.That(rows, Has.Count.EqualTo(3 + own));
         Assert.That(rows.Select(r => r.ResolvesAt), Is.Ordered);
+    }
+
+    [TestCase(true, 41)]
+    [TestCase(false, 42)]
+    public void LearnModePausesOnEachQuoteDecodesItAndResumes(bool chariots, int seed)
+    {
+        FakeGame? native = null;
+        var pauses = new System.Collections.Generic.Dictionary<float, LearnNote[]>();
+        var scenario = new UcobNaelLinesScenario();
+        var run = ScenarioRun.Execute(typeof(UcobNaelLinesScenario), 0, seed, new()
+        {
+            Learn = true,
+            PlayerRole = PartyRole.RegenHealer,
+            WriteArtifactsOnFailure = false,
+            ScenarioFactory = () => scenario,
+            ConfigureNative = game => native = game,
+            Overrides = o =>
+            {
+                var nael = (UcobNaelLinesStateOverrides)o;
+                (nael.FirstLineChariot, nael.SecondLineChariot, nael.ThirdLineChariot) = (chariots, chariots, chariots);
+            },
+            Probe = p =>
+            {
+                if (p.Game.LearnAssist is { AutoPaused: true, PausedForNotes.Count: > 0 } assist)
+                    pauses.TryAdd(p.Time, assist.PausedForNotes.ToArray());
+            },
+        });
+
+        Assert.That(run.Passed, run.ToString);
+        var spoken = native!.Timeline.Rows.Where(r => r["kind"] == "npc_yell").Select(r => ushort.Parse(r["id"])).ToArray();
+        Assert.That(spoken, Has.Length.EqualTo(3));
+        var quoteTimes = new[] { UcobNaelLinesScenario.FirstQuoteAt, UcobNaelLinesScenario.SecondQuoteAt, UcobNaelLinesScenario.ThirdQuoteAt };
+        var firstAttacks = new[] { UcobNaelLinesScenario.DynamoAt, UcobNaelLinesScenario.BeamAt, UcobNaelLinesScenario.RavenDiveAt };
+        Assert.That(pauses.Keys, Has.Count.EqualTo(3));
+        foreach (var ((time, notes), i) in pauses.OrderBy(p => p.Key).Select((p, i) => (p, i)))
+        {
+            Assert.That(time, Is.InRange(quoteTimes[i] + LearnAssist.PauseDelay - 0.05f, firstAttacks[i] - 2f));
+            var quote = UcobNaelQuotes.All[spoken[i]];
+            Assert.That(notes, Has.Length.EqualTo(1));
+            var text = string.Join("\n", notes[0].Lines);
+            Assert.That(text, Does.Contain(quote.Text));
+            foreach (var keyword in quote.Keywords) Assert.That(text, Does.Contain($"\"{keyword.Word}\" = {keyword.Mechanic.Name}"));
+            Assert.That(text, Does.Contain($"So: {UcobNaelQuotes.Order(quote)}."));
+        }
     }
 
     [Test]
