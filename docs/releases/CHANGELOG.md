@@ -1,4 +1,4 @@
-# FluffySim 4.0.3.0 — release prepared
+# FluffySim 4.0.4.0 — release prepared
 
 ## Added
 
@@ -23,6 +23,10 @@
 
 - The run results, the new title-bar status and the Crystallize Time red Ice route have not been tested in game.
 - Some Aloalo positions still differ from game8 and wait for an in-game check: Trick Reload, the balloon Trapshooting spread, the Spatial Tactics two-stack and Pinwheel's chain side.
+
+## Internal
+
+- 4.0.3.0 was tagged but never published: the release package left out the Japanese documentation that the English documentation links to.
 
 # FluffySim 4.0.2.0 — release prepared
 
