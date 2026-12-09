@@ -4,7 +4,6 @@ using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
-using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 using Scenario = AnoMech.Scenarios.UwuNative.Annihilation.UwuAnnihilationScenario;
 using AnoMech.Scenarios.Uwu;
@@ -29,8 +28,6 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
         var ai = new AiManager(world);
 
         ai.Move(0.5f, () => Everyone(StackSouthWestOfUltima), jitter: 0.3f);
-        ai.UseAction(Scenario.ProvokeAnnouncedAt - 0.3f, MainTank, Enmity.ProvokeActionId,
-            () => world.Children.OfType<SimEnemy>().LastOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.UltimaWeapon));
         ai.Move(Scenario.WeightsAt[0] + 0.4f, () => Everyone(StackSouthEastOfUltima), jitter: 0.3f);
         ai.Move(Scenario.WeightsAt[1] + 0.3f, () => Everyone(StackForFlamingCrush), jitter: 0.3f, arrivalTime: Scenario.FlamingCrushAt - 0.3f);
         ai.Move(Scenario.WeightsAt[2] + 0.1f, Split, jitter: 0.3f, sprint: true);

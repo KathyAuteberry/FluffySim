@@ -987,7 +987,7 @@ public unsafe class MainWindow : Window, IDisposable
         ImGui.BeginDisabled(locked);
         if (ImGui.Checkbox("Pause on new debuffs", ref pause)) { config.LearnPauseOnNewDebuffs = pause; config.Save(); }
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Pauses once your debuffs are handed out, so you can read them. Resume from the Learn Mode panel.");
+            ImGui.SetTooltip("Pauses once your debuffs are handed out, or a boss line has to be decoded, so you can read them. Resume from the Learn Mode panel.");
         ImGui.SameLine();
         if (ImGui.Checkbox("Slow motion when it's time to move", ref slow)) { config.LearnSlowMotion = slow; config.Save(); }
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))

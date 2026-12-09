@@ -56,6 +56,7 @@ internal sealed class LearnPanelWindow : Window
         else
         {
             DrawPause(width);
+            DrawNotes(guidance, width);
             DrawInstructions(guidance, width);
         }
 
@@ -72,15 +73,33 @@ internal sealed class LearnPanelWindow : Window
         if (!game.Paused) return;
         var pause = Windows.ScenarioPauseControls.Evaluate(game, Plugin.Multiplayer.InSession);
         using (LearnFonts.Push(1.35f))
-            ImGui.TextColored(LearnColors.Accent, game.LearnAssist is { AutoPaused: true }
-                ? "Paused: new debuffs. Read them below, then resume."
-                : "Paused.");
+            ImGui.TextColored(LearnColors.Accent, game.LearnAssist switch
+            {
+                { AutoPaused: true, PausedForNotes: [var note, ..], PausedForRows.Count: 0 } => $"Paused: {note.Title}. Read it below, then resume.",
+                { AutoPaused: true, PausedForNotes.Count: > 0 } => "Paused: read the line and your debuffs below, then resume.",
+                { AutoPaused: true } => "Paused: new debuffs. Read them below, then resume.",
+                _ => "Paused.",
+            });
         ImGui.BeginDisabled(!pause.Enabled);
         using (LearnFonts.Push(1.2f))
             if (ImGui.Button("Resume##learn-resume", new Vector2(width, 0f)))
                 Windows.ScenarioPauseControls.Press(game, Plugin.Multiplayer.InSession);
         ImGui.EndDisabled();
         ImGui.Spacing();
+    }
+
+    private static void DrawNotes(PlayerGuidance guidance, float width)
+    {
+        if (Plugin.Game.LearnAssist is not { } assist) return;
+        ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
+        foreach (var note in assist.NotesShownAt(guidance.Now))
+        {
+            using (LearnFonts.Push(1.2f))
+                ImGui.TextColored(LearnColors.Accent, note.Title);
+            foreach (var line in note.Lines) ImGui.TextUnformatted(line);
+            ImGui.Spacing();
+        }
+        ImGui.PopTextWrapPos();
     }
 
     private static void DrawInstructions(PlayerGuidance guidance, float width)

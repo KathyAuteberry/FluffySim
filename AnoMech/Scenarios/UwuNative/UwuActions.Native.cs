@@ -11,6 +11,11 @@ namespace AnoMech.Scenarios.Uwu;
 // FluffySim Native additions to the upstream type, kept here so the upstream file stays as upstream ships it.
 public static partial class UwuActions
 {
+    // Static initializers of the two UwuActions files run in compile order, which differs between
+    // build hosts. Fields here must not read the upstream file's statics during initialization:
+    // either define their own, or read them lazily.
+    private static readonly AreaSpec SparesGaoledNative = new() { AdjustTargets = Targets.NotHavingStatus(StatusId.Fetters) };
+
     // Ultimate Predation's afterburn, which Elemental takes under shields and three party mitigations.
     // Simplified: the mitigation it needs is not checked, so it never kills.
     public static readonly EnemyAction CrimsonCycloneAfterburn = new(ActionId.CrimsonCycloneAwaken)
@@ -112,7 +117,7 @@ public static partial class UwuActions
         DeathExplanation = "stood with the Mesohigh tether holder",
     };
 
-    public static readonly EnemyAction AnnihilationSuperCyclone = SuperCyclone(1);
+    public static EnemyAction AnnihilationSuperCyclone => SuperCyclone(1);
 
     // UNVERIFIED: how hard an orb hits; retail only shows who it caught (2, 2, 1, 1 in Elemental).
     public static readonly EnemyAction AetheroplasmBurst = new(ActionId.AetheroplasmBurst)
@@ -173,7 +178,7 @@ public static partial class UwuActions
     public static readonly EnemyAction WeightOfTheLandNative = new(ActionId.WeightOfTheLand)
     {
         Cast = new() { AnimationLock = 0.1f },
-        Area = SparesGaoled,
+        Area = SparesGaoledNative,
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
@@ -186,12 +191,13 @@ public static partial class UwuActions
     };
 
     // Breaks the gaols it catches instead of hurting their prisoners.
-    public static readonly EnemyAction BurstSparesGaoled = Burst with { Area = SparesGaoled };
+    public static EnemyAction BurstSparesGaoled => burstSparesGaoled ??= Burst with { Area = SparesGaoledNative };
+    private static EnemyAction? burstSparesGaoled;
 
     public static readonly EnemyAction FreefireNative = new(ActionId.Freefire)
     {
         Cast = new() { AnimationLock = 0.1f },
-        Area = SparesGaoled,
+        Area = SparesGaoledNative,
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
@@ -209,14 +215,15 @@ public static partial class UwuActions
     private static EnemyAction LandslideLethal(uint actionId) => new(actionId)
     {
         Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
-        Area = SparesGaoled,
+        Area = SparesGaoledNative,
         Effects = [Damage(Lethal)],
         Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
     // Thermal Low is consumed by UwuThermalLow's own Cleanse, which counts the stacks first.
-    public static readonly EnemyAction MesohighNative = Mesohigh with
+    public static EnemyAction MesohighNative => mesohighNative ??= Mesohigh with
     {
         Effects = [Damage(ProtectedBy(StatusId.ThermalLow), Lethal)],
     };
+    private static EnemyAction? mesohighNative;
 }

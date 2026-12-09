@@ -49,6 +49,7 @@ public sealed class UcobNaelLinesScenario : IScenario
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobNaelLinesAi()];
     public bool SupportsLearnMode => true;
     public LearnSheet? LearnSheet { get; private set; }
+    public IReadOnlyList<LearnNote> LearnNotes { get; private set; } = [];
     public UcobNaelLinesState? LastState { get; private set; }
 
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } = new LearnMarker[]
@@ -90,6 +91,12 @@ public sealed class UcobNaelLinesScenario : IScenario
         world = worldParam;
         state = LastState = new UcobNaelLinesState(world.Rng, settings.Overrides);
         LearnSheet = UcobNaelLinesLearnSheet.Build(state, world.Party.PlayerRole);
+        LearnNotes =
+        [
+            UcobNaelQuotes.Note(FirstLineYell(state), FirstQuoteAt, FirstLineEndsAt),
+            UcobNaelQuotes.Note(SecondLineYell(state), SecondQuoteAt, SecondLineEndsAt),
+            UcobNaelQuotes.Note(ThirdLineYell(state), ThirdQuoteAt, ThirdLineEndsAt),
+        ];
         hazards = new UcobHazards(world, 4);
         hazards.AddAllNeurolinks();
         dragons.Clear();
@@ -130,17 +137,17 @@ public sealed class UcobNaelLinesScenario : IScenario
         }
         foreach (var at in Claws) world.Events.Add(FavorAt + at, () => nael?.Cast(Actions.BahamutsClaw, MainTank));
 
-        Quote(FirstQuoteAt, state.FirstLineChariot ? NpcYellId.DynamoThenChariot : NpcYellId.DynamoThenBeam);
+        Quote(FirstQuoteAt, FirstLineYell(state));
         Dynamo(DynamoAt);
         if (state.FirstLineChariot) Chariot(FirstLineEndsAt);
         else Beam(FirstLineEndsAt, state.Beams[0]);
 
-        Quote(SecondQuoteAt, state.SecondLineChariot ? NpcYellId.BeamThenChariot : NpcYellId.BeamThenDynamo);
+        Quote(SecondQuoteAt, SecondLineYell(state));
         Beam(BeamAt, state.Beams[1]);
         if (state.SecondLineChariot) Chariot(SecondLineEndsAt);
         else Dynamo(SecondLineEndsAt);
 
-        Quote(ThirdQuoteAt, state.ThirdLineChariot ? NpcYellId.RavenThenChariot : NpcYellId.RavenThenDynamo);
+        Quote(ThirdQuoteAt, ThirdLineYell(state));
         world.Events.Add(RavenDiveAt, RavenDive);
         if (state.ThirdLineChariot) Chariot(ThirdLineEndsAt);
         else Dynamo(ThirdLineEndsAt);
@@ -152,6 +159,10 @@ public sealed class UcobNaelLinesScenario : IScenario
     public void Tick(float delta, float elapsed) => hazards?.Tick();
 
     private SimCharacter? MainTank => hazards.Living(PartyRole.MainTank);
+
+    public static ushort FirstLineYell(UcobNaelLinesState s) => s.FirstLineChariot ? NpcYellId.DynamoThenChariot : NpcYellId.DynamoThenBeam;
+    public static ushort SecondLineYell(UcobNaelLinesState s) => s.SecondLineChariot ? NpcYellId.BeamThenChariot : NpcYellId.BeamThenDynamo;
+    public static ushort ThirdLineYell(UcobNaelLinesState s) => s.ThirdLineChariot ? NpcYellId.RavenThenChariot : NpcYellId.RavenThenDynamo;
 
     private void Quote(float at, ushort yellId) => world.Events.Add(at, () => nael?.Yell(BNpcNameId.Nael, yellId));
 
