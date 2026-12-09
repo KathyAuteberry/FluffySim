@@ -9,8 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 DOCUMENTATION = (
     'AGENTS.md',
+    'CONTRIBUTING.ja.md',
     'CONTRIBUTING.md',
     'README.md',
+    'README.ja.md',
     'docs/integration/POST-3.0.2-UPSTREAM-AUDIT.md',
     'docs/README.md',
     'docs/development/AGENTS.md',
@@ -68,6 +70,9 @@ DOCUMENTATION = (
     'docs/user-guide/INSTALLATION.md',
     'docs/user-guide/README.md',
     'docs/user-guide/SUPPORTED-ENCOUNTERS.md',
+    'docs/user-guide/ja/INSTALLATION.md',
+    'docs/user-guide/ja/README.md',
+    'docs/user-guide/ja/SUPPORTED-ENCOUNTERS.md',
     'docs/verification/COMMUNITY-QA-CT-WRATH-RETEST.md',
     'docs/verification/COMMUNITY-QA-NATIVE-RETEST.md',
     'docs/verification/COMMUNITY-QA-PARADISE-WROTH.md',
