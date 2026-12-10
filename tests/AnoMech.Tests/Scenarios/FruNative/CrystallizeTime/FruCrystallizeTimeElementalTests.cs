@@ -30,7 +30,7 @@ public class FruCrystallizeTimeElementalTests
             },
             Probe = p =>
             {
-                if (p.Crossed(20f)) Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                if (p.Crossed(20f)) Assert.That(NativeSigns.Current(), Is.Empty);
                 if (!p.Crossed(FruCrystallizeTimeState.ReturnSavedAt)) return;
                 inspected = true;
                 var state = scenario.LastState!;

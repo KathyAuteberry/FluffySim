@@ -45,7 +45,7 @@ public sealed class UcobTwintaniaScenario : IScenario
     public object SettingsOverrides => settings.Overrides;
 
     // UNVERIFIED to the yalm: players at 16.9 were passed over and one at 18.6 was picked.
-    private const float BaitDistance = 18f;
+    public const float BaitDistance = 18f;
 
     private readonly UcobTwintaniaSettingsWindow settings = new();
     private SimWorld world = null!;

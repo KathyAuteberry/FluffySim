@@ -60,6 +60,7 @@ internal static class Program
         if (double.TryParse(GetArg(args, "--usage-warn-fraction"), out var uwf) && uwf is > 0 and <= 1) options.UsageWarnFraction = uwf;
         if (GetArg(args, "--client-ip-header") is { Length: > 0 } cih) options.ClientIpHeader = cih;
         options.RequireTls = args.Contains("--require-tls");
+        options.AllowedOrigins.AddRange(GetArgs(args, "--allow-origin").Select(o => o.TrimEnd('/')));
         foreach (var cidr in GetArgs(args, "--trusted-proxy"))
         {
             if (RelayOptions.TryParseNetwork(cidr, out var network)) options.TrustedProxies.Add(network);

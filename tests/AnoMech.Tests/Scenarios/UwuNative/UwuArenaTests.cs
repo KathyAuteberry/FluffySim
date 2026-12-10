@@ -30,6 +30,19 @@ public class UwuArenaTests
         => Assert.That(Beats(typeof(AnoMech.Scenarios.UwuNative.Predation.UwuPredationScenario), 1f),
             Is.EqualTo(new[] { (0f, SimTimeline.Params(4, 8)) }).Using<(float, string)>(Close));
 
+    [TestCase(typeof(AnoMech.Scenarios.UwuNative.Predation.UwuPredationScenario))]
+    [TestCase(typeof(AnoMech.Scenarios.UwuNative.Annihilation.UwuAnnihilationScenario))]
+    [TestCase(typeof(AnoMech.Scenarios.UwuNative.Suppression.UwuSuppressionScenario))]
+    public void AnUltimaScenarioRunFirstAfterZoneInSpawnsAndRevealsItsArena(Type scenario)
+    {
+        FakeGame? native = null;
+        ScenarioRun.Execute(scenario, 0, 7391, new() { StopAt = 2f, ConfigureNative = f => native = f });
+        var rows = native!.Timeline.Rows;
+        Assert.That(rows.Where(r => r["kind"] == "eobj_spawn").Select(r => r["detail"]),
+            Has.Some.StartsWith($"layout=0x{AnoMech.Scenarios.Uwu.UwuConstants.EObjId.ArenaLayoutId:X} "));
+        Assert.That(rows.Where(r => r["kind"] == "director_data").Select(r => r["detail"]), Does.Contain("unknown=0 data=01"));
+    }
+
     private static bool Close((float At, string P) a, (float At, string P) b) => MathF.Abs(a.At - b.At) < 0.1f && a.P == b.P;
 
     private static (float, string)[] Beats(Type scenario, float until)

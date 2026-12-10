@@ -42,8 +42,7 @@ public class DmuForsakenTests
             Probe = p =>
             {
                 if (!p.Crossed(LastTower - 0.1f)) return;
-                foreach (var marker in p.World.SoftMarkers.Snapshot(Vector3.Zero))
-                    marks[marker.Sign] = PerRole.All.Single(r => Vector3.Distance(p.Member(r)!.Position + new Vector3(0f, 2.8f, 0f), marker.Position) < 0.01f);
+                foreach (var (sign, role) in NativeSigns.Roles(p.World)) marks[sign] = role;
                 foreach (var role in PerRole.All) spots[role] = p.Member(role)!.Position;
             },
             StopAt = LastTower + 3f,

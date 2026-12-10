@@ -90,7 +90,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         ai.Order(28.5f, 29.75f, () => MoveOnAfterTheSecondHourglasses());
         if (UsesNumberMarkers)
         {
-            world.Events.Add(DebuffsAt, MarkCleanseNumbers);
+            ai.Automarker(DebuffsAt, CleanseNumberSigns);
             world.Events.Add(29.7f, AssignNumberedCleansingRoutes);
         }
         ai.Order(29.8f, 31.5f, () => MoveOnAfterUnholyDarkness());
@@ -215,12 +215,8 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
             };
     }
 
-    private void MarkCleanseNumbers()
-    {
-        foreach (var (role, number) in state.CleanseNumbers)
-            if (world.Party.Get(role) is { } member && member.IsAlive())
-                world.SoftMarkers.Set((Sign)(number - 1), member);
-    }
+    private Dictionary<PartyRole, Sign> CleanseNumberSigns()
+        => state.CleanseNumbers.ToDictionary(kv => kv.Key, kv => (Sign)(kv.Value - 1));
 
     private void ApplyPartyWingMitigation()
     {

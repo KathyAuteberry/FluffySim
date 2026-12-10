@@ -57,6 +57,10 @@ public static class UcobNativeConstants
         public const ushort DalamudThenBeam = 6501;
         public const ushort RavenThenDynamoThenMeteor = 6502;
         public const ushort DynamoThenRavenThenMeteor = 6503;
+        public const ushort ChariotThenBeamThenRaven = 6504;
+        public const ushort ChariotThenRavenThenBeam = 6505;
+        public const ushort DynamoThenRavenThenBeam = 6506;
+        public const ushort DynamoThenChariotThenRaven = 6507;
     }
 
     public static class BNpcNameId
@@ -120,6 +124,7 @@ public static class UcobNativeConstants
         public const uint HeavensfallCast = 9911;
         public const uint Heavensfall = 9912;
         public const uint ThermionicBurst = 9913;
+        public const uint MegaflareRaidwide = 9914;
         public const uint IronChariot = 9915;
         public const uint LunarDynamo = 9916;
         public const uint ThermionicBeam = 9917;

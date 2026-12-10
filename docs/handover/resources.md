@@ -37,7 +37,7 @@ is still not independent evidence (they share lineage).
 | susy-bakaa/ffxiv-raid-sim (Unity, GPL; GitHub only, not cloned locally): `raidsim/Assets/FFXIV/Fights/DSR/Scenes/meteors.unity`, `FightTimeline.cs`, `BotTimeline.cs` | DSR Sanctity Meteors node geometry. Nothing copied (licence) |
 | Asunnya/AsuMech (`~/Projekty/Asunnya/AsuMech`) | AnoMech-fork comparison (`docs/research/asumech-comparison.md`); DSR P1–P7 ports; pending-helper cast fix; hidden-DrawObject approach for DSR P3 dives. Its unverified values (P7 weather 45, Gnash/Lash 6 y) were not kept |
 | anomek/AnoMech (`~/Projekty/anomek/AnoMech`, remote `upstream`) and Evernow/AnoMech (remote `evernow`) | Upstream base, offline mode, safety, multiplayer (default relay `sim.everscloset.com`), TEA foundation |
-| paissaheavyindustries/Lemegeton (local) | Local soft-marker drawing approach (no runtime dependency) |
+| paissaheavyindustries/Lemegeton (local) | Local soft-marker drawing approach (no runtime dependency); replaced by the game's own signs on 2026-12-11 |
 | kawaii/Hyperborea, MnFeN/Simulant, kotarou3/ffxiv-arena-images (GitHub) | Packet filter/firewall design and unload risk (Hyperborea issue #34); arena phase initialisation |
 
 ## 3. Client, Dalamud and data references

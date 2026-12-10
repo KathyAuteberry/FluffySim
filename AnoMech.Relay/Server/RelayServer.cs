@@ -425,14 +425,19 @@ public sealed class RelayServer : IAsyncDisposable
             return;
         }
 
-        // Real Dalamud clients never send Origin; a browser tab always does. Rejecting it
-        // outright closes off drive-by abuse from an arbitrary webpage with no allow-list to maintain.
-        if (!string.IsNullOrEmpty(request.Header("Origin")))
+        // Real Dalamud clients never send Origin; a browser tab always does. Only pages the
+        // operator allow-listed get in, which keeps drive-by abuse from an arbitrary webpage out.
+        var origin = request.Header("Origin");
+        var fromBrowser = !string.IsNullOrEmpty(origin);
+        if (fromBrowser && !options.AllowedOrigins.Contains(origin!.TrimEnd('/'), StringComparer.OrdinalIgnoreCase))
         {
-            CountRejection(ref rejectedOrigin, "origin header present", ip, sessionTag);
+            CountRejection(ref rejectedOrigin, "origin not allowed", ip, sessionTag);
             await Respond(403);
             return;
         }
+        var credentials = fromBrowser
+            ? BrowserCredentials.Parse(request.Header("Sec-WebSocket-Protocol"))
+            : new BrowserCredentials(request.Header("X-AnoMech-Protocol"), request.Header("X-AnoMech-Peer-Secret"), request.Header("X-AnoMech-Relay-Token"));
 
         // One shared lockout bucket for session-code guesses and --token guesses -- both cost
         // the same budget. Checked before the token comparison itself so a locked-out address
@@ -444,7 +449,7 @@ public sealed class RelayServer : IAsyncDisposable
             return;
         }
 
-        if (options.AccessToken != null && !IsValidToken(request.Header("X-AnoMech-Relay-Token"), options.AccessToken))
+        if (options.AccessToken != null && !IsValidToken(credentials.Token, options.AccessToken))
         {
             CountRejection(ref rejectedBadToken, "bad token", ip, sessionTag);
             RecordFailedAuth(FailedJoinsByIp, JoinLockoutUntilByIp, key, "join");
@@ -452,7 +457,7 @@ public sealed class RelayServer : IAsyncDisposable
             return;
         }
 
-        if (AuthenticatePeer(request.Header("X-AnoMech-Protocol"), request.Header("X-AnoMech-Peer-Secret")) is not { } authenticatedPeerId)
+        if (AuthenticatePeer(credentials.Protocol, credentials.Secret) is not { } authenticatedPeerId)
         {
             // File-only like other per-request refusals: anything can send a bare upgrade request.
             CountRejection(ref rejectedBadProtocol, "missing or wrong protocol version or peer credential; the plugin and relay need to be the same version", ip, sessionTag);
@@ -470,7 +475,7 @@ public sealed class RelayServer : IAsyncDisposable
         WebSocket socket;
         try
         {
-            socket = await RelayHttp.AcceptWebSocketAsync(stream, request, handshake.Token);
+            socket = await RelayHttp.AcceptWebSocketAsync(stream, request, handshake.Token, fromBrowser ? BrowserCredentials.Selected : null);
         }
         catch (Exception e)
         {

@@ -228,6 +228,11 @@ presentation detail added since October still awaits an in-game check. The highe
     Elemental CT bot cleanses already matched the deck and the clear: Eruption at D, Darkness at B,
     Ice at 4, Water at 3, red Ice pops east/west, red Aero pops by 3/4.
   - Elemental Ultimate Relativity places no markers (priority-based); Mana keeps its local markers.
+  - Every native scenario marks with the game's own party signs; the drawn soft markers and their
+    multiplayer message are gone (owner's call, 2026-12-11, after CT was checked in game: the native
+    sign follows the head). Signs reach peers as relayed sign packets. Unlike the soft markers, a sign
+    stays on a hidden bot and on a dead member; Double Dragons and Ultimate Relativity still clear all
+    signs as soon as anyone dies. Still to check in game for the other six scenarios.
   - CT red Ice with nobody north (checked 2026-12-09 against every CT pull): she waits for the dragon at her
     waymark, then sprints north along her own side to the north edge; nobody ran north before the cleanse.
     The owner's call (2026-12-09) for both strategies: wait about a yalm north of the waymark, pre-cast
@@ -349,7 +354,9 @@ presentation detail added since October still awaits an in-game check. The highe
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
   32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
-  best Blackfire Trio, which agreed with everything below). Nothing has been checked in game yet.
+  best Blackfire Trio, which agreed with everything below; rechecked 2026-12-20 against a third party's ACT logs and
+  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet).
+  Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
     never picked while someone else was past 18 y. The one set nobody can bait never picked a tank (23 of 23).
@@ -369,17 +376,52 @@ presentation detail added since October still awaits an in-game check. The highe
   - Blackfire: the boss triangle had one shape in all ten pulls, only turned; the stack icons go on one tank, one
     healer and two DPS. A mirror or a layout with another boss at
     the point was never recorded.
+  - Fellruin (16 pulls): the three bosses take the three Neurolinks in any order; Twintania was south in only 4.
+    Nael vanishes 19.7 s and Twintania 24.5 s after the trio cast. Tempest Wing tethers can land on tanks.
+  - Tenstrike (8 ACT, 4 traced): Generate twice on the same three players; the first Hatches hit their targets in
+    the Neurolinks and the second hit whoever stands in them. Meteor Streams go one a second, four DPS, then
+    healers, then tanks. The first Earth Shakers go on four players of any role and the second on the other four
+    living ones (all pulls; with three of them dead only the fourth was marked). The cones are 90 degrees wide.
+  - Grand Octet (7 ACT, 2 traced): the dragons dive clockwise from a Bahamut on an intercardinal and anticlockwise
+    from one on a cardinal, starting next to Bahamut (9 of 9); dragon types are random. Each dive is aimed where
+    its bait stands as the cast begins. The four towers are any four of the eight slots 11 y out. The Megaflare
+    stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
+    the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
+    tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
+  - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
+    with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
+    and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
+    from 12.9, Hatches on three DPS at 18.6, Twisters cast at 23.9 and 41.0, Nael's line 2.7 s after the first
+    Twister hits with its attacks 5.1, 8.2 and 11.3 s after the quote, Megaflare at 49.0 and both tank busters at
+    58.15. Rotation two runs the same loop 56.7 s later as far as its second Twister (103.6). Nael's P4 lines are
+    NpcYell 6504 to 6507; the second always opens with the other of Dynamo and Chariot (4 of 4). Raven Dive and
+    Thermionic Beam targets and the unmarked DPS look random.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
     was recorded closer, so the sim kills inside 3.4 y. Nael: how few players survive a shared Thermionic Beam.
   - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
-  - Fellruin: Twintania stood on the south Neurolink in 4 of 4, with Nael and Bahamut trading the other two. The sim
-    keeps that; it may be chance.
-  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
+  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled. Seventeen recorded
+    tower sets (4 from 2026-12-11, 13 from 2026-12-15/16) share no pattern, either fixed or relative to Nael. Towers
+    appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
-  - Tenstrike Trio and Grand Octet were removed on 2026-12-04 for lack of a recording; the first version is in the history
-    ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet").
+  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth;
+    the sim rolls 90 or 135 either side. Source conflict: the owner (2026-12-20) knows of no rule and believes her
+    slot is random; 8 of 9 at 90 degrees is unlikely by chance, so the sim follows the recordings. Nael's slot looks
+    random.
+  - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
+    Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
+    bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
+    the rim spot the guide shows.
+  - Tenstrike, source conflict (2026-12-20): the 2026-12-10 log was read as giving the 25.35 s Earth Shaker icons
+    to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
+    players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's
+    deaths. Told the owner.
+  - P4 Adds: no recording reached the second rotation's tank busters or Megaflare. The sim takes BossMod's delays
+    (busters 8.8 s after the last Twisters, Megaflare 7.1 s after they end), whose first-rotation values match the
+    recordings, and ends after that Megaflare, before the enrage. The weather and music are P3's. The bosses stay
+    on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
+    pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
@@ -615,8 +657,8 @@ presentation detail added since October still awaits an in-game check. The highe
   - ActionEffects now list a cast's target only when its area hit them (upstream rule); a FRU Darklit test that
     expected the opposite was updated.
 
-- **UCoB Nael quote explanations in Learn Mode (2026-12-09).** `UcobNaelQuotes` decodes all ten lines the native
-  scenarios roll (NpcYell 6492–6497, 6500–6503); keywords and order follow Tuufless's Elemental UCoB doc
+- **UCoB Nael quote explanations in Learn Mode (2026-12-09).** `UcobNaelQuotes` decodes all fourteen lines the native
+  scenarios roll (NpcYell 6492–6497, 6500–6507); keywords and order follow Tuufless's Elemental UCoB doc
   (`_elemental/ucob/02_nael`, `03_bahamut`) and agree with BossmodReborn's `UCOB/Quote.cs` mapping and the NpcYell
   text. Learn Mode pauses on each Lines 1–3 quote with a `LearnNote`; a note pause waits until no guidance deadline
   is within 2 s instead of being skipped (the old sheet rows at quote time never paused because of that rule), so

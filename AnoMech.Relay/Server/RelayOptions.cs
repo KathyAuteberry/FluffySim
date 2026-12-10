@@ -99,6 +99,12 @@ public sealed record RelayOptions
     public int? GroupNumber { get; set; }
     public List<RelayGroupMember> Group { get; set; } = new();
 
+    // Web pages allowed to connect, as exact origins ("https://sim.example.com",
+    // "http://localhost:5173"). A browser always sends Origin and can't set custom headers, so a
+    // connection from one of these presents its credentials as WebSocket subprotocols instead
+    // (BrowserCredentials). Every other origin is refused: empty keeps browsers out entirely.
+    public List<string> AllowedOrigins { get; set; } = new();
+
     public const int MinTokenLength = 16;
 
     // Null when the options are usable. The relay refuses to start rather than just warn:
@@ -121,6 +127,11 @@ public sealed record RelayOptions
                    "for a local Caddy/nginx). Without it, X-Forwarded-Proto could be spoofed by anyone " +
                    "who can reach this port directly. See AnoMech.Relay.Host/README.md.";
 
+        foreach (var origin in AllowedOrigins)
+            if (!IsOrigin(origin))
+                return $"--allow-origin: '{origin}' isn't an origin. Give scheme, host and optional port with no path, " +
+                       "e.g. https://sim.example.com or http://localhost:5173.";
+
         if (Group.Count > 0 && RelayGroup.Validate(Group) is { } invalidGroup)
             return $"--relays: {invalidGroup}";
         if ((GroupNumber is null) != (Group.Count == 0) || (GroupNumber is { } number && Group.All(m => m.Number != number)))
@@ -128,6 +139,13 @@ public sealed record RelayOptions
 
         return null;
     }
+
+    // What a browser sends in Origin: an http(s) scheme, a host and an optional port, nothing more.
+    public static bool IsOrigin(string origin)
+        => Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+           && uri.Scheme is "http" or "https"
+           && string.IsNullOrEmpty(uri.UserInfo)
+           && string.Equals(uri.GetLeftPart(UriPartial.Authority), origin, StringComparison.OrdinalIgnoreCase);
 
     public static bool TryParseNetwork(string cidr, out IPNetwork network)
     {

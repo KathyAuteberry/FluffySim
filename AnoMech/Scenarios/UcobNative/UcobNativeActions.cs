@@ -102,6 +102,7 @@ public static class UcobNativeActions
     // UNVERIFIED: the smallest stack that lives.
     public static readonly EnemyAction ThermionicBeam = Lock(ActionId.ThermionicBeam, 1.1f, Damage(split: Distribution.Stack(4)));
     public static readonly EnemyAction RavenDive = Lock(ActionId.RavenDive, 1.1f, Damage(), OnOthers(Push(50f, 25f)));
+    public static readonly EnemyAction MegaflareRaidwide = Lock(ActionId.MegaflareRaidwide, 1.6f, Damage());
     public static readonly EnemyAction Hypernova = Instant(ActionId.Hypernova, Damage());
     public static readonly EnemyAction MeteorStream = Instant(ActionId.MeteorStream, Spread);
     public static readonly EnemyAction DalamudDive = Lock(ActionId.DalamudDive, 1.6f, AreaTankBuster);
@@ -166,7 +167,7 @@ public static class UcobNativeActions
         Timing = new() { ImpactDelay = 0.5f },
     };
 
-    public static EnemyAction MegaflareStack(int players) => Instant(ActionId.MegaflareStack, Damage(split: Distribution.Stack(players)));
+    public static EnemyAction MegaflareStack(int players) => Instant(ActionId.MegaflareStack, Damage(VulnSpec.None.ProtectedByLevelThree(), split: Distribution.Stack(players)));
 
     // One volley's cones: the second one to catch a player kills.
     public static EnemyAction EarthShaker(HashSet<SimCharacter> alreadyHit) => new(ActionId.EarthShaker)

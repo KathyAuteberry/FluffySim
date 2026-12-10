@@ -1,4 +1,3 @@
-using System;
 using AnoMech.Core.Game.Party;
 using Dalamud.Bindings.ImGui;
 using static AnoMech.Scenarios.Umad.UmadConstants;
@@ -128,48 +127,10 @@ public sealed class DmuBlackHoleSettingsWindow
     // Drawn from DrawMultiplayerSettings so it stays editable while Multiplayer is open.
     public void DrawThunderIIIPlan()
     {
-        ImGui.Separator();
-        // Only the host's plan is read.
-        var mpGuest = Plugin.Multiplayer is { IsConnected: true, IsHost: false };
-        ImGui.TextUnformatted("Thunder III plan (planning tank bots will follow):");
-        ImGui.BeginDisabled(mpGuest);
-        DrawThunderIIIRow("##thunder1", "Set 1 (~42.6s):", Overrides.ThunderSet1, Overrides.ThunderSet2, v => Overrides.ThunderSet1 = v);
-        DrawThunderIIIRow("##thunder2", "Set 2 (~83.9s):", Overrides.ThunderSet2, Overrides.ThunderSet1, v => Overrides.ThunderSet2 = v);
-        ImGui.EndDisabled();
-        if (mpGuest && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Only the host's plan is used in multiplayer.");
-    }
-
-    private static void DrawThunderIIIRow(string idSuffix, string label, ThunderIIIAssignment current, ThunderIIIAssignment otherSet, Action<ThunderIIIAssignment> set)
-    {
-        ImGui.TextUnformatted(label);
-        ImGui.SameLine();
-        DrawThunderIIIOption("MT invulns both" + idSuffix, ThunderIIIAssignment.MtInvulnsBoth, current, otherSet, set);
-        ImGui.SameLine();
-        DrawThunderIIIOption("ST invulns both" + idSuffix, ThunderIIIAssignment.OtInvulnsBoth, current, otherSet, set);
-        ImGui.SameLine();
-        DrawThunderIIIOption("Share, MT first" + idSuffix, ThunderIIIAssignment.ShareMtFirst, current, otherSet, set);
-        ImGui.SameLine();
-        DrawThunderIIIOption("Share, ST first" + idSuffix, ThunderIIIAssignment.ShareOtFirst, current, otherSet, set);
-    }
-
-    // Invuln and Share are separate pools: neither an invuln nor the big self-mit cooldowns
-    // recover in the ~41s between sets.
-    private static void DrawThunderIIIOption(string label, ThunderIIIAssignment option, ThunderIIIAssignment current, ThunderIIIAssignment otherSet, Action<ThunderIIIAssignment> set)
-    {
-        var isShare = option is ThunderIIIAssignment.ShareMtFirst or ThunderIIIAssignment.ShareOtFirst;
-        var otherIsShare = otherSet is ThunderIIIAssignment.ShareMtFirst or ThunderIIIAssignment.ShareOtFirst;
-        var blocked = isShare ? otherIsShare : option == otherSet;
-        if (blocked) ImGui.BeginDisabled();
-        if (ImGui.RadioButton(label, current == option) && !blocked) set(option);
-        if (blocked)
-        {
-            ImGui.EndDisabled();
-            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                ImGui.SetTooltip(isShare
-                    ? "Both tanks already shared the other set -- their own mitigation kit's big cooldowns (120s/90s) can't recover in ~41s, so neither can reach the required mitigation again."
-                    : "That tank already invulns the other set -- no tank invuln recovers in ~41s, so they can't do both.");
-        }
+        if (!DmuP3ThunderPlan.Begin("##bhthunder")) return;
+        DmuP3ThunderPlan.Row("Set 1 (~42.6s):", "##thunder1", Overrides.ThunderSet1, Overrides.ThunderSet2, v => Overrides.ThunderSet1 = v);
+        DmuP3ThunderPlan.Row("Set 2 (~83.9s):", "##thunder2", Overrides.ThunderSet2, Overrides.ThunderSet1, v => Overrides.ThunderSet2 = v);
+        DmuP3ThunderPlan.End();
     }
 
     private void ResetPerPlayer()

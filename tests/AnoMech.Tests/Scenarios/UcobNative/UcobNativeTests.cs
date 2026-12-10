@@ -2,13 +2,16 @@ using System.Numerics;
 using AnoMech.Scenarios;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
+using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.UcobNative.UcobNativeConstants;
@@ -91,6 +94,107 @@ public class UcobNativeTests
     public void AnEmptyHeavensfallTowerKillsTheParty()
         => Negative<UcobHeavensfallTrioScenario>(MeleeDpsA)
             .TeleportAt(UcobHeavensfallTrioScenario.TowersAt + 7f, to: new(0f, 13f))
+            .ShouldKillSomeone(ActionId.MegaflareStrike);
+
+    [Test]
+    public void TwoEarthShakersOnOnePlayerKill()
+        => Negative<UcobTenstrikeScenario>(MeleeDpsA)
+            .Overrides<UcobTenstrikeStateOverrides>(o => o.FirstEarthShaker = MeleeDpsA)
+            .TeleportAt(UcobTenstrikeScenario.FirstEarthShakersAt - 0.3f, to: new(0f, 15f))
+            .MoveBotAt(UcobTenstrikeScenario.FirstEarthShakersAt - 2f, OffTank, new(1f, 15f))
+            .ShouldKillSomeone(ActionId.EarthShaker);
+
+    [Test]
+    public void TenstrikeMarksTheOtherFourForTheSecondEarthShakers([Range(1, 20)] int seed)
+    {
+        var state = new UcobTenstrikeState(new Rng(seed), new());
+        Assert.That(state.FirstEarthShakers.Concat(state.SecondEarthShakers), Is.EquivalentTo(PerRole.All));
+    }
+
+    [Test]
+    public void GrandOctetDragonsDiveAwayFromACardinalBahamutCounterClockwise()
+    {
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var state = new UcobGrandOctetState(new Rng(seed), new());
+            var turns = state.Dragons.Select(d => (state.DiveDirection * (d.Bearing - state.BahamutBearing) + 360) % 360).ToArray();
+            Assert.That(turns, Is.Ordered);
+            Assert.That(state.DiveDirection, Is.EqualTo(state.BahamutBearing % 90 == 0 ? -1 : 1));
+            Assert.That(state.Towers.Distinct().Count(), Is.EqualTo(4));
+            Assert.That(state.Stack.Count(r => r.IsTank()), Is.EqualTo(1));
+        }
+    }
+
+    private static IEnumerable<TestCaseData> OctetLayouts() =>
+        from bahamut in UcobNativeSettings.Bearings
+        select new TestCaseData(bahamut.Item1);
+
+    [TestCaseSource(nameof(OctetLayouts))]
+    public void BotsClearGrandOctetFromEveryBahamutSpot(int bahamut)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGrandOctetScenario), 0, Random.Shared.Next(), new()
+            {
+                Overrides = o => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut,
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    private static IEnumerable<TestCaseData> AddsLayouts() =>
+        from first in UcobAddsState.Lines
+        from second in UcobAddsState.Lines
+        where UcobAddsState.OpensWithDynamo(first) != UcobAddsState.OpensWithDynamo(second)
+        from unmarked in UcobAddsState.Dps
+        select new TestCaseData(first, second, unmarked);
+
+    [TestCaseSource(nameof(AddsLayouts))]
+    public void BotsClearTheAddsPhaseWithEveryPairOfLinesAndUnmarkedDps(ushort first, ushort second, PartyRole unmarked)
+    {
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobAddsScenario), 0, Random.Shared.Next(), new()
+        {
+            Overrides = o =>
+            {
+                var overrides = (UcobAddsStateOverrides)o;
+                overrides.FirstLine = first;
+                overrides.SecondLine = second;
+                overrides.FirstUnmarked = unmarked;
+                overrides.SecondUnmarked = unmarked;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+    }
+
+    [Test]
+    public void NaelsSecondAddsLineOpensWithTheOtherOfDynamoAndChariot()
+    {
+        for (var seed = 0; seed < 64; seed++)
+        {
+            var state = new UcobAddsState(new Rng(seed), new() { SecondLine = seed % 2 == 0 ? NpcYellId.DynamoThenRavenThenBeam : null });
+            Assert.That(UcobAddsState.OpensWithDynamo(state.LineYells[1]), Is.Not.EqualTo(UcobAddsState.OpensWithDynamo(state.LineYells[0])));
+        }
+    }
+
+    [Test]
+    public void StandingInLunarDynamosRingKills()
+        => Negative<UcobAddsScenario>(MainTank)
+            .Overrides<UcobAddsStateOverrides>(o => o.FirstLine = NpcYellId.DynamoThenChariotThenRaven)
+            .MoveBotAt(UcobAddsScenario.LineAt[0][0] - 0.3f, MeleeDpsA, new(-6f, -4f))
+            .ShouldKill(ActionId.LunarDynamo, MeleeDpsA);
+
+    [Test]
+    public void LeavingTheSouthNeurolinkBeforeItsHatchWipes()
+        => Negative<UcobAddsScenario>(MainTank)
+            .Overrides<UcobAddsStateOverrides>(o => o.FirstUnmarked = CasterDps)
+            .MoveBotAt(UcobAddsScenario.HatchesAt[0] + 7.8f, PhysRangedDps, new(3f, 12f))
+            .ShouldKillSomeone(ActionId.DeepHatch);
+
+    [Test]
+    public void AnEmptyGrandOctetTowerKills()
+        => Negative<UcobGrandOctetScenario>(MainTank)
+            .Overrides<UcobGrandOctetStateOverrides>(o => o.TwintaniaBait = CasterDps)
+            .MoveBotAt(UcobGrandOctetScenario.TowersAt + 6f, MeleeDpsA, new(0f, 0f))
             .ShouldKillSomeone(ActionId.MegaflareStrike);
 
     [Test]

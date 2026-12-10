@@ -22,6 +22,10 @@ OPCODES = {
     14251429: dict(cast=0x0160, actor_control=0x02DF, map_effect=0x0097, npc_spawn=0x0176,
                    move=0x00AE, set_pos=0x03A6, action_effect1=0x0190, action_effect8=0x0233,
                    action_effect16=0x0119, effect_result=0x0293, status_list=0x015D),
+    # Map effects not identified for this build.
+    14363655: dict(cast=0x0324, actor_control=0x0175, npc_spawn=0x012C,
+                   move=0x03C2, set_pos=0x03AB, action_effect1=0x034A, action_effect8=0x0368,
+                   action_effect16=0x02BC, effect_result=0x025D, status_list=0x0393, npc_yell=0x00B9),
 }
 # Byte offset of the u64 target list in each ActionEffect variant. Effect slots, 8 per target of
 # 8 bytes each (u8 type, five u8 params, u16 value), start at EFFECTS.
@@ -30,7 +34,7 @@ EFFECTS = 42
 CHAPTER_PULL_START, CHAPTER_PULL_END = 1, 2
 HEAD_MARKER, TETHER, STATUS_LOSS = 34, 35, 21
 KINDS = ('cast', 'head_marker', 'tether', 'status_loss', 'actor_control', 'map_effect', 'npc_spawn',
-         'move', 'set_pos', 'action_effect', 'status_gain', 'status_list')
+         'move', 'set_pos', 'action_effect', 'status_gain', 'status_list', 'npc_yell')
 
 
 def packed_position(value):
@@ -162,6 +166,11 @@ class Decoder:
             if status:
                 yield 'status_gain', dict(target=self.actor(target), status=status, param=param,
                                           duration_s=round(seconds, 2), source=self.actor(source))
+
+    def _npc_yell(self, actor, p):
+        speaker, = struct.unpack_from('<I', p)
+        name, yell = struct.unpack_from('<IH', p, 8)
+        yield 'npc_yell', dict(source=self.actor(speaker), bnpc_name=name, yell=yell)
 
     def _status_list(self, actor, p):
         statuses = []

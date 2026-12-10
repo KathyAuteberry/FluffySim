@@ -123,10 +123,12 @@ internal static class RelayHttp
         return WriteAsync(stream, $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n", body, token);
     }
 
-    public static async Task<WebSocket> AcceptWebSocketAsync(Stream stream, RelayHttpRequest request, CancellationToken token)
+    // A browser that offered subprotocols drops the connection unless the 101 picks one of them.
+    public static async Task<WebSocket> AcceptWebSocketAsync(Stream stream, RelayHttpRequest request, CancellationToken token, string? subprotocol = null)
     {
         var accept = Convert.ToBase64String(SHA1.HashData(Encoding.ASCII.GetBytes(request.Header("Sec-WebSocket-Key") + WebSocketGuid)));
-        await WriteAsync(stream, $"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n", [], token);
+        var picked = subprotocol is null ? "" : $"Sec-WebSocket-Protocol: {subprotocol}\r\n";
+        await WriteAsync(stream, $"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n{picked}\r\n", [], token);
         return WebSocket.CreateFromStream(stream, new WebSocketCreationOptions { IsServer = true, KeepAliveInterval = WebSocket.DefaultKeepAliveInterval });
     }
 

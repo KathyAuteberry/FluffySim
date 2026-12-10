@@ -58,7 +58,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
     {
         for (var seat = 0; seat < 8; seat++)
             if (state.Marker(seat) is { } marker && state.Roles.Get(seat) is { } member)
-                world.SoftMarkers.Set(marker, member);
+                world.Party.Mark(marker, member);
     }
 
     private DmuBlackHoleState state = null!;

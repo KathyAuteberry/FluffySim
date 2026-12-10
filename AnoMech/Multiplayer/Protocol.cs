@@ -49,7 +49,6 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(P2AiReplayStateMessage), "p2AiReplayState")]
 [JsonDerivedType(typeof(P2LockonsUpdateMessage), "p2LockonsUpdate")]
 [JsonDerivedType(typeof(AnnouncementMessage), "announcement")]
-[JsonDerivedType(typeof(SoftMarkersMessage), "softMarkers")]
 [JsonDerivedType(typeof(FruApocalypseOverlayMessage), "fruApocalypseOverlay")]
 [JsonDerivedType(typeof(P4AiReplayStateMessage), "p4AiReplayState")]
 [JsonDerivedType(typeof(P5AiReplayStateMessage), "p5AiReplayState")]
@@ -280,12 +279,6 @@ public sealed record P2LockonsUpdateMessage(Dictionary<PartyRole, uint> Lockons)
 
 // Replay of SimWorld.Announce: a scenario's own mid-run message to the party.
 public sealed record AnnouncementMessage(string Text) : MpMessage, IHostOnlyMessage;
-
-// Actor names the marker's bearer as a GamePacket does.
-public sealed record SoftMarkerState(Sign Sign, uint Actor);
-
-// Every marker the host's run shows, whenever any of them changes.
-public sealed record SoftMarkersMessage(List<SoftMarkerState> Markers) : MpMessage, IHostOnlyMessage;
 
 public sealed record FruApocalypseOverlayMessage(int Axis, bool Clockwise) : MpMessage, IScenarioOverlayMessage;
 

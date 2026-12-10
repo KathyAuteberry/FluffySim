@@ -251,6 +251,15 @@ anomech-relay --port 7890 --token <shared-secret> --admin-token <a-different-sec
   who wants everything encrypted end-to-end regardless of whether a secret is
   involved. Applies to `/info` too, which otherwise carries nothing sensitive and
   wouldn't need it on its own — the point is no exceptions, not case-by-case.
+- **`--allow-origin <origin>`** — repeatable. Lets a web page at that exact origin
+  (scheme, host, optional port: `https://sim.example.com`, `http://localhost:5173`) connect
+  from a browser. Every browser sends an `Origin` header, and without this flag any request
+  carrying one is refused (`403`), which keeps arbitrary web pages from using the relay.
+  A browser can't set the `X-AnoMech-*` headers the plugin sends, so an allowed page passes
+  the same values as WebSocket subprotocols:
+  `new WebSocket(url, ["anomech.<protocol version>", "anomech-secret.<peer secret>", "anomech-token.<token as UTF-8 hex>"])`
+  (the token entry only when `--token` is set). The relay answers with the `anomech.<version>`
+  subprotocol. Requests without an `Origin` header, the plugin's, are unaffected.
 - **Tuning flags**, all optional (defaults are sane for moderate public traffic; raise
   or lower to match your actual load):
   | Flag | Default | What it caps |

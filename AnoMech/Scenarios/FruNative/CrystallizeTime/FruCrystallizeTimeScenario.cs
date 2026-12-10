@@ -87,7 +87,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     {
         world = worldParam;
         world.PracticeAntiKnockback.Start();
-        world.SoftMarkers.Clear();
+        world.Party.ClearMarks();
         state = new FruCrystallizeTimeState(world.Rng, world.Party.PlayerRole, settingsWindow.Overrides);
         LearnSheet = FruCrystallizeTimeLearnSheet.Build(state, world.Party.PlayerRole);
         if (state.RequireTankMitigation)
@@ -167,7 +167,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
         world.Events.Add(47.5f, () => usurper?.Cast(ActionId.HallowedWingsCast, animationLock: 1.4f));
         world.Events.Add(48.5f, SpiritTaker);
         world.Events.Add(CleanseBy, () => Enum.GetValues<CrystallizeDebuff>().ToList().ForEach(CheckCleansed));
-        world.Events.Add(41.1f, world.SoftMarkers.Clear);
+        world.Events.Add(41.1f, world.Party.ClearMarks);
         world.Events.Add(StunAt, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.Stun, StunEndsAt - StunAt)));
         world.Events.Add(52.8f, Rewind);
         world.Events.Add(53.6f, () => PositionUsurperForWaves(second: false));

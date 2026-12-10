@@ -42,13 +42,16 @@ using AnoMech.Scenarios.Tea.I1LimitCut;
 using AnoMech.Scenarios.Tea.P3Wormhole;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
+using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using AnoMech.Scenarios.Umad;
 using AnoMech.Scenarios.Umad.P1TeleTrouncing;
@@ -229,6 +232,9 @@ public sealed class ScenarioCatalog
         new UcobBlackfireScenario(),
         new UcobFellruinScenario(),
         new UcobHeavensfallTrioScenario(),
+        new UcobTenstrikeScenario(),
+        new UcobGrandOctetScenario(),
+        new UcobAddsScenario(),
         new UcobP5ExaflaresScenario(),
         new KetudukeFlukeGaleScenario(),
         new KetudukeBlowingBubblesScenario(),

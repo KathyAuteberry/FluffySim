@@ -150,23 +150,6 @@ public class SharedPracticeTests
     }
 
     [Test]
-    public void InvisiblePartyKeepsTheHumanSoftmarkerAndSuppressesBotOnlyIcons()
-    {
-        var observed=false;
-        ScenarioRun.Execute(typeof(AnoMech.Scenarios.FruNative.UltimateRelativity.FruUltimateRelativityScenario),0,0,new()
-        {
-            ShowSimulatedParty=false,StopAt=15,
-            Probe=p=>{if(p.Crossed(14.5f))
-            {
-                Assert.That(p.World.SoftMarkers.Snapshot(p.World.ScenarioOrigin).Count,Is.EqualTo(8));
-                Assert.That(p.World.SoftMarkers.Snapshot(p.World.ScenarioOrigin,false).Count,Is.EqualTo(1));
-                observed=true;
-            }},WriteArtifactsOnFailure=false,
-        });
-        Assert.That(observed,Is.True);
-    }
-
-    [Test]
     public void PracticeActionBoundaryHasNoNativeActionOrCooldownDependency()
     {
         var directory=new DirectoryInfo(TestContext.CurrentContext.TestDirectory);

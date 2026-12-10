@@ -50,9 +50,9 @@ public class FruCrystallizePolishTests
             Probe = p =>
             {
                 if (!p.Crossed(12f)) return;
-                Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));
-                Assert.That(p.World.SoftMarkers.Snapshot(Vector3.Zero).Select(m => m.Sign).Order(), Is.EqualTo(new[] {Sign.Attack1, Sign.Attack2, Sign.Attack3, Sign.Attack4}));
-                Assert.That(p.World.SoftMarkers.Snapshot(Vector3.Zero, showBots: false).Single().Sign, Is.EqualTo((Sign)(number - 1)));
+                var signs = NativeSigns.Current();
+                Assert.That(signs.Keys.Order(), Is.EqualTo(new[] {Sign.Attack1, Sign.Attack2, Sign.Attack3, Sign.Attack4}));
+                Assert.That(signs[(Sign)(number - 1)], Is.EqualTo(p.Member(role)!.GameObjectId.ObjectId));
                 markersChecked = true;
             },
         });
@@ -85,7 +85,6 @@ public class FruCrystallizePolishTests
         });
         Assert.That(reference.Passed, reference.ToString);
         var scenario = new FruCrystallizeTimeScenario();
-        SimWorld? world = null;
         var checkedPuddle = false;
         var run = ScenarioRun.Execute(typeof(FruCrystallizeTimeScenario), 0, seed, new()
         {
@@ -94,7 +93,6 @@ public class FruCrystallizePolishTests
             Overrides = Configure,
             Probe = p =>
             {
-                world = p.World;
                 if (p.World.Events.Elapsed >= 29.65f && (p.World.Events.Elapsed < 40.6f || !collect))
                 {
                     var position = poses[(int)MathF.Round(p.World.Events.Elapsed * 60)];
@@ -129,7 +127,7 @@ public class FruCrystallizePolishTests
         Assert.That(run.Passed, Is.EqualTo(collect), run.ToString);
         if (!collect) Assert.That(run.Deaths.Any(d => d.Role == role && d.Cause.Contains("Wyrmfang not cleansed")), Is.True, run.ToString);
         Assert.That(checkedPuddle, Is.True);
-        Assert.That(world!.SoftMarkers.Count, Is.Zero);
+        Assert.That(NativeSigns.Current(), Is.Empty);
     }
 
     [TestCase(19)] [TestCase(21)] [TestCase(32)] [TestCase(37)]

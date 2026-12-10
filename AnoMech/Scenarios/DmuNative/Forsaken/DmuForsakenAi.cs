@@ -136,11 +136,11 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         foreach (var (sign, role) in new[] { (first, holders[0]), (second, holders[1]) })
         {
             finalTowerMarks[sign] = role;
-            if (world.Party.Get(role) is { } member) world.SoftMarkers.Set(sign, member);
+            if (world.Party.Get(role) is { } member) world.Party.Mark(sign, member);
         }
     }
 
-    private void ClearSelfMarks() => world.SoftMarkers.Clear();
+    private void ClearSelfMarks() => world.Party.ClearMarks();
 
     private IAiMove TowerSpots(int tower) => tower % 2 == 1 ? EvenTower(tower) : OddTower(tower);
 

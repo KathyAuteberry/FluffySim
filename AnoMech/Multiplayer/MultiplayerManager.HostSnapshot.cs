@@ -78,25 +78,6 @@ public sealed partial class MultiplayerManager
         pendingRolesSend = Send(new RolesSnapshotMessage(roles));
     }
 
-    private List<SoftMarkerState> sentSoftMarkers = [];
-
-    private void BroadcastSoftMarkers()
-    {
-        var world = Plugin.Game.World;
-        var markers = world.SoftMarkers.Assigned
-            .Select(marker => new SoftMarkerState(marker.Key, ResolveEnd(world, marker.Value) switch
-            {
-                (_, { } role) => PacketActor.Seat(role),
-                var (enemy, _) => enemy,
-            }))
-            .Where(marker => marker.Actor != PacketActor.None)
-            .OrderBy(marker => marker.Sign)
-            .ToList();
-        if (markers.SequenceEqual(sentSoftMarkers)) return;
-        sentSoftMarkers = markers;
-        _ = Send(new SoftMarkersMessage(markers));
-    }
-
     private MpMessage? sentOverlay;
 
     private void SendScenarioOverlay()
