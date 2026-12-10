@@ -29,7 +29,7 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
         state = stateParam;
         world = worldParam;
         ai = new AiManager(world);
-        StackNorthWestOfTitanOffTankInFront();
+        StackNorthWestOfTitan();
         CrossToTitansEastSideForTheSecondWeights();
         DropDownTheEastSideAfterTheSecondWeights();
         DodgeBothLandslideSets(FirstLandslideAt, FirstArenaRadius);
@@ -57,14 +57,17 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
     private void PlaceAroundTheCentre(float at, float partyOffset, float tankOffset, float? arrival = null, PartyRole? except = null)
         => Place(at, Spot(TankBearing + partyOffset, AroundTheCentre), Spot(TankBearing + tankOffset, AroundTheCentre), arrival, except);
 
-    private void StackNorthWestOfTitanOffTankInFront()
-        => Place(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), Frame.FromTitan(0f, 8f), WeightOfTheLandAt[0] - 0.3f);
+    private void Stack(float at, Vector2 spot, float? arrival = null)
+        => ai.Move(at, () => AiMove.All(spot), jitter: 0.2f, arrivalTime: arrival);
+
+    private void StackNorthWestOfTitan()
+        => Stack(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), WeightOfTheLandAt[0] - 0.3f);
 
     private void CrossToTitansEastSideForTheSecondWeights()
-        => Place(WeightOfTheLandAt[0] + 0.05f, Frame.FromTitan(BesideTitanAngle, BesideTitan), Frame.FromTitan(0f, 15f));
+        => Stack(WeightOfTheLandAt[0] + 0.05f, Frame.FromTitan(BesideTitanAngle, BesideTitan));
 
     private void DropDownTheEastSideAfterTheSecondWeights()
-        => Place(WeightOfTheLandAt[1] + 0.05f, Frame.FromTitan(33f, 13f), Frame.FromTitan(0f, 8f));
+        => Stack(WeightOfTheLandAt[1] + 0.05f, Frame.FromTitan(33f, 13f));
 
     private void GatherBesideTitan() => ai.Move(17.0f, () => AiMove.All(Spot(Frame.Cardinal + 90f, 8f)), arrivalTime: JumpAt);
 
