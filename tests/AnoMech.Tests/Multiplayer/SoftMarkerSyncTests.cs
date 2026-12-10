@@ -17,7 +17,6 @@ public class SoftMarkerSyncTests
     [TestCase(typeof(DmuForsakenScenario))]
     [TestCase(typeof(FruUltimateRelativityScenario))]
     [TestCase(typeof(DsrDoubleDragonsScenario))]
-    [TestCase(typeof(FruCrystallizeTimeScenario))]
     public void PeersShowEveryMarkerTheHostShows(Type scenarioType)
     {
         var seen = new Dictionary<string, List<string>>();
@@ -29,6 +28,16 @@ public class SoftMarkerSyncTests
             Assert.That(seen[peer.Name], Is.EqualTo(seen[run.Host.Name]), peer.Name);
             Assert.That(MultiplayerRun.Taken(peer, run.Host).OfType<SoftMarkersMessage>(), Is.Not.Empty, $"{peer.Name} took no marker from the host");
         }
+    }
+
+    [Test]
+    public void PeersShowEveryGameSignTheHostShows()
+    {
+        var seen = new Dictionary<string, List<string>>();
+        var run = Play(typeof(FruCrystallizeTimeScenario), seen, runs: 1, view: NativeView);
+
+        Assert.That(seen[run.Host.Name].Where(view => view.Length > 0), Is.Not.Empty, "the host showed no sign");
+        foreach (var peer in run.Peers) Assert.That(seen[peer.Name], Is.EqualTo(seen[run.Host.Name]), peer.Name);
     }
 
     [Test]
@@ -46,8 +55,10 @@ public class SoftMarkerSyncTests
         foreach (var peer in run.Peers) Assert.That(seen[peer.Name], Is.EqualTo(seen[run.Host.Name]), peer.Name);
     }
 
-    private static MultiplayerRun Play(Type scenarioType, Dictionary<string, List<string>> seen, int runs, Action<TestClient>? onHostFrame = null)
+    private static MultiplayerRun Play(Type scenarioType, Dictionary<string, List<string>> seen, int runs, Action<TestClient>? onHostFrame = null,
+        Func<TestClient, string>? view = null)
     {
+        view ??= View;
         var bots = typeof(IMultiplayerReplayable).IsAssignableFrom(scenarioType);
         var peers = PeerRoles.Select(role => new PlayerSeat(role, bots)).ToArray();
         var run = MultiplayerRun.Play(scenarioType, 0, 1, new PlayerSeat(PartyRole.MeleeDpsA, bots), peers, immortal: true, runs: runs, configure: client =>
@@ -56,8 +67,8 @@ public class SoftMarkerSyncTests
             client.FrameObserved = observed =>
             {
                 if (observed.IsHost) onHostFrame?.Invoke(observed);
-                var view = View(observed);
-                if (views.Count == 0 ? view.Length > 0 : views[^1] != view) views.Add(view);
+                var shown = view(observed);
+                if (views.Count == 0 ? shown.Length > 0 : views[^1] != shown) views.Add(shown);
             };
         });
         Assert.That(run.Failure, Is.Null);
@@ -67,4 +78,8 @@ public class SoftMarkerSyncTests
     private static string View(TestClient client) => string.Join(",", client.Game.World.SoftMarkers.Assigned
         .OrderBy(marker => marker.Key)
         .Select(marker => $"{marker.Key}={client.NameAt(marker.Value.EntityId, double.MaxValue)}"));
+
+    private static string NativeView(TestClient client) => string.Join(",", NativeSigns.Current(client.Fake.Timeline)
+        .OrderBy(sign => sign.Key)
+        .Select(sign => $"{sign.Key}={client.NameAt(sign.Value, double.MaxValue)}"));
 }

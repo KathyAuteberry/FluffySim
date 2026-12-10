@@ -80,7 +80,7 @@ public class FruPracticeLifecycleTests
                 }
                 if (!p.Crossed(resetAt)) return;
                 restarted = true;
-                if (type == typeof(FruCrystallizeTimeScenario)) Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));
+                if (type == typeof(FruCrystallizeTimeScenario)) Assert.That(NativeSigns.Current(native.Timeline), Has.Count.EqualTo(4));
                 for (var repeat = 0; repeat < 2; repeat++)
                 {
                     p.Game.Reset();
@@ -88,6 +88,7 @@ public class FruPracticeLifecycleTests
                     Assert.That(p.World.Children.OfType<SimEnemy>().Any(e => e.IsActive), Is.False);
                     Assert.That(p.World.Party.AllMembers().SelectMany(m => m.ActiveStatuses), Is.Empty);
                     Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                    Assert.That(NativeSigns.Current(native.Timeline), Is.Empty);
                     Frames(native, p.Game, 180);
                     var mapEffectStart = native.MapEffects.Applied.Count;
                     p.Game.EnterAndStart(new RunScenarioParams(scenario,
@@ -109,7 +110,7 @@ public class FruPracticeLifecycleTests
                     if (type == typeof(FruCrystallizeTimeScenario))
                     {
                         while (p.Game.EventClockNow < 12f) native.Frame(ScenarioRun.FrameSeconds, p.Game.Tick);
-                        Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(4));
+                        Assert.That(NativeSigns.Current(native.Timeline), Has.Count.EqualTo(4));
                     }
                     if (repeat == 0)
                         while (p.Game.EventClockNow < resetAt) native.Frame(ScenarioRun.FrameSeconds, p.Game.Tick);

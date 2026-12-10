@@ -228,6 +228,11 @@ presentation detail added since October still awaits an in-game check. The highe
     Elemental CT bot cleanses already matched the deck and the clear: Eruption at D, Darkness at B,
     Ice at 4, Water at 3, red Ice pops east/west, red Aero pops by 3/4.
   - Elemental Ultimate Relativity places no markers (priority-based); Mana keeps its local markers.
+  - Crystallize Time number markers (Mana and NA) are a trial of the game's own party signs instead of
+    the drawn soft markers (owner's call, 2026-12-11), to get head tracking like the native marker. They
+    reach peers as relayed sign packets. The other native scenarios keep soft markers until the owner
+    has checked CT in game: head tracking, signs on hidden bots and on dead members, and that nothing
+    is left marked after Reset or leaving.
   - CT red Ice with nobody north (checked 2026-12-09 against every CT pull): she waits for the dragon at her
     waymark, then sprints north along her own side to the north edge; nobody ran north before the cleanse.
     The owner's call (2026-12-09) for both strategies: wait about a yalm north of the waymark, pre-cast
