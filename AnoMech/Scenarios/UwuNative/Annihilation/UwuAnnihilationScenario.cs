@@ -83,7 +83,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         var utils = new UwuNativeUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
 
-        ultimaTank = PartyRole.OffTank;
+        ultimaTank = PartyRole.MainTank;
         if (ultima != null) ultima.Provoked += TakenOverBy;
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
@@ -98,11 +98,6 @@ public sealed class UwuAnnihilationScenario : IScenario
         });
         world.Events.Add(AnnihilationAt, () => ultima?.Cast(ActionId.UltimateAnnihilation, animationLock: 3.1f));
         world.Events.Add(0.6f, () => ultima?.SetTarget(party.Get(ultimaTank), follow: false));
-        world.Events.Add(ProvokeAnnouncedAt, () =>
-        {
-            if (ultimaTank != PartyRole.MainTank) world.Announce("MT: Provoke Ultima now.");
-        });
-        world.Events.Add(ProvokeDeadline, KillTheMainTankIfUltimaIsStillOnTheOffTank);
 
         world.Events.Add(WeightsAt[0], () => party.Get(state.FlamingCrushTarget)?.AttachLockonVfx(LockonId.FlamingCrush));
         for (var set = 0; set < WeightsAt.Length; set++)
@@ -144,22 +139,11 @@ public sealed class UwuAnnihilationScenario : IScenario
         world.Events.Add(EndAt, () => { });
     }
 
-    // The main tank takes Ultima as Annihilation begins. UNVERIFIED: retail kills a main tank who
-    // doesn't; the sim does, at the first Weight of the Land, to make the swap something to practise.
-    public static readonly float ProvokeAnnouncedAt = A(0.5f);
-    private static readonly float ProvokeDeadline = WeightsAt[0];
-
     private void TakenOverBy(SimCharacter by)
     {
         if (by is not ISimPartyMember { Role: PartyRole.MainTank or PartyRole.OffTank } member || !by.IsAlive()) return;
         ultimaTank = member.Role;
         ultima?.SetTarget(by, follow: false);
-    }
-
-    private void KillTheMainTankIfUltimaIsStillOnTheOffTank()
-    {
-        if (ultimaTank == PartyRole.MainTank || world.Party.Get(PartyRole.MainTank) is not { } tank || !tank.IsAlive()) return;
-        tank.Die(SimCharacterDeathExtensions.Environment, "Didn't Provoke Ultima as Ultimate Annihilation began");
     }
 
     // Ifrit appears in his corner shortly before Inferno Howl.
