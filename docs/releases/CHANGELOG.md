@@ -1,3 +1,19 @@
+# FluffySim 4.0.5.0 — release prepared
+
+## Added
+
+- **Upstream AnoMech 0.5.3.0.** New upstream scenarios: DSR P5 Wrath of the Heavens (NA – Standard) and Death of the Heavens (NA – NAUR), P6 Wroth Flames (NA – Automarker) and P7 Exaflare's Edge (NA – Standard), under the "(upstream)" duty. Upstream also adds a setting to stop a run from restarting itself after a failure.
+- **UCoB Nael's quotes in Learn Mode.** The run pauses on each of Nael's quotes in Lines 1–3 and explains which word names which attack, in the order they come.
+
+## Changed
+
+- **UWU Woken Titan.** The off tank stacks with the party for both sets of Weight of the Land, as in Tuufless's guide, instead of standing apart in front of Titan.
+- **UWU Ultimate Annihilation.** The main tank starts on Ultima. The forced Provoke at the start, its announcement and the death for missing it are gone: the swap happens before Annihilation.
+
+## Fixed
+
+- **UWU scenarios stopping at the start.** In 4.0.4.0, most native UWU scenarios, including Woken Titan and every Ultima scenario, stopped as soon as they started: the arena did not load, bots wandered and no attacks came out.
+
 # FluffySim 4.0.4.0 — release prepared
 
 ## Added
