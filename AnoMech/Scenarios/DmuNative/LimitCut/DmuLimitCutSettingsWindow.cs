@@ -132,27 +132,8 @@ public sealed class DmuLimitCutSettingsWindow
     // host's pick is read.
     public void DrawThunderIIIPlan()
     {
-        ImGui.Separator();
-        var mpGuest = Plugin.Multiplayer is { IsConnected: true, IsHost: false };
-        ImGui.TextUnformatted("Thunder III plan (planning tank bots will follow):");
-        ImGui.BeginDisabled(mpGuest);
-        ImGui.TextUnformatted("After the charges (~38.6s):");
-        ImGui.SameLine();
-        DrawThunderIIIOption("MT invulns both##lcthunder", ThunderIIIAssignment.MtInvulnsBoth);
-        ImGui.SameLine();
-        DrawThunderIIIOption("ST invulns both##lcthunder", ThunderIIIAssignment.OtInvulnsBoth);
-        ImGui.SameLine();
-        DrawThunderIIIOption("Share, MT first##lcthunder", ThunderIIIAssignment.ShareMtFirst);
-        ImGui.SameLine();
-        DrawThunderIIIOption("Share, ST first##lcthunder", ThunderIIIAssignment.ShareOtFirst);
-        ImGui.TextDisabled("The next set (~55.8s) is shared the same way; after an invuln, the other tank invulns it.");
-        ImGui.EndDisabled();
-        if (mpGuest && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Only the host's plan is used in multiplayer.");
-    }
-
-    private void DrawThunderIIIOption(string label, ThunderIIIAssignment option)
-    {
-        if (ImGui.RadioButton(label, Overrides.ThunderPlan == option)) Overrides.ThunderPlan = option;
+        if (!DmuP3ThunderPlan.Begin("##lcthunder")) return;
+        DmuP3ThunderPlan.Row("After the charges (~38.6s):", "##lcthunder1", Overrides.ThunderPlan, null, v => Overrides.ThunderPlan = v);
+        DmuP3ThunderPlan.End("The next set (~55.8s) is shared the same way; after an invuln, the other tank invulns it.");
     }
 }
