@@ -376,10 +376,36 @@ presentation detail added since October still awaits an in-game check. The highe
   - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
   - Fellruin: Twintania stood on the south Neurolink in 4 of 4, with Nael and Bahamut trading the other two. The sim
     keeps that; it may be chance.
-  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
+  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled. Four recorded tower
+    sets (2026-12-11) share no pattern, either fixed or relative to Nael, so rolling any eight is not contradicted.
+    Towers appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
   - Tenstrike Trio and Grand Octet were removed on 2026-12-04 for lack of a recording; the first version is in the history
-    ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet").
+    ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet"). Grand Octet is still unrecorded.
+- **UCoB Tenstrike Trio, findings for a rebuild** (2026-12-11; recorded findings only, nothing implemented yet;
+  evidence: Lime's ACT log of 2026-12-10, pulls 23, 24 and 27, plus Falenas's pull 11 of 2026-12-03, with the RaidTraces
+  and Duty Recorder replays of the same sessions not yet read). Four pulls reach Tenstrike Trio and all wipe in it: the first
+  death comes 15 to 23 s in, and the furthest pull dies 0.9 s after the first Earth Shakers. Times are from the
+  start of the Tenstrike Trio cast; the removed code is the version in the history named above.
+  - Generate: the first three orb markers at 8.23 to 8.27 s (code 8.27 s), the second at 12.38 to 12.43 s (code 12.27 s,
+    0.1 s early). Both sets go on the same three players (4 of 4); any role, tanks included.
+    This fits Tuufless: three players without markers take the second orbs at the Neurolinks (in pull 27 one of them
+    got Magic Vulnerability at 18.8 s).
+  - Meteor Streams: one a second from 12.24 to 19.30 s (code 12.25 to 19.32 s). Order four DPS, both healers, both tanks
+    in two pulls; the third pull had two deaths at 17 s and ended on a non-tank.
+  - First Earth Shaker icons at 20.18 to 20.22 s (code 20.22 s) on four players of any role, tanks included; they
+    included at least one orb holder in 3 of 3. The first Earth Shakers hit at 25.44 s (code 25.5 s).
+  - Earth Shaker icons again at 25.35 s on three of the four first-set players, 0.09 s before the first Earth Shakers
+    hit. Too late to be a second set's icons (the first came 5.3 s before their hit); they may come with the first hit
+    resolving. The fourth first-set player is logged dead 0.98 s later; the one death before them, at 19.0 s, was a
+    player without icons, and two living players without icons were not marked. Tuufless (and the owner's memory):
+    after the first Earth Shakers resolve, the four players without the first icons are marked, and the two groups
+    swap places. The removed code does that, but at 25.4 s, likely read off this marker; when the second icons come is
+    UNVERIFIED. Read the replay of pull 27 to confirm what the 25.35 s marker is.
+  - Not recorded: the second Earth Shaker icons and hits (code 30.4 s), the Gigaflare (code 32.5 s) and everything
+    after.
+  - Before a rebuild: read the replays of the same pulls for orb, meteor and Earth Shaker positions, and look for
+    more pulls that get past the second Earth Shakers.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
