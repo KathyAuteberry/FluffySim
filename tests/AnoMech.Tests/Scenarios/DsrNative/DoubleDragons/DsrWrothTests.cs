@@ -78,7 +78,6 @@ public class DsrWrothTests
         var marked = false;
         var final = false;
         var vow = false;
-        SoftMarkers? local = null;
         var run = ScenarioRun.Execute(typeof(DsrDoubleDragonsScenario), 0, seed, new()
         {
             PlayerRole = (PartyRole)(seed % 8), BotDifficulty = wing ? BotDifficulty.Hard : BotDifficulty.Easy,
@@ -96,13 +95,8 @@ public class DsrWrothTests
                 var state = scenario.LastState!;
                 if (p.Crossed(70.2f))
                 {
-                    local = p.World.SoftMarkers;
                     var expected = new DsrWrothMarkers(state.Spreads, state.Stacks).Assignments;
-                    Assert.That(local.Count, Is.EqualTo(8));
-                    foreach (var (role, sign) in expected)
-                        Assert.That(local.Snapshot(p.World.ScenarioOrigin).Single(m => m.Sign == sign).Position,
-                            Is.EqualTo(p.Member(role)!.Position + p.World.ScenarioOrigin + new Vector3(0, 2.8f, 0)));
-                    Assert.That(local.Snapshot(p.World.ScenarioOrigin, false), Has.Count.EqualTo(1));
+                    Assert.That(NativeSigns.Roles(p.World), Is.EquivalentTo(expected.ToDictionary(kv => kv.Value, kv => kv.Key)));
                     marked = true;
                 }
                 foreach (var hit in DsrDoubleDragonsScenario.AkhMornHits)
@@ -129,7 +123,7 @@ public class DsrWrothTests
                     }
                     final = true;
                 }
-                if (p.Crossed(93.5f)) Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                if (p.Crossed(93.5f)) Assert.That(NativeSigns.Current(), Is.Empty);
                 if (p.Crossed(97.2f))
                 {
                     Assert.That(p.Member(PartyRole.OffTank)!.HasStatus(0xB50), Is.True);
@@ -146,7 +140,7 @@ public class DsrWrothTests
         Assert.That(MathF.Abs(drops[0].X), Is.GreaterThan(MathF.Abs(drops[1].X) + 4));
         Assert.That(MathF.Abs(drops[1].X), Is.GreaterThan(MathF.Abs(drops[2].X) + 2));
         Assert.That(MathF.Abs(drops[3].Z), Is.LessThan(MathF.Abs(drops[2].Z) - 4));
-        Assert.That(local!.Count, Is.Zero);
+        Assert.That(NativeSigns.Current(), Is.Empty);
     }
     [TestCase(PartyRole.MainTank, 0)] [TestCase(PartyRole.RegenHealer, 1)]
     [TestCase(PartyRole.MeleeDpsA, 2)] [TestCase(PartyRole.CasterDps, 0)]
@@ -232,14 +226,13 @@ public class DsrWrothTests
         var scenario = new DsrDoubleDragonsScenario();
         for (var repeat = 0; repeat < 2; repeat++)
         {
-            SoftMarkers? markers = null;
+            FakeGame fake = null!;
             var run = ScenarioRun.Execute(typeof(DsrDoubleDragonsScenario), 0, repeat, new()
             {
-                ScenarioFactory = () => scenario, StopAt = stop,
-                Probe = p => { if (p.Crossed(71)) markers = p.World.SoftMarkers; },
+                ScenarioFactory = () => scenario, StopAt = stop, ConfigureNative = f => fake = f,
             });
             Assert.That(run.Passed, run.ToString);
-            Assert.That(markers!.Count, Is.Zero);
+            Assert.That(NativeSigns.Current(fake.Timeline), Is.Empty);
         }
     }
 
@@ -255,14 +248,13 @@ public class DsrWrothTests
             Probe = p =>
             {
                 if (restarted || !p.Crossed(80)) return;
-                Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(8));
-                var oldMarkers = p.World.SoftMarkers;
+                Assert.That(NativeSigns.Current(fake.Timeline), Has.Count.EqualTo(8));
                 p.Game.Reset();
                 fake.Frame(0, p.Game.Tick);
-                Assert.That(oldMarkers.Count, Is.Zero);
+                Assert.That(NativeSigns.Current(fake.Timeline), Is.Empty);
                 p.Game.EnterAndStart(new RunScenarioParams(scenario, new LocalPartyProvider { RoleOverride = PartyRole.MeleeDpsA }, 0, 0, 8), SessionMode.Local);
                 fake.Frame(ScenarioRun.FrameSeconds, p.Game.Tick);
-                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                Assert.That(NativeSigns.Current(fake.Timeline), Is.Empty);
                 restarted = true;
             },
         });
@@ -281,11 +273,11 @@ public class DsrWrothTests
             {
                 if (p.Crossed(80))
                 {
-                    Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(8));
+                    Assert.That(NativeSigns.Current(), Has.Count.EqualTo(8));
                     p.Member(PartyRole.MainTank)!.Die(0x6D46, "Deliberate failure for marker cleanup");
                 }
                 if (!p.Crossed(80.2f)) return;
-                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                Assert.That(NativeSigns.Current(), Is.Empty);
                 cleared = true;
             },
         });

@@ -127,7 +127,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             StartOffline();
 
             PluginInterface.UiBuilder.Draw += windowSystem.Draw;
-            PluginInterface.UiBuilder.Draw += SoftMarkerRenderer.Draw;
+            PluginInterface.UiBuilder.Draw += ApocalypseRenderer.Draw;
             PluginInterface.UiBuilder.Draw += Windows.Learn.LearnOverlay.Draw;
             Framework.Update += OnFrameworkUpdate;
 
@@ -236,7 +236,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         if (offlineTitleEntry != null) TitleScreenMenu.RemoveEntry(offlineTitleEntry);
         Offline?.Dispose();
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
-        PluginInterface.UiBuilder.Draw -= SoftMarkerRenderer.Draw;
+        PluginInterface.UiBuilder.Draw -= ApocalypseRenderer.Draw;
         PluginInterface.UiBuilder.Draw -= Windows.Learn.LearnOverlay.Draw;
         Windows.Learn.LearnFonts.Dispose();
         Framework.Update -= OnFrameworkUpdate;

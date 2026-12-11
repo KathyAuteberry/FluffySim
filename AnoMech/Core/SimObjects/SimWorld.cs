@@ -39,7 +39,6 @@ public sealed class SimWorld : ISimObject, IDisposable
     // default (straight-line movement). Scenarios mutate it over their timeline
     // (Add/Remove/Clear); bots hold this one instance across runs, cleared on Despawn.
     public ObstacleField Obstacles { get; } = new();
-    public SoftMarkers SoftMarkers { get; } = new();
     public BotDifficulty BotDifficulty { get; set; }
     public bool ShowSimulatedParty { get; set; } = true;
     public BotMovement BotMovement => field ??= new(this);
@@ -288,7 +287,6 @@ public sealed class SimWorld : ISimObject, IDisposable
         Party.Tick(deltaSeconds);
         children.Update(deltaSeconds);
         RefreshPartyPresentation();
-        SoftMarkers.RemoveInactive();
         enemyList.Tick(children.OfType<SimEnemy>(), deltaSeconds);
         SimEvents.Dispatch();
         Guidance?.Tick();
@@ -329,7 +327,6 @@ public sealed class SimWorld : ISimObject, IDisposable
         PracticeInvulnerability.Clear();
         PracticeAntiKnockback.Clear();
         BotMovement.Clear();
-        SoftMarkers.Clear();
         children.Despawn();
         enemyList.Clear();
         Obstacles.Clear();

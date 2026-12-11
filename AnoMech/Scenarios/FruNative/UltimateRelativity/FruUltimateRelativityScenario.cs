@@ -97,7 +97,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
 
     public void Tick(float delta, float elapsed)
     {
-        if (world.Party.ActiveMembers().Count() < 8) world.SoftMarkers.Clear();
+        if (world.Party.ActiveMembers().Count() < 8) world.Party.ClearMarks();
     }
 
     private SimEnemy Spawn(uint baseId, uint nameId, Vector3 position, bool visible, float heading = MathF.PI) =>
@@ -301,7 +301,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
         resolutions.Add((world.Events.Elapsed, 40274));
         resolutions.Add((world.Events.Elapsed, 40271));
         resolutions.Add((world.Events.Elapsed, 40278));
-        world.SoftMarkers.Clear();
+        world.Party.ClearMarks();
     }
     private void ResolveShell()
     {
@@ -311,7 +311,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
     private void Cleanup()
     {
         Completed = world.Party.ActiveMembers().Count(m => m.IsAlive()) == 8;
-        world.SoftMarkers.Clear();
+        world.Party.ClearMarks();
         foreach (var member in world.Party.ActiveMembers()) foreach (var id in PlayerStatuses) member.RemoveStatus(id);
         foreach (var actor in glasses.Concat(lasers).Concat(helpers).Append(stackHelper).Append(iceHelper).Append(boss)) actor?.Despawn();
         foreach (var tether in tethers) tether.Despawn();

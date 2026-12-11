@@ -32,7 +32,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         StackThenSplitForWeightsOfTheLand();
         RunOppositeTheJump();
         StandBesideTitanForTheKnockback();
-        MarkTheGaolsNorthToSouth(world);
+        MarkTheGaolsNorthToSouth();
         WalkOutOfTheHoleBeforeTheLastBoulder();
         GaolsStepIntoTheirSlotsAfterTheFirstLandslide();
         MainTankAimsTheSecondLandslide();
@@ -62,9 +62,8 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private void StandBesideTitanForTheKnockback() => ai.Move(JumpLandsAt + 0.2f, () => AiMove.All(Frame.World2(0.57f, -9.33f)),
         jitter: 0.1f, arrivalTime: UpheavalHitAt - 1f);
 
-    private void MarkTheGaolsNorthToSouth(SimWorld world) => world.Events.Add(RockThrowAt + 0.1f, () => world.SoftMarkers.Replace(
-        state.GaolTargets.Select((r, i) => (Sign: GaolMarkers[i], Member: world.Party.Get(r)))
-            .Where(m => m.Member is { } member && member.IsAlive()).Select(m => (m.Sign, (SimCharacter)m.Member!))));
+    private void MarkTheGaolsNorthToSouth() => ai.Automarker(RockThrowAt + 0.1f,
+        () => state.GaolTargets.Select((role, i) => (role, i)).ToDictionary(g => g.role, g => GaolMarkers[g.i]));
 
     private void WalkOutOfTheHoleBeforeTheLastBoulder()
     {

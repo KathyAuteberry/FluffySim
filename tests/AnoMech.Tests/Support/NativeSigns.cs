@@ -1,5 +1,7 @@
 using System.Globalization;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Tests;
 
@@ -23,4 +25,17 @@ internal static class NativeSigns
         }
         return signs;
     }
+
+    public static IReadOnlyDictionary<Sign, SimCharacter> Bearers(SimWorld world)
+    {
+        var characters = world.Party.AllMembers().Cast<SimCharacter>().Concat(world.Children.OfType<SimEnemy>()).ToList();
+        return Current()
+            .Select(sign => (sign.Key, Bearer: characters.FirstOrDefault(c => c.GameObjectId.ObjectId == sign.Value)))
+            .Where(sign => sign.Bearer != null)
+            .ToDictionary(sign => sign.Key, sign => sign.Bearer!);
+    }
+
+    public static IReadOnlyDictionary<Sign, PartyRole> Roles(SimWorld world) => Bearers(world)
+        .Where(sign => sign.Value is ISimPartyMember)
+        .ToDictionary(sign => sign.Key, sign => ((ISimPartyMember)sign.Value).Role);
 }

@@ -53,7 +53,6 @@ public class FruCrystallizePolishTests
                 var signs = NativeSigns.Current();
                 Assert.That(signs.Keys.Order(), Is.EqualTo(new[] {Sign.Attack1, Sign.Attack2, Sign.Attack3, Sign.Attack4}));
                 Assert.That(signs[(Sign)(number - 1)], Is.EqualTo(p.Member(role)!.GameObjectId.ObjectId));
-                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
                 markersChecked = true;
             },
         });

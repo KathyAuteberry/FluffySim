@@ -268,16 +268,34 @@ public sealed class SimParty : ISimObject
 
     internal ActorControl PresentationControl => Player?.ActorControl ?? new ActorControl(() => spectating && Natives.Zone.IsActive ? Natives.BattleCharas.LocalPlayer : null);
 
-    public void Mark(Sign sign, SimCharacter target) => PresentationControl.Mark(sign, target.GameObjectId);
+    // Whether this run placed a sign since the last full clear: scenarios clear every frame once the
+    // party is down a member, and each clear is 17 packets.
+    private bool marked;
+
+    public void Mark(Sign sign, SimCharacter target)
+    {
+        marked = true;
+        PresentationControl.Mark(sign, target.GameObjectId);
+    }
 
     public void ClearMark(Sign sign) => PresentationControl.ClearMark(sign);
 
-    public void ClearMarks() => PresentationControl.ClearMarks();
+    public void ClearMarks()
+    {
+        if (!marked) return;
+        ClearAllMarks();
+    }
+
+    private void ClearAllMarks()
+    {
+        marked = false;
+        PresentationControl.ClearMarks();
+    }
 
     // Between runs of one zone stay: the members stay spawned, what the run left on them goes.
     internal void EndRun()
     {
-        ClearMarks();
+        ClearAllMarks();
         SetInCombat(false);
         LimitBreak.Restore();
         foreach (var member in AllMembers()) member.ClearRunState();
@@ -286,7 +304,7 @@ public sealed class SimParty : ISimObject
 
     public void Despawn()
     {
-        ClearMarks();
+        ClearAllMarks();
         SetInCombat(false);
         LimitBreak.Restore();
         for (int i = 0; i < slots.Length; i++)

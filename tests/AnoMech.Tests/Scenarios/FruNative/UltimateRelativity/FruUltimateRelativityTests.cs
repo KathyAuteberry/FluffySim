@@ -26,7 +26,7 @@ public class FruUltimateRelativityTests
                 Assert.That(scenario.ReturnPositions, Has.Count.EqualTo(8));
                 Assert.That(scenario.Resolutions.Count(r => r.Action == 40235), Is.EqualTo(3));
                 Assert.That(scenario.Resolutions.Count(r => r.Action == 40292), Is.EqualTo(27));
-                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                Assert.That(NativeSigns.Current(), Is.Empty);
                 Assert.That(p.World.Children.OfType<SimEnemy>(), Is.Empty);
                 foreach (var m in p.World.Party.ActiveMembers()) foreach (var id in FruUltimateRelativityScenario.PlayerStatuses) Assert.That(m.HasStatus(id), Is.False);
             },
@@ -142,10 +142,9 @@ public class FruUltimateRelativityTests
                 if (!p.Crossed(15f)) return;
                 var state = ((FruUltimateRelativityScenario)p.Game.ActiveScenario!).LastState!;
                 Assert.That(state.Assignment(role), Is.EqualTo(assignment));
-                Assert.That(p.World.SoftMarkers.Count, Is.EqualTo(8));
-                var expected = state.Roles.Where(r => state.Marker(r) != null)
-                    .Select(r => (state.Marker(r)!.Value, p.Member(r)!.Position + p.World.ScenarioOrigin + new Vector3(0f, 2.8f, 0f))).ToArray();
-                Assert.That(p.World.SoftMarkers.Snapshot(p.World.ScenarioOrigin).Select(m => (m.Sign, m.Position)), Is.EquivalentTo(expected));
+                var expected = state.Roles.Where(r => state.Marker(r) != null).ToDictionary(r => state.Marker(r)!.Value, r => r);
+                Assert.That(expected, Has.Count.EqualTo(8));
+                Assert.That(NativeSigns.Roles(p.World), Is.EquivalentTo(expected));
                 assigned = true;
             },
         });
@@ -164,7 +163,7 @@ public class FruUltimateRelativityTests
             Probe = p =>
             {
                 if (p.Time < 13.8f || p.Time > 56f) return;
-                Assert.That(p.World.SoftMarkers.Count, Is.Zero);
+                Assert.That(NativeSigns.Current(), Is.Empty);
                 checkedMarkers = true;
             },
         });
@@ -195,18 +194,16 @@ public class FruUltimateRelativityTests
     public void CancellationClearsActorsStatusesAndLocalMarkers(float leaveAt)
     {
         FakeGame? native = null;
-        SoftMarkers? markers = null;
         var run = ScenarioRun.Execute(typeof(FruUltimateRelativityScenario), 0, 1, new ScenarioRunOptions
         {
             ScenarioFactory = () => new FruUltimateRelativityScenario(), StopAt = leaveAt,
             ConfigureNative = fake => { native = fake; fake.BattleCharas.PacketSpawnDelayFrames = 6; },
-            Probe = p => markers = p.World.SoftMarkers,
         });
         Assert.That(run.Passed, run.ToString);
         for (var frame = 0; frame < 20; frame++) { native!.BattleCharas.Tick(ScenarioRun.FrameSeconds);  }
         Assert.That(native!.BattleCharas.PendingSpawns, Is.Zero);
         Assert.That(native.BattleCharas.OccupiedSlots, Is.Zero);
-        Assert.That(markers!.Count, Is.Zero);
+        Assert.That(NativeSigns.Current(native.Timeline), Is.Empty);
     }
 
     [Test]

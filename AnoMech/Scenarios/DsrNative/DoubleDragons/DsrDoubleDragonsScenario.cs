@@ -135,7 +135,7 @@ public sealed class DsrDoubleDragonsScenario : IScenario
             foreach (var role in state.Stacks) world.Party.Get(role)?.AddStatus(0xAC7, 23.4f);
             var markers = new DsrWrothMarkers(state.Spreads, state.Stacks);
             foreach (var (role, marker) in markers.Assignments)
-                if (world.Party.Get(role) is { } member) world.SoftMarkers.Set(marker, member);
+                if (world.Party.Get(role) is { } member) world.Party.Mark(marker, member);
             DiagnosticLog.Info($"[Wroth] Spreads={string.Join(",", state.Spreads)}; stacks={string.Join(",", state.Stacks)}; markers={string.Join(",", markers.Assignments)}; lane={state.HraesvelgrLane}; second eyes={state.SecondSetCorner}");
         });
         for (var i = 0; i < 3; i++)
@@ -153,7 +153,7 @@ public sealed class DsrDoubleDragonsScenario : IScenario
         At(79.45f, () => Dive(hraesvelgr, 0x6D3F));
         At(85, () => Home(hraesvelgr, HraesvelgrHome));
         At(FlamesResolve, Wroth);
-        At(FlamesResolve + .1f, () => world.SoftMarkers.Clear());
+        At(FlamesResolve + .1f, world.Party.ClearMarks);
         At(134.85f, () => world.Map.DirectorUpdate(0x80000016, 1, 0x3C));
         At(148.5f, () => { Fly(nidhogg, state.NidhoggCauterizeStart); Fly(hraesvelgr, state.HraesvelgrCauterizeStart); });
         At(CauterizeCast, () => { nidhogg.Cast(0x6D3E); hraesvelgr.Cast(0x6D3F); });
@@ -390,7 +390,7 @@ public sealed class DsrDoubleDragonsScenario : IScenario
     public void Tick(float delta, float time)
     {
         elapsed = time;
-        if (world.Party.ActiveMembers().Count() < 8) world.SoftMarkers.Clear();
+        if (world.Party.ActiveMembers().Count() < 8) world.Party.ClearMarks();
         if (nidhogg == null || hraesvelgr == null) return;
         if (MathF.Abs(nidhoggHp - hraesvelgrHp) > .03f) hpLink ??= world.Tether(nidhogg, hraesvelgr, 2);
         else { hpLink?.Despawn(); hpLink = null; }

@@ -43,7 +43,7 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
     {
         foreach (var role in state.Roles)
             if (state.Marker(role) is { } marker && world.Party.Get(role) is { } member)
-                world.SoftMarkers.Set(marker, member);
+                world.Party.Mark(marker, member);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

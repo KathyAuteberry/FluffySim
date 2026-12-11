@@ -87,7 +87,6 @@ public class FruPracticeLifecycleTests
                     native.Frame(0f, p.Game.Tick);
                     Assert.That(p.World.Children.OfType<SimEnemy>().Any(e => e.IsActive), Is.False);
                     Assert.That(p.World.Party.AllMembers().SelectMany(m => m.ActiveStatuses), Is.Empty);
-                    Assert.That(p.World.SoftMarkers.Count, Is.Zero);
                     Assert.That(NativeSigns.Current(native.Timeline), Is.Empty);
                     Frames(native, p.Game, 180);
                     var mapEffectStart = native.MapEffects.Applied.Count;

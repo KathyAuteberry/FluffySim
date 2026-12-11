@@ -61,9 +61,9 @@ public sealed class FruMirrorMirrorScenario : IScenario
             world.Map.AddEffect(0x02000100, FruMirrorMirrorState.MirrorSlot(state.OtherRed));
             if (settings.ShowMirrorMarkers)
             {
-                if (blue is { } blueSource) world.SoftMarkers.Set(Sign.Bind1, blueSource);
-                if (red[0] is { } redA) world.SoftMarkers.Set(Sign.Attack1, redA);
-                if (red[1] is { } redB) world.SoftMarkers.Set(Sign.Attack2, redB);
+                if (blue is { } blueSource) world.Party.Mark(Sign.Bind1, blueSource);
+                if (red[0] is { } redA) world.Party.Mark(Sign.Attack1, redA);
+                if (red[1] is { } redB) world.Party.Mark(Sign.Attack2, redB);
             }
             boss?.SetTarget(world.Party.Get(PartyRole.MainTank));
         });
@@ -91,6 +91,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
         world.Events.Add(34.36f, Banish);
         world.Events.Add(37f, () =>
         {
+            world.Party.ClearMarks();
             foreach (var mirror in red.Append(blue)) mirror?.Despawn();
         });
         if (selectedAi is { } ai) ((FruMirrorMirrorAi)AiStrats[ai]).Run(state, world, () => boss);

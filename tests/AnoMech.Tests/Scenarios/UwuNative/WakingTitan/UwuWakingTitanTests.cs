@@ -43,7 +43,7 @@ public class UwuWakingTitanTests
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
 
     [Test]
-    public void TheThreeGaolTargetsGetSoftMarkers()
+    public void TheThreeGaolTargetsGetMarkers()
     {
         IReadOnlyDictionary<AnoMech.Core.Native.Interfaces.Sign, AnoMech.Core.SimObjects.SimCharacter>? marks = null;
         var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new()
@@ -51,7 +51,7 @@ public class UwuWakingTitanTests
             Probe = p =>
             {
                 if (!p.Crossed(UwuWakingTitanScenario.RockThrowAt + 0.5f)) return;
-                marks = p.World.SoftMarkers.Assigned.ToDictionary(kv => kv.Key, kv => kv.Value);
+                marks = NativeSigns.Bearers(p.World);
             },
         });
         Assert.That(run.Passed, run.ToString);

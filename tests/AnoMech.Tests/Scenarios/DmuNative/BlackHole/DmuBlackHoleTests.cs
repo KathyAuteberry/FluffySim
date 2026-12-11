@@ -28,8 +28,7 @@ public class DmuBlackHoleTests
             Probe = p =>
             {
                 if (!p.Crossed(AfterSelfmarks)) return;
-                foreach (var (sign, who) in p.World.SoftMarkers.Assigned)
-                    if (who is ISimPartyMember member) markers[member.Role] = sign;
+                foreach (var (sign, role) in NativeSigns.Roles(p.World)) markers[role] = sign;
                 foreach (var role in PerRole.All)
                     lines[role] = new[] { UmadConstants.StatusId.FirstInLine, UmadConstants.StatusId.SecondInLine, UmadConstants.StatusId.ThirdInLine }
                         .First(s => p.Member(role)!.HasStatus(s));
@@ -89,7 +88,7 @@ public class DmuBlackHoleTests
             Probe = p =>
             {
                 if (!p.Crossed(31.5f)) return;
-                attackOne = (p.World.SoftMarkers.Assigned.GetValueOrDefault(Sign.Attack1) as ISimPartyMember)?.Role;
+                attackOne = NativeSigns.Roles(p.World).TryGetValue(Sign.Attack1, out var marked) ? marked : null;
                 if (p.World.Children.OfType<SimTether>().FirstOrDefault(t => t.IsActive && t.TetherId == UmadConstants.TetherId.GrabbyTether)
                     is not { A: { } hole, B: ISimPartyMember holder } || holder.Role != attackOne) return;
                 var member = p.Member(holder.Role)!;
