@@ -148,6 +148,9 @@ public class ArchitectureTests
         "AnoMech.Core.Native.Implementations.SpectatorCamera::Begin",
         "AnoMech.Core.Native.Implementations.PartyHud::Refresh",
         "AnoMech.Core.Native.Implementations.VfxSpawnLog::Enable",
+        // FluffySimWeb capture (/fluffysim dump, record): file loads and inbound action effects.
+        // The detours only queue what they saw and call Original; they never reach the send path.
+        "AnoMech.Capture.ClientCapture::.ctor",
     ];
 
     // Debug builds only (the menu is compiled out of Release).

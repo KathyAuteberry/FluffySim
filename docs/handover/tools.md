@@ -35,7 +35,34 @@ actors, emit JSON, add a test with a tiny sanitised fixture.
 | Real-duty event log | Config "Enable event logging" | `~/.xlcore/pluginConfigs/FluffySim/logs/anomech-*.log`: `EnterInstance`/`MapEffect`/`CombatStart`/`CombatEnd` of real duties only. Writer: `Core/LogManager.cs` |
 | Tagged Dalamud log lines | Emitted by scenarios and core, e.g. `[TankSwap]`, `[ProvokeInput]`, `[TeaTemporalStasis]`, `[AiManager] Move@t: role …` | `~/.xlcore/logs/dalamud.log` |
 | Position/effect capture | Debug menu (`Windows/DebugMenu.cs`) | `anomech-logs/captures/positions-*.csv` |
-| Chat subcommands | `config`, `mp`, `start`, `start solo`, `reset`, `leave`, `snapshot <label>`, `firewall`, `antikb`, `offline` (`Plugin.cs`) | — |
+| FluffySimWeb dump | `/fluffysim dump <scenario> [strat number]` in an inn room: starts the scenario with bots in every seat (seed 7) and captures the client until the run ends; `/fluffysim dump stop` ends it early. `<scenario>` is the full name, the class name or a unique part of the full name (a FluffySim Native scenario wins over its upstream twin) | `~/.xlcore/pluginConfigs/FluffySim/captures/dump-<stamp>-<scenario>.jsonl.gz`. Writer: `Capture/ClientCapture.cs` |
+| FluffySimWeb record | `/fluffysim record start [label]`, play a Duty Recorder replay (or anything else), `/fluffysim record stop` | `captures/record-<stamp>-<label>.jsonl.gz`, same format |
+| Chat subcommands | `config`, `mp`, `start`, `start solo`, `reset`, `leave`, `snapshot <label>`, `dump`, `record`, `firewall`, `antikb`, `offline` (`Plugin.cs`) | — |
+
+### Capture format (dump and record)
+
+Gzipped JSON lines. The first line is the header (`kind`, `label`, `gameVersion`, `plugin`,
+`territory`, `dutyRecorderPlayback`; a dump adds `scenario`, `strat`, `seed`). Every other line has
+`t` (seconds since the capture started) and `k`:
+
+| `k` | Fields |
+|---|---|
+| `file` | `path`: a game file the client asked for, first request only (models, VFX, TMB timelines, textures, sounds) |
+| `spawn` / `despawn` | `id`, `objectKind`, `subKind`, `baseId` (BNpcBase or EObj), `layoutId`, `nameId`, `name` (NPCs only), `modelChara`, `modelSkeleton`, `scale`, `classJob`, `hitbox`, `pos`, `rot`; players carry `pc: true` and no name |
+| `move` | `id`, `pos`, `rot`; at most every 0.1 s per object and only past 0.05 y or 0.02 rad |
+| `cast` / `castEnd` | `id`, `action`, `actionType`, `total`, `target`, `rot`, `loc` |
+| `effect` | an action effect the client resolved: `id`, `action`, `actionType`, `spellId`, `variation`, `animationTarget`, `rot`, `pos`, `targets` (`id`, `effects` as `[type, p0…p4, value]`) |
+| `status` | `id`, `status`, `on`, `param`, `remaining`, `source` |
+| `tether` | `id`, `slot`, `tether`, `target`, `on` |
+| `visible`, `hp`, `weather` | visibility and targetability, HP, the weather id |
+| `arena` | `key` (territory, festivals, map-effect slot states) and `snapshot`: the full document `/fluffysim snapshot` writes (layers, every instance's active flag and SGB timeline, map slots and their bindings, environment, weather). Taken at the start, on every change of `key`, at least every 10 s, and at the end |
+| `scenario` | `st`: FluffySim's scenario clock, once a second during a dump |
+| `note` | hooks that could not be installed, how the capture ended |
+
+Not captured yet: head markers other than through their `vfx/lockon/…` file loads, waymarks and
+BGM changes. A layer or instance toggled without a map-effect or festival change shows up in the next
+snapshot, at most 10 s later. The detours are read-only: they queue what they see and call the
+original; nothing is sent to the server. The hook site is on the safety suite's allowlist.
 
 ## 3. Recovered Codex scratch tools
 

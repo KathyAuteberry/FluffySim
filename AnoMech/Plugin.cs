@@ -61,6 +61,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     internal static PracticeLoop Practice { get; private set; } = null!;
     internal static MultiplayerManager Multiplayer { get; private set; } = null!;
     internal RunController Runs { get; private set; } = null!;
+    private Capture.CaptureCommands? Captures { get; set; }
 
     private readonly WindowSystem windowSystem = new("AnoMech");
 
@@ -95,6 +96,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             Practice = new PracticeLoop(Game) { AutoDisableAutoRestart = Config.AutoDisableAutoRestart };
             Multiplayer = new MultiplayerManager();
             Runs = new RunController(Game, Multiplayer);
+            Captures = new Capture.CaptureCommands(Runs, Game);
             if (Config.EnableUserActions) Natives.UserActions.Enable();
             ConfigWindow = new ConfigWindow(this);
             MainWindow = new MainWindow(this);
@@ -116,7 +118,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>"
+                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
@@ -251,6 +253,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         windowSystem.RemoveAllWindows();
 
         TimelineDebug.Shutdown();
+        Captures?.Dispose();
         Multiplayer?.Dispose();
         Game?.Dispose();
         Natives.Dispose();
@@ -288,6 +291,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         catch (Exception e) { DiagnosticLog.Warn($"[Plugin] Runs.Tick threw: {e}"); }
         try { Game.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { Game.CancelPause(); DiagnosticLog.Warn($"[Plugin] Game.Tick threw: {e}"); }
+        Captures?.Tick();
 #if DEBUG
         try { DamageDebugWindow.Instance?.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { DiagnosticLog.Warn($"[Plugin] DamageDebugWindow.Tick threw: {e}"); }
@@ -352,6 +356,20 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
     private void OnCommand(string command, string args)
     {
+        var trimmed = args.Trim();
+        if (trimmed.Equals("dump", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("dump ", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("record", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("record ", StringComparison.OrdinalIgnoreCase))
+        {
+            var isDump = trimmed.StartsWith("dump", StringComparison.OrdinalIgnoreCase);
+            var rest = trimmed[(isDump ? 4 : 6)..].Trim();
+            Framework.RunOnFrameworkThread(() =>
+            {
+                if (disposing || Captures == null) return;
+                if (isDump) Captures.Dump(rest);
+                else Captures.Record(rest);
+            });
+            return;
+        }
         if (args.Trim().StartsWith("snapshot ", StringComparison.Ordinal))
         {
             var label = args.Trim()[9..];

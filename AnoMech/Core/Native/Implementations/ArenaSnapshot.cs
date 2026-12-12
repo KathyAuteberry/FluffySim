@@ -27,6 +27,36 @@ internal static unsafe class ArenaSnapshot
     internal static string Save(string label)
     {
         if (!IsAllowedLabel(label)) throw new ArgumentException("Use a label of 1–64 ASCII letters, digits, hyphens or underscores.");
+        var document = Capture(label);
+        var directory = Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "arena-snapshots");
+        var path = Path.Combine(directory, FileName(label, DateTime.UtcNow));
+        WriteDocument(path, document);
+        return path;
+    }
+
+    // What decides how the arena looks, cheap enough to compare every frame: the territory, its
+    // festivals and every map-effect slot's state. Null while the layout isn't ready.
+    internal static string? StateKey()
+    {
+        var game = GameMain.Instance();
+        var world = LayoutWorld.Instance();
+        if (game == null || world == null || world->ActiveLayout == null) return null;
+        var layout = world->ActiveLayout;
+        if (!IsReady(game->CurrentTerritoryTypeId, layout->TerritoryTypeId, layout->InitState, game->TerritoryLoadState)) return null;
+        var key = new System.Text.StringBuilder();
+        key.Append(game->CurrentTerritoryTypeId).Append('/').Append(game->CurrentTerritoryFilterKey);
+        foreach (var f in game->ActiveFestivals) key.Append(';').Append(f.Id).Append('.').Append(f.Phase);
+        var framework = EventFramework.Instance();
+        var director = framework != null ? framework->DirectorModule.ActiveContentDirector : null;
+        if (director != null && director->MapEffects != null)
+            for (var i = 0; i < Math.Min((int)director->MapEffects->ItemCount, 128); i++)
+                key.Append('|').Append(director->MapEffects->Items[i].State).Append('.').Append(director->MapEffects->Items[i].Flags);
+        return key.ToString();
+    }
+
+    // The snapshot document Save writes; throws while the layout isn't ready.
+    internal static object Capture(string label)
+    {
         var game = GameMain.Instance();
         var world = LayoutWorld.Instance();
         if (game == null || world == null || world->ActiveLayout == null)
@@ -91,10 +121,7 @@ internal static unsafe class ArenaSnapshot
             Weather = weather == null ? null : new { WeatherId = weather->WeatherId, WeatherOverride = weather->WeatherOverride, WeatherIndex = weather->WeatherIndex, Slots = weathers },
             Unavailable = new[] { "Selected environment scene index and forced-scene selector: no validated typed field", "Director update downstream managers: not captured", "Physics broadphase membership: not captured; collider getter and prefab flag are separate observations" }
         };
-        var directory = Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "arena-snapshots");
-        var path = Path.Combine(directory, FileName(label, DateTime.UtcNow));
-        WriteDocument(path, document);
-        return path;
+        return document;
     }
 
     internal static void WriteDocument(string path, object document)
