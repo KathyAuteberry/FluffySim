@@ -146,6 +146,55 @@ public class RelayServerTests
         Assert.That(RelayServer.ParseControl(Bytes("[]")), Is.Null);
     }
 
+    [Test]
+    public void BrowserCredentialsComeFromTheSubprotocolList()
+    {
+        var secret = RelayWire.NewSecret();
+        var token = Convert.ToHexString(Encoding.UTF8.GetBytes("a token/with=odd chars"));
+        var parsed = BrowserCredentials.Parse($"anomech.{RelayWire.Version}, anomech-secret.{secret}, anomech-token.{token}");
+        Assert.That(parsed, Is.EqualTo(new BrowserCredentials(RelayWire.Version.ToString(), secret, "a token/with=odd chars")));
+        Assert.That(BrowserCredentials.Parse(null), Is.EqualTo(new BrowserCredentials(null, null, null)));
+        Assert.That(BrowserCredentials.Parse("anomech-token.zz").Token, Is.Null, "malformed hex");
+    }
+
+    [Test]
+    public async Task BrowserHandshakeNeedsAnAllowedOrigin()
+    {
+        await using var server = new RelayServer(new RelayOptions { BindAddress = IPAddress.Loopback, Port = 0, AllowedOrigins = ["http://localhost:5173"] }, new QuietLog());
+        server.Start();
+        var port = server.LocalEndPoint!.Port;
+        string Upgrade(string? origin, string? protocols) =>
+            "GET /host HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n" +
+            "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n" +
+            (origin is null ? "" : $"Origin: {origin}\r\n") + (protocols is null ? "" : $"Sec-WebSocket-Protocol: {protocols}\r\n") + "\r\n";
+        var offered = $"anomech.{RelayWire.Version}, anomech-secret.{RelayWire.NewSecret()}";
+
+        var accepted = await RawHttpHead(port, Upgrade("http://localhost:5173", offered));
+        Assert.That(accepted, Does.StartWith("HTTP/1.1 101 "), "an allowed origin with subprotocol credentials");
+        Assert.That(accepted, Does.Contain($"Sec-WebSocket-Protocol: anomech.{RelayWire.Version}\r\n"), "the 101 picks the version subprotocol");
+        Assert.That(await RawHttp(port, Upgrade("https://evil.example.com", offered)), Does.StartWith("HTTP/1.1 403 "), "an origin not on the list");
+        Assert.That(await RawHttp(port, Upgrade("http://localhost:5173", null)), Does.StartWith("HTTP/1.1 400 "), "an allowed origin without credentials");
+    }
+
+    // Reads only the response head: a 101 leaves the connection open.
+    private static async Task<string> RawHttpHead(int port, string request)
+    {
+        using var client = new TcpClient();
+        await client.ConnectAsync(IPAddress.Loopback, port);
+        var stream = client.GetStream();
+        await stream.WriteAsync(Bytes(request));
+        var buffer = new byte[4096];
+        var length = 0;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (!Encoding.ASCII.GetString(buffer, 0, length).Contains("\r\n\r\n"))
+        {
+            var read = await stream.ReadAsync(buffer.AsMemory(length), timeout.Token);
+            if (read == 0) break;
+            length += read;
+        }
+        return Encoding.ASCII.GetString(buffer, 0, length);
+    }
+
     private static async Task<string?> JoinRefusal(string url, string code)
     {
         using var socket = new ClientWebSocket();

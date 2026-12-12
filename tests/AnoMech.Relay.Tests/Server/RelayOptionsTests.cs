@@ -22,4 +22,14 @@ public class RelayOptionsTests
         Assert.That(new RelayOptions { Group = group }.Validate(), Is.Not.Null, "a list without a number");
         Assert.That(new RelayOptions { GroupNumber = 0, Group = [new(0, "wss://us.example.com", "")] }.Validate(), Is.Not.Null, "an unusable list");
     }
+
+    [Test]
+    public void AllowedOriginsAreBareOrigins()
+    {
+        Assert.That(new RelayOptions { AllowedOrigins = ["https://sim.example.com", "http://localhost:5173"] }.Validate(), Is.Null);
+        Assert.That(new RelayOptions { AllowedOrigins = ["https://sim.example.com/play"] }.Validate(), Is.Not.Null, "a path");
+        Assert.That(new RelayOptions { AllowedOrigins = ["*"] }.Validate(), Is.Not.Null, "a wildcard");
+        Assert.That(new RelayOptions { AllowedOrigins = ["ftp://sim.example.com"] }.Validate(), Is.Not.Null, "not http(s)");
+        Assert.That(new RelayOptions { AllowedOrigins = ["sim.example.com"] }.Validate(), Is.Not.Null, "no scheme");
+    }
 }
