@@ -349,7 +349,9 @@ presentation detail added since October still awaits an in-game check. The highe
     the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
   32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
-  best Blackfire Trio, which agreed with everything below). Nothing has been checked in game yet.
+  best Blackfire Trio, which agreed with everything below; rechecked 2026-12-20 against a third party's ACT logs and
+  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet).
+  Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
     never picked while someone else was past 18 y. The one set nobody can bait never picked a tank (23 of 23).
@@ -369,17 +371,31 @@ presentation detail added since October still awaits an in-game check. The highe
   - Blackfire: the boss triangle had one shape in all ten pulls, only turned; the stack icons go on one tank, one
     healer and two DPS. A mirror or a layout with another boss at
     the point was never recorded.
+  - Fellruin (16 pulls): the three bosses take the three Neurolinks in any order; Twintania was south in only 4.
+    Nael vanishes 19.7 s and Twintania 24.5 s after the trio cast. Tempest Wing tethers can land on tanks.
+  - Tenstrike (8 ACT, 4 traced): Generate twice on the same three players; the first Hatches hit their targets in
+    the Neurolinks and the second hit whoever stands in them. Meteor Streams go one a second, four DPS, then
+    healers, then tanks. The first Earth Shakers go on four players of any role and the second on the other four
+    living ones (all pulls; with three of them dead only the fourth was marked). The cones are 90 degrees wide.
+  - Grand Octet (7 ACT, 2 traced): the dragons dive clockwise from a Bahamut on an intercardinal and anticlockwise
+    from one on a cardinal, starting next to Bahamut (9 of 9); dragon types are random. Each dive is aimed where
+    its bait stands as the cast begins. The four towers are any four of the eight slots 11 y out. The Megaflare
+    stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
+    the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
+    tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
     was recorded closer, so the sim kills inside 3.4 y. Nael: how few players survive a shared Thermionic Beam.
   - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
-  - Fellruin: Twintania stood on the south Neurolink in 4 of 4, with Nael and Bahamut trading the other two. The sim
-    keeps that; it may be chance.
-  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled.
+  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled; 13 more sets
+    (2026-12-15/16) showed no pattern.
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
-  - Tenstrike Trio and Grand Octet were removed on 2026-12-04 for lack of a recording; the first version is in the history
-    ("feat(ucob): native Elemental scenarios from Twintania to Grand Octet").
+  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth;
+    the sim rolls 90 or 135 either side. Asked the owner 2026-12-20. Nael's slot looks random.
+  - Grand Octet, tank LB3: Tuufless names no tower takers for the LB3 version; the bots send DPS first, then healers,
+    then tanks, never the Twintania bait. Bots bait Nael from wherever their run starts, which can be well inside
+    the rim spot the guide shows.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank

@@ -49,8 +49,8 @@ public sealed class UcobFellruinScenario : IScenario
         RavenDive(state.RavenFirst ? FirstAt : SecondAt);
         world.Events.Add(state.RavenFirst ? SecondAt : FirstAt, () => run.Nael?.Cast(Actions.LunarDynamo));
         world.Events.Add(ProfusionAt, () => run.Twintania?.Cast(Actions.AethericProfusion));
-        run.VanishesAt(CastAt + 18.5f, run.Nael);
-        run.VanishesAt(CastAt + 22.0f, run.Twintania);
+        run.VanishesAt(CastAt + 19.67f, run.Nael);
+        run.VanishesAt(CastAt + 24.50f, run.Twintania);
         world.Events.Add(CastAt + 22.61f, () =>
         {
             run.Bahamut?.SetTargetable(true);

@@ -166,7 +166,7 @@ public static class UcobNativeActions
         Timing = new() { ImpactDelay = 0.5f },
     };
 
-    public static EnemyAction MegaflareStack(int players) => Instant(ActionId.MegaflareStack, Damage(split: Distribution.Stack(players)));
+    public static EnemyAction MegaflareStack(int players) => Instant(ActionId.MegaflareStack, Damage(VulnSpec.None.ProtectedByLevelThree(), split: Distribution.Stack(players)));
 
     // One volley's cones: the second one to catch a player kills.
     public static EnemyAction EarthShaker(HashSet<SimCharacter> alreadyHit) => new(ActionId.EarthShaker)
