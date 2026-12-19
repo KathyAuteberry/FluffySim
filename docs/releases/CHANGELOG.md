@@ -1,3 +1,25 @@
+# FluffySim 4.0.6.0 — release prepared
+
+## Added
+
+- **UCoB P4 Adds.** A new "P4 Adds › Full Phase" runs both rotations of Twintania and Nael with Tuufless's Elemental strategy: Liquid Hell, Hatches and Twisters, Nael's four P4 lines (in Learn Mode too), Megaflare and the tank swap. The second rotation's tank busters and Megaflare are not in any recording yet, so their timing may still change.
+- **UCoB Tenstrike Trio and Grand Octet.** Both are back, rebuilt from new recordings of the real fight. Grand Octet uses tank LB3 for the Megaflare stack, as in Tuufless's guide.
+
+## Changed
+
+- **UCoB Fellruin Trio.** The three bosses can take any of the Neurolinks, and Nael and Twintania leave when they do in the real fight.
+- **Head markers are the game's own.** Every native scenario, including the FRU Crystallize Time numbers, now places the game's party signs instead of drawn markers, so they follow the character's head like in the real fight. In multiplayer, peers see them through the existing sign relay.
+- **DMU Thunder III plan.** The Thunder III plan in the Black Hole and Limit Cut settings fits inside the main window.
+
+## Fixed
+
+- **UWU Ultimate Annihilation as the first run.** Started straight after entering from the inn, Annihilation showed no arena floor and looked as if the bosses did nothing; it only worked after another Ultima scenario had run. It now sets up its own arena.
+
+## Internal
+
+- `/fluffysim dump <scenario> [strat]` and `/fluffysim record start|stop` capture what the client shows (objects, casts, statuses, tethers, effects, loaded files and arena snapshots) for FluffySimWeb. They only observe and send nothing.
+- The relay accepts browser connections from origins named with `--allow-origin`; connections from the plugin are unchanged.
+
 # FluffySim 4.0.5.0 — release prepared
 
 ## Added
