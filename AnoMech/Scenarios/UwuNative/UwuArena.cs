@@ -47,6 +47,8 @@ public static class UwuArena
         TitanRing(world)?.PlayBeat(4, 8);
     }
 
+    public static void SpawnUltimaFloor(SimWorld world) => SpawnPieces(world, Pieces[..1]);
+
     private static void SpawnPieces(SimWorld world, (uint Layout, uint Gimmick, ushort State, Vector3 Position)[] pieces)
     {
         foreach (var (layout, gimmick, state, position) in pieces)

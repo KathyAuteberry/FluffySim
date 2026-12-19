@@ -73,6 +73,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         mesohigh = null;
         var party = world.Party;
 
+        UwuArena.SpawnUltimaFloor(world);
         ultima = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
             LayoutId: BNpcLayoutId.UltimaWeapon, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,
             Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11));
@@ -137,6 +138,18 @@ public sealed class UwuAnnihilationScenario : IScenario
         world.Events.Add(UltimaToCentreAt, () => ultima?.SetPosition(new Placement(new Vector3(0f, 0f, -2.5f), 0)));
         world.Events.Add(HomingLasersAt, () => ultima?.Cast(Actions.HomingLasers, party.Get(ultimaTank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank)));
         world.Events.Add(EndAt, () => { });
+    }
+
+    // The revealed arena is director state a run inherits from the previous one, so a run that is
+    // the first Ultima scenario since zone-in has to reveal it itself.
+    public void RunInstanceEvents(SimWorld instanceWorld)
+    {
+        var instanceUtils = new UwuNativeUtils(instanceWorld);
+        instanceWorld.Events.Add(1f, () =>
+        {
+            instanceUtils.UpdateArena(1);
+            instanceUtils.UpdateArena(2);
+        });
     }
 
     private void TakenOverBy(SimCharacter by)
