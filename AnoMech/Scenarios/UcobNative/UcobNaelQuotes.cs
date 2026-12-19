@@ -36,6 +36,12 @@ public static class UcobNaelQuotes
             [new("descend", RavenDive), new("moon", Dynamo), new("stars", MeteorStream)]),
         new(NpcYellId.DynamoThenRavenThenMeteor, "From hallowed moon I descend, a rain of stars to bring!",
             [new("hallowed moon", Dynamo), new("descend", RavenDive), new("stars", MeteorStream)]),
+        new(NpcYellId.ChariotThenBeamThenRaven, "Unbending iron, take fire and descend!", [new("iron", Chariot), new("fire", Beam), new("descend", RavenDive)]),
+        new(NpcYellId.ChariotThenRavenThenBeam, "Unbending iron, descend with fiery edge!", [new("iron", Chariot), new("descend", RavenDive), new("fiery", Beam)]),
+        new(NpcYellId.DynamoThenRavenThenBeam, "From hallowed moon I descend, upon burning earth to tread!",
+            [new("hallowed moon", Dynamo), new("descend", RavenDive), new("burning", Beam)]),
+        new(NpcYellId.DynamoThenChariotThenRaven, "From hallowed moon I bare iron, in my descent to wield!",
+            [new("hallowed moon", Dynamo), new("iron", Chariot), new("descent", RavenDive)]),
     }.ToDictionary(q => q.YellId);
 
     public static string Order(Quote quote) => string.Join(", then ", quote.Keywords.Select(k => k.Mechanic.Short));

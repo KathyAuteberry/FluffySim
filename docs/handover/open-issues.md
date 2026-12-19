@@ -383,6 +383,14 @@ presentation detail added since October still awaits an in-game check. The highe
     stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
     the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
     tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
+  - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
+    with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
+    and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
+    from 12.9, Hatches on three DPS at 18.6, Twisters cast at 23.9 and 41.0, Nael's line 2.7 s after the first
+    Twister hits with its attacks 5.1, 8.2 and 11.3 s after the quote, Megaflare at 49.0 and both tank busters at
+    58.15. Rotation two runs the same loop 56.7 s later as far as its second Twister (103.6). Nael's P4 lines are
+    NpcYell 6504 to 6507; the second always opens with the other of Dynamo and Chariot (4 of 4). Raven Dive and
+    Thermionic Beam targets and the unmarked DPS look random.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
@@ -392,10 +400,18 @@ presentation detail added since October still awaits an in-game check. The highe
     (2026-12-15/16) showed no pattern.
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
   - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth;
-    the sim rolls 90 or 135 either side. Asked the owner 2026-12-20. Nael's slot looks random.
-  - Grand Octet, tank LB3: Tuufless names no tower takers for the LB3 version; the bots send DPS first, then healers,
-    then tanks, never the Twintania bait. Bots bait Nael from wherever their run starts, which can be well inside
+    the sim rolls 90 or 135 either side. Source conflict: the owner (2026-12-20) knows of no rule and believes her
+    slot is random; 8 of 9 at 90 degrees is unlikely by chance, so the sim follows the recordings. Nael's slot looks
+    random.
+  - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
+    Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
+    bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
     the rim spot the guide shows.
+  - P4 Adds: no recording reached the second rotation's tank busters or Megaflare. The sim takes BossMod's delays
+    (busters 8.8 s after the last Twisters, Megaflare 7.1 s after they end), whose first-rotation values match the
+    recordings, and ends after that Megaflare, before the enrage. The weather and music are P3's. The bosses stay
+    on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
+    pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
@@ -631,8 +647,8 @@ presentation detail added since October still awaits an in-game check. The highe
   - ActionEffects now list a cast's target only when its area hit them (upstream rule); a FRU Darklit test that
     expected the opposite was updated.
 
-- **UCoB Nael quote explanations in Learn Mode (2026-12-09).** `UcobNaelQuotes` decodes all ten lines the native
-  scenarios roll (NpcYell 6492–6497, 6500–6503); keywords and order follow Tuufless's Elemental UCoB doc
+- **UCoB Nael quote explanations in Learn Mode (2026-12-09).** `UcobNaelQuotes` decodes all fourteen lines the native
+  scenarios roll (NpcYell 6492–6497, 6500–6507); keywords and order follow Tuufless's Elemental UCoB doc
   (`_elemental/ucob/02_nael`, `03_bahamut`) and agree with BossmodReborn's `UCOB/Quote.cs` mapping and the NpcYell
   text. Learn Mode pauses on each Lines 1–3 quote with a `LearnNote`; a note pause waits until no guidance deadline
   is within 2 s instead of being skipped (the old sheet rows at quote time never paused because of that rule), so

@@ -30,7 +30,7 @@ public sealed class UcobGrandOctetScenario : IScenario
 
     public string Name => "Grand Octet";
     public IPhase Phase => UcobNativeZone.Bahamut;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new UcobGrandOctetAi(tankLimitBreak: true), new UcobGrandOctetAi(tankLimitBreak: false)];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new UcobGrandOctetAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();
     public object SettingsOverrides => settings.Overrides;

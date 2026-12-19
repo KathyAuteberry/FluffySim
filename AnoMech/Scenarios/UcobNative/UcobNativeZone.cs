@@ -15,6 +15,8 @@ public sealed class UcobNativeZone : IZone
     public static readonly Phase Heavensfall = new(Instance, "I1", 21, 199);
     public static readonly Phase Nael = new(Instance, "P2 Nael", 21, 199);
     public static readonly Phase Bahamut = new(Instance, "P3 Bahamut", 30, 238);
+    // UNVERIFIED: that the weather and music stay those of the third phase.
+    public static readonly Phase Adds = new(Instance, "P4 Adds", 30, 238);
 
     // A beat only lands once the SharedGroup has attached, about 1s after the spawn.
     private const float DeathWallBeatAt = 1f;

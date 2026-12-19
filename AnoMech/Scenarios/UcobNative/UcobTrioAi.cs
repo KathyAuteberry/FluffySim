@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.UcobNative;
 
 public abstract class UcobTrioAi<TState> : IScenarioAi<TState>
 {
-    public virtual string Name => "Elemental – Tuufless";
+    public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
 
     protected AiManager Ai { get; private set; } = null!;

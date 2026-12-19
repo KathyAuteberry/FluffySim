@@ -42,6 +42,7 @@ using AnoMech.Scenarios.Tea.I1LimitCut;
 using AnoMech.Scenarios.Tea.P3Wormhole;
 using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
+using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
 using AnoMech.Scenarios.UcobNative.Fellruin;
 using AnoMech.Scenarios.UcobNative.GrandOctet;
@@ -233,6 +234,7 @@ public sealed class ScenarioCatalog
         new UcobHeavensfallTrioScenario(),
         new UcobTenstrikeScenario(),
         new UcobGrandOctetScenario(),
+        new UcobAddsScenario(),
         new UcobP5ExaflaresScenario(),
         new KetudukeFlukeGaleScenario(),
         new KetudukeBlowingBubblesScenario(),

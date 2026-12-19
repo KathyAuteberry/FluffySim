@@ -10,7 +10,7 @@ using static AnoMech.Scenarios.UcobNative.GrandOctet.UcobGrandOctetScenario;
 
 namespace AnoMech.Scenarios.UcobNative.GrandOctet;
 
-public sealed class UcobGrandOctetAi(bool tankLimitBreak) : UcobTrioAi<UcobGrandOctetState>, ILearnTexts
+public sealed class UcobGrandOctetAi : UcobTrioAi<UcobGrandOctetState>, ILearnTexts
 {
     private const float RunSpeed = 5.9f;
     private const float SprintSpeed = 7.6f;
@@ -20,12 +20,9 @@ public sealed class UcobGrandOctetAi(bool tankLimitBreak) : UcobTrioAi<UcobGrand
     private static readonly Vector2 TwintaniaLeft = new(-9f, -17f);
     private static readonly Vector2 TwintaniaRight = new(9f, -17f);
     private static readonly Vector2 TwintaniaSpot = new(0f, -RimRadius);
-    private static readonly Vector2 StackOnTwintaniasRight = new(3f, -4f);
     private static readonly Vector2 AwayFromTheTowers = new(0f, 4f);
     private static readonly float[] Radii = [6f, 8f, 10f, 13f, 16f, 18.5f, 21f];
     private static readonly PartyRole[] TowerPriority = [MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps, RegenHealer, ShieldHealer, OffTank, MainTank];
-
-    public override string Name => tankLimitBreak ? "Elemental – Tuufless (tank LB3)" : "Elemental – Tuufless (no LB3)";
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
     {
@@ -45,16 +42,9 @@ public sealed class UcobGrandOctetAi(bool tankLimitBreak) : UcobTrioAi<UcobGrand
         StartOppositeBahamut();
         RunTogetherAheadOfTheDragons();
         GatherInTheMiddle();
-        if (tankLimitBreak)
-        {
-            Ai.Order(TowersAt + 0.3f, TowersAt + 3f, TankLimitBreakWhenTheTowersAppear);
-            World.Events.Add(TowersAt + 1f, BotTankLimitBreak);
-            TwintaniaBaitOnTheLeftFourTakeTowers();
-        }
-        else
-        {
-            TwintaniaBaitOnTheLeftMarkersStackOnTheRight();
-        }
+        Ai.Order(TowersAt + 0.3f, TowersAt + 3f, TankLimitBreakWhenTheTowersAppear);
+        World.Events.Add(TowersAt + 1f, BotTankLimitBreak);
+        TwintaniaBaitOnTheLeftFourTakeTowers();
         LeaveTheTwisters();
     }
 
@@ -148,27 +138,14 @@ public sealed class UcobGrandOctetAi(bool tankLimitBreak) : UcobTrioAi<UcobGrand
     private Vector2? TowerOf(PartyRole role)
     {
         var towers = TowersNearestTwintaniaFirst;
-        if (tankLimitBreak)
-        {
-            var takers = TowerPriority.Where(r => !BaitsTwintania(r)).Take(towers.Length).ToList();
-            return takers.Contains(role) ? towers[takers.IndexOf(role)] : null;
-        }
-        if (State.Stack.Contains(role)) return null;
-        var unmarked = PerRole.All.Where(r => !State.Stack.Contains(r)).OrderBy(r => BaitsTwintania(r) ? 0 : 1).ThenBy(r => Array.IndexOf(TowerPriority, r)).ToList();
-        return towers[unmarked.IndexOf(role)];
+        var takers = TowerPriority.Where(r => !BaitsTwintania(r)).Take(towers.Length).ToList();
+        return takers.Contains(role) ? towers[takers.IndexOf(role)] : null;
     }
 
     private void TwintaniaBaitOnTheLeftFourTakeTowers()
     {
         Place(TowersAt + 0.3f, r => North(BaitsTwintania(r) ? TwintaniaLeft : TowerOf(r) ?? AwayFromTheTowers), jitter: 0.3f);
         PlaceOne(TwistingDiveAt + 0.2f, State.TwintaniaBait, () => North(TwintaniaRight), sprint: true);
-    }
-
-    private void TwintaniaBaitOnTheLeftMarkersStackOnTheRight()
-    {
-        Place(TowersAt + 0.3f, r => BaitsTwintania(r) ? North(TwintaniaLeft) : null, jitter: 0f);
-        Place(StackIconsAt + 0.4f, r => BaitsTwintania(r) ? null : North(TowerOf(r) ?? StackOnTwintaniasRight), jitter: 0.3f, sprint: true);
-        PlaceOne(TwistingDiveAt + 0.2f, State.TwintaniaBait, () => North(TowerOf(State.TwintaniaBait) ?? StackOnTwintaniasRight), sprint: true);
     }
 
     private void LeaveTheTwisters()
