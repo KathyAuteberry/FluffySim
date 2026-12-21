@@ -118,7 +118,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop"
+                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, cam, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop, replay <scenario> [strat=N] [seed=N] [cam=yaw,pitch,dist] [pose=px,py,pz,lx,ly,lz] | replay stop"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
@@ -357,15 +357,18 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private void OnCommand(string command, string args)
     {
         var trimmed = args.Trim();
-        if (trimmed.Equals("dump", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("dump ", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("record", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("record ", StringComparison.OrdinalIgnoreCase))
+        string? sub = null;
+        if (trimmed.Equals("dump", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("dump ", StringComparison.OrdinalIgnoreCase)) sub = "dump";
+        else if (trimmed.Equals("record", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("record ", StringComparison.OrdinalIgnoreCase)) sub = "record";
+        else if (trimmed.Equals("replay", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("replay ", StringComparison.OrdinalIgnoreCase)) sub = "replay";
+        if (sub != null)
         {
-            var isDump = trimmed.StartsWith("dump", StringComparison.OrdinalIgnoreCase);
-            var rest = trimmed[(isDump ? 4 : 6)..].Trim();
+            var rest = trimmed[sub.Length..].Trim();
             Framework.RunOnFrameworkThread(() =>
             {
                 if (disposing || Captures == null) return;
-                if (isDump) Captures.Dump(rest);
+                if (sub == "dump") Captures.Dump(rest);
+                else if (sub == "replay") Captures.Replay(rest);
                 else Captures.Record(rest);
             });
             return;
@@ -416,6 +419,13 @@ public sealed class Plugin : IAsyncDalamudPlugin
                 break;
             case "leave":
                 Runs.Leave();
+                break;
+            case "cam":
+                Framework.RunOnFrameworkThread(() =>
+                {
+                    if (disposing || Captures == null) return;
+                    Captures.PrintCam();
+                });
                 break;
             default:
                 MainWindow.Toggle();

@@ -37,7 +37,8 @@ actors, emit JSON, add a test with a tiny sanitised fixture.
 | Position/effect capture | Debug menu (`Windows/DebugMenu.cs`) | `anomech-logs/captures/positions-*.csv` |
 | FluffySimWeb dump | `/fluffysim dump <scenario> [strat number]` in an inn room: starts the scenario with bots in every seat (seed 7) and captures the client until the run ends; `/fluffysim dump stop` ends it early. `<scenario>` is the full name, the class name or a unique part of the full name (a FluffySim Native scenario wins over its upstream twin) | `~/.xlcore/pluginConfigs/FluffySim/captures/dump-<stamp>-<scenario>.jsonl.gz`. Writer: `Capture/ClientCapture.cs` |
 | FluffySimWeb record | `/fluffysim record start [label]`, play a Duty Recorder replay (or anything else), `/fluffysim record stop` | `captures/record-<stamp>-<label>.jsonl.gz`, same format |
-| Chat subcommands | `config`, `mp`, `start`, `start solo`, `reset`, `leave`, `snapshot <label>`, `dump`, `record`, `firewall`, `antikb`, `offline` (`Plugin.cs`) | — |
+| FluffySimWeb replay | `/fluffysim replay <scenario> [strat=N] [seed=N] [cam=yaw,pitch,dist] [pose=px,py,pz,lx,ly,lz]` in an inn room: bots play every seat with a fixed seed (7 unless given) and the camera held still, for screen recordings that pair with the web page's `?seed=N&pose=…`. `/fluffysim cam` prints the current camera as a ready `pose=` and its field of view. UNVERIFIED in game: the pose hook and the `cam=` sign convention | Nothing written |
+| Chat subcommands | `config`, `mp`, `start`, `start solo`, `reset`, `leave`, `snapshot <label>`, `cam`, `dump`, `record`, `replay`, `firewall`, `antikb`, `offline` (`Plugin.cs`) | — |
 
 ### Capture format (dump and record)
 

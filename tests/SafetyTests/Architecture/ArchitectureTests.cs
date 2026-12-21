@@ -146,6 +146,9 @@ public class ArchitectureTests
         "AnoMech.Offline.OfflineNetworkGuard::Arm",
         "AnoMech.Core.Native.Implementations.LocalPlayerInputHooks::.ctor",
         "AnoMech.Core.Native.Implementations.SpectatorCamera::Begin",
+        // /fluffysim replay pose=: overwrites the scene camera's pose after the game's own camera
+        // update. It reads no packets and never touches the character.
+        "AnoMech.Core.Native.Implementations.FreeCamera::Begin",
         "AnoMech.Core.Native.Implementations.PartyHud::Refresh",
         "AnoMech.Core.Native.Implementations.VfxSpawnLog::Enable",
         // FluffySimWeb capture (/fluffysim dump, record): file loads and inbound action effects.
