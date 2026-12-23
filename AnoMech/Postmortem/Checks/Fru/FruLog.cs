@@ -15,10 +15,10 @@ internal static class FruLog
     // A lethal hit's death line follows it by up to three seconds.
     private const double DeathDelay = 4;
 
-    public const uint SpiritTaker = 40289, Doom = 2516;
+    public const uint SpiritTaker = 40289, Doom = 2516, HallowedWings = 40332;
 
     // Attacks that push whoever they hit.
-    public static readonly HashSet<uint> Knockbacks = [40162, 40130, 40207, 40183, SpiritTaker];
+    public static readonly HashSet<uint> Knockbacks = [40162, 40130, 40207, 40183, 40280, HallowedWings, SpiritTaker];
 
     // When the party began jumping off over something that went wrong at t.
     public static double? Restart(Pull pull, double t)
@@ -90,6 +90,19 @@ internal static class FruLog
         return Report(pull, t, mechanic, twice.Count > 0 ? $"The stacks were too close together, so {twice.Count} players were hit by both" : $"The stacks were uneven: {counts} players", rule, all, [], Confidence.Certain, failed: true, alsoKilled: alsoKilled);
     }
 
+    // A stack that is a player short can also kill somebody in it exactly two seconds later, however little it took.
+    public static List<uint> Drowned(Pull pull, List<List<Hit>> stacks)
+        => Judge.Collapse(pull) is not { } collapse ? [] : pull.Deaths.Where(d => d.T >= collapse.T - 0.05 && P1Log.Fell(d)
+            && stacks.Any(s => s.Count < 4 && d.T > s[0].T + 1.8 && d.T < s[0].T + 2.2 && s.Any(h => h.Target == d.Victim))).Select(d => d.Victim).Distinct().ToList();
+
+    // Everyone who died from t on for as long as `within` says, once the pull had started to fall apart.
+    public static List<uint> DiedAfter(Pull pull, double t, double within)
+        => Judge.Collapse(pull) is not { } collapse ? [] : pull.Deaths.Where(d => pull.Get(d.Victim) != null && d.T >= collapse.T - 0.05 && d.T >= t && d.T <= t + within).Select(d => d.Victim).Distinct().ToList();
+
+    // Whoever carries a status when it goes off at t.
+    public static List<uint> Holders(Pull pull, uint status, double t)
+        => pull.Statuses.Where(s => s.Status == status && Pull.IsPlayer(s.Target) && s.Gained < t - 1 && s.Gained + s.Duration > t - 1.5 && s.Gained + s.Duration < t + 3 && (s.Lost ?? t) > t - 0.6).Select(s => s.Target).Distinct().ToList();
+
     // Somebody in an attack nobody is supposed to be hit by.
     public static Finding? Struck(Pull pull, IEnumerable<Hit> hits, string mechanic, string where, string rule, bool certain = true)
     {
@@ -138,6 +151,8 @@ internal static class FruLog
             ? $"{pull.NameOf(death.Victim)} had been thrown off the arena by Spirit Taker at {ReportText.Clock(jump.T)}, standing too close to {P1Log.Names(pull, pull.Hits.Where(h => h.Action == SpiritTaker && h.Seq == jump.Seq && h.Target != death.Victim).Select(h => h.Target))}."
             : P1Log.Fell(death) && pull.Statuses.Any(s => s.Target == death.Victim && s.Status == Doom && s.Gained < death.T && s.Gained > death.T - 9)
                 ? $"{pull.NameOf(death.Victim)} had looked at a Shadoweye and died to its Doom at {ReportText.Clock(death.T)}."
+            : P1Log.Fell(death) && pull.Hits.Any(h => h.Target == death.Victim && h.Action == HallowedWings && h.T < death.T && h.T > death.T - 6)
+                ? $"{pull.NameOf(death.Victim)} had been pushed off the arena by Hallowed Wings at {ReportText.Clock(death.T)}."
             : $"{DeathCause.Explain(pull, death, [], null).Text}.";
 
     public static float Degrees(Vector2 a, Vector2 b)

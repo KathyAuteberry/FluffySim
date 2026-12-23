@@ -11,7 +11,7 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruRaidDamageCheck : IMechanicCheck
 {
     private const double Weakened = 10;
-    private const uint BoundOfFaith = 40167, BurnMark = 4165, FailedTower = 40132, FailedTowerToo = 40136;
+    private const uint BoundOfFaith = 40167, BurnMark = 4165, FailedTower = 40132, FailedTowerToo = 40136, Quietus = 40281;
 
     // How many players each one hits when it is done right; 0 when that differs.
     internal static readonly Dictionary<uint, (string Name, int Targets)> Expected = new()
@@ -29,6 +29,9 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40266] = ("Ultimate Relativity", 8), [40276] = ("Dark Fire III", 1), [40277] = ("the Unholy Darkness stack", 0), [40235] = ("the hourglass lasers", 1),
         [40274] = ("Dark Eruption", 1), [40271] = ("the Dark Water III stack", 4), [40287] = ("the Shell Crusher stack", 8), [40282] = ("Shockwave Pulsar", 8),
         [40290] = ("the Black Halo tank buster", 2), [40289] = ("Spirit Taker", 1), [40335] = ("Memory's End", 8),
+        [40174] = ("Edge of Oblivion", 8), [40239] = ("Darklit Dragonsong", 8), [40190] = ("the Path of Light cones", 1), [40284] = ("the Somber Dance tank buster", 1), [40285] = ("the Somber Dance tank buster", 1),
+        [40298] = ("Crystallize Time", 8), [40241] = ("a dragon head", 1), [40280] = ("Dark Aero III", 0), [Quietus] = ("Quietus", 8), [40332] = ("Hallowed Wings", 8),
+        [40303] = ("Akh Morn", 0), [40248] = ("Akh Morn", 0), [40250] = ("Morn Afah", 8),
     };
 
     // Hits nobody is supposed to take.
@@ -43,6 +46,8 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40204] = ("the blue mirror's kick", "Mirror, Mirror"), [40205] = ("a red mirror's kick", "Mirror, Mirror"), [40219] = ("a bursting orb", "Light Rampant"),
         [40256] = ("Hiemal Storm", "Ice crystals"), [40262] = ("Sinbound Blizzard", "Ice crystals"),
         [40297] = ("one of the lights", "Apocalypse"),
+        [40227] = ("Hallowed Wings", "Darklit Dragonsong"), [40228] = ("Hallowed Wings", "Darklit Dragonsong"),
+        [40299] = ("an hourglass", "Crystallize Time"), [40252] = ("Tidal Light", "Crystallize Time"), [40253] = ("Tidal Light", "Crystallize Time"),
     };
 
     // Hits that leave a bleed on everyone.
@@ -101,7 +106,7 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         // Somebody else taking far more than anyone has at that moment is a mistake, and the pull ended over that.
         if (together.Any(h => P1Log.AtOnce(pull, h) > h.MaxHp * 1.5 && P1Log.Killed(pull, h))) return false;
         return together.GroupBy(h => (h.Seq, h.Source, h.Action)).All(r => Expected[r.Key.Action].Targets is var needed && (needed == 0 || r.Count() == needed))
-               && together.GroupBy(h => (h.Target, h.Action)).All(g => g.Count() == 1);
+               && together.GroupBy(h => (h.Target, h.Action)).All(g => g.Count() == 1 || g.Key.Action == Quietus);
     }
 
     private static Finding Unhealed(Pull pull, double t, string name, List<Death> deaths, string part, IEnumerable<Evidence> evidence)

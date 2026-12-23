@@ -10,6 +10,7 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruFallCheck : IMechanicCheck
 {
     private const double Consequence = 12, Push = 5, Falling = 1.5, Ahead = 2.5;
+    private const float NearEdge = 15.5f;
 
     public uint Territory => FruLog.Territory;
 
@@ -26,6 +27,8 @@ public sealed class FruFallCheck : IMechanicCheck
             // Well ahead of the others it may have been the reason they restarted, or the signal to.
             if (restarted && (fall != collapse || Next(pull, fall) - fall.T < Ahead) || Landed(pull, t) || !P1Log.StillOpen(pull, t)) yield break;
             if (pull.Hits.Any(h => h.Target == fall.Victim && FruLog.Knockbacks.Contains(h.Action) && h.T < fall.T && h.T > fall.T - Push)) continue;
+            // Some deaths have no killer in the log although the player was nowhere near the edge.
+            if (pull.TrackOf(fall.Victim, fall.T - 6, fall.T).TakeLast(3).ToList() is { Count: > 0 } last && last.All(p => p.At.Length() < NearEdge)) continue;
             var who = pull.Get(fall.Victim)!;
             var marked = pull.Statuses.Any(s => s.Target == fall.Victim && s.Status == P1Log.DamageDown && s.Gained < fall.T && s.Gained > fall.T - Consequence);
             yield return new(t, "Fall", $"{who.Name} went over the edge of the arena")

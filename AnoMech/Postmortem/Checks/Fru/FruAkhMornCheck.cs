@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AnoMech.Postmortem.Checks.Dmu;
+
+namespace AnoMech.Postmortem.Checks.Fru;
+
+// Akh Morn: each boss hits whoever it is attacking, so one tank takes one alone while the other shares the
+// second with the rest. Morn Afah: all eight together, with both bosses at about the same health.
+public sealed class FruAkhMornCheck : IMechanicCheck
+{
+    private const uint Akh = 40303, AkhToo = 40248, Morn = 40250;
+    // Morn Afah left the party alive at a difference of 4.8% and killed it at 4.9%.
+    private const double Apart = 0.0485;
+    private const int BossHealth = 5_000_000;
+    private const double LostAttention = 90;
+
+    public uint Territory => FruLog.Territory;
+
+    public IEnumerable<Finding> Check(PullContext ctx)
+    {
+        var pull = ctx.Pull;
+        foreach (var wave in FruLog.Waves(pull, 6, 0, double.MaxValue, Akh, AkhToo))
+        {
+            var t = wave[0][0].T;
+            if (!P1Log.StillOpen(pull, t)) continue;
+            var first = wave.Where(r => r[0].T < t + 0.5).ToList();
+            if (first.Count != 2) continue;
+            var both = first[0].Select(h => h.Target).Intersect(first[1].Select(h => h.Target)).ToHashSet();
+            if (pull.Party.Where(m => m.IsTank && both.Contains(m.Id)).ToList() is not [var tank] || pull.Party.FirstOrDefault(m => m.IsTank && m != tank) is not { } other) continue;
+            var death = pull.Deaths.LastOrDefault(d => d.Victim == other.Id && d.T < t && d.T > t - LostAttention);
+            if (FruLog.Report(pull, t, "Akh Morn", $"Both bosses were attacking {tank.Name}, so {(both.Count > 1 ? "their group" : "they")} took both Akh Morns",
+                    $"{other.Name} has to hold one of the bosses.{(death == null ? "" : $" The bosses had let go of them when they died. {FruLog.Why(pull, death)}")}", wave.SelectMany(r => r), [], Confidence.Certain) is { } found)
+                yield return found with { Until = t + 8 };
+        }
+
+        foreach (var hits in FruLog.Resolves(pull, 0, double.MaxValue, Morn).Where(r => r.Count > 0))
+        {
+            var t = hits[0].T;
+            if (!P1Log.StillOpen(pull, t) || FruLog.KilledBy(pull, hits).Count == 0) continue;
+            if (Difference(pull, t) is { } apart && apart > Apart && hits.Any(h => h.Damage > BossHealth))
+            {
+                yield return FruLog.Report(pull, t, "Morn Afah", FormattableString.Invariant($"The two bosses' health was {apart * 100:F1}% apart, so Morn Afah killed everyone it hit"), "Both have to be less than 4.8% apart when it goes off.", hits, [], Confidence.Certain)!;
+                continue;
+            }
+            var missing = pull.Party.Where(m => hits.All(h => h.Target != m.Id)).ToList();
+            if (missing.Count is 1 or 2 && FruLog.Counts(pull, t) && FruLog.Report(pull, t, "Morn Afah", $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in the Morn Afah stack", "All eight have to share it.", hits, missing, Confidence.Likely) is { } found) yield return found;
+        }
+    }
+
+    private static double? Difference(Pull pull, double t)
+    {
+        var health = pull.Hits.Where(h => !Pull.IsPlayer(h.Target) && h.MaxHp > BossHealth && h.T > t - 15 && h.T <= t).GroupBy(h => h.Target).Select(g => (g.Last().HpBefore - g.Last().Damage) / (double)g.Last().MaxHp).ToList();
+        return health.Count == 2 ? Math.Abs(health[0] - health[1]) : null;
+    }
+}
