@@ -26,6 +26,9 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40211] = ("Hallowed Ray", 8), [40222] = ("the Banish pairs", 2), [40223] = ("the Banish circles", 1),
         [40212] = ("Light Rampant", 8), [40218] = ("the Luminous Hammer puddles", 1), [40213] = ("the towers", 0), [40217] = ("the Powerful Light stack", 4),
         [40188] = ("the House of Light cones", 1), [40333] = ("Absolute Zero", 8), [40257] = ("Hiemal Ray", 1), [40226] = ("Junction", 8),
+        [40266] = ("Ultimate Relativity", 8), [40276] = ("Dark Fire III", 1), [40277] = ("the Unholy Darkness stack", 0), [40235] = ("the hourglass lasers", 1),
+        [40274] = ("Dark Eruption", 1), [40271] = ("the Dark Water III stack", 4), [40287] = ("the Shell Crusher stack", 8), [40282] = ("Shockwave Pulsar", 8),
+        [40290] = ("the Black Halo tank buster", 2), [40289] = ("Spirit Taker", 1), [40335] = ("Memory's End", 8),
     };
 
     // Hits nobody is supposed to take.
@@ -39,6 +42,7 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40200] = ("a Frigid Needle", "Diamond Dust"), [40201] = ("a Frigid Needle", "Diamond Dust"),
         [40204] = ("the blue mirror's kick", "Mirror, Mirror"), [40205] = ("a red mirror's kick", "Mirror, Mirror"), [40219] = ("a bursting orb", "Light Rampant"),
         [40256] = ("Hiemal Storm", "Ice crystals"), [40262] = ("Sinbound Blizzard", "Ice crystals"),
+        [40297] = ("one of the lights", "Apocalypse"),
     };
 
     // Hits that leave a bleed on everyone.
@@ -94,6 +98,8 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
     {
         if (!Expected.ContainsKey(hit.Action) || pull.Hits.Any(h => h.Action is FailedTower or FailedTowerToo && h.T > hit.T && h.T < hit.T + 4)) return false;
         var together = pull.Hits.Where(h => Expected.ContainsKey(h.Action) && h.T > hit.T - 1 && h.T < hit.T + 1 && Pull.IsPlayer(h.Target)).ToList();
+        // Somebody else taking far more than anyone has at that moment is a mistake, and the pull ended over that.
+        if (together.Any(h => P1Log.AtOnce(pull, h) > h.MaxHp * 1.5 && P1Log.Killed(pull, h))) return false;
         return together.GroupBy(h => (h.Seq, h.Source, h.Action)).All(r => Expected[r.Key.Action].Targets is var needed && (needed == 0 || r.Count() == needed))
                && together.GroupBy(h => (h.Target, h.Action)).All(g => g.Count() == 1);
     }

@@ -9,7 +9,7 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruDoubledCheck : IMechanicCheck
 {
     private const double RaiseTime = 40;
-    private static readonly Dictionary<uint, string> Each = new() { [40223] = "Banish III", [40188] = "House of Light" };
+    private static readonly Dictionary<uint, string> Each = new() { [40223] = "Banish III", [40188] = "House of Light", [40274] = "Dark Eruption" };
 
     public uint Territory => FruLog.Territory;
 
@@ -20,6 +20,8 @@ public sealed class FruDoubledCheck : IMechanicCheck
             foreach (var wave in FruLog.Waves(pull, 1, 0, pull.Length, action))
             {
                 var hits = wave.SelectMany(w => w).ToList();
+                // Only some players have Dark Eruption in Ultimate Relativity.
+                if (hits.Count < 7) continue;
                 var t = hits[0].T;
                 var missing = pull.Party.Where(m => hits.All(h => h.Target != m.Id)).ToList();
                 if (missing.Count is 0 or > 2 || !P1Log.StillOpen(pull, t) || !missing.All(m => pull.Deaths.Any(d => d.Victim == m.Id && d.T < t && d.T > t - RaiseTime))) continue;
@@ -27,7 +29,7 @@ public sealed class FruDoubledCheck : IMechanicCheck
                 if (twice.Count == 0) continue;
                 yield return new(t, name, $"{P1Log.Names(missing)} {P1Log.Were(missing)} missing after an earlier death, so {P1Log.Names(twice)} took {(missing.Count == 1 ? "their" : "a second")} hit as well")
                 {
-                    Detail = $"It comes at eight players no matter how many are up.{string.Concat(missing.Select(m => $" {DeathCause.Explain(pull, pull.Deaths.Last(d => d.Victim == m.Id && d.T < t), [], null).Text}."))}",
+                    Detail = $"It comes at eight players no matter how many are up.{string.Concat(missing.Select(m => $" {FruLog.Why(pull, pull.Deaths.Last(d => d.Victim == m.Id && d.T < t))}"))}",
                     Victims = twice.Select(m => m.Id).ToList(), Confidence = Confidence.Likely, Until = t + 4,
                 };
             }

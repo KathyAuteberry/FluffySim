@@ -15,8 +15,10 @@ internal static class FruLog
     // A lethal hit's death line follows it by up to three seconds.
     private const double DeathDelay = 4;
 
-    // Attacks that push the party without hurting it.
-    public static readonly HashSet<uint> Knockbacks = [40162, 40130, 40207];
+    public const uint SpiritTaker = 40289, Doom = 2516;
+
+    // Attacks that push whoever they hit.
+    public static readonly HashSet<uint> Knockbacks = [40162, 40130, 40207, 40183, SpiritTaker];
 
     // When the party began jumping off over something that went wrong at t.
     public static double? Restart(Pull pull, double t)
@@ -72,7 +74,7 @@ internal static class FruLog
     }
 
     // Stacks that need a fixed number of players each.
-    public static Finding? Uneven(Pull pull, List<List<Hit>> stacks, int needed, string mechanic, string rule)
+    public static Finding? Uneven(Pull pull, List<List<Hit>> stacks, int needed, string mechanic, string rule, IReadOnlyCollection<uint>? alsoKilled = null)
     {
         if (stacks.Count == 0 || stacks.All(s => s.Count == needed)) return null;
         var t = stacks[0][0].T;
@@ -82,10 +84,10 @@ internal static class FruLog
         var counts = string.Join(" and ", stacks.Select(s => s.Count).OrderDescending());
         var all = stacks.SelectMany(s => s).ToList();
         if (missing.Count is > 0 and <= 3)
-            return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a stack", rule, all, missing, Confidence.Certain, failed: true);
+            return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a stack", rule, all, missing, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
         if (twice.Count is > 0 and <= 2)
-            return Report(pull, t, mechanic, $"{P1Log.Names(twice)} {P1Log.Were(twice)} hit by both stacks", rule, all, twice, Confidence.Certain, failed: true);
-        return Report(pull, t, mechanic, twice.Count > 0 ? $"The stacks were too close together, so {twice.Count} players were hit by both" : $"The stacks were uneven: {counts} players", rule, all, [], Confidence.Certain, failed: true);
+            return Report(pull, t, mechanic, $"{P1Log.Names(twice)} {P1Log.Were(twice)} hit by both stacks", rule, all, twice, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
+        return Report(pull, t, mechanic, twice.Count > 0 ? $"The stacks were too close together, so {twice.Count} players were hit by both" : $"The stacks were uneven: {counts} players", rule, all, [], Confidence.Certain, failed: true, alsoKilled: alsoKilled);
     }
 
     // Somebody in an attack nobody is supposed to be hit by.
@@ -93,6 +95,8 @@ internal static class FruLog
     {
         var deadly = hits.Where(h => Pull.IsPlayer(h.Target) && (KilledBy(pull, [h]).Count > 0 || KilledWithNext(pull, h))).DistinctBy(h => h.Target).ToList();
         if (deadly.Count == 0) return null;
+        // Whoever is caught by a later one is usually already recovering from this one.
+        deadly = deadly.Where(h => h.T < deadly[0].T + 1).ToList();
         var members = P1Log.Members(pull, deadly.Select(h => h.Target));
         return Report(pull, deadly[0].T, mechanic, $"{P1Log.Names(members)} stood in {where}", rule, deadly, members, certain ? Confidence.Certain : Confidence.Likely, alsoKilled: deadly.Select(h => h.Target));
     }
@@ -127,6 +131,14 @@ internal static class FruLog
         return Report(pull, push.T, mechanic, $"{P1Log.Names(members)} {P1Log.Were(members)} knocked off the arena", rule, [], members, Confidence.Certain, alsoKilled: off) is { } found
             ? found with { Until = push.T + 5 } : null;
     }
+
+    // How somebody died, for a mistake that only follows from it.
+    public static string Why(Pull pull, Death death)
+        => P1Log.Fell(death) && pull.Hits.LastOrDefault(h => h.Target == death.Victim && h.Action == SpiritTaker && h.T < death.T && h.T > death.T - 5) is { } jump
+            ? $"{pull.NameOf(death.Victim)} had been thrown off the arena by Spirit Taker at {ReportText.Clock(jump.T)}, standing too close to {P1Log.Names(pull, pull.Hits.Where(h => h.Action == SpiritTaker && h.Seq == jump.Seq && h.Target != death.Victim).Select(h => h.Target))}."
+            : P1Log.Fell(death) && pull.Statuses.Any(s => s.Target == death.Victim && s.Status == Doom && s.Gained < death.T && s.Gained > death.T - 9)
+                ? $"{pull.NameOf(death.Victim)} had looked at a Shadoweye and died to its Doom at {ReportText.Clock(death.T)}."
+            : $"{DeathCause.Explain(pull, death, [], null).Text}.";
 
     public static float Degrees(Vector2 a, Vector2 b)
         => a.Length() < 0.01f || b.Length() < 0.01f ? 0 : MathF.Acos(Math.Clamp(Vector2.Dot(a, b) / (a.Length() * b.Length()), -1f, 1f)) * 180f / MathF.PI;

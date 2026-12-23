@@ -16,6 +16,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
         [40128] = ("Burnished Glory", 40128, "the Fatebreaker was", 165),
         [40224] = ("Absolute Zero", 40334, "the Usurper of Frost was", 180),
         [40259] = ("Endless Ice Age", 40259, "the Ice Veil was", 50),
+        [40300] = ("Memory's End", 40336, "the Oracle of Darkness was", 160),
     };
 
     public uint Territory => FruLog.Territory;
