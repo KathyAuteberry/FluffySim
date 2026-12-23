@@ -132,6 +132,7 @@ public static class DmuConstants
         public const uint Spelldriver = 0xBAC0;
         public const uint Spellscatter = 0xBAC1;
         public const uint Spellwave = 0xBAC2;
+        public const uint ForsakenLeftoverSpell = 0xBAC3;
         public const uint FuturesEnd = 0xBAD2;
         public const uint PastsEnd = 0xBAD3;
         public const uint FuturesEndResolve = 0xBAD6;
@@ -147,6 +148,7 @@ public static class DmuConstants
         public const uint WingsOfDestructionBuster = 0xBACF;
         public const uint WingsOfDestructionBusterCast = 0xC487;
         public const uint UltimateEmbrace = 0xC24C;
+        public const uint KefkaEnrage = 0xBAE1;
         public const uint DefinitionOfInsanity = 0xBAE2;
         public const uint DecisiveBattleChaos = 0xC2E2;
         public const uint DecisiveBattleExdeath = 0xC2E3;
