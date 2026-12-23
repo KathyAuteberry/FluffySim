@@ -31,6 +31,14 @@ public sealed record MapEffect(double T, uint Location, uint Flags);
 public sealed record Death(double T, uint Victim, uint Killer, string KillerName);
 public sealed record Npc(uint Id, string Name, uint BaseId, uint NameId, double FirstSeen);
 
+// A placed object such as an arrow, tower or puddle. States are its animation states with the time each
+// began; an id can be reused once the first object is gone.
+public sealed record EventObject(double T, uint Id, uint BaseId, Vector2 At, float Heading)
+{
+    public double? Removed { get; internal set; }
+    public List<(double T, uint State)> States { get; } = [];
+}
+
 // Age is how far T is from the nearest logged position; past about a second the spot is a guess.
 public readonly record struct Sample(Vector2 At, float Heading, double Age);
 
@@ -70,6 +78,7 @@ public sealed class Pull
     public List<HeadMarker> Markers { get; } = [];
     public List<MapEffect> MapEffects { get; } = [];
     public List<Death> Deaths { get; } = [];
+    public List<EventObject> Objects { get; } = [];
     internal Dictionary<uint, List<(double T, Vector2 At, float Heading)>> Tracks { get; } = [];
 
     public Member? Get(uint id) => Party.FirstOrDefault(m => m.Id == id);

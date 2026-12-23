@@ -12,6 +12,7 @@ public sealed class PullReader(Func<uint, bool> follows)
 {
     private static readonly Vector2 ArenaCentre = new(100f, 100f);
     private const uint DirectorClear = 0x40000003, DirectorWipe = 0x40000005;
+    private const int EventObjectType = 7;
 
     private readonly Dictionary<uint, (string Name, uint Job)> players = [];
     private readonly Dictionary<uint, Npc> npcs = [];
@@ -186,9 +187,15 @@ public sealed class PullReader(Func<uint, bool> follows)
     private void CombatantChange(in LogLine l, double t)
     {
         var id = l.Hex(3);
+        if (l[2] == "Remove")
+        {
+            if (Placed(id) is { } gone) gone.Removed = t;
+            return;
+        }
         float? x = null, y = null, heading = null;
         string? name = null;
-        uint? baseId = null, job = null;
+        uint? baseId = null, job = null, state = null;
+        var type = 0;
         for (var i = 4; i + 1 < l.Count; i += 2)
             switch (l[i])
             {
@@ -198,7 +205,12 @@ public sealed class PullReader(Func<uint, bool> follows)
                 case "Name": name = l[i + 1]; break;
                 case "BNpcID": baseId = l.Hex(i + 1); break;
                 case "Job": job = l.Hex(i + 1); break;
+                case "ModelStatus": state = (uint)l.Int(i + 1); break;
+                case "Type": type = l.Int(i + 1); break;
             }
+        if (l[2] == "Add" && type == EventObjectType && baseId is { } placed && x is { } ox && y is { } oy)
+            pull!.Objects.Add(new(t, id, placed, new Vector2(ox, oy) - ArenaCentre, heading ?? 0));
+        else if (state is { } s && Placed(id) is { } changed) changed.States.Add((t, s));
         if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j);
         if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t));
         if (x == null && y == null && heading == null) return;
@@ -207,6 +219,8 @@ public sealed class PullReader(Func<uint, bool> follows)
         if (track is not { Count: > 0 } && (x == null || y == null)) return;
         AddPoint(id, t, new(x is { } px ? px - ArenaCentre.X : last.At.X, y is { } py ? py - ArenaCentre.Y : last.At.Y), heading ?? last.Heading);
     }
+
+    private EventObject? Placed(uint id) => pull!.Objects.LastOrDefault(o => o.Id == id && o.Removed == null);
 
     private static Vector2? Local(in LogLine l, int i) => l.Float(i) is { } x && l.Float(i + 1) is { } y ? new Vector2(x, y) - ArenaCentre : null;
 
