@@ -63,10 +63,11 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
     private bool Tethered(PartyRole role) => role.IsDps() == state.DpsTethered;
     private IAiMove BeforeMysteryMagic() => AiMove.ByRole(PerRole.All.Select(role =>
         (role, new Vector2(role.IsDps() ? 4f : -4f, Tethered(role) ? -10f : 0f))).ToArray());
-    private Vector2 FinalSpot(PartyRole role)
+    private Vector2 FinalSpot(PartyRole role) => FinalSpot(role, state.Ice1.RealSouthwestNortheast, state.Fire1.Stacks);
+
+    internal static Vector2 FinalSpot(PartyRole role, bool safeNorthwest, bool stacks)
     {
-        var safeNorthwest = state.Ice1.RealSouthwestNortheast;
-        if (state.Fire1.Stacks)
+        if (stacks)
             return role.IsDps()
                 ? safeNorthwest ? new(7.5f, 6f) : new(6.5f, -5.5f)
                 : safeNorthwest ? new(-4.5f, -5.5f) : new(-4f, 5.5f);
@@ -94,7 +95,7 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
 
     private IAiMove MysteryMagicSpots() => AiMove.ByRole(PerRole.All.Select(role => (role, FinalSpot(role))).ToArray());
 
-    private static readonly (PartyRole Role, float X)[] Line =
+    internal static readonly (PartyRole Role, float X)[] Line =
     [
         (ShieldHealer, -19.5f), (RegenHealer, -14f), (OffTank, -9f), (MainTank, -4f),
         (MeleeDpsA, 3.5f), (MeleeDpsB, 8.5f), (PhysRangedDps, 13.5f), (CasterDps, 18.5f),

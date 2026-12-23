@@ -103,4 +103,21 @@ public class PullReportTests
         Assert.That(names.Plain("A B, C D, E F", true), Is.EqualTo("WHM 1, WHM 2, SAM/PLD"));
         Assert.That(names.Plain("E F", false), Is.EqualTo("E F"));
     }
+
+    [Test]
+    public void TheTallyPutsTheMostFrequentCauseFirstAndLeavesOutPullsWithoutOne()
+    {
+        PullReport Ended(string cause, int number) => new() { Names = new([], 0), Start = DateTimeOffset.UnixEpoch, Number = number, Title = "", Headline = "", CauseOf = cause };
+        var tally = PullReport.Tally([Ended("Trine", 1), Ended("Forsaken", 2), Ended("", 3), Ended("Forsaken", 4)]);
+        Assert.That(tally.Select(t => (t.Mechanic, string.Join(",", t.Pulls.Select(p => p.Number)))), Is.EqualTo(new[] { ("Forsaken", "2,4"), ("Trine", "1") }));
+    }
+
+    [Test]
+    public void SharedLinesNeverSayYou()
+    {
+        var names = new PlayerNames(Pull().Party, 0x10000001);
+        Assert.That(names.Plain("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 (you) hit Player 2."));
+        Assert.That(names.Shared("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 hit Player 2."));
+        Assert.That(names.Shared("Player 1 hit Player 2.", true), Is.EqualTo("MT hit ST."));
+    }
 }

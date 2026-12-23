@@ -45,6 +45,10 @@ public sealed class PlayerNames
 
     public string Plain(string text, bool hideOthers) => string.Concat(Split(text, hideOthers).Select(p => p.Text));
 
+    // For other people's eyes: nobody is "you" there.
+    public string Shared(string text, bool hideOthers)
+        => hideOthers ? pattern?.Replace(text, m => players[m.Value].Label) ?? text : text;
+
     private static Dictionary<uint, string> Labels(IReadOnlyList<Member> party)
     {
         var labels = party.ToDictionary(m => m.Id, m => m.Role is { } role ? Seats[(int)role] : JobName(m.Job));

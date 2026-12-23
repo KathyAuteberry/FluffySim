@@ -71,13 +71,14 @@ does not send automated movement or actions to the game server.
 
 ## Wipe review
 
-In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake decided it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party or the server. Supported so far: Dancing Mad (Ultimate).
+In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake decided it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party unless you press the party chat button yourself. Supported so far: Dancing Mad (Ultimate).
 
 It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, so one of them must be running with log writing turned on. IINACT's folder is found automatically; for ACT, enter the folder in the settings. If no log is being written, the window and the settings say so.
 
 - Usually you get one to three lines: who did what, what should have happened, and how that led to the wipe. Mistakes that did no harm are not mentioned.
 - When the log doesn't show a clear cause, it says "Not sure" and gives the first death and what killed them.
-- `/fluffysim wipe` opens a window with the full explanation and the earlier pulls of the session. `/fluffysim wipe <path to a log file>` reviews the pulls in an older log.
+- Click **[Details]** at the end of the first chat line, or type `/fluffysim wipe`, to open a window with the full explanation and the earlier pulls of the session. `/fluffysim wipe <path to a log file>` reviews the pulls in an older log.
+- In the window, the arrows go to the previous and next pull. Each line has two icons: one copies the line, the other sends it to party chat when you click it while holding Shift. That button works only outside FluffySim's simulated arenas. **What ended the pulls** counts the causes so far.
 - **Settings → Explain wipes in supported duties** turns it on or off. You can also turn off the chat lines, open the window after every wipe, or show roles (MT, H1, D3, …) instead of names.
 
 The review knows only what the log contains and the strategy last selected for each scenario in FluffySim. Treat it as a hint, not as a judgement of anyone.

@@ -7,6 +7,9 @@ namespace AnoMech.Postmortem;
 // not the one nearest the first death.
 public static class Judge
 {
+    // A deliberate restart follows whatever went wrong before it and is never a second mistake.
+    public const string ResetKey = "reset";
+
     public static Verdict Decide(Pull pull, IReadOnlyList<Finding> all)
     {
         var findings = all.OrderBy(f => f.T).ToList();
@@ -55,7 +58,7 @@ public static class Judge
     {
         var chain = new List<Finding> { cause };
         for (var i = 0; i < chain.Count; i++)
-            chain.AddRange(decisive.Where(f => f.Key != "" && chain[i].LeadsTo.Contains(f.Key) && !chain.Contains(f)).ToList());
+            chain.AddRange(decisive.Where(f => f.Key != "" && (chain[i].LeadsTo.Contains(f.Key) || (f.Key == ResetKey && f.T >= cause.T)) && !chain.Contains(f)).ToList());
         return chain.OrderBy(f => f.T).ToList();
     }
 }
