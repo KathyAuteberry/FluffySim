@@ -32,9 +32,9 @@ public sealed class UcobAddsScenario : IScenario
     public static readonly float[] TwisterCasts = [23.86f, 41.02f, 86.42f, 103.60f];
     public static readonly float[] QuoteAt = [28.56f, 91.26f];
     public static readonly float[][] LineAt = [[33.66f, 36.73f, 39.88f], [96.36f, 99.43f, 102.53f]];
-    // UNVERIFIED: the second rotation's tank busters and Megaflare, which no recording reached.
-    public static readonly float[] MegaflareAt = [48.99f, 125.80f];
-    public static readonly float[] TankBustersAt = [58.15f, 114.70f];
+    // UNVERIFIED: the second Megaflare, which no recording reached.
+    public static readonly float[] MegaflareAt = [48.99f, 124.80f];
+    public static readonly float[] TankBustersAt = [58.15f, 113.70f];
     public const float SwapAfterBusters = 4.2f;
     public const float RavenDiveWalkBackAfter = 1.5f;
     // The party's damage decides when they fall; a strong party kills them during the second loop's
