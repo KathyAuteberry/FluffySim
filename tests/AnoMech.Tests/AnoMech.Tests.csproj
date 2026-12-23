@@ -64,6 +64,7 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
+    <None Update="Postmortem/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Sanctity1/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Strength2/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Strength1/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />
