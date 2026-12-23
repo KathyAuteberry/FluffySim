@@ -19,7 +19,7 @@
 | [絶もうひとつの未来](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [絶オメガ検証戦](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [絶竜詩戦争](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [絶アレキサンダー討滅戦](#the-epic-of-alexander-ultimate) | 🧪 7 / 12 | ✅ 12 / 12 |
+| [絶アレキサンダー討滅戦](#the-epic-of-alexander-ultimate) | 🧪 12 / 12 | ✅ 12 / 12 |
 | [絶アルテマウェポン破壊作戦](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [絶バハムート討滅戦](#the-unending-coil-of-bahamut-ultimate) | 🧪 13 / 15 | — 0 / 15 |
 
@@ -201,17 +201,12 @@
 | **中間フェーズ2** | 時間停止 (Temporal Stasis) | 🧪 アルファ | ✅ 検証済み | I2 › Temporal Stasis |
 | **P3 アレキサンダー・プライム** | 時空潜行のマーチ (Inception Formation) | 🧪 アルファ | ✅ 検証済み | P3 › Inception |
 |  | 次元断絶のマーチ (Wormhole Formation) | 🧪 アルファ | ✅ 検証済み | P3 › Wormhole (Normal Practice, Learn Mode) |
-| **P4 パーフェクト・アレキサンダー** | Forced March (Final Word) | [⬜ 未実装][tea-p4-forced-march-final-word-e] | ✅ 検証済み | P4 › Full Phase |
-|  | 未来確定α (Fate Calibration α) | [⬜ 未実装][tea-p4-fate-calibration-alpha-e] | ✅ 検証済み | P4 › Fate Calibration α, P4 › Full Phase |
-|  | 未来確定β (Fate Calibration β) | [⬜ 未実装][tea-p4-fate-calibration-beta-e] | ✅ 検証済み | P4 › Fate Calibration β, P4 › Full Phase |
-|  | Exatrines | [⬜ 未実装][tea-p4-exatrines-e] | ✅ 検証済み | P4 › Exatrines, P4 › Full Phase |
-|  | 時の牢獄 (Temporal Prison) | [⬜ 未実装][tea-p4-temporal-prison-e] | ✅ 検証済み | P4 › Full Phase |
+| **P4 パーフェクト・アレキサンダー** | Forced March (Final Word) | 🧪 アルファ | ✅ 検証済み | P4 › Full Phase |
+|  | 未来確定α (Fate Calibration α) | 🧪 アルファ | ✅ 検証済み | P4 › Fate Calibration α, P4 › Full Phase |
+|  | 未来確定β (Fate Calibration β) | 🧪 アルファ | ✅ 検証済み | P4 › Fate Calibration β, P4 › Full Phase |
+|  | Exatrines | 🧪 アルファ | ✅ 検証済み | P4 › Exatrines, P4 › Full Phase |
+|  | 時の牢獄 (Temporal Prison) | 🧪 アルファ | ✅ 検証済み | P4 › Full Phase |
 
-[tea-p4-forced-march-final-word-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Forced%20March%20%28Final%20Word%29%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Forced%20March%20%28Final%20Word%29&strategy=Elemental%3A%20
-[tea-p4-fate-calibration-alpha-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B1%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B1&strategy=Elemental%3A%20
-[tea-p4-fate-calibration-beta-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B2%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B2&strategy=Elemental%3A%20
-[tea-p4-exatrines-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Exatrines%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Exatrines&strategy=Elemental%3A%20
-[tea-p4-temporal-prison-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Temporal%20Prison%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Temporal%20Prison&strategy=Elemental%3A%20
 
 <a id="the-weapons-refrain-ultimate"></a>
 
