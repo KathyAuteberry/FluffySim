@@ -42,7 +42,7 @@ public sealed class PullReader(Func<uint, bool> follows)
                 npcs.Clear();
                 return closed;
             case 3:
-                Combatant(l.Hex(2), l[3], l.Hex(4), l.Int(10), l.Int(9), l.Time);
+                Combatant(l.Hex(2), l[3], l.Hex(4), l.Int(10), l.Int(9), l.Hex(6), l.Time);
                 break;
             case 11:
                 partyIds.Clear();
@@ -64,10 +64,10 @@ public sealed class PullReader(Func<uint, bool> follows)
         return null;
     }
 
-    private void Combatant(uint id, string name, uint job, int baseId, int nameId, DateTimeOffset time)
+    private void Combatant(uint id, string name, uint job, int baseId, int nameId, uint owner, DateTimeOffset time)
     {
         if (Pull.IsPlayer(id)) players[id] = (name, job);
-        else npcs[id] = new(id, name, (uint)baseId, (uint)nameId, pull == null ? 0 : (time - pull.Start).TotalSeconds);
+        else npcs[id] = new(id, name, (uint)baseId, (uint)nameId, pull == null ? 0 : (time - pull.Start).TotalSeconds, owner);
         if (pull != null && npcs.TryGetValue(id, out var npc)) pull.Npcs[id] = npc;
     }
 
@@ -102,6 +102,8 @@ public sealed class PullReader(Func<uint, bool> follows)
                 Ability(l, t);
                 break;
             case 24:
+                if (l[4] == "DoT" && Pull.IsPlayer(l.Hex(2))) pull.Ticks.Add(new(t, l.Hex(2), l.Hex(17), l[18], (int)l.Hex(6), l.Int(7), l.Int(8)));
+                Health(l.Hex(2), t, l, 7);
                 Track(l.Hex(2), t, l, 13, 16);
                 break;
             case 25:
@@ -121,12 +123,15 @@ public sealed class PullReader(Func<uint, bool> follows)
                 pull.Tethers.Add(new(t, l.Hex(2), l[3], l.Hex(4), l.Hex(8)));
                 break;
             case 37:
+                Health(l.Hex(2), t, l, 5, l.Hex(4));
                 Track(l.Hex(2), t, l, 11, 14);
                 break;
             case 38:
+                Health(l.Hex(2), t, l, 5);
                 Track(l.Hex(2), t, l, 11, 14);
                 break;
             case 39:
+                Health(l.Hex(2), t, l, 4);
                 Track(l.Hex(2), t, l, 10, 13);
                 break;
             case 257:
@@ -155,6 +160,7 @@ public sealed class PullReader(Func<uint, bool> follows)
         var (kind, damage) = Effect(l);
         pull!.Hits.Add(new(t, l.Hex(44), source, l[3], l.Hex(4), l[5], target, l.Int(45), l.Int(46), kind, damage,
             l.Int(24), l.Int(25), Local(l, 30), Local(l, 40), l.Float(43) ?? 0));
+        Health(target, t, l, 24);
         Track(target, t, l, 30, 33);
         Track(source, t, l, 40, 43);
     }
@@ -189,7 +195,7 @@ public sealed class PullReader(Func<uint, bool> follows)
         var id = l.Hex(3);
         float? x = null, y = null, heading = null;
         string? name = null;
-        uint? baseId = null, job = null;
+        uint? baseId = null, job = null, owner = null;
         for (var i = 4; i + 1 < l.Count; i += 2)
             switch (l[i])
             {
@@ -199,14 +205,22 @@ public sealed class PullReader(Func<uint, bool> follows)
                 case "Name": name = l[i + 1]; break;
                 case "BNpcID": baseId = l.Hex(i + 1); break;
                 case "Job": job = l.Hex(i + 1); break;
+                case "OwnerID": owner = l.Hex(i + 1); break;
             }
         if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j);
-        if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t));
+        if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t, owner ?? 0));
         if (x == null && y == null && heading == null) return;
         // A change line lists only what changed.
         var last = pull!.Tracks.TryGetValue(id, out var track) && track.Count > 0 ? track[^1] : default;
         if (track is not { Count: > 0 } && (x == null || y == null)) return;
         AddPoint(id, t, new(x is { } px ? px - ArenaCentre.X : last.At.X, y is { } py ? py - ArenaCentre.Y : last.At.Y), heading ?? last.Heading);
+    }
+
+    private void Health(uint id, double t, in LogLine l, int at, uint seq = 0)
+    {
+        if (!Pull.IsPlayer(id) || l.Int(at + 1) <= 0) return;
+        if (!pull!.Health.TryGetValue(id, out var track)) pull.Health[id] = track = [];
+        track.Add((t, l.Int(at), l.Int(at + 1), seq));
     }
 
     private static Vector2? Local(in LogLine l, int i) => l.Float(i) is { } x && l.Float(i + 1) is { } y ? new Vector2(x, y) - ArenaCentre : null;
