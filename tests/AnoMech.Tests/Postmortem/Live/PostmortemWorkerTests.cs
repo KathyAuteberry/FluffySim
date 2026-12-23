@@ -89,7 +89,7 @@ public class PostmortemWorkerTests
         worker.Analyse(path, NoStrategies, name => name == "Somebody Else");
         Eventually(() => worker.File is { Done: true });
         Assert.That(worker.File!.Pulls, Has.Count.EqualTo(2));
-        Assert.That(worker.File.Pulls[0].Names.Plain("Player 1", false), Is.EqualTo("Player 1"), "another player's log");
+        Assert.That(worker.File.Pulls[0].Names.Plain("Player 1", false), Is.EqualTo("Player 1 (PLD)"), "another player's log");
         Assert.That(reports, Is.Empty);
         worker.Analyse(path + "x", NoStrategies, _ => true);
         Eventually(() => worker.File is { Done: true, Error: "File not found." });

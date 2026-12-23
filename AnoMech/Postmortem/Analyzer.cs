@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Postmortem.Norms;
 
 namespace AnoMech.Postmortem;
 
@@ -8,20 +9,49 @@ public static class Analyzer
 {
     public static readonly IReadOnlyList<IMechanicCheck> Checks = Discover();
 
-    public static bool Follows(uint territory) => Checks.Any(c => c.Territory == territory);
+    public static bool Follows(uint territory) => NormSet.Covers(territory) || Checks.Any(c => c.Territory == territory);
 
     public static Verdict Run(Pull pull, Func<Type, string?>? strategy = null, Action<IMechanicCheck, Exception>? failed = null)
     {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
-        SeatResolver.Resolve(pull, checks.SelectMany(c => c.SeatHints(pull)).ToList());
+        var hints = new List<SeatHint>();
+        foreach (var check in checks)
+            try { hints.AddRange(check.SeatHints(pull)); }
+            catch (Exception e) when (failed != null) { failed(check, e); }
+        SeatResolver.Resolve(pull, hints);
         var ctx = new PullContext(pull, strategy ?? (_ => null));
         var findings = new List<Finding>();
         foreach (var check in checks)
             try { findings.AddRange(check.Check(ctx)); }
             // One mechanic's bug must not cost the player the rest of the report.
             catch (Exception e) when (failed != null) { failed(check, e); }
-        return Judge.Decide(pull, findings);
+        var norms = NormSet.For(pull.Territory);
+        var odd = norms == null ? [] : NormCheck.Deviations(PullDigest.Of(pull), norms).ToList();
+        if (odd.Count > 0)
+        {
+            var known = findings.ToList();
+            findings.AddRange(NormCheck.Check(pull, odd).Where(f => !known.Any(k => Explains(k, f))));
+        }
+        var verdict = Judge.Decide(pull, findings);
+        var reason = DeathCause.First(pull, verdict.FirstDeath, odd, norms);
+        // Jumping off as the enrage goes out isn't a restart.
+        if (reason is { Kind: DeathKind.Enrage } && verdict.Cause?.Key == Judge.ResetKey) verdict = verdict with { Cause = null, Chain = [] };
+        else verdict = Restarted(pull, verdict, reason);
+        return verdict with { FirstDeathReason = reason };
     }
+
+    // Jumping off together only says that something had gone wrong before.
+    private static Verdict Restarted(Pull pull, Verdict verdict, DeathReason? reason)
+    {
+        var reset = verdict.Cause is { Key: Judge.ResetKey } found ? found : null;
+        if (reset == null && (verdict.Cause != null || reason is not { Kind: DeathKind.GaveUp })) return verdict;
+        var left = reset?.T ?? reason!.Death.T;
+        return GivingUp.Explain(pull, left, reset?.Until ?? left + 15) is { } why ? verdict with { Cause = why, Chain = reset == null ? [why] : [why, reset] } : verdict;
+    }
+
+    // Around a mistake a check has recognised, and until its consequences end, odd counts are that same mistake again.
+    private static bool Explains(Finding known, Finding odd)
+        => odd.T >= known.T - 3 && odd.T <= (known.Confidence >= Confidence.Likely ? Math.Max(known.Until, known.T + 3) : known.T + 3);
 
     private static List<IMechanicCheck> Discover() => typeof(Analyzer).Assembly.GetTypes()
         .Where(t => t is { IsAbstract: false, IsInterface: false } && t.IsAssignableTo(typeof(IMechanicCheck)))

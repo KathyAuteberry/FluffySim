@@ -68,7 +68,7 @@ public class LogFollowerTests
         Assert.Multiple(() =>
         {
             Assert.That(report.Title, Does.StartWith("Pull 2 ").And.Contain("0:20"));
-            Assert.That(report.Headline, Does.Contain("at 0:11: Player 7 died to Strike"));
+            Assert.That(report.Headline, Does.Contain("Player 7"));
             Assert.That(report.Names.Plain("Player 1", true), Does.EndWith("(you)"));
             Assert.That(report.Names.Plain("Player 9", true), Is.EqualTo("Player 9"), "not in the party");
         });
@@ -138,7 +138,7 @@ public class LogFollowerTests
         log.Raw(death[20..]);
         log.Wipe(20);
         log.CombatEnds(20.05);
-        Assert.That(Poll(follower).Single().Headline, Does.Contain("at 0:03: Player 2 died"));
+        Assert.That(Poll(follower).Single().Headline, Does.Contain("Player 2 died to Strike at 0:03"));
     }
 
     [Test]

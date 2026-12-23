@@ -18,13 +18,13 @@ namespace AnoMech.Scenarios.DmuNative.GravenImage3;
 public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
 {
     // Tele-trouncing's own radius.
-    private const float ArrowTrigger = 2f;
+    internal const float ArrowTrigger = 2f;
     // Measured from the paddle's centre, wherever the rider stepped in.
-    private const float ArrowTeleport = 6f;
+    internal const float ArrowTeleport = 6f;
     // UNVERIFIED: a lower bound; retail warps come at least this long after the rider is first seen inside.
     private const float ArrowEntryDelay = 0.3f;
-    // UNVERIFIED: two paddles this close cancel each other.
-    private const float ArrowsCollide = 4f;
+    // Two paddles closer than this cancel each other.
+    internal const float ArrowsCollide = 4f;
     private const float BindSeconds = 1f;
     // A confused rider whose chain ends (lands on no paddle) stays put this long after the bind.
     private const float ChainEndHold = 1.6f;

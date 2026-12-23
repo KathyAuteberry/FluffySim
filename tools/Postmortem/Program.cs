@@ -6,14 +6,18 @@ using System.Linq;
 using System.Text;
 using AnoMech.Postmortem;
 using AnoMech.Postmortem.Log;
+using AnoMech.Postmortem.Norms;
+using System.Text.Json;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 if (args.Length < 2)
 {
     Console.Error.WriteLine("""
         postmortem report  LOG [--pull N] [--zone ID]       what ended each pull
-        postmortem chat    LOG [--pull N] [--roles]         the Echo lines a player would get
+        postmortem chat    LOG [--pull N] [--roles] [--deaths] [--tally]   the Echo lines a player would get
         postmortem events  LOG --pull N [--from S --to S] [--npc] [--all]   readable timeline with positions
+        postmortem norms   LOG... -o FILE --zone ID         learn what clean passages of a duty look like
+        postmortem measure LOG... --norms FILE --zone ID [--list]   how often those norms object, and when
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
         """);
     return 1;
@@ -26,6 +30,7 @@ var zone = Option("--zone") is { } z ? uint.Parse(z) : (uint?)null;
 var from = double.Parse(Option("--from") ?? "0");
 var to = double.Parse(Option("--to") ?? "1e9");
 bool Follows(uint territory) => zone is { } id ? territory == id : territory == 1363 || Analyzer.Follows(territory);
+var logs = args.Skip(1).TakeWhile(a => !a.StartsWith('-')).ToList();
 var pulls = PullReader.ReadAll(log, Follows).Where(x => only == null || x.Index == only);
 
 switch (args[0])
@@ -39,16 +44,30 @@ switch (args[0])
         }
         return 0;
     case "chat":
+        var reports = new List<AnoMech.Postmortem.Live.PullReport>();
         foreach (var pull in pulls)
         {
             var report = AnoMech.Postmortem.Live.PullReport.From(Analyzer.Run(pull), 0);
             Console.WriteLine(report.Title);
             foreach (var line in report.Chat) Console.WriteLine($"  {report.Names.Plain(line, args.Contains("--roles"))}");
+            if (args.Contains("--deaths"))
+                foreach (var death in report.Deaths) Console.WriteLine($"    {ReportText.Clock(death.T)} {report.Names.Plain(death.Text, args.Contains("--roles"))}");
+            reports.Add(report);
         }
+        if (args.Contains("--tally"))
+            foreach (var by in Enum.GetValues<AnoMech.Postmortem.Live.Grouping>())
+            {
+                Console.WriteLine($"-- {by}");
+                foreach (var (name, ended) in AnoMech.Postmortem.Live.PullReport.Tally(reports, by)) Console.WriteLine($"{ended.Count}x {ended[^1].Names.Plain(name, args.Contains("--roles"))}: {string.Join(" ", ended.Select(r => r.Number))}");
+            }
         return 0;
     case "events":
         foreach (var pull in pulls) Events(pull);
         return 0;
+    case "norms":
+        return Learn(Option("-o")!, zone!.Value);
+    case "measure":
+        return Measure(NormSet.Parse(File.ReadAllText(Option("--norms")!)), args.Contains("--list"));
     case "fixture":
         return Fixture(pulls.Single(), args[^1]);
     default:
@@ -70,9 +89,51 @@ void Events(Pull pull)
     rows.AddRange(pull.Statuses.Where(s => all || !Pull.IsPlayer(s.Source)).Where(s => npcToo || Pull.IsPlayer(s.Target)).Select(s => (s.Gained, $"status {s.Status:X4} {s.Name} x{s.Stacks} {s.Duration:F1}s on {Who(s.Target, s.Gained)} lost {(s.Lost is { } l ? l.ToString("F2") : "-")}")));
     rows.AddRange(pull.Tethers.Select(x => (x.T, $"tether {x.Id:X4} {x.SourceName} {x.Source:X8}{Where(x.Source, x.T)} -> {Who(x.Target, x.T)}")));
     rows.AddRange(pull.Markers.Select(x => (x.T, $"marker {x.Id:X4} on {Who(x.Target, x.T)}")));
+    rows.AddRange(pull.Signs.Select(x => (x.T, $"sign   {x.Id} {(x.On ? "on" : "off")} {Who(x.Target, x.T)}")));
     rows.AddRange(pull.MapEffects.Select(x => (x.T, $"map    {x.Location:X2} {x.Flags:X8}")));
     rows.AddRange(pull.Deaths.Select(x => (x.T, $"DEATH  {Who(x.Victim, x.T)} by {x.KillerName}")));
     foreach (var (t, text) in rows.Where(r => r.T >= from && r.T <= to).OrderBy(r => r.T)) Console.WriteLine($"{t,8:F2} {text}");
+}
+
+int Learn(string output, uint territory)
+{
+    var builder = new NormBuilder(territory);
+    foreach (var pull in logs.SelectMany(l => PullReader.ReadAll(l, t => t == territory))) builder.Add(pull);
+    var norms = builder.Build();
+    File.WriteAllText(output, NormSet.Format(norms), new UTF8Encoding(false));
+    Console.WriteLine($"{norms.Pulls} pulls, {norms.Anchors.Count} anchors, {norms.Actions.Count} actions, {norms.Moments.Count} moments -> {output}");
+    return 0;
+}
+
+// An objection is wrong when the party then went on unharmed. For a wiped pull what counts is
+// whether the first objection came before the first death of the wipe.
+int Measure(NormSet norms, bool list)
+{
+    int count = 0, moments = 0, clean = 0, cleanOdd = 0, wiped = 0, before = 0, early = 0;
+    foreach (var pull in logs.SelectMany(l => PullReader.ReadAll(l, t => t == norms.Territory)).Where(p => p.Outcome != Outcome.Left && p.Party.Count == 8 && p.Length >= 15))
+    {
+        count++;
+        var digest = PullDigest.Of(pull);
+        var odd = NormCheck.Deviations(digest, norms).ToList();
+        foreach (var v in digest.Volleys.Where(v => v.AllUp))
+        {
+            moments++;
+            if (NormBuilder.IsClean(digest, v)) clean++;
+        }
+        cleanOdd += odd.Count(d => NormBuilder.IsClean(digest, d.Volley));
+        var collapse = Judge.Collapse(pull);
+        if (pull.Outcome == Outcome.Wipe && collapse != null)
+        {
+            wiped++;
+            if (odd.Any(d => d.Volley.T <= collapse.T && d.Volley.T > collapse.T - 30)) before++;
+            if (Judge.Decide(pull, NormCheck.Check(pull, odd).ToList()) is { } verdict && (verdict.Cause ?? verdict.Suspect) is { } f && f.T <= collapse.T) early++;
+        }
+        if (!list) continue;
+        Console.WriteLine($"-- pull {pull.Index} {ReportText.Clock(pull.Length)} {pull.Outcome} collapse {(collapse == null ? "-" : collapse.T.ToString("F1"))}");
+        foreach (var d in odd) Console.WriteLine($"   {d.Volley.T,7:F1} {(NormBuilder.IsClean(digest, d.Volley) ? "clean" : "     ")} {d.Text}   [{d.Key}]");
+    }
+    Console.WriteLine($"{count} pulls; {cleanOdd} objections in {clean} clean moments ({moments} in all); {before} of {wiped} wipes had one in the 30 s before the first death, {early} are explained by a finding");
+    return 0;
 }
 
 // Keeps every line type the reader uses, renames the players and drops everything else that identifies them.
@@ -80,7 +141,7 @@ int Fixture(Pull pull, string output)
 {
     var alias = pull.Party.Select((m, i) => (m, i)).ToDictionary(x => x.m.Id, x => (Id: $"1000000{x.i + 1}", Name: $"Player {x.i + 1}"));
     var names = pull.Party.ToDictionary(m => m.Name, m => alias[m.Id].Name);
-    var keep = new HashSet<string> { "20", "21", "22", "25", "26", "27", "30", "33", "35", "37", "39", "257", "260", "261", "270", "271" };
+    var keep = new HashSet<string> { "20", "21", "22", "24", "25", "26", "27", "29", "30", "33", "35", "37", "38", "39", "257", "260", "261", "270", "271", "272" };
     var clean = new List<string>();
     var start = pull.Start;
     clean.Add($"01|{start:O}|{pull.Territory:X}|Fixture|");
@@ -94,9 +155,7 @@ int Fixture(Pull pull, string output)
         if (t < from || t > to || (line.Type == 260 && t < 1)) continue;
         // The last field is a checksum of the original line.
         var fields = raw.Split('|')[..^1];
-        // Damage values in an action line can look like a character ID.
-        var ids = line.Type is 21 or 22 ? fields.Take(8) : fields;
-        if (ids.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
+        if (fields.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
         clean.Add(string.Join('|', fields.Select(f => f.Length == 8 && f.All(Uri.IsHexDigit) && alias.TryGetValue(Convert.ToUInt32(f, 16), out var a) ? a.Id : names.GetValueOrDefault(f, f))) + "|");
     }
     File.WriteAllLines(output, clean, new UTF8Encoding(false));

@@ -78,7 +78,8 @@ It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, s
 - Usually you get one to three lines: who did what, what should have happened, and how that led to the wipe. Mistakes that did no harm are not mentioned.
 - When the log doesn't show a clear cause, it says "Not sure" and gives the first death and what killed them.
 - Click **[Details]** at the end of the first chat line, or type `/fluffysim wipe`, to open a window with the full explanation and the earlier pulls of the session. `/fluffysim wipe <path to a log file>` reviews the pulls in an older log.
-- In the window, the arrows go to the previous and next pull. Each line has two icons: one copies the line, the other sends it to party chat when you click it while holding Shift. That button works only outside FluffySim's simulated arenas. **What ended the pulls** counts the causes so far.
+- In the window, the arrows go to the previous and next pull. Each line has two icons: one copies the line, the other sends it to party chat when you click it while holding Shift. That button works only outside FluffySim's simulated arenas. **What ended the pulls** counts the causes so far, by mechanic, by phase or by player.
+- **Mitigation at each death** lists, for everyone who died on the way to the wipe, the hit, their HP, how much damage was too much, and the mitigation and shields that were up or had just run out.
 - **Settings → Explain wipes in supported duties** turns it on or off. You can also turn off the chat lines, open the window after every wipe, or show roles (MT, H1, D3, …) instead of names.
 
 The review knows only what the log contains and the strategy last selected for each scenario in FluffySim. Treat it as a hint, not as a judgement of anyone.

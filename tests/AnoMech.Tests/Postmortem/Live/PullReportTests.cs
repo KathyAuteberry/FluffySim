@@ -11,18 +11,18 @@ public class PullReportTests
     [Test]
     public void SaysWhatTheMistakeWasAndWhatItBroke()
     {
-        var line = Fixture("SleptWhileConfused").Chat.Single();
-        Assert.That(line, Does.Match(@"^2:53 Tele-trouncing: Player \d and Player \d stood too close, .*\. Player \d was confused and should have walked .*\.$"));
+        var line = Fixture("tele-sleep-overlap").Chat.Single();
+        Assert.That(line, Does.Match(@"^2:53 Tele-trouncing: Player \d stood too close to Player \d, .*\. Player \d was confused and should have walked .*\.$"));
     }
 
     [Test]
     public void ADeliberateResetGetsOneShortLine()
-        => Assert.That(Fixture("Reset").Chat, Is.EqualTo(new[] { "Looks like a reset: nobody was killed by a mechanic." }));
+        => Assert.That(Fixture("Reset").Chat, Is.EqualTo(new[] { "0:05 Reset: The party jumped off the platform together to restart. Everyone was still up when the first one jumped, and the log doesn't show why." }));
 
     [Test]
     public void AnUnexplainedWipeGetsOneHonestLineWithTheFirstDeath()
         => Assert.That(Fixture("KilledByConfusedAlly").Chat.Single(),
-            Does.Match(@"^Not sure what caused this\. First death at 3:00: Player \d died to an attack by Player \d, who was confused \(650,094 damage with 295,799 HP left\)\.$"));
+            Does.Match(@"^Not sure what caused this\. First death: Player \d was killed at 3:00 by Player \d, who was confused and attacking the party\.$"));
 
     private static Pull Pull(Outcome outcome = Outcome.Wipe)
     {
@@ -48,7 +48,7 @@ public class PullReportTests
             "1:00 Mechanic first: Player 1 did first.",
             "This led to Mechanic second at 1:30: Player 2 did second.",
             "Would also have wiped you, 1:40 Mechanic other: Player 5 did other.",
-            "First death at 2:00: Player 3 died to Boss.",
+            "First death: Player 3 was knocked out by Boss at 2:00.",
         }));
     }
 
@@ -91,7 +91,7 @@ public class PullReportTests
     {
         var names = new PlayerNames(Pull().Party, 0x10000001);
         Assert.That(names.Plain("Player 1 and Player 5 met Player 10.", true), Is.EqualTo("MT (you) and D1 met Player 10."));
-        Assert.That(names.Plain("Player 1 and Player 5", false), Is.EqualTo("Player 1 (you) and Player 5"));
+        Assert.That(names.Plain("Player 1 and Player 5", false), Is.EqualTo("Player 1 (you) and Player 5 (PLD)"));
         Assert.That(names.Split("Player 1 fell", false)[0], Is.EqualTo(new TextPart("Player 1 (you)", true, true)));
     }
 
@@ -109,15 +109,39 @@ public class PullReportTests
     {
         PullReport Ended(string cause, int number) => new() { Names = new([], 0), Start = DateTimeOffset.UnixEpoch, Number = number, Title = "", Headline = "", CauseOf = cause };
         var tally = PullReport.Tally([Ended("Trine", 1), Ended("Forsaken", 2), Ended("", 3), Ended("Forsaken", 4)]);
-        Assert.That(tally.Select(t => (t.Mechanic, string.Join(",", t.Pulls.Select(p => p.Number)))), Is.EqualTo(new[] { ("Forsaken", "2,4"), ("Trine", "1") }));
+        Assert.That(tally.Select(t => (t.Name, string.Join(",", t.Pulls.Select(p => p.Number)))), Is.EqualTo(new[] { ("Forsaken", "2,4"), ("Trine", "1") }));
+    }
+
+    [Test]
+    public void TheTallyCountsAPullForEveryoneWhoLostItAndKeepsPhasesInOrder()
+    {
+        PullReport Ended(int number, string phase, params string[] who) => new() { Names = new([], 0), Start = DateTimeOffset.UnixEpoch, Number = number, Title = "", Headline = "", CauseOf = "x", Wiped = true, Phase = phase, Culprits = who };
+        PullReport[] pulls = [Ended(1, "Phase 3", "A", "B"), Ended(2, "Phase 1", "B"), Ended(3, "Phase 3"), Ended(4, "Phase 3")];
+        string Text(Grouping by) => string.Join(" ", PullReport.Tally(pulls, by).Select(t => $"{t.Name}:{string.Join(",", t.Pulls.Select(p => p.Number))}"));
+        Assert.That(Text(Grouping.Player), Is.EqualTo("B:1,2 A:1 Nobody in particular:3,4"));
+        Assert.That(Text(Grouping.Phase), Is.EqualTo("Phase 1:2 Phase 3:1,3,4"));
+    }
+
+    [Test]
+    public void TheJobFollowsOnlyTheFirstMentionAndNeverAPossessive()
+    {
+        var names = new PlayerNames(Pull().Party, 0x10000001);
+        Assert.That(names.Plain("Player 2's arrow hit Player 3, and Player 3 fell on Player 1.", false), Is.EqualTo("Player 2's arrow hit Player 3 (PLD), and Player 3 fell on Player 1 (you)."));
+    }
+
+    [Test]
+    public void EachDeathSaysHowMuchWasTooMuchAndWhatWasUp()
+    {
+        var death = Fixture("black-hole-slap-crust").Deaths[0].Text;
+        Assert.That(death, Is.EqualTo("Player 3 died to Shocking Impact: 195,877 damage on 117,230 of 226,458 HP, 78,647 too much. Up: Galvanize. Shield: 27,174."));
     }
 
     [Test]
     public void SharedLinesNeverSayYou()
     {
         var names = new PlayerNames(Pull().Party, 0x10000001);
-        Assert.That(names.Plain("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 (you) hit Player 2."));
-        Assert.That(names.Shared("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 hit Player 2."));
+        Assert.That(names.Plain("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 (you) hit Player 2 (PLD)."));
+        Assert.That(names.Shared("Player 1 hit Player 2.", false), Is.EqualTo("Player 1 hit Player 2 (PLD)."));
         Assert.That(names.Shared("Player 1 hit Player 2.", true), Is.EqualTo("MT hit ST."));
     }
 }

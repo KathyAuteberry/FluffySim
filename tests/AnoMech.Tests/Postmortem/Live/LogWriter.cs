@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using AnoMech.Postmortem;
 using AnoMech.Postmortem.Live;
 
@@ -71,12 +72,16 @@ internal sealed class LogWriter : IDisposable
         var path = Path.GetTempFileName();
         try
         {
-            using (var source = typeof(LogWriter).Assembly.GetManifestResourceStream($"Postmortem.Live.{name}")!)
+            using (var source = OpenFixture(name))
             using (var target = System.IO.File.Create(path)) source.CopyTo(target);
             return PullReader.ReadAll(path, t => t == Duty).Select(p => PullReport.From(Analyzer.Run(p), 0)).ToList();
         }
         finally { System.IO.File.Delete(path); }
     }
+
+    private static Stream OpenFixture(string name)
+        => typeof(LogWriter).Assembly.GetManifestResourceStream($"Postmortem.Live.{name}")
+            ?? (Stream)new GZipStream(System.IO.File.OpenRead(Path.Combine(TestContext.CurrentContext.TestDirectory, "Postmortem", "Fixtures", name + ".log.gz")), CompressionMode.Decompress);
 
     public void Dispose() => Directory.Delete(Folder, true);
 

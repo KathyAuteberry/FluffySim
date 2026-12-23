@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AnoMech.Postmortem.Checks.Dmu;
+
+namespace AnoMech.Postmortem.Checks.Fru;
+
+// Somebody dying to a hit that was taken exactly as intended, or to the bleed after it: a healing or
+// mitigation gap, and the log can't say whose. When a hit they should have avoided left them that
+// low, that one is what killed them.
+public sealed class FruRaidDamageCheck : IMechanicCheck
+{
+    private const double Weakened = 10;
+    private const uint BoundOfFaith = 40167, BurnMark = 4165, FailedTower = 40132, FailedTowerToo = 40136;
+
+    // How many players each one hits when it is done right.
+    internal static readonly Dictionary<uint, (string Name, int Targets)> Expected = new()
+    {
+        [40145] = ("the Cyclonic Break cones", 1), [40147] = ("the Cyclonic Break pairs", 2), [40149] = ("the Cyclonic Break circles", 1),
+        [40159] = ("the Utopian Sky stack", 4), [40160] = ("the Utopian Sky circles", 1),
+        [40167] = ("the Bound of Faith stack", 4), [40170] = ("Burnished Glory", 8),
+        [40142] = ("Fall of Faith", 1), [40143] = ("Fall of Faith", 1), [40156] = ("Fall of Faith", 4),
+        [40131] = ("the towers", 1), [40135] = ("the towers", 1), [40122] = ("the towers", 2), [40125] = ("the towers", 2),
+        [40123] = ("the towers", 3), [40126] = ("the towers", 3), [40124] = ("the towers", 4), [40127] = ("the towers", 4),
+    };
+
+    // Hits nobody is supposed to take.
+    internal static readonly Dictionary<uint, (string Name, string Mechanic)> Avoidable = new()
+    {
+        [40146] = ("a turning cone", "Cyclonic Break"), [40157] = ("Blasting Zone", "Utopian Sky"),
+        [40161] = ("Burnt Strike", "Turn of the Heavens"), [40163] = ("Burnt Strike", "Turn of the Heavens"), [40164] = ("Burnout", "Turn of the Heavens"),
+        [40152] = ("an exploding ring", "Turn of the Heavens"), [40153] = ("an exploding ring", "Turn of the Heavens"),
+        [40129] = ("Burnt Strike", "P1 towers"), [40133] = ("Burnt Strike", "P1 towers"), [40134] = ("Burnout", "P1 towers"),
+    };
+
+    // Hits that leave a bleed on everyone.
+    private static readonly Dictionary<uint, string> Bleeds = new() { [40170] = "Burnished Glory" };
+
+    public uint Territory => FruLog.Territory;
+
+    public IEnumerable<Finding> Check(PullContext ctx)
+    {
+        var pull = ctx.Pull;
+        if (Judge.Collapse(pull) is not { } collapse) yield break;
+        var died = pull.Deaths.Where(d => d.T >= collapse.T - 0.05 && pull.Get(d.Victim) != null).Select(d => (Death: d, Cause: DeathCause.Fatal(pull, d)))
+            .Where(x => x.Cause.Hit is { } hit ? !Pull.IsPlayer(hit.Source) && P1Log.StillOpen(pull, hit.T) : x.Cause.Tick is { } tick && P1Log.StillOpen(pull, tick.T)).ToList();
+
+        var explained = new HashSet<Death>();
+        foreach (var (death, cause) in died)
+        {
+            var (t, hp, damage, max) = cause.Hit is { } h ? (h.T, h.HpBefore, P1Log.AtOnce(pull, h), h.MaxHp) : (cause.Tick!.T, cause.Tick.HpBefore, cause.Tick.Damage, cause.Tick.MaxHp);
+            if (cause.Hit is { } last && Avoidable.ContainsKey(last.Action) || damage > max) continue;
+            var earlier = pull.Hits.Where(x => x.Target == death.Victim && Avoidable.ContainsKey(x.Action) && x.T > t - Weakened && x.T < t - 0.2 && x.Damage > 0).ToList();
+            if (earlier.Count == 0 || hp + earlier.Sum(x => x.Damage) <= damage) continue;
+            var tethered = cause.Hit is { Action: BoundOfFaith } && pull.Statuses.Any(x => x.Target == death.Victim && x.Status == BurnMark && x.Gained < t && x.Gained > t - 16);
+            // When the same moment went wrong for others too, their mistake decided it.
+            if (cause.Hit is { } hit && !tethered && !Clean(pull, hit)) continue;
+            var (what, mechanic) = Avoidable[earlier[0].Action];
+            var who = pull.Get(death.Victim)!;
+            explained.Add(death);
+            yield return new(earlier[0].T, mechanic, $"{who.Name} was hit by {what}, and had too little health left for {(cause.Hit == null ? "the bleed" : Expected.TryGetValue(cause.Hit.Action, out var known) ? known.Name : "the next hit")}")
+            {
+                Detail = $"It took {P1Log.Thousands(earlier.Sum(x => x.Damage))}. {Math.Round(t - earlier[^1].T):F0} seconds later they had {P1Log.Thousands(hp)} of {P1Log.Thousands(max)} health.{(tethered ? " They were tethered, and when a tethered player dies their mark explodes on everyone." : "")}",
+                AtFault = [who], Victims = [death.Victim], Confidence = Confidence.Likely, Until = death.T + 0.1,
+            };
+        }
+
+        foreach (var group in died.Where(x => !explained.Contains(x.Death) && x.Cause.Hit is { } h && Expected.ContainsKey(h.Action) && P1Log.AtOnce(pull, h) <= h.MaxHp * 1.5).GroupBy(x => Expected[x.Cause.Hit!.Action].Name))
+        {
+            var hits = group.Select(x => x.Cause.Hit!).ToList();
+            var first = hits.MinBy(h => h.T)!;
+            if (!P1Log.FullParty(pull, first.T - 0.1)) continue;
+            if (!Clean(pull, first)) continue;
+            yield return Unhealed(pull, first.T, group.Key, group.Select(x => x.Death).ToList(), "",
+                hits.Select(h => new Evidence(h.T, $"{pull.NameOf(h.Target)} had {P1Log.Thousands(h.HpBefore)} of {P1Log.Thousands(h.MaxHp)} health and took {P1Log.Thousands(P1Log.AtOnce(pull, h))}.")));
+        }
+
+        var bled = died.Where(x => !explained.Contains(x.Death) && x.Cause.Tick != null).ToList();
+        if (bled.Count > 0 && pull.Hits.LastOrDefault(h => Bleeds.ContainsKey(h.Action) && h.T < bled[0].Cause.Tick!.T && h.T > bled[0].Cause.Tick!.T - 16) is { } source)
+            yield return Unhealed(pull, source.T, Bleeds[source.Action], bled.Select(x => x.Death).ToList(), "the bleed after ",
+                bled.Select(x => new Evidence(x.Cause.Tick!.T, $"{pull.NameOf(x.Death.Victim)} had {P1Log.Thousands(x.Cause.Tick!.HpBefore)} of {P1Log.Thousands(x.Cause.Tick!.MaxHp)} health and the bleed took {P1Log.Thousands(x.Cause.Tick!.Damage)}.")));
+    }
+
+    // Everyone took their own share of it and only that.
+    private static bool Clean(Pull pull, Hit hit)
+    {
+        if (!Expected.ContainsKey(hit.Action) || pull.Hits.Any(h => h.Action is FailedTower or FailedTowerToo && h.T > hit.T && h.T < hit.T + 4)) return false;
+        var together = pull.Hits.Where(h => Expected.ContainsKey(h.Action) && h.T > hit.T - 1 && h.T < hit.T + 1 && Pull.IsPlayer(h.Target)).ToList();
+        return together.GroupBy(h => (h.Seq, h.Source, h.Action)).All(r => r.Count() == Expected[r.Key.Action].Targets)
+               && together.GroupBy(h => (h.Target, h.Action)).All(g => g.Count() == 1);
+    }
+
+    private static Finding Unhealed(Pull pull, double t, string name, List<Death> deaths, string part, IEnumerable<Evidence> evidence)
+        => new(t, name.StartsWith("the ") ? char.ToUpperInvariant(name[4]) + name[5..] : name, $"{P1Log.Names(pull, deaths.Select(d => d.Victim))} died to {part}{name}, which {(part == "" && name.EndsWith('s') ? "were" : "was")} handled correctly")
+        {
+            Detail = "It needed more healing, shields or mitigation.", Victims = deaths.Select(d => d.Victim).ToList(), Confidence = Confidence.Likely,
+            Until = deaths.Max(d => d.T) + 0.1, Evidence = evidence.ToList(),
+        };
+}

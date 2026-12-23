@@ -17,14 +17,14 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
     public string Group => "Mana";
 
     private const int FinalTower = 7;
-    private const float PastMeleeFromCenter = 9.7f;
-    private const float FutureMeleeFromCenter = 11f;
+    internal const float PastMeleeFromCenter = 9.7f;
+    internal const float FutureMeleeFromCenter = 11f;
 
     private const float PreciseReach = 0.5f;
 
     public float ReachFor(string label) => label == "BaitAllThingsEnding" ? PlayerGuidance.DefaultReachTolerance : PreciseReach;
 
-    private static readonly Vector2?[] OddTowerSpots =
+    internal static readonly Vector2?[] OddTowerSpots =
     [
         new(5.66f, -4.66f),
         new(5.66f, -8.66f),
@@ -36,7 +36,7 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         new(-1.0f, -3.6f),
     ];
 
-    private static readonly Vector2?[] EvenTowerSpots =
+    internal static readonly Vector2?[] EvenTowerSpots =
     [
         new(5.66f, -2.16f),
         new(5.05f, -9.11f),
@@ -89,7 +89,8 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         ["BaitLastEndAtA"] = "Bait the last End at A: {where}",
     };
 
-    private static IAiMove LineUpInColumnsSouthOfKefka() => AiMove.Create(
+    internal static readonly Vector2?[] LineupSpots =
+    [
         new(-7.0f, 3.8f),
         new(-2.65f, 5.8f),
         new(-7.6f, 8.0f),
@@ -97,15 +98,21 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         new(2.65f, 5.8f),
         new(7.0f, 3.8f),
         new(3.0f, 10.0f),
-        new(7.6f, 8.0f));
+        new(7.6f, 8.0f),
+    ];
+
+    private static IAiMove LineUpInColumnsSouthOfKefka() => AiMove.Create(LineupSpots);
 
     private void FormGroupsFromStackColumns()
+        => (towerGroup, helperGroup) = GroupsFromStacks(state.Lockons.Where(pair => pair.Value == LockonId.ForsakenStack).Select(pair => pair.Key));
+
+    internal static (List<PartyRole> Tower, List<PartyRole> Helper) GroupsFromStacks(IEnumerable<PartyRole> stackHolders)
     {
-        var stacks = state.Lockons.Where(pair => pair.Value == LockonId.ForsakenStack).Select(pair => pair.Key).OrderBy(r => r).ToList();
+        var stacks = stackHolders.OrderBy(r => r).ToList();
         var supportPartner = (PartyRole)(((int)stacks[0] + 2) % 4);
         var dpsPartner = (PartyRole)(((int)stacks[1] - 2) % 4 + 4);
-        towerGroup = TankHealerSwapped([stacks[0], stacks[1], supportPartner, dpsPartner]);
-        helperGroup = TankHealerSwapped(Enum.GetValues<PartyRole>().Where(role => !towerGroup.Contains(role)));
+        List<PartyRole> tower = TankHealerSwapped([stacks[0], stacks[1], supportPartner, dpsPartner]);
+        return (tower, TankHealerSwapped(Enum.GetValues<PartyRole>().Where(role => !tower.Contains(role))));
     }
 
     private static List<PartyRole> TankHealerSwapped(IEnumerable<PartyRole> roles)
@@ -115,7 +122,7 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         return list;
     }
 
-    private static bool TowerGroupSoaks(int tower) => tower is < 3 or FinalTower;
+    internal static bool TowerGroupSoaks(int tower) => tower is < 3 or FinalTower;
 
     private PartyRole Soaker(uint lockon, int tower, int order)
         => (TowerGroupSoaks(tower) ? towerGroup : helperGroup).Where(role => state.Lockons[role] == lockon).Skip(order).First();

@@ -22,6 +22,7 @@ internal sealed class PostmortemWindow : Window, IDisposable
     private readonly Action openSettings;
     // Null follows the newest pull.
     private PullReport? picked;
+    private Grouping grouping;
 
     public PostmortemWindow(PostmortemService service, Action openSettings) : base("Wipe Review###FluffySimPostmortem")
     {
@@ -132,11 +133,17 @@ internal sealed class PostmortemWindow : Window, IDisposable
 
     private void DrawTally(IReadOnlyList<PullReport> pulls)
     {
-        var tally = PullReport.Tally(pulls);
-        if (pulls.Count < 2 || tally.Count == 0 || !ImGui.CollapsingHeader("What ended the pulls###tally")) return;
-        foreach (var (mechanic, ended) in tally)
+        if (pulls.Count < 2 || PullReport.Tally(pulls).Count == 0 || !ImGui.CollapsingHeader("What ended the pulls###tally")) return;
+        GroupingButton("By mechanic", Grouping.Mechanic);
+        ImGui.SameLine();
+        GroupingButton("By phase", Grouping.Phase);
+        ImGui.SameLine();
+        GroupingButton("By player", Grouping.Player);
+        var tally = PullReport.Tally(pulls, grouping);
+        if (tally.Count == 0) TextWrappedColored(MultiplayerUi.MutedColor, "The phases of this duty aren't known yet.");
+        foreach (var (name, ended) in tally)
         {
-            ImGui.TextUnformatted($"{ended.Count}x {mechanic}:");
+            ImGui.TextUnformatted($"{ended.Count}x {ended[^1].Names.Plain(name, Plugin.Config.PostmortemHideNames)}:");
             foreach (var pull in ended)
             {
                 ImGui.SameLine();
@@ -145,6 +152,11 @@ internal sealed class PostmortemWindow : Window, IDisposable
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip(pull.Names.Plain(pull.Headline, Plugin.Config.PostmortemHideNames));
             }
         }
+    }
+
+    private void GroupingButton(string label, Grouping by)
+    {
+        if (ImGui.RadioButton(label, grouping == by)) grouping = by;
     }
 
     private static void DrawReport(PullReport report)
@@ -171,6 +183,7 @@ internal sealed class PostmortemWindow : Window, IDisposable
             DrawLine(report, "earlier", report.MaybeEarlier);
         }
         ImGui.Spacing();
+        if (report.Deaths.Count > 0 && ImGui.CollapsingHeader("Mitigation at each death###deaths")) DrawSteps(report, "deaths", report.Deaths);
         if (report.Others.Count > 0 && ImGui.CollapsingHeader($"Also went wrong ({report.Others.Count})###others")) DrawSteps(report, "others", report.Others);
         if (report.Evidence.Count > 0 && ImGui.CollapsingHeader("What the log shows###evidence")) DrawSteps(report, "evidence", report.Evidence);
     }

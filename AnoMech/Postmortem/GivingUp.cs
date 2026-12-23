@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AnoMech.Postmortem;
+
+// Why a party jumped off together with nobody killed first. It hardly ever does so without a reason.
+public static class GivingUp
+{
+    private const double Recent = 30, Opening = 60;
+    // Casts are started so that they land as the countdown ends, never this much sooner.
+    private const double EarlyPull = 2;
+
+    public static Finding? Explain(Pull pull, double left, double until)
+    {
+        var everyone = pull.Party.Select(m => m.Id).ToList();
+        var marks = pull.Statuses.Where(s => IsDamageDown(s) && s.Gained < left && s.Gained > left - Recent && pull.Get(s.Target) != null).OrderBy(s => s.Gained).DistinctBy(s => s.Target).ToList();
+        if (marks.Count > 0)
+        {
+            var who = marks.Select(s => pull.Get(s.Target)!).ToList();
+            var attacks = marks.Select(s => SourceOf(pull, s)).OfType<string>().Distinct().ToList();
+            return new(marks[0].Gained, attacks.Count > 0 ? attacks[0] : "Damage Down", $"{Names(who)} got Damage Down{(attacks.Count > 0 ? $" from {string.Join(" and ", attacks)}" : "")}, so the party jumped off to restart")
+            {
+                AtFault = who, Victims = everyone, Confidence = Confidence.Certain, Impact = Impact.Wipes, Until = until, LeadsTo = [Judge.ResetKey],
+                Evidence = marks.Select(s => new Evidence(s.Gained, $"{pull.NameOf(s.Target)} got Damage Down{(SourceOf(pull, s) is { } from ? $" from {from}" : "")}.")).ToList(),
+            };
+        }
+        if (pull.CountdownLeft is not > EarlyPull || left > Opening) return null;
+        var puller = pull.Puller is { } id ? pull.Get(id) : null;
+        return new(0, "Early pull", FormattableString.Invariant($"{puller?.Name ?? "Someone"} pulled {pull.CountdownLeft:F1} s before the countdown ended, so the party jumped off to restart"))
+        {
+            AtFault = puller == null ? [] : [puller], Victims = everyone, Confidence = Confidence.Likely, Impact = Impact.Wipes, Until = until, LeadsTo = [Judge.ResetKey],
+        };
+    }
+
+    public static bool IsDamageDown(StatusSpan status) => status.Name is "Damage Down" or "ダメージ低下";
+
+    // The hit that gave a status, which lands up to a second or so before it shows.
+    public static string? SourceOf(Pull pull, StatusSpan status)
+        => pull.Hits.Where(h => h.Target == status.Target && pull.IsEnemy(h.Source) && h.T <= status.Gained + 0.05 && h.T > status.Gained - 1.6 && h.Name != "" && !h.Name.StartsWith("unknown_", StringComparison.Ordinal))
+            .OrderBy(h => h.Damage > 0).LastOrDefault()?.Name;
+
+    private static string Names(IReadOnlyList<Member> members)
+        => members.Count == 1 ? members[0].Name : $"{string.Join(", ", members.Take(members.Count - 1).Select(m => m.Name))} and {members[^1].Name}";
+}
