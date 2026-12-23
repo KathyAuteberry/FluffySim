@@ -71,7 +71,7 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
     private IAiMove SetSpots(int set) => AiMove.ByRole(PerRole.All.Select(role =>
         (role, state.SpreadsInSet(role, set) ? SpreadSlot(role, set) : Vector2.Zero)).ToArray());
 
-    private static Vector2 SpreadSlot(PartyRole role, int set)
+    internal static Vector2 SpreadSlot(PartyRole role, int set)
     {
         var mirror = set == 1 ? 1f : -1f;
         return role switch

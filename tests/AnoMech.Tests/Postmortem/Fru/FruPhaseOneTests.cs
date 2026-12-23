@@ -1,0 +1,101 @@
+using AnoMech.Postmortem;
+
+namespace AnoMech.Tests.Postmortem.Fru;
+
+public sealed class FruPhaseOneTests
+{
+    [Test]
+    public void Two_players_in_each_others_circle_are_both_named()
+    {
+        var cause = FruFixtures.Cause("fru-circles-overlap");
+        Assert.That(cause.Mechanic, Is.EqualTo("Cyclonic Break"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(2));
+        Assert.That(cause.Confidence, Is.EqualTo(Confidence.Certain));
+    }
+
+    [Test]
+    public void The_tank_who_left_the_boss_on_the_marked_one_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-no-provoke");
+        Assert.That(cause.Mechanic, Is.EqualTo("Powder Mark Trail"));
+        Assert.That(cause.Summary, Does.Contain("didn't provoke"));
+        Assert.That(cause.AtFault.Single().IsTank, Is.True);
+    }
+
+    // The circle meant for whoever fell lands on somebody else, who then dies to two.
+    [Test]
+    public void Falling_off_alone_is_the_cause_of_the_death_after_it()
+    {
+        var cause = FruFixtures.Cause("fru-fell-alone");
+        Assert.That(cause.Mechanic, Is.EqualTo("Fall"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Standing_in_the_line_during_utopian_sky_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-blasting-zone");
+        Assert.That(cause.Mechanic, Is.EqualTo("Utopian Sky"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void A_player_blastburn_pushes_over_the_edge_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-knocked-off");
+        Assert.That(cause.Mechanic, Is.EqualTo("Turn of the Heavens"));
+        Assert.That(cause.Summary, Does.EndWith("was knocked off the arena"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void A_ring_that_left_a_tethered_player_too_low_for_the_stack_is_the_cause()
+    {
+        var cause = FruFixtures.Cause("fru-ring-before-stack");
+        Assert.That(cause.Summary, Does.Contain("was hit by an exploding ring"));
+        Assert.That(cause.Detail, Does.Contain("tethered"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Whoever_the_shared_fire_cone_missed_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-faith-missed-cone");
+        Assert.That(cause.Summary, Does.Contain("tether 1 missed"));
+        Assert.That(cause.AtFault.All(m => m.IsTank), Is.True);
+    }
+
+    // The players the cone caught only die to their own side's cone, one tether later.
+    [Test]
+    public void A_cone_turned_into_the_other_group_is_blamed_on_who_it_was_aimed_at()
+    {
+        var cause = FruFixtures.Cause("fru-faith-cone-across");
+        Assert.That(cause.Summary, Does.Contain("on the inside of"));
+        Assert.That(cause.AtFault.Single().IsTank, Is.True);
+        Assert.That(cause.Victims, Has.Count.EqualTo(4));
+    }
+
+    [Test]
+    public void The_player_missing_from_a_tower_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-nobody-in-tower");
+        Assert.That(cause.Mechanic, Is.EqualTo("P1 towers"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+        Assert.That(cause.AtFault[0].IsTank, Is.False);
+    }
+
+    [TestCase("fru-bleed", "the bleed after Burnished Glory")]
+    [TestCase("fru-p1-enrage", "ran out of time")]
+    [TestCase("fru-p1-restart", "to restart")]
+    public void What_was_nobodys_visible_mistake_names_nobody(string fixture, string summary)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain(summary));
+        Assert.That(cause.AtFault, Is.Empty);
+    }
+
+    // The sloppy one split the Utopian Sky stacks five and three.
+    [TestCase("fru-p1-clean")]
+    [TestCase("fru-p1-sloppy-but-fine")]
+    public void A_phase_that_worked_reports_nothing(string fixture) => Assert.That(FruFixtures.Findings(fixture), Is.Empty);
+}
