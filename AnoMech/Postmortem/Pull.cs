@@ -26,6 +26,8 @@ public sealed record StatusSpan(uint Status, string Name, uint Target, uint Sour
 }
 
 public sealed record Tether(double T, uint Source, string SourceName, uint Target, uint Id);
+// A party sign (Attack 1, Bind 1, …) put on or taken off a player. Id counts as the game's Sign enum does, from 0.
+public sealed record PartySign(double T, uint Id, uint Target, bool On);
 public sealed record HeadMarker(double T, uint Target, uint Id);
 public sealed record MapEffect(double T, uint Location, uint Flags);
 public sealed record Death(double T, uint Victim, uint Killer, string KillerName);
@@ -68,6 +70,8 @@ public sealed class Pull
     public List<StatusSpan> Statuses { get; } = [];
     public List<Tether> Tethers { get; } = [];
     public List<HeadMarker> Markers { get; } = [];
+    // Signs already up when the pull began carry a T below zero.
+    public List<PartySign> Signs { get; } = [];
     public List<MapEffect> MapEffects { get; } = [];
     public List<Death> Deaths { get; } = [];
     internal Dictionary<uint, List<(double T, Vector2 At, float Heading)>> Tracks { get; } = [];
@@ -86,6 +90,13 @@ public sealed class Pull
 
     public IEnumerable<StatusSpan> StatusesOf(uint member, uint status) => Statuses.Where(s => s.Target == member && s.Status == status);
     public bool Has(uint member, uint status, double t) => StatusesOf(member, status).Any(s => s.ActiveAt(t));
+
+    // A sign sits on one player at a time, and a player wears one sign at a time.
+    public uint? SignHolder(uint sign, double t)
+    {
+        if (Signs.LastOrDefault(s => s.Id == sign && s.T <= t) is not { On: true } last) return null;
+        return Signs.Any(s => s.On && s.Target == last.Target && s.Id != sign && s.T > last.T && s.T <= t) ? null : last.Target;
+    }
 
     // Dead from the death line until the raised player next acts or is hit; no log line says "raised".
     public bool IsDead(uint member, double t)

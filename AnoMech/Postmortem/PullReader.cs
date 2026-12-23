@@ -16,6 +16,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     private readonly Dictionary<uint, (string Name, uint Job)> players = [];
     private readonly Dictionary<uint, Npc> npcs = [];
     private readonly HashSet<uint> partyIds = [];
+    private readonly Dictionary<uint, uint> signs = [];
     private uint territory;
     private int count;
     private Pull? pull;
@@ -48,6 +49,10 @@ public sealed class PullReader(Func<uint, bool> follows)
                 partyIds.Clear();
                 for (var i = 0; i < l.Int(2); i++) partyIds.Add(l.Hex(3 + i));
                 break;
+            case 29:
+                if (l[2] == "Delete") signs.Remove((uint)l.Int(3));
+                else signs[(uint)l.Int(3)] = l.Hex(6);
+                break;
             // 260|time|in ACT combat|in game combat|... The game's own flag drops at the wipe, about three
             // seconds before ACT's, and the last deaths are logged in between.
             case 260 when follows(territory):
@@ -74,6 +79,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     {
         pull = new() { Index = ++count, Territory = territory, Start = time };
         foreach (var (id, npc) in npcs) pull.Npcs[id] = npc;
+        foreach (var (sign, target) in signs) pull.Signs.Add(new(-1, sign, target, true));
     }
 
     private Pull? Close(DateTimeOffset? time)
@@ -113,6 +119,9 @@ public sealed class PullReader(Func<uint, bool> follows)
             case 27:
                 pull.Markers.Add(new(t, l.Hex(2), l.Hex(6)));
                 break;
+            case 29:
+                pull.Signs.Add(new(t, (uint)l.Int(3), l.Hex(6), l[2] != "Delete"));
+                break;
             case 30:
                 EndStatus(l.Hex(7), l.Hex(2), l.Hex(5), t);
                 break;
@@ -133,6 +142,10 @@ public sealed class PullReader(Func<uint, bool> follows)
                 break;
             case 261:
                 CombatantChange(l, t);
+                break;
+            // A spawn packet can carry the tether the actor appears with; line 35 then never comes.
+            case 272 when l.Hex(4) != 0 && Pull.IsPlayer(l.Hex(3)):
+                pull.Tethers.Add(new(t, l.Hex(2), pull.NameOf(l.Hex(2)), l.Hex(3), l.Hex(4)));
                 break;
             case 270 or 271:
                 Track(l.Hex(2), t, l, 6, 3);

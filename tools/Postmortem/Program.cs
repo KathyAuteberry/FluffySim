@@ -61,6 +61,7 @@ void Events(Pull pull)
     rows.AddRange(pull.Statuses.Where(s => all || !Pull.IsPlayer(s.Source)).Where(s => npcToo || Pull.IsPlayer(s.Target)).Select(s => (s.Gained, $"status {s.Status:X4} {s.Name} x{s.Stacks} {s.Duration:F1}s on {Who(s.Target, s.Gained)} lost {(s.Lost is { } l ? l.ToString("F2") : "-")}")));
     rows.AddRange(pull.Tethers.Select(x => (x.T, $"tether {x.Id:X4} {x.SourceName} {x.Source:X8}{Where(x.Source, x.T)} -> {Who(x.Target, x.T)}")));
     rows.AddRange(pull.Markers.Select(x => (x.T, $"marker {x.Id:X4} on {Who(x.Target, x.T)}")));
+    rows.AddRange(pull.Signs.Select(x => (x.T, $"sign   {x.Id} {(x.On ? "on" : "off")} {Who(x.Target, x.T)}")));
     rows.AddRange(pull.MapEffects.Select(x => (x.T, $"map    {x.Location:X2} {x.Flags:X8}")));
     rows.AddRange(pull.Deaths.Select(x => (x.T, $"DEATH  {Who(x.Victim, x.T)} by {x.KillerName}")));
     foreach (var (t, text) in rows.Where(r => r.T >= from && r.T <= to).OrderBy(r => r.T)) Console.WriteLine($"{t,8:F2} {text}");
@@ -71,7 +72,7 @@ int Fixture(Pull pull, string output)
 {
     var alias = pull.Party.Select((m, i) => (m, i)).ToDictionary(x => x.m.Id, x => (Id: $"1000000{x.i + 1}", Name: $"Player {x.i + 1}"));
     var names = pull.Party.ToDictionary(m => m.Name, m => alias[m.Id].Name);
-    var keep = new HashSet<string> { "20", "21", "22", "25", "26", "27", "30", "33", "35", "37", "39", "257", "260", "261", "270", "271" };
+    var keep = new HashSet<string> { "20", "21", "22", "25", "26", "27", "29", "30", "33", "35", "37", "39", "257", "260", "261", "270", "271", "272" };
     var clean = new List<string>();
     var start = pull.Start;
     clean.Add($"01|{start:O}|{pull.Territory:X}|Fixture|");
