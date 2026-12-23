@@ -84,6 +84,12 @@ public static class UcobNativeActions
     public static readonly EnemyAction HeavensfallCast = Visual(ActionId.HeavensfallCast);
     // The pillar pushes everyone 9.4-10y; only its core is lethal. UNVERIFIED: how wide that core is.
     public static readonly EnemyAction Heavensfall = Instant(ActionId.Heavensfall, Damage(split: Distribution.Falloff(4f)), Push(10f, 18f, 0.4f));
+    // Weaker with distance from the centre. UNVERIFIED: how close kills.
+    public static readonly EnemyAction SeventhUmbralEra = Instant(ActionId.SeventhUmbralEra, Damage(split: Distribution.Falloff(4f)), Push(11f, 18f, 0.4f));
+    public static readonly EnemyAction CalamitousFlame = Instant(ActionId.CalamitousFlame, Damage());
+    // A tank limit break 2 is enough too, but the scenario always fills three bars.
+    public static readonly EnemyAction CalamitousBlaze = Instant(ActionId.CalamitousBlaze, Damage(VulnSpec.None.ProtectedByLevelThree(), Lethal))
+        with { DeathExplanation = "Calamitous Blaze hit without a tank limit break" };
     public static readonly EnemyAction ThermionicBurst = new(ActionId.ThermionicBurst)
     {
         Cast = new() { AnimationLock = 1.1f },

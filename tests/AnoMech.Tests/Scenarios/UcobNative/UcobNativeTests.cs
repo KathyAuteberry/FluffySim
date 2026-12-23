@@ -13,6 +13,7 @@ using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.SeventhUmbralEra;
 using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using static AnoMech.Core.Game.Party.PartyRole;
@@ -49,6 +50,18 @@ public class UcobNativeTests
         => Negative<UcobNaelLinesScenario>(MeleeDpsA)
             .TeleportAt(UcobNaelLinesScenario.DynamoAt - 0.3f, to: new(0f, 12f))
             .ShouldKill(ActionId.LunarDynamo, MeleeDpsA);
+
+    [Test]
+    public void CalamitousBlazeKillsThePartyWithoutATankLimitBreak()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .At(1f, p => p.World.Party.LimitBreak.Set(0f))
+            .ShouldKill(ActionId.CalamitousBlaze, AllBut());
+
+    [Test]
+    public void TheSeventhUmbralEraPushesPlayersFarFromTheCentreIntoTheWall()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .TeleportAt(UcobSeventhUmbralEraScenario.HitAt - 0.5f, to: new(0f, 14f))
+            .ShouldKill(TheEnvironment, MeleeDpsA);
 
     [Test]
     public void StandingInTheMiddleOfTheQuickmarchDivesKills()

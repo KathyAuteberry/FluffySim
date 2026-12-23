@@ -53,6 +53,7 @@ using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.SeventhUmbralEra;
 using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using AnoMech.Scenarios.Umad;
@@ -231,6 +232,7 @@ public sealed class ScenarioCatalog
         new UcobHeavensfallScenario(),
         new UcobNaelLinesScenario(),
         new UcobNaelDivebombsScenario(),
+        new UcobSeventhUmbralEraScenario(),
         new UcobQuickmarchScenario(),
         new UcobBlackfireScenario(),
         new UcobFellruinScenario(),

@@ -21,7 +21,7 @@
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
 | [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 11 / 11 | — 0 / 11 |
-| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 14 / 15 | — 0 / 15 |
+| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 15 / 15 | — 0 / 15 |
 
 | Criterion dungeon | game8 |
 | --- | --- |
@@ -248,7 +248,7 @@
 | **P2 Nael deus Darnus** | Quotes | 🧪 Alpha | [⬜ Not implemented][ucob-p2-quotes-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
 |  | Bahamut's Favor | 🧪 Alpha | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
 |  | Divebombs | 🧪 Alpha | [⬜ Not implemented][ucob-p2-divebombs-m] | P2 Nael › Divebombs |
-|  | Seventh Umbral Era | [⬜ Not implemented][ucob-p2-seventh-umbral-era-e] | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | — |
+|  | Seventh Umbral Era | 🧪 Alpha | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | P2 Nael › Seventh Umbral Era |
 | **P3 Bahamut Prime** | Quickmarch Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-quickmarch-trio-m] | P3 Bahamut › Quickmarch Trio |
 |  | Blackfire Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-blackfire-trio-m] | P3 Bahamut › Blackfire Trio |
 |  | Fellruin Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-fellruin-trio-m] | P3 Bahamut › Fellruin Trio |
@@ -264,7 +264,6 @@
 [ucob-p2-quotes-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Quotes%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Quotes&strategy=Mana%3A%20
 [ucob-p2-bahamut-s-favor-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Bahamut%27s%20Favor%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Bahamut%27s%20Favor&strategy=Mana%3A%20
 [ucob-p2-divebombs-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Divebombs%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Divebombs&strategy=Mana%3A%20
-[ucob-p2-seventh-umbral-era-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Elemental%3A%20
 [ucob-p2-seventh-umbral-era-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Mana%3A%20
 [ucob-p3-quickmarch-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Quickmarch%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Quickmarch%20Trio&strategy=Mana%3A%20
 [ucob-p3-blackfire-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Blackfire%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Blackfire%20Trio&strategy=Mana%3A%20

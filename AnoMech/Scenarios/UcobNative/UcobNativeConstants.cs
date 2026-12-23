@@ -102,6 +102,7 @@ public static class UcobNativeConstants
         public const uint Hypernova = 2003393;
         public const uint Salvation = 2003412;
         public const uint Earthshaker = 2004579;
+        public const uint SeventhUmbralEra = 2009061;
     }
 
     public static class ActionId
@@ -146,6 +147,9 @@ public static class UcobNativeConstants
         public const uint CauterizeTail = 9934;
         public const uint CauterizeFang = 9935;
         public const uint BahamutAttack = 9936;
+        public const uint SeventhUmbralEra = 9937;
+        public const uint CalamitousFlame = 9938;
+        public const uint CalamitousBlaze = 9939;
         public const uint FlareBreath = 9940;
         public const uint Flatten = 9941;
         public const uint Gigaflare = 9942;
@@ -219,6 +223,7 @@ public static class UcobNativeConstants
         public const ushort NeurolinkDrop = 0x94;
         public const ushort Vanish = 0x1E39;
         public const ushort TwintaniaVanish = 0x1E3A;
+        public const ushort BahamutLands = 0x11D1;
         public const ushort Appear = 0x1E43;
         public const ushort TwintaniaAppear = 0x1E44;
     }
