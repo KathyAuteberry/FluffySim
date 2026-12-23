@@ -15,4 +15,10 @@ public class UwuAnnihilationTests
             .FreezeAt(UwuAnnihilationScenario.MesohighAt[0] - 0.2f)
             .ShouldKill(UwuConstants.ActionId.Mesohigh, MainTank);
 
+    [Test]
+    public void TheCrossAfterCrimsonCycloneKillsInFrontOfUltima()
+        => Negative<UwuAnnihilationScenario>(MainTank)
+            .TeleportAt(UwuAnnihilationScenario.CrimsonCycloneCrossAt - 0.3f, new Vector2(0f, -14f))
+            .FreezeAt(UwuAnnihilationScenario.CrimsonCycloneCrossAt - 0.2f)
+            .ShouldKill(UwuConstants.ActionId.CrimsonCycloneAwaken, MainTank);
 }
