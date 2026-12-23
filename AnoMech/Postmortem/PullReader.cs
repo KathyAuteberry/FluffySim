@@ -49,10 +49,11 @@ public sealed class PullReader(Func<uint, bool> follows)
                 for (var i = 0; i < l.Int(2); i++) partyIds.Add(l.Hex(3 + i));
                 break;
             // 260|time|in ACT combat|in game combat|... The game's own flag drops at the wipe, about three
-            // seconds before ACT's, and the last deaths are logged in between.
+            // seconds before ACT's, and the last deaths are logged in between. ACT's flag alone also drops
+            // when nobody can be hit for a while, as in a phase transition.
             case 260 when follows(territory):
                 if (l.Int(3) == 1 && pull == null) Open(l.Time);
-                else if (l.Int(2) == 0) return Close(l.Time);
+                else if (l.Int(2) == 0 && l.Int(3) == 0) return Close(l.Time);
                 break;
             case 33 when pull != null:
                 if (l.Hex(3) == DirectorClear) pull.Outcome = Outcome.Clear;
