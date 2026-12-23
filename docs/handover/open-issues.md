@@ -182,6 +182,10 @@ presentation detail added since October still awaits an in-game check. The highe
     - Hammer puddle grace (+0.83 s appear, +1.5 s hazard) is based on the owner's observation.
     - Missed-tower damage-down is not simulated.
   - Ultimate Relativity: ice donut inner radius is provisional (3); the Return ground trace is unresolved.
+    - Laser bait: any aim 60–89° off outward, on the side the hourglass turns away from, misses everyone at 2 y.
+      The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
+      runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
+    - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
   - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.

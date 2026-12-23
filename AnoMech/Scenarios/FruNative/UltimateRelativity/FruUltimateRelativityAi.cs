@@ -23,13 +23,21 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
         var ai = new AiManager(world);
         if (MarksThePartyLocally) world.Events.Add(13.83f, MarkEveryAssignment);
         ai.Order(0.2f, 20.6f, () => StandOnYourClock());
-        ai.Order(20.7f, 24.6f, () => FireRunsOutTheRestStayIn(1));
-        ai.Order(24.99f, 29.7f, () => BaitYourLaserOrSaveYourReturn(1));
-        ai.Order(30.14f, 32.9f, () => FireRunsOutTheRestStayIn(2, intermediate: true));
-        ai.Order(32.8f, 34.6f, () => FireRunsOutTheRestStayIn(2));
-        ai.Order(35.0f, 39.7f, () => BaitYourLaserOrSaveYourReturn(2));
-        ai.Order(40.2f, 44.6f, () => FireRunsOutTheRestStayIn(3));
-        ai.Order(45.0f, 50.8f, () => BaitYourLaserOrSaveYourReturn(3));
+        ai.Order(20.7f, 24.6f, () => RunYourFireOut(1));
+        ai.Order(20.7f, 24.6f, () => WaitInTheMiddleForFire(1));
+        ai.Order(24.99f, 29.7f, () => BaitYourHourglassLaser(1));
+        ai.Order(24.99f, 29.7f, () => SaveYourReturnSpot(1));
+        ai.Order(30.14f, 32.9f, () => RunYourFireOut(2, intermediate: true));
+        ai.Order(30.14f, 32.9f, () => WaitInTheMiddleForFire(2, intermediate: true));
+        ai.Order(32.8f, 34.6f, () => RunYourFireOut(2));
+        ai.Order(32.8f, 34.6f, () => WaitInTheMiddleForFire(2));
+        ai.Order(35.0f, 39.7f, () => BaitYourHourglassLaser(2));
+        ai.Order(35.0f, 39.7f, () => SaveYourReturnSpot(2));
+        ai.Order(35.0f, 39.7f, () => WaitInTheMiddleForLasers(2));
+        ai.Order(40.2f, 44.6f, () => RunYourFireOut(3));
+        ai.Order(40.2f, 44.6f, () => WaitInTheMiddleForFire(3));
+        ai.Order(45.0f, 50.8f, () => BaitYourHourglassLaser(3));
+        ai.Order(45.0f, 50.8f, () => WaitInTheMiddleForLasers(3));
         ai.Order(51.2f, 53.7f, () => StandOnYourClock());
         world.Events.Add(53f, FaceOut);
         ai.Gaze(49f, ShadoweyeAt, ShadoweyeSources, lookAway: true);
@@ -49,9 +57,26 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
     {
         ["StandOnYourClock"] = "Stand on your clock spot next to the boss ({where})",
-        ["FireRunsOutTheRestStayIn"] = "Your Fire goes off now: run out ({where}); otherwise stay in the middle",
-        ["BaitYourLaserOrSaveYourReturn"] = "Bait your hourglass's laser, or save your Return spot ({where})",
+        ["RunYourFireOut"] = "Your Fire goes off now: run out ({where})",
+        ["WaitInTheMiddleForFire"] = "Others run their Fire out: stay in the middle ({where})",
+        ["BaitYourHourglassLaser"] = "Bait your hourglass's laser: stand exactly on the small circle beside it ({where})",
+        ["SaveYourReturnSpot"] = "Save your Return spot: stand exactly on the small circle ({where})",
+        ["WaitInTheMiddleForLasers"] = "Others bait their lasers: stay in the middle ({where})",
         ["GatherForShellCrusher"] = "Stack in the middle for Shell Crusher ({where})",
+    };
+
+    private const float BaitFromHourglass = 2f;
+    private const float BaitDegreesFromOutward = 75f;
+    internal const float BaitReach = 0.45f;
+    internal const float ReturnReach = 0.5f;
+    internal const float MiddleReach = 0.8f;
+
+    public float ReachFor(string label) => label switch
+    {
+        "BaitYourHourglassLaser" => BaitReach,
+        "SaveYourReturnSpot" => ReturnReach,
+        "WaitInTheMiddleForFire" or "WaitInTheMiddleForLasers" => MiddleReach,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private IReadOnlyList<Vector3> ShadoweyeSources()
@@ -62,30 +87,51 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
     {
         var d = state.Direction(clock);
         var heading = MathF.Atan2(d.X, d.Z);
-        var spin = state.Clockwise(clock) ? -MathF.PI / 12f : MathF.PI / 12f;
-        var offset = heading - 4.5f * spin;
-        return state.Hourglass(clock) + new Vector3(MathF.Sin(offset), 0f, MathF.Cos(offset)) * 1.5f;
+        var turn = BaitDegreesFromOutward * MathF.PI / 180f;
+        var offset = heading + (state.Clockwise(clock) ? turn : -turn);
+        return state.Hourglass(clock) + new Vector3(MathF.Sin(offset), 0f, MathF.Cos(offset)) * BaitFromHourglass;
     }
     public static Vector3 RecordPosition(FruUltimateRelativityState state, PartyRole role) => RecordPosition(state, role, state.Clock(role));
     private static Vector3 RecordPosition(FruUltimateRelativityState state, PartyRole role, int clock) =>
-        state.Direction(clock) * (state.FinalStatus(role) switch { 2460 => 9f, 2456 => 2f, _ => 1f });
+        state.Direction(clock) * (state.FinalStatus(role) switch { 2460 => state.Assignment(role) == RelativityAssignment.MidSupport ? 8.7f : 9f, 2456 => 2f, _ => 1f });
     private void StandOnYourClock()
     {
         foreach (var role in state.Roles) Move(role, state.Direction(Clock(role)));
     }
     private void GatherForShellCrusher() => StandOnYourClock();
 
-    private void FireRunsOutTheRestStayIn(int order, bool intermediate = false)
+    private void RunYourFireOut(int order, bool intermediate = false)
     {
-        foreach (var role in state.Roles)
-            Move(role, state.Direction(Clock(role)) * (state.FireOrder(role) == order ? intermediate ? 9f : 14.5f : 1f), intermediate || order == 3 ? null : order == 1 ? 24.6f : 34.6f);
+        foreach (var role in state.Roles.Where(r => state.FireOrder(r) == order))
+            Move(role, state.Direction(Clock(role)) * (intermediate ? 9f : 14.5f), FireDeadline(order, intermediate));
     }
-    private void BaitYourLaserOrSaveYourReturn(int wave)
+
+    private void WaitInTheMiddleForFire(int order, bool intermediate = false)
     {
-        foreach (var role in state.Roles)
-            Move(role, state.LaserOrder(role) == wave ? BaitPosition(state, Clock(role))
-                : state.ReturnOrder(role) == wave ? RecordPosition(state, role, Clock(role)) : state.Direction(Clock(role)));
+        foreach (var role in state.Roles.Where(r => state.FireOrder(r) != order))
+            Move(role, state.Direction(Clock(role)), FireDeadline(order, intermediate));
     }
+
+    private static float? FireDeadline(int order, bool intermediate) => intermediate || order == 3 ? null : order == 1 ? 24.6f : 34.6f;
+
+    private void BaitYourHourglassLaser(int wave)
+    {
+        foreach (var role in state.Roles.Where(r => state.LaserOrder(r) == wave))
+            Move(role, BaitPosition(state, Clock(role)));
+    }
+
+    private void SaveYourReturnSpot(int wave)
+    {
+        foreach (var role in state.Roles.Where(r => state.ReturnOrder(r) == wave))
+            Move(role, RecordPosition(state, role, Clock(role)));
+    }
+
+    private void WaitInTheMiddleForLasers(int wave)
+    {
+        foreach (var role in state.Roles.Where(r => state.LaserOrder(r) != wave && state.ReturnOrder(r) != wave))
+            Move(role, state.Direction(Clock(role)));
+    }
+
     private void FaceOut()
     {
         foreach (var role in state.Roles)
