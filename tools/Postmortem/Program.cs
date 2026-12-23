@@ -85,7 +85,9 @@ int Fixture(Pull pull, string output)
         if (t < from || t > to || (line.Type == 260 && t < 1)) continue;
         // The last field is a checksum of the original line.
         var fields = raw.Split('|')[..^1];
-        if (fields.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
+        // Damage values in an action line can look like a character ID.
+        var ids = line.Type is 21 or 22 ? fields.Take(8) : fields;
+        if (ids.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
         clean.Add(string.Join('|', fields.Select(f => f.Length == 8 && f.All(Uri.IsHexDigit) && alias.TryGetValue(Convert.ToUInt32(f, 16), out var a) ? a.Id : names.GetValueOrDefault(f, f))) + "|");
     }
     File.WriteAllLines(output, clean, new UTF8Encoding(false));
