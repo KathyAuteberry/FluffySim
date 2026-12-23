@@ -42,10 +42,18 @@ public sealed class TopSigmaAi : ILearnTexts, IScenarioAi<TopSigmaState>
         ["HelloWorldPositions"] = "Take your Hello World spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "RearLasersPrePosition" => 1f,
+        "KnockbackInFrontOfTower" or "AdjustForLegs" => 0.8f,
+        "WaveCannonSpread" or "StandInTower" or "HelloWorldPositions" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public void Run(TopSigmaState s, SimWorld world)
     {
         state = s;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         markingsOrder = new(world.Party, HelloWorldSpots(state.HelloWorldTargets.List, state.DynamisTargets.List.Contains));
 
@@ -58,7 +66,7 @@ public sealed class TopSigmaAi : ILearnTexts, IScenarioAi<TopSigmaState>
         ai.Move(44f, InitialPositions, jitter: 3f, deadline: 49.9f);
         ai.Move(50f, RearLasersPrePosition, arrivalTime: 56.5f);
         ai.Move(58f, AdjustForLegs, arrivalTime: 60.5f);
-        ai.Move(62f, HelloWorldPositions, arrivalTime: 67f);
+        ai.Move(62f, HelloWorldPositions, arrivalTime: 67f, previewAt: 59f, reaction: BotReaction.None);
         ai.Move(73f, InitialPositions, deadline: 78f);
     }
 

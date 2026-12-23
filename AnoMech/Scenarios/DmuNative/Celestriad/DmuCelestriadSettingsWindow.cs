@@ -31,7 +31,7 @@ public sealed class DmuCelestriadSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             ResetAll();
             if (solo) Overrides.Debuff.Mine = null;
@@ -65,7 +65,7 @@ public sealed class DmuCelestriadSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.Debuff.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.Debuff.Clear();
         if (SettingsGrid.Begin("##p5celestriadplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##celseat", editingSeat);

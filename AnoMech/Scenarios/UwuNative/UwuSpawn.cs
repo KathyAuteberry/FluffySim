@@ -9,23 +9,33 @@ namespace AnoMech.Scenarios.UwuNative;
 
 public static class UwuSpawn
 {
-    public static SimEnemy? Garuda(SimWorld world, Placement placement, int charges = 0) => Boss(world, BNpcBaseId.Garuda, BNpcNameId.Garuda,
-        BNpcLayoutId.Garuda, placement, SpawnVisibility.Visible,
-        charges > 0 ? [new SpawnStatus(StatusId.AetheriallyCharged, (ushort)charges)] : null);
+    public static SimEnemy? Garuda(SimWorld world, Placement placement, int charges = 0, bool targetable = true, bool woken = false) => Boss(world, BNpcBaseId.Garuda, BNpcNameId.Garuda,
+        BNpcLayoutId.Garuda, placement, SpawnVisibility.Visible, targetable, charges, woken);
 
-    public static SimEnemy? Ifrit(SimWorld world, Placement placement, SpawnVisibility visibility = SpawnVisibility.Visible)
-        => Boss(world, BNpcBaseId.Ifrit, BNpcNameId.Ifrit, BNpcLayoutId.Ifrit, placement, visibility);
+    public static SimEnemy? Ifrit(SimWorld world, Placement placement, SpawnVisibility visibility = SpawnVisibility.Visible, bool woken = false)
+        => Boss(world, BNpcBaseId.Ifrit, BNpcNameId.Ifrit, BNpcLayoutId.Ifrit, placement, visibility, targetable: false, woken: woken);
 
-    public static SimEnemy? Titan(SimWorld world, Placement placement) => Boss(world, BNpcBaseId.Titan, BNpcNameId.Titan,
-        BNpcLayoutId.Titan, placement, SpawnVisibility.Visible);
+    public static SimEnemy? Titan(SimWorld world, Placement placement, bool targetable = true, int charges = 0, bool woken = false) => Boss(world, BNpcBaseId.Titan, BNpcNameId.Titan,
+        BNpcLayoutId.Titan, placement, SpawnVisibility.Visible, targetable, charges, woken);
 
-    // Statuses the boss carries from earlier in the fight ride on the spawn packet: one added
+    private static SimEnemy? Boss(SimWorld world, uint baseId, uint nameId, uint layoutId, Placement placement, SpawnVisibility visibility, bool targetable,
+        int charges = 0, bool woken = false)
+    {
+        var config = new EnemySpawnConfig(BNpcBaseId: baseId, NameId: nameId, LayoutId: layoutId, Level: 70,
+            Targetable: targetable, EnemyList: EnemyListMode.Always, Visibility: visibility, Placement: placement);
+        if (charges > 0) config = config with { Statuses = [new(StatusId.AetheriallyCharged, (ushort)charges)] };
+        return world.SpawnEnemy(woken ? Woken(config) : config);
+    }
+
+    public const byte WokenAnimationState = 1;
+
+    // What a boss carries from earlier in the fight rides on the spawn packet: a status or look sent
     // before the client has the actor never reaches it.
-    private static SimEnemy? Boss(SimWorld world, uint baseId, uint nameId, uint layoutId, Placement placement, SpawnVisibility visibility,
-        SpawnStatus[]? statuses = null)
-        => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: baseId, NameId: nameId, LayoutId: layoutId, Level: 70,
-            Targetable: visibility == SpawnVisibility.Visible, EnemyList: EnemyListMode.Always, Visibility: visibility, Placement: placement,
-            Statuses: statuses));
+    public static EnemySpawnConfig Woken(EnemySpawnConfig config) => config with
+    {
+        Statuses = [new(StatusId.Woken, (ushort)(config.BNpcBaseId == BNpcBaseId.UltimaWeapon ? 97 : 0))],
+        AnimationState = WokenAnimationState,
+    };
 
     public static SimEnemy? IfritClone(SimWorld world, Placement placement) => world.SpawnEnemy(new EnemySpawnConfig(
         BNpcBaseId: BNpcBaseId.Ifrit, NameId: BNpcNameId.Ifrit, LayoutId: BNpcLayoutId.Ifrit, Level: 70, Targetable: false,

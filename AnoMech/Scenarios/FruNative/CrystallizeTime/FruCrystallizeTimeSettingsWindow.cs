@@ -23,7 +23,7 @@ public sealed class FruCrystallizeTimeSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) Reset();
+        if (SettingsGrid.ResetButton()) Reset();
         if (SettingsGrid.Begin("##frup4crystallize"))
         {
             SettingsGrid.FightOnlyNote();

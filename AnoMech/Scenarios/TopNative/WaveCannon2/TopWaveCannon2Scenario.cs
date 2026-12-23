@@ -18,6 +18,7 @@ public sealed class TopWaveCannon2Scenario : IMultiplayerReplayable
 {
     public string Name => "Exasquares/WC2";
     public IPhase Phase => TopNativeZone.P6;
+    public float BgmSecondsAtStart => 106.16f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
 

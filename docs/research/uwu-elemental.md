@@ -89,8 +89,8 @@ Geocrush falloff, from damage vs distance in the log: the landing Geocrush is le
   top nails; reverse-Z kill order (bottom-right, bottom-left, top-right, top-left).
 - Crimson Cyclone #1: party at the last nail's intercardinal; D3/D4 bait anticlockwise into the stack.
 - Crimson Cyclone #2: wait beside the real Ifrit's line, then run anticlockwise opposite it.
-- Waking Titan: automarker 1-2-3 on the gaol targets (1 nearest Titan, 3 nearest the hole); they wait
-  between the first Landslide lines and step onto the Titan→hole line before the gaols land.
+- Waking Titan: automarker 1-2-3 on the gaol targets; they wait between the first Landslide lines and step onto
+  the waymarks before the gaols land (see "Where the gaols go").
 - Woken Titan and Mario Kart: the ST holds Titan, the party steps into the first lines for the second.
 
 Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT/H1/H2/D3/D4 1).
@@ -98,8 +98,8 @@ Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT
 ## Ultimate Predation and Ultimate Suppression
 
 Native copies of upstream's NAUR scenarios (`Uwu/UltimatePredation`, `Uwu/UltimateSuppression`, left
-untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
-against a retail log, because none of the 2026-11-28 pulls got past Titan. Only the bots changed.
+untouched), menu "Ultima". Timeline, spawns and rolls are upstream's. Traces of 2026-12-20 later confirmed both to
+within 0.4 s (see `falenas-batch-3.md`). Only the bots changed.
 
 - Predation follows Tuufless's Method 1, the Japanese standard. The bots go to the cardinal diagonally
   opposite Garuda's quadrant and away from Titan, then sidestep along the rim to dodge Ifrit's dash and
@@ -118,6 +118,142 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   The Elemental AI keeps those coordinates.
 - Ceruleum Vent is an 8 y circle on Ultima plus Ultima's hitbox, so the bots keep 15 y from Ultima.
 
+## Ultimate Annihilation: corrections of 2026-12-24
+
+- Garuda's shriek (timeline 7738) comes at 22.0 to 22.2 and 39.5 to 39.6 after Annihilation's cast (one second set at 37.4). The sim
+  had it 1 s early, inside Mesohigh's animation lock, so players were marked before they could hear it.
+- Fitted over 45 sharp sets of all UWU recordings, the feathers mark players about 0.3 s (median) before the log shows the shriek. The sim marks
+  at the shriek itself.
+- The third orb appears 1.0 s before Crimson Cyclone's cross, whose north-south arm (10 y wide) covers it. The logged main tanks took it 1.6 to
+  4.7 s after the cross. The cross hit tanks for 11,000 to 16,000 (they lived) and others for 19,000 to 25,000.
+- Searing Wind (14 y) pulses at 26.8, 32.9, 38.9, 44.9 and 50.9. For the last orbs the logged healers mostly stood 9 to 12 y south of the centre, 14 to 24 y from the
+  tank. The bot stood at (4, 11), 15.7 y; it now stands at (-2, 11), 16.2 y.
+
+## When bosses can be targeted, and Crimson Cyclone's telegraph (2026-12-24)
+
+- Every jump follows one sequence: untargetable at 0, WarpStart +0.1, new position +2.15, WarpEnd +2.2, targetable again +4.24.
+  Titan's jumping Geocrush leaves 2.24 s before its cast, casts from the landing spot, and can be targeted 5.36 s after the cast starts.
+- Garuda is away 4.37 s before Mistral Shriek and before Aerial Blast; Ifrit 4.37 s before his second Hellfire and from 4.4 s before
+  the four dashes until 7.2 s after the last one starts. Suparna, Chirada and Ifrit's clones are never targetable.
+- In Ultima's phase no recorded pull ever makes Garuda, Ifrit or Titan targetable. Ultima itself leaves 7.5 s after Predation,
+  Annihilation and Suppression are cast, and returns 27.2, 11.7 and 47.8 s after; in Annihilation it leaves again from 44.3 to 48.6 s.
+- Crimson Cyclone (11103) is a 3 s cast, a 44 x 18 y line from Ifrit, with Omen 0: retail draws nothing on the ground. The warning is
+  Ifrit standing at the edge and his cast bar. The cross (11104) has no cast time and no omen either.
+
+## Awakening: Aetherially Charged and Woken (2026-12-25)
+
+Measured in five retail traces of 2026-11-27, 2026-11-28 and 2026-12-20 (two hold a clear). Aetherially Charged is status 1528, Woken 1529.
+
+| | Garuda | Ifrit | Titan | Ultima |
+| --- | --- | --- | --- | --- |
+| A stack comes from | a Super Cyclone from a cleanse of two Thermal Lows (11189); the one-stack 11079 gives none | an Infernal Surge (11096) of a nail | a gaol's sludge (EObj 2009480) reaching him | none |
+| Delay | about 0.53 s (0.4 to 0.8) after the action | about 0.5 s (0.25 to 0.85) after the action | first 4.6 to 5.2 s after the sludge appears, then every 3.0 s | |
+| Usual times from the pull | 46.5, 61.5, 65, Woken 127.05 | first about 193 to 206, Woken 196 to 216 | Woken 13.6 to 14.2 s after the near sludge | Woken 454 to 478, as its phase starts |
+| Line spoken (4 s) | 19304 | 19309 | 19314 | none |
+| Woken param | 0 | 0 | 0 | 97 |
+
+- Stacks 1, 2 and 3 have no duration. The fourth charge removes them and gives Woken at the same instant, with ActorControl 62 (0, 1), the
+  woken look. Woken has no duration either, and no recording shows it lost. The same actors return in Ultima's phase.
+- No boss spawns with either status. A pull whose Garuda got too few two-stack cleanses kept 2 stacks and never woke.
+- In all 14 of Titan's awakenings the nearest sludge lay 6.3 to 9.2 y from his centre. Sludge 11.2 y away or more never charged him. A sludge stays on the floor for
+  18.0 s (17.6 to 18.2) but fades after 14.8 s. He follows the off tank again about 8.7 s after the near sludge appears, mostly by less than 1.5 y.
+- Titan's first woken Weights of the Land start 12.5 to 13.1 s after the near sludge appears, before the fourth charge: he wakes during that cast.
+  Woken Titan therefore starts with two charges and the sludge on the floor, not awake.
+
+In the sim, the charges come from the same events. Titan is charged while a sludge reaches him, so an off tank who drags him out in time keeps him asleep, and he then
+fires no second Landslide set. In Ultima's phase all four bosses spawn with Woken and its look.
+
+Not shown by any recording: whether a three-stack Super Cyclone counts for Garuda (the sim says yes), the exact reach of the sludge (the sim uses a 5 y radius plus
+Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns (the sim keeps the charges and restarts the 3 s).
+
+### The boulder in the hole
+
+Bury (11113) hits 3 y around a boulder 0.5 to 0.7 s after it appears, with no ground marker. It dealt 21,800 to 35,800 to players with 15,000 to 19,000 HP:
+11 of the 90 boulders in the network log of 2026-11-28 caught somebody. The simulator's boulder has the same reach and hits 0.57 s after it appears.
+
+### Titan's tell before a jump
+
+All 40 jumping Geocrushes in the traces of 2026-11-27, 2026-11-28 and 2026-12-20. Times are before the Geocrush cast starts at the landing spot.
+
+| When | What |
+| --- | --- |
+| about 2.9 to 2.6 s | he starts turning towards his landing spot, whatever he faced before (up to 180 degrees) |
+| 2.24 s | untargetable |
+| 2.14 s | the jump animation (ActorControl 407, 7737); by now he faces the landing spot within a few degrees |
+| 0.1 s | he appears at the landing spot, facing the centre |
+
+He never turned away again before leaving. Only the jumps of Waking Titan and Woken Titan are of this kind.
+
+### The automarker on the gaols
+
+In the network log of 2026-11-28 the party's automarker placed the three signs 0.49 to 0.85 s, 0.67 to 1.16 s and 0.89 to 1.34 s after Rock Throw, always
+about 5 s before the gaols. The simulator places all three 0.1 s after it.
+
+### Where the gaols go
+
+Attack 1 takes the waymark on Titan's side, attack 2 waymark 1 in the centre, attack 3 the waymark opposite Titan: B-1-D when he lands
+east, D-1-B west, A-1-C north, C-1-A south. Tuufless's index says "`ABCD` and `1`: Titan Gaols", and the Japanese macro puts the smaller number nearer Titan.
+
+In the traces of 2026-11-27 and 2026-12-20, all 13 chains that went off completely kept that order and broke 3, 2, 1. In the six of 2026-12-20, attack 1 stood
+0.2 to 1.6 y from its waymark, attack 2 0 to 0.4 y and attack 3 0.1 to 2.5 y, when off then mostly towards the hole. Waymarks 6.7 y apart are inside the
+simulator's 7.8 y chain reach, and the far one lies 7.3 y from the hole's boulder, inside its 8.1 y.
+
+Two differences between sources, neither resolved here:
+
+- Tuufless's diagrams draw the three gaols on a slanted line from Titan to the hole, not on the waymarks. The simulator follows the index and the logs.
+- The Japanese macro ranks the prisoners D1 > D2 > ST > D3 > D4 > H1 > H2. The simulator numbers them ST, H1, H2, D1, D2, D3, D4. The recorded parties
+  numbered them differently again (healers before ranged). With an automarker the number on the head decides, so this was left alone.
+
+### Sludge and players
+
+From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.
+
+| What | Retail |
+| --- | --- |
+| Gaol falls, prisoner freed | 1.0 s (0.9 to 1.2) after the gaol's Freefire |
+| Sludge appears | about 0.8 s (0.6 to 1.1) after the Freefire, so 0 to 0.6 s before the prisoner is free |
+| Starts to harm | 1.65 to 2.2 s after it appears |
+| Status | Sludge (287), no duration, while the player stands inside |
+| Damage | one tick of 30,018, 30,564 or 30,267 on 16,800 to 19,000 HP, 0.3 to 0.9 s after the status in the three logged ticks. Four of the five died; the fourth death shows no tick line |
+| Leaving | the fifth, a freed prisoner, ran out and lost the status 1.6 s after gaining it, without a tick |
+| Stops | EObj control 106 (7) 14.5 to 15.0 s after it appears (mean 14.8); the object goes at 18.0 s. Tanks and melee ran over sludges aged 16.1 s and more unharmed |
+| Reach | a player 4.4 y from the centre was caught; a living one 5.9 y away was not |
+
+A tick is worth 1.6 to 1.8 times a full health bar, so no healing saves anyone and the sim needs no simplification: the next tick kills, and stepping out before it lifts the
+status. Ticks come every 3 s, so the first falls at a random moment up to 3 s after the status. TEA's native puddles share the lethal tick but keep the status after
+stepping out. FRU's Sinbound Holy and Light Rampant puddles kill on their own rules.
+
+Not shown: the exact edge between 4.4 and 5.9 y (the sim uses 5 y to the player's centre, UNVERIFIED), and whether an invulnerable tank survives a tick (the sim says yes).
+Woken Titan opens with the sludges already on the floor and the party in the centre, where nobody would stand in the real fight, so there they spare players for the first 4 s.
+
+## Primal Roulette
+
+Built 2026-12-23 from one clear (`20261220-144017-duty539.rtrace`, last pull, Garuda first) and checked on 2026-12-24 against a
+second (`20261127-162539-duty539.rtrace`, last pull, Titan first): every slot time agrees within 0.15 s. It runs from the second
+Ultima to the kill, and the Full Phase now ends with it. Times count from the Ultima cast; "+" counts from the
+primal's own Prepare cast (11475 Garuda, 11476 Ifrit, 11477 Titan).
+
+- Ultima hits at 4.87 and needs tank LB3. Aetheric Boom is cast at 11.16 and pushes 10 y from the centre.
+- Four tethered orb pairs appear at 17.43 around (±8, ±8). Each orb sits 0.75 y per soaker of the matching
+  Annihilation orb from the pair's middle (NW first, then NE, SE, SW), so Elemental's 2-2-1-1 gives 1.5 y and
+  0.75 y. They start to close 2.9 s later at 0.6 y/s: the southern pairs meet about 4.5 s and the northern
+  ones about 6.2 s after they appear. Touching one bursts it in 8 y and removes its partner. A burst shares about
+  50,000 damage: a lone tank lived (19,000), a lone caster died (79,000). An orb bursts as early as 0.77 s after it appears if
+  someone stands on it. The two clears took the southern pairs after 0.8 to 1.2 s and the northern ones after 3.8 to 5.3 s.
+- Viscous Aetheroplasm goes on three random players at 36.32 and goes off at 49.16, 69.12 and 89.11.
+  Its damage (11130, Predation's too) is one hit split evenly. Without mitigation seven players took 8,800 to 9,800 each, about
+  62,000 to 69,000 in all, on 17,300 (healers, casters) to 19,300 HP. Five take about 12,400 to 13,700, four 15,500 to 17,200, which
+  leaves a full-health healer or caster 100 to 1,800 HP. The sim asks for five. An invulnerable Warrior took it alone every time.
+- Prepares at 38.36, 58.51 and 78.63. Garuda: Wicked Wheel +6.28, Wicked Tornado +11.42, Aerial Blast +13.25, screech
+  +21.41, Feather Rain +22.86. Ifrit: two clones on neighbouring cardinals dash +6.22, three Eruptions +6.30,
+  Hellfire +14.29. Titan: four Weights of the Land each at +4.11, +7.17 and +10.19, Earthen Fury +13.28.
+- Ultima leaves at 98.70, returns at (0, -12) at 100.93 and starts filling its gauge at 103.15. 1.5 s later it
+  takes ModelState 5 and arena piece 7376536 lights up (state 1). Without the ModelState the sim's Ultima froze. It died 7 to 7.6 s after it started.
+
+UNVERIFIED: the order Ifrit, Garuda, Titan (Tuufless, BossMod), which gets the same slot times; whether the clones ever take
+other cardinals than south and east (both clears had these); the push speed. Simplified: the sim always spaces the orbs for 2-2-1-1, and
+Ultima falls at the recorded time whatever the party did. Its enrage is not played.
+
 ## UNVERIFIED and reference-derived values
 
 - Severities: Slipstream, Feather Rain, Eruption, Weight of the Land, Landslide, Gigastorm, Eye of the
@@ -125,13 +261,12 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   Wind (~97 %), Wicked Tornado and Freefire (up to 2.1×) are close to lethal in retail.
 - Damage delays of most new actions, Vulcan Burst / Upheaval push speeds, Rock/Mountain Buster cone width
   (45°), Slipstream/Downburst half-angle (45°, BossMod's 90° cone).
-- Mistral Song as a 150° cone (open issue C15).
+- Mistral Song's exact width: 150° in the sim, retail between 108° and 172°.
 - Bubble lifetime beyond the logged 22 s; Satin Plume movement (they follow a target at 1.5 y/s and die
   on the logged times; Thermal Tumult is not modelled).
 - Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones
   depend on the party's damage. Woken Titan's gaol break at 38.0 s is a choice, not a measurement.
 - Which players the Weight of the Land sets target, and that the second Waking set is the other four.
-- Titan woken check is not modelled in Waking Titan; Woken Titan starts woken.
 - Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17). The ring EObj (layout 7372736) gets
   PlayBeat (0x19D) 1/2 as the first jumping Geocrush starts and 16/32 at the second, as in retail;
   4/8 resets it at a wipe.
@@ -147,8 +282,7 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
 - Director data byte 0 is 64 at zone-in; the Ultima scenarios change it, so the primal phases reset it.
 - Infernal Nails: an Eruption gives a nail a stack of Damage Up (1544) and Vulnerability Down (1545), up
   to two, as in retail; their effect on damage is not modelled. Each nail with both stacks charges Ifrit
-  1.2 s after its Infernal Surge (retail 0.3-0.9 s after the hit is received), and the fourth charge wakes
-  him (Tuufless; 4 of 4 retail pulls). With each stack the server resizes the nail (ModelScale row 6, then
+  0.53 s after its Infernal Surge, and the fourth charge wakes him. With each stack the server resizes the nail (ModelScale row 6, then
   8: 1.5× and 2×), and the sim scales its model the same way.
 - Garuda gains Aetherially Charged (1528) whenever someone cleanses two or more Thermal Lows and wakes on
   the fourth (Tuufless). Friction kills anyone who ends it without the stacks Waking Garuda starts from.
@@ -163,6 +297,5 @@ woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken 
 
 ## Not built
 
-I2 and I3 by request; Ultimate Annihilation and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
-Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
-the Land counts and positions there are not representative.
+I2 and I3 by request; Ultima's extra attacks when the party does not push it in time after Ultimate Annihilation; and
+Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the Land, more Landslides).

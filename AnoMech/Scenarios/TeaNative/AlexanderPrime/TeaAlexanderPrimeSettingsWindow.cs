@@ -25,7 +25,7 @@ public sealed class TeaAlexanderPrimeSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.RestrainingOrderTank = null;
             Overrides.AlexanderPrimeNorth = null;
@@ -79,7 +79,7 @@ public sealed class TeaAlexanderPrimeSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.Orb.Clear();
             Overrides.Debuff.Clear();

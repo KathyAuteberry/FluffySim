@@ -168,7 +168,6 @@ public sealed partial class MultiplayerManager
         }
         earlyPackets.Clear();
         reportedAttacks.Clear();
-        hostOverlay = null;
         peerEnteredInstance = false;
         peerRunStarted = false;
         peerEntryQueued = true;
@@ -285,15 +284,6 @@ public sealed partial class MultiplayerManager
         if (Plugin.Game.World.Map.IsInInstance) Plugin.Game.Leave();
     }
 
-    private MpMessage? hostOverlay;
-
-    private void ShowHostOverlay()
-    {
-        if (Plugin.Game.ActiveScenario is not IMultiplayerOverlay scenario) return;
-        if (hostOverlay != null) scenario.ApplyOverlayMessage(hostOverlay);
-        scenario.TickOverlay(Plugin.Game.World.Events.Elapsed);
-    }
-
     // The players' seats as the host has them; a bot's seat moves with its packets instead.
     private void OnRolesSnapshotReceived(RolesSnapshotMessage snap)
     {
@@ -385,7 +375,6 @@ public sealed partial class MultiplayerManager
         if (NetGuard.Clean(msg.Reason) is { Length: > 0 } reason) AnnounceRunEnded(reason);
         running = false;
         peerRunStarted = false;
-        hostOverlay = null;
         StopDebugBotReplay();
         replay?.Clear();
         // Leave() assumes a zone was entered: an end that beats our queued entry is acted on by

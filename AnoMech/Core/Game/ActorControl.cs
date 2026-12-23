@@ -49,7 +49,7 @@ public sealed class ActorControl
 
     // ActorControlTarget.
     private const uint SetTargetCategory = 0x32;
-    private const uint MarkingCategory = 0x1F6;
+    internal const uint MarkingCategory = 0x1F6;
 
     // ActorControlSelf: only the local player's client acts on it.
     private const uint AutoAttackCategory = 0x01;

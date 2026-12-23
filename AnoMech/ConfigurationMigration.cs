@@ -6,7 +6,29 @@ namespace AnoMech;
 
 internal static class ConfigurationMigration
 {
+    private const int DefaultServerVersion = 1;
+
+    // New settings are stamped too, or a server picked after a fresh install would count as an old one.
     internal static Configuration Load(FileInfo currentFile, Func<Configuration?> loadCurrent)
+    {
+        var config = Read(currentFile, loadCurrent);
+        if (config.Version < DefaultServerVersion) MoveToDefaultServer(config);
+        return config;
+    }
+
+    private static void MoveToDefaultServer(Configuration config)
+    {
+        config.UseCustomRelay = false;
+        config.RelayServerUrl = "";
+        config.RelayGroupJson = "";
+        config.RelayGroupOrigin = "";
+        config.HostRelayUrl = "";
+        config.RelayAccessToken = "";
+        config.RelayTokenOrigin = "";
+        config.Version = DefaultServerVersion;
+    }
+
+    private static Configuration Read(FileInfo currentFile, Func<Configuration?> loadCurrent)
     {
         if (currentFile.Exists) return loadCurrent() ?? new Configuration();
         var legacyFile = Path.Combine(currentFile.DirectoryName!, "AnoMech.json");

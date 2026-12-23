@@ -55,7 +55,7 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
         if (acting) return false;
         var latest = due.Max();
         AutoPaused = true;
-        PausedForRows = sheet()?.Rows.Where(r => r.GivenAt > previous && r.GivenAt <= latest).ToArray() ?? [];
+        PausedForRows = sheet()?.Rows.Where(r => r.Pauses && r.GivenAt > previous && r.GivenAt <= latest).ToArray() ?? [];
         PausedForNotes = notes().Where(n => n.At > previous && n.At <= latest).ToArray();
         return true;
     }
@@ -68,7 +68,7 @@ public sealed class LearnAssist(PlayerGuidance guidance, Func<LearnSheet?> sheet
     }
 
     private IEnumerable<float> PauseTimes()
-        => (pacing?.Pauses ?? sheet()?.Rows.Select(r => r.GivenAt) ?? []).Concat(notes().Select(n => n.At)).Distinct();
+        => (pacing?.Pauses ?? sheet()?.Rows.Where(r => r.Pauses).Select(r => r.GivenAt) ?? []).Concat(notes().Select(n => n.At)).Distinct();
 
     public void Tick(float now, float deltaSeconds)
     {

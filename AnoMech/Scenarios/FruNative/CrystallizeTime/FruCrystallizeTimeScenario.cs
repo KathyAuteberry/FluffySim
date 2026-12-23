@@ -22,6 +22,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     public bool SupportsMultiplayer => true;
     public string Name => "Crystallize Time";
     public IPhase Phase => FruZone.P4;
+    public float BgmSecondsAtStart => 80.77f;
 
     public IReadOnlyList<IScenarioAi> AiStrats => strats;
     private readonly IReadOnlyList<IScenarioAi> strats = [new FruCrystallizeTimeAi(), new FruCrystallizeTimeElementalAi()];
@@ -450,10 +451,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     {
         if (oracle is not { } boss || world.Party.Get(state.SpiritTakerTarget) is not { } target || !target.IsAlive()) return;
         if (BreaksFragment(target.Position, 5f, ActionId.SpiritTaker)) return;
-        TurnToward(boss, target.Position);
-        boss.Cast(Actions.SpiritTaker, target);
-        var landing = target.Position;
-        world.Events.Add(0.7f, () => boss.SetPosition(landing));
+        boss.LeapAt(world, Actions.SpiritTaker, target, FruOracleLeaps.SpiritTaker);
     }
 
     private void Rewind()

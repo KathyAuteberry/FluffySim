@@ -4,7 +4,8 @@ namespace AnoMech.Multiplayer;
 // outright: it serves TLS, so the unencrypted fallback a bare address gets could only downgrade it.
 public static class DefaultRelay
 {
-    public const string Address = "sim.everscloset.com";
+    public const string Name = "FluffySim Default Server";
+    public const string Address = "mp.fluffysim.net";
     public const string Url = "wss://" + Address;
-    public const string Location = "US East (Virginia)";
+    public const string Location = "Japan";
 }

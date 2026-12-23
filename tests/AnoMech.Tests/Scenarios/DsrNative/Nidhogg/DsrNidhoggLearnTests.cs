@@ -18,7 +18,12 @@ public class DsrNidhoggLearnTests
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
             ScenarioFactory = () => scenario,
-            Probe = p => guidance ??= p.World.Guidance,
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                if (guidance is null) return;
+                foreach (var action in guidance.OpenActions.ToList()) guidance.ActionUsed(action.ActionId);
+            },
         });
         return (run, guidance, scenario);
     }
@@ -45,6 +50,48 @@ public class DsrNidhoggLearnTests
         var (_, guidance, _) = Learn(seed: 3, PartyRole.MeleeDpsA, [new Takeover(At: 0f, TeleportTo: null)]);
         Assert.That(guidance!.Cleared, Is.False);
         Assert.That(guidance.Steps.Any(s => s.Grade is StepGrade.WrongPlace or StepGrade.Failed), Describe(guidance));
+    }
+
+    [TestCaseSource(nameof(AllSeats))]
+    public void OnlyTheTanksAreAskedToInvulnTheSoulTethersInTimeToPressIt(PartyRole seat)
+    {
+        var (_, guidance, _) = Learn(seed: 1, seat);
+        var invulns = guidance!.Steps.Where(s => s.Label == "InvulnTheSoulTethers").ToList();
+
+        Assert.That(invulns, Has.Count.EqualTo(seat.IsTank() ? 1 : 0), Describe(guidance));
+        if (!seat.IsTank()) return;
+        Assert.That(invulns[0].IssuedAt, Is.InRange(DsrNidhoggLearnSheet.SoulTethersResolve - 5f, DsrNidhoggLearnSheet.SoulTethersResolve - 3f), Describe(guidance));
+        Assert.That(invulns[0].Deadline, Is.LessThan(DsrNidhoggLearnSheet.SoulTethersResolve), Describe(guidance));
+    }
+
+    [Test]
+    public void TheMainTankIsNeverSentAcrossTheArenaForDrachenlance([Range(1, 24)] int seed)
+    {
+        var (run, guidance, _) = Learn(seed, PartyRole.MainTank);
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Steps.Where(s => s.Label == "PrepareDrachenlance"), Is.Empty, Describe(guidance));
+        Assert.That(guidance.Steps.Where(s => s.Label == "DodgeDrachenlance"), Is.Empty, Describe(guidance));
+        var sidesteps = guidance.Steps.Where(s => s.Label == "SidestepDrachenlance").ToList();
+        Assert.That(sidesteps, Has.Count.LessThanOrEqualTo(1), Describe(guidance));
+        foreach (var step in sidesteps)
+            Assert.That(System.Numerics.Vector3.Distance(step.Spot, new(-6f, 0, -6f)), Is.LessThan(7f), Describe(guidance));
+    }
+
+    [Test]
+    public void StoppingAnywhereTheSidestepCountsAsReachedIsOutOfTheLance([Values(-2.36f, -2.6f, -2.1f, 3.14f, -1.57f)] float lance)
+    {
+        var scenario = new DsrNidhoggScenario();
+        var reach = ((ILearnTexts)scenario.AiStrats[0]).ReachFor("SidestepDrachenlance");
+        var facing = new System.Numerics.Vector2(System.MathF.Sin(lance), System.MathF.Cos(lance));
+        var step = DsrNidhoggAi.ShortestStepClearOfDrachenlance(new(-6f, -6f), facing) ?? new(-6f, -6f);
+
+        for (var i = 0; i < 16; i++)
+        {
+            var (sin, cos) = System.MathF.SinCos(i * System.MathF.Tau / 16);
+            var stopped = step + new System.Numerics.Vector2(sin, cos) * reach;
+            Assert.That(System.Numerics.Vector2.Dot(System.Numerics.Vector2.Normalize(stopped), facing), Is.LessThan(System.MathF.Cos(System.MathF.PI / 4)), $"{stopped}");
+        }
     }
 
     [TestCaseSource(nameof(AllSeats))]

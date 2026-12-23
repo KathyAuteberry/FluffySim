@@ -161,7 +161,7 @@ public class DsrSanctity1Tests
                 Assert.That(p.Member(role)!.LastLockonVfxId,Is.EqualTo(role==state.Sword1?50u:role==state.Sword2?51u:(uint?)null));
             if(p.Crossed(17f)||p.Crossed(20.75f))
             {++samples;foreach(var role in DsrSanctity1State.Roles) Assert.That(System.Numerics.Vector3.Distance(p.Member(role)!.Position,state.InitialPosition(role)),Is.LessThan(role == p.World.Party.PlayerRole ? 6 * ScenarioRun.FrameSeconds + .001f : .05f));}
-            if(p.Crossed(22f)) foreach(var role in DsrSanctity1State.Roles)
+            if(p.Crossed(22.4f)) foreach(var role in DsrSanctity1State.Roles)
                 Assert.That(System.Numerics.Vector3.Distance(p.Member(role)!.Position,state.FinalPosition(role)),Is.LessThan(role == p.World.Party.PlayerRole ? 6 * ScenarioRun.FrameSeconds + .001f : .05f));
         },WriteArtifactsOnFailure=false});
         Assert.That(run.Passed,run.ToString);Assert.That(samples,Is.EqualTo(2));

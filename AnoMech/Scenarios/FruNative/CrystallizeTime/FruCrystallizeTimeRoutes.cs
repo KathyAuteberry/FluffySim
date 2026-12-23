@@ -45,20 +45,20 @@ internal static class FruCrystallizeTimeRoutes
 
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> POST_HG_1_NW = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>
     {
-        [CrystallizeTimeAssignment.AeroWest] = At(-39.6f, -22.8f),
-        [CrystallizeTimeAssignment.AeroEast] = At(-39.6f, 22.8f),
-        [CrystallizeTimeAssignment.Ice] = At(-35.6f, 20.5f),
-        [CrystallizeTimeAssignment.Darkness] = At(-35.75f, 20.02f),
-        [CrystallizeTimeAssignment.Water] = At(-36.1f, 20.4f),
+        [CrystallizeTimeAssignment.AeroWest] = At(-38.5f, -22.8f),
+        [CrystallizeTimeAssignment.AeroEast] = At(-38.5f, 22.8f),
+        [CrystallizeTimeAssignment.Ice] = At(-34.2f, 19.7f),
+        [CrystallizeTimeAssignment.Darkness] = At(-34.4f, 19.05f),
+        [CrystallizeTimeAssignment.Water] = At(-34.9f, 19.56f),
     };
 
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> POST_HG_1_NE = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>
     {
-        [CrystallizeTimeAssignment.AeroWest] = At(-39.6f, -22.8f),
-        [CrystallizeTimeAssignment.AeroEast] = At(-39.6f, 22.8f),
-        [CrystallizeTimeAssignment.Ice] = At(-35.6f, -20.1f),
-        [CrystallizeTimeAssignment.Darkness] = At(-35.75f, -20.58f),
-        [CrystallizeTimeAssignment.Water] = At(-36.1f, -20.2f),
+        [CrystallizeTimeAssignment.AeroWest] = At(-38.5f, -22.8f),
+        [CrystallizeTimeAssignment.AeroEast] = At(-38.5f, 22.8f),
+        [CrystallizeTimeAssignment.Ice] = At(-34.2f, -19.15f),
+        [CrystallizeTimeAssignment.Darkness] = At(-34.4f, -19.8f),
+        [CrystallizeTimeAssignment.Water] = At(-34.9f, -19.29f),
     };
 
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> PUDDLE_DODGE = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>
@@ -109,8 +109,8 @@ internal static class FruCrystallizeTimeRoutes
     {
         [CrystallizeTimeAssignment.IceWest] = At(38.9f, -4f),
         [CrystallizeTimeAssignment.IceEast] = At(39.2f, -3.8f),
-        [CrystallizeTimeAssignment.Eruption] = At(43f, -15.1f),
-        [CrystallizeTimeAssignment.Ice] = At(43f, -15.1f),
+        [CrystallizeTimeAssignment.Eruption] = At(42f, -16.1f),
+        [CrystallizeTimeAssignment.Ice] = At(42f, -16.1f),
         [CrystallizeTimeAssignment.Darkness] = At(39.05f, -4.28f),
         [CrystallizeTimeAssignment.Water] = At(38.7f, -3.9f),
     };
@@ -121,8 +121,8 @@ internal static class FruCrystallizeTimeRoutes
         [CrystallizeTimeAssignment.IceEast] = At(39.2f, 4.2f),
         [CrystallizeTimeAssignment.Eruption] = At(39.05f, 3.72f),
         [CrystallizeTimeAssignment.Ice] = At(38.7f, 4.1f),
-        [CrystallizeTimeAssignment.Darkness] = At(43f, 15.1f),
-        [CrystallizeTimeAssignment.Water] = At(43f, 15.1f),
+        [CrystallizeTimeAssignment.Darkness] = At(42f, 16.1f),
+        [CrystallizeTimeAssignment.Water] = At(42f, 16.1f),
     };
 
     public static readonly IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> POST_EARLY_SOAK_E = new Dictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination>

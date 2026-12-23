@@ -10,10 +10,10 @@ using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage2;
 
-public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
+public class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
 {
-    public string Name => "Mana – Yan Flash";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Yan Flash";
+    public virtual string Group => "Mana";
 
     private const float StackOffAxis = 0.8f;
     private const float StackDepth = 9.2f;
@@ -29,7 +29,7 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, StartPositions, deadline: 9.4f);
         ai.Move(9.5f, SouthStack, arrivalTime: 14.0f, deadline: 13.95f);
         ai.Move(14.7f, () => SetSpots(1), arrivalTime: 18.1f, deadline: 18.3f);
@@ -38,9 +38,9 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
         ai.Move(23.3f, () => SafeHalf(state.FirstCleaveEast, tanking: OffTank), arrivalTime: 27.6f, deadline: 28.1f);
         ai.Move(28.5f, NorthStack, arrivalTime: 32.5f, deadline: 32.75f);
         ai.Move(33.1f, () => SetSpots(2), arrivalTime: 36.6f, deadline: 36.8f);
-        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f, deadline: 41.2f);
+        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f, deadline: 41.2f, previewAt: 36.4f);
         ai.Move(41.5f, TrapPass, arrivalTime: 44.9f, deadline: 45.05f);
-        ai.Move(46.7f, IntoPuddles, sprint: true, deadline: 48.4f);
+        ai.Move(46.7f, IntoPuddles, sprint: true, deadline: 48.4f, previewAt: 45.1f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
@@ -53,6 +53,16 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
         ["NorthStack"] = "Stack north: {where}",
         ["TrapPass"] = "Pass Double-trouble Trap: {where}",
         ["IntoPuddles"] = "Step into the puddles for Gravity: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "TrapPass" => 1.5f,
+        "NorthStack" => 1.25f,
+        "SetSpots" => 0.6f,
+        "SouthStack" => 0.5f,
+        "SafeHalf" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private static IAiMove StartPositions() => AiMove.ByRole(
@@ -71,7 +81,7 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
     private IAiMove SetSpots(int set) => AiMove.ByRole(PerRole.All.Select(role =>
         (role, state.SpreadsInSet(role, set) ? SpreadSlot(role, set) : Vector2.Zero)).ToArray());
 
-    private static Vector2 SpreadSlot(PartyRole role, int set)
+    internal static Vector2 SpreadSlot(PartyRole role, int set)
     {
         var mirror = set == 1 ? 1f : -1f;
         return role switch

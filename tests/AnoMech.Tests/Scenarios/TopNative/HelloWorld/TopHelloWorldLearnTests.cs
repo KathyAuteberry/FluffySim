@@ -2,6 +2,7 @@ using System.Linq;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.TopNative.HelloWorld;
+using static AnoMech.Scenarios.TopNative.TopNativeConstants;
 
 namespace AnoMech.Tests;
 
@@ -56,6 +57,40 @@ public class TopHelloWorldLearnTests
         Assert.That(sheet.Rows.Select(r => r.ResolvesAt), Is.Ordered);
         Assert.That(sheet.Rows, Has.All.Matches<LearnSheetRow>(r => r.GivenAt < r.ResolvesAt && r.Cells.Count == sheet.Columns.Count));
     }
+
+    // Bots shrug off a carrier they brush past, a human takes the Nisi: following the steps must not hand them one.
+    [TestCaseSource(nameof(SeatsAndSeeds))]
+    public void TheShownWayBrushesNoCarrier(PartyRole seat, int seed)
+    {
+        var brushed = new System.Collections.Generic.SortedSet<string>();
+        var scenario = new TopHelloWorldScenario();
+        ScenarioRun.Execute(typeof(TopHelloWorldScenario), 0, seed, new()
+        {
+            Learn = true,
+            PlayerRole = seat,
+            ScenarioFactory = () => scenario,
+            Probe = p =>
+            {
+                var me = p.Member(seat)!;
+                if (Nisis.Any(n => me.HasStatus(n.Nisi))) return;
+                foreach (var role in AllSeats.Where(r => r != seat))
+                foreach (var (nisi, debugger) in Nisis)
+                {
+                    if (!p.Member(role)!.HasStatus(nisi) || me.HasStatus(debugger) || MeantToTakeOne(p.Time, scenario.LastState!, seat)) continue;
+                    var gap = System.Numerics.Vector3.Distance(me.Position, p.Member(role)!.Position);
+                    if (gap <= TopHelloWorldScenario.TouchDistance) brushed.Add($"t={p.Time:F1} {role} at {gap:F1}y");
+                }
+            },
+        });
+        Assert.That(brushed, Is.Empty);
+    }
+
+    private static readonly (ushort Nisi, ushort Debugger)[] Nisis =
+        [(StatusId.CriticalPerformanceBug, StatusId.PerformanceDebugger), (StatusId.CriticalUnderflowBug, StatusId.UnderflowDebugger)];
+
+    private static bool MeantToTakeOne(float time, TopHelloWorldState state, PartyRole seat)
+        => Enumerable.Range(0, TopHelloWorldState.Loops - 1).Any(loop => time >= TopHelloWorldScenario.ResolveTime(loop) && time <= TopHelloWorldScenario.ResolveTime(loop) + 6f
+            && state.RoleOf(seat, loop) is (HelloRole.Local or HelloRole.Remote));
 
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 

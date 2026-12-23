@@ -70,6 +70,10 @@ public class DsrNidhoggTests
                 {
                     checks++;
                     Assert.That(p.Member(PartyRole.MainTank)!.Position.X, Is.LessThan(-5));
+                }
+                if (p.Crossed(72f))
+                {
+                    checks++;
                     foreach (var role in Enum.GetValues<PartyRole>().Where(r => r != PartyRole.MainTank))
                     {
                         Assert.That(Math.Abs(p.Member(role)!.Position.X), Is.LessThan(1));
@@ -93,8 +97,42 @@ public class DsrNidhoggTests
             },
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(checks, Is.EqualTo(3));
+        Assert.That(checks, Is.EqualTo(4));
     }
+
+    [Test]
+    public void TheMainTankOnlySidestepsDrachenlanceAndStaysInMeleeRange([Range(0, 7)] int target, [Values] BotDifficulty difficulty)
+    {
+        const float longestStep = 7.5f, meleeReach = 8f + 3f, lanceResolves = 77.3f;
+        var seed = Enumerable.Range(0, 1000).First(s => (int)new DsrNidhoggState(new Rng(s), new(), PartyRole.MeleeDpsA).DrachenlanceTarget == target);
+        var scenario = new DsrNidhoggScenario();
+        System.Numerics.Vector3 held = default;
+        var facing = 0f;
+        var resolved = false;
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, seed, new()
+        {
+            ScenarioFactory = () => scenario, BotDifficulty = difficulty, PlayerRole = PartyRole.MeleeDpsA,
+            Probe = p =>
+            {
+                var at = p.Member(PartyRole.MainTank)!.Position;
+                if (p.Crossed(74f)) held = at;
+                if (p.Time is < 74.2f or > 77.7f) return;
+                facing = p.Game.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == 12605).Rotation;
+                Assert.That(System.Numerics.Vector3.Distance(at, held), Is.LessThan(longestStep), $"t={p.Time}, {at}");
+                Assert.That(at.Length(), Is.LessThan(meleeReach), $"t={p.Time}, {at}");
+                if (!p.Crossed(lanceResolves)) return;
+                resolved = true;
+                if (OffCentre(held, facing) > 60f) Assert.That(System.Numerics.Vector3.Distance(at, held), Is.LessThan(.1f), "moved for a lance aimed elsewhere");
+                Assert.That(OffCentre(at, facing), Is.GreaterThan(47f), $"{at}, lance {facing}");
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That((int)scenario.LastState!.DrachenlanceTarget, Is.EqualTo(target));
+        Assert.That(resolved, Is.True);
+    }
+
+    private static float OffCentre(System.Numerics.Vector3 at, float facing) =>
+        MathF.Abs(MathF.IEEERemainder(MathF.Atan2(at.X, at.Z) - facing, MathF.Tau)) * 180f / MathF.PI;
 
     [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
     public void EasthoggClears(int seed)

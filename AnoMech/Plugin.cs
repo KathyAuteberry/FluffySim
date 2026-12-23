@@ -71,6 +71,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private ConfigWindow ConfigWindow { get; init; }
     internal static MainWindow MainWindow { get; private set; } = null!;
     private FailureBanner? FailureBanner { get; init; }
+    internal WipeReviewFeature? WipeReview { get; private set; }
 #if DEBUG
     private DamageDebugWindow DamageDebugWindow { get; init; }
 #endif
@@ -103,6 +104,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             windowSystem.AddWindow(ConfigWindow);
             windowSystem.AddWindow(MainWindow);
+            WipeReview = new WipeReviewFeature(windowSystem, OpenSettings);
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
             windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
@@ -118,7 +120,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop"
+                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, cam, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop, replay <scenario> [strat=N] [seed=N] [cam=yaw,pitch,dist] [pose=px,py,pz,lx,ly,lz] | replay stop"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
@@ -129,7 +131,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
             StartOffline();
 
             PluginInterface.UiBuilder.Draw += windowSystem.Draw;
-            PluginInterface.UiBuilder.Draw += ApocalypseRenderer.Draw;
             PluginInterface.UiBuilder.Draw += Windows.Learn.LearnOverlay.Draw;
             Framework.Update += OnFrameworkUpdate;
 
@@ -238,7 +239,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
         if (offlineTitleEntry != null) TitleScreenMenu.RemoveEntry(offlineTitleEntry);
         Offline?.Dispose();
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
-        PluginInterface.UiBuilder.Draw -= ApocalypseRenderer.Draw;
         PluginInterface.UiBuilder.Draw -= Windows.Learn.LearnOverlay.Draw;
         Windows.Learn.LearnFonts.Dispose();
         Framework.Update -= OnFrameworkUpdate;
@@ -254,6 +254,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
         TimelineDebug.Shutdown();
         Captures?.Dispose();
+        WipeReview?.Dispose();
         Multiplayer?.Dispose();
         Game?.Dispose();
         Natives.Dispose();
@@ -292,6 +293,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
         try { Game.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { Game.CancelPause(); DiagnosticLog.Warn($"[Plugin] Game.Tick threw: {e}"); }
         Captures?.Tick();
+        try { SignDisplayLog.Tick(); }
+        catch (Exception e) { DiagnosticLog.Warn($"[Plugin] SignDisplayLog.Tick threw: {e}"); }
 #if DEBUG
         try { DamageDebugWindow.Instance?.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { DiagnosticLog.Warn($"[Plugin] DamageDebugWindow.Tick threw: {e}"); }
@@ -326,6 +329,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private void OnTerritoryChanged(uint territory)
     {
         ZoneControl.NoteTerritoryChanged(territory);
+        WipeReview?.Service?.Refresh(territory);
         var row = DataManager.GetExcelSheet<TerritoryType>()?.GetRowOrDefault(territory);
         var isInn = row?.TerritoryIntendedUse.RowId == 2; // TerritoryIntendedUse.Inn
         if (!isInn)
@@ -357,15 +361,18 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private void OnCommand(string command, string args)
     {
         var trimmed = args.Trim();
-        if (trimmed.Equals("dump", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("dump ", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("record", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("record ", StringComparison.OrdinalIgnoreCase))
+        string? sub = null;
+        if (trimmed.Equals("dump", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("dump ", StringComparison.OrdinalIgnoreCase)) sub = "dump";
+        else if (trimmed.Equals("record", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("record ", StringComparison.OrdinalIgnoreCase)) sub = "record";
+        else if (trimmed.Equals("replay", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("replay ", StringComparison.OrdinalIgnoreCase)) sub = "replay";
+        if (sub != null)
         {
-            var isDump = trimmed.StartsWith("dump", StringComparison.OrdinalIgnoreCase);
-            var rest = trimmed[(isDump ? 4 : 6)..].Trim();
+            var rest = trimmed[sub.Length..].Trim();
             Framework.RunOnFrameworkThread(() =>
             {
                 if (disposing || Captures == null) return;
-                if (isDump) Captures.Dump(rest);
+                if (sub == "dump") Captures.Dump(rest);
+                else if (sub == "replay") Captures.Replay(rest);
                 else Captures.Record(rest);
             });
             return;
@@ -381,6 +388,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             });
             return;
         }
+        if (WipeReview?.Handles(trimmed) == true) return;
         switch (args.Trim())
         {
             case "firewall":
@@ -416,6 +424,13 @@ public sealed class Plugin : IAsyncDalamudPlugin
                 break;
             case "leave":
                 Runs.Leave();
+                break;
+            case "cam":
+                Framework.RunOnFrameworkThread(() =>
+                {
+                    if (disposing || Captures == null) return;
+                    Captures.PrintCam();
+                });
                 break;
             default:
                 MainWindow.Toggle();

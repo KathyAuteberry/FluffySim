@@ -10,7 +10,7 @@ public sealed class DsrCauterizeScenario : IScenario
     public string Name => scenario.Name;
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
-    public float BgmSecondsAtStart => DsrDoubleDragonsScenario.SecondHalfStart;
+    public float BgmSecondsAtStart => DsrDoubleDragonsScenario.SecondHalfStart - DsrDoubleDragonsScenario.MusicAt;
     public IPhase Phase => scenario.Phase;
     public IReadOnlyList<IScenarioAi> AiStrats => scenario.AiStrats;
     public void DrawSettings() => scenario.DrawSettings();

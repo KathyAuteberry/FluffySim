@@ -24,7 +24,7 @@ public sealed class StaticeTrickReloadAi : IScenarioAi<StaticeTrickReloadState>
     public void Run(StaticeTrickReloadState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(0f, -3f)), (PhysRangedDps, new(2f, 1f)), (RegenHealer, new(0f, 3f)), (MeleeDpsA, new(-2f, 1f))), jitter: 0f);
         ai.Move(30f, () => state.StackFirst ? StackOn(new(0f, -4f)) : SpreadOnTheCardinals(), jitter: 0f);
         ai.Move(StaticeTrickReloadScenario.FirstTrapshootingLands + 0.2f, IntoTheSafeSlice, jitter: 0f);

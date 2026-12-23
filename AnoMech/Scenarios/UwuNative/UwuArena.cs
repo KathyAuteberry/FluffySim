@@ -17,7 +17,7 @@ public static class UwuArena
         (7401500, 7237756, 4, Vector3.Zero),
         (7401499, 7237753, 4, Vector3.Zero),
         (7401498, 7237754, 4, Vector3.Zero),
-        (7376536, 7373056, 4, Vector3.Zero),
+        (UltimaChargeLayout, 7373056, 4, Vector3.Zero),
         (TitanRingLayout, 7372735, 4, Vector3.Zero),
     ];
 
@@ -27,6 +27,9 @@ public static class UwuArena
 
     // The ring that shrinks Titan's arena, on each jumping Geocrush as it starts.
     private const uint TitanRingLayout = 7372736;
+
+    // Lights up when Ultima starts charging its last Ultima.
+    private const uint UltimaChargeLayout = 7376536;
 
     // Retail's zone-in director data. The Ultima scenarios change it to reveal their arena, and a
     // later run doesn't reload the zone, so every primal phase puts it back.
@@ -44,7 +47,8 @@ public static class UwuArena
     public static void SpawnForUltima(SimWorld world)
     {
         SpawnPieces(world, Pieces[1..]);
-        TitanRing(world)?.PlayBeat(4, 8);
+        Piece(world, TitanRingLayout)?.PlayBeat(4, 8);
+        EndUltimaCharge(world);
     }
 
     public static void SpawnUltimaFloor(SimWorld world) => SpawnPieces(world, Pieces[..1]);
@@ -63,10 +67,14 @@ public static class UwuArena
             });
     }
 
-    public static void ShrinkArenaTo16(SimWorld world) => TitanRing(world)?.PlayBeat(1, 2);
+    public static void ShrinkArenaTo16(SimWorld world) => Piece(world, TitanRingLayout)?.PlayBeat(1, 2);
 
-    public static void ShrinkArenaTo12(SimWorld world) => TitanRing(world)?.PlayBeat(16, 32);
+    public static void ShrinkArenaTo12(SimWorld world) => Piece(world, TitanRingLayout)?.PlayBeat(16, 32);
 
-    private static SimEventObject? TitanRing(SimWorld world)
-        => world.Children.OfType<SimEventObject>().FirstOrDefault(o => o.SpawnConfig.LayoutId == TitanRingLayout);
+    public static void StartUltimaCharge(SimWorld world) => Piece(world, UltimaChargeLayout)?.PlayBeat(1, 2);
+
+    public static void EndUltimaCharge(SimWorld world) => Piece(world, UltimaChargeLayout)?.PlayBeat(4, 8);
+
+    private static SimEventObject? Piece(SimWorld world, uint layout)
+        => world.Children.OfType<SimEventObject>().FirstOrDefault(o => o.SpawnConfig.LayoutId == layout);
 }

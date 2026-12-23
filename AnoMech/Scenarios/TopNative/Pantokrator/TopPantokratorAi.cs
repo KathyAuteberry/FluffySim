@@ -59,7 +59,7 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
     public void Run(TopPantokratorState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         groupOf.Clear();
         rankInGroup.Clear();
         foreach (var (role, group) in Groups(state.Numbers)) groupOf[role] = group;
@@ -100,6 +100,14 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
         ["TakeYourWaveCannonSpot"] = "Take your Wave Cannon spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "TakeTheFirstStack" => 1.25f,
+        "MoveOnAfterYourMissile" or "KeepAheadOfTheFlames" => 0.8f,
+        "RotateWithTheStack" or "RejoinTheStack" or "OnesWaitNearCenter" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private readonly List<(float At, PartyRole Role, Vector2 To, string Label)> orders = [];
 
     private void ScheduleOrdersDueByTheNextOne(PartyRole player)
@@ -107,10 +115,19 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
         foreach (var order in orders)
         {
             var next = orders.Where(o => o.Role == order.Role && o.At > order.At).Select(o => o.At).DefaultIfEmpty(FirstWaveCannon).Min();
+            var previous = orders.Where(o => o.Role == order.Role && o.At < order.At).Select(o => (float?)o.At).Max();
             var passingThrough = order.Label == nameof(StepOutAheadOfTheFlames);
             var deadline = order.Role == player && next - order.At > 1f && !passingThrough ? next - 0.1f : next + 0.05f;
             var (role, to) = (order.Role, order.To);
-            ai.Move(order.At, () => AiMove.Single(role, to), jitter: 0f, deadline: deadline, order: order.Label);
+            ai.Move(order.At, () => AiMove.Single(role, to), jitter: 0f, deadline: deadline, order: order.Label,
+                previewAt: order.Label is nameof(StepOutAheadOfTheFlames) or nameof(RejoinTheStack) ? previous + 0.1f : null,
+                reaction: order.Label switch
+                {
+                    nameof(RotateWithTheStack) => BotReaction.None,
+                    nameof(KeepAheadOfTheFlames) => BotReaction.Tight,
+                    nameof(TakeYourWaveCannonSpot) => BotReaction.Quick,
+                    _ => null,
+                });
         }
     }
 

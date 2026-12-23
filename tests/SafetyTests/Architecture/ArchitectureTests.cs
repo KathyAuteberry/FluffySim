@@ -146,6 +146,9 @@ public class ArchitectureTests
         "AnoMech.Offline.OfflineNetworkGuard::Arm",
         "AnoMech.Core.Native.Implementations.LocalPlayerInputHooks::.ctor",
         "AnoMech.Core.Native.Implementations.SpectatorCamera::Begin",
+        // /fluffysim replay pose=: overwrites the scene camera's pose after the game's own camera
+        // update, and answers the camera's own model-hiding check from that pose. It reads no packets and never touches the character.
+        "AnoMech.Core.Native.Implementations.FreeCamera::Begin",
         "AnoMech.Core.Native.Implementations.PartyHud::Refresh",
         "AnoMech.Core.Native.Implementations.VfxSpawnLog::Enable",
         // FluffySimWeb capture (/fluffysim dump, record): file loads and inbound action effects.
@@ -533,6 +536,8 @@ public class ArchitectureTests
                 var name = PluginIL.Name(callee);
                 if (!Regex.IsMatch(name, @"^FFXIVClientStructs\..*::(UseAction|UseActionLocation|UseGeneralAction|ExecuteCommand\w*|ProcessChatBoxEntry|SendMessage|SendChat\w*|RequestData|Teleport\w*)$")) continue;
                 var owner = PluginIL.Owner(m);
+                // The wipe review's party chat button; the test below holds it to the player's click outside the simulation.
+                if (owner == "AnoMech.Core.Native.Implementations.PartyChat::Send" && name.EndsWith("::ProcessChatBoxEntry")) continue;
                 if (owner != "AnoMech.Core.Native.Implementations.LocalPlayerInputHooks::UpdateDetour")
                     failures.Add($"{owner} calls {name}, which makes the game talk to the server; only reviewed callers may.");
             }
@@ -541,6 +546,24 @@ public class ArchitectureTests
     }
 
     // Every WeatherManager write tried leaked out of the sim and survived the inn reload.
+    [Fact]
+    public void PartyChat_IsSentOnlyByTheReviewWindow_AndNeverInsideAStay()
+    {
+        ForEachBuild(il => new[]
+        {
+            CallersMustBeIn(il, "AnoMech.Core.Native.Implementations.PartyChat::Send", "AnoMech.Windows.PostmortemWindow::DrawLine"),
+            CallersMustBeIn(il, "AnoMech.Core.Native.Implementations.PartyChat::get_Available", "AnoMech.Core.Native.Implementations.PartyChat::Send", "AnoMech.Windows.PostmortemWindow::DrawLine"),
+            CallsOf(il, "AnoMech.Core.Native.Implementations.PartyChat::get_Available") is var checks
+                && checks.Contains("AnoMech.Core.Native.Interfaces.IZoneControl::get_IsActive") && checks.Contains($"{Zone}::get_HoldsSends")
+                ? [] : new[] { "PartyChat.Available no longer checks that no simulated zone is loaded and no send is held." },
+            CallsOf(il, "AnoMech.Core.Native.Implementations.PartyChat::Send").FirstOrDefault() == "AnoMech.Core.Native.Implementations.PartyChat::get_Available"
+                ? [] : new[] { "PartyChat.Send must check Available before anything else." },
+        }.SelectMany(x => x));
+    }
+
+    private static List<string> CallsOf(PluginIL il, string owner)
+        => il.Calls().Where(c => PluginIL.Owner(c.Item1) == owner).Select(c => PluginIL.Name(c.Item3)).ToList();
+
     [Fact]
     public void TheWeatherManager_IsNeverWritten()
     {

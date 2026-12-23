@@ -32,7 +32,7 @@ public sealed class LalaPlanarTacticsAi : IScenarioAi<LalaPlanarTacticsState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(0f, -4f)), (PhysRangedDps, new(4f, 0f)), (RegenHealer, new(0f, 4f)), (MeleeDpsA, new(-4f, 0f))), jitter: 0f);
         ai.Move(15f, OnTheStartOfYourLane, jitter: 0f);
         ai.Move(LalaPlanarTacticsScenario.MarchStarts + 5.5f, AtTheEndOfYourLane, jitter: 0f);

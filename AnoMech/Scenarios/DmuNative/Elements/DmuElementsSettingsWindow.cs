@@ -13,7 +13,7 @@ public sealed class DmuElementsSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FireFirst = Overrides.WindClockwiseOfFire = Overrides.Latitudinal = null;
             Overrides.FireCorner = null;

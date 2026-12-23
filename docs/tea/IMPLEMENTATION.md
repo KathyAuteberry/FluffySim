@@ -2,7 +2,7 @@
 
 This work integrates Evernow's `TEA-work` encounter foundation while preserving
 its ancestry and the current unpublished FRU/DSR work. It implements Mana first;
-Elemental is an extension point, not a selectable or implemented strategy.
+the Elemental strategies added since are in [ELEMENTAL.md](ELEMENTAL.md).
 No plugin version, release metadata, installed binary or publication is changed.
 
 ## Source coverage
@@ -63,12 +63,12 @@ selection is the existing separately persisted `Group + newline + Name` key in
 remain per-seat settings, outside both identities. Seeds reproduce shared rolls;
 AI action proc randomness now uses named run streams as well.
 
-The cohesive `*Ai`/assignment modules are the extension points: add an actual
-Elemental AI or positioning policy to the same scenario only after its sources
-and tests exist. Shared P3/P4 choreography accepts strategies rather than copying
+The cohesive `*Ai`/assignment modules are the extension points: Elemental
+sits beside Mana in every scenario, on a shared `*PartyAi` base where the two
+play the same steps ([ELEMENTAL.md](ELEMENTAL.md)). Shared P3/P4 choreography accepts strategies rather than copying
 the encounter timeline. Legacy APT/1256/NAUR implementations remain explicitly
 injected regression fixtures; none is exposed under a Mana name. No global
-regional-strategy framework or speculative Elemental rules were added.
+regional-strategy framework was added.
 
 Potential future costs are explicit: regional differences in phase skip windows,
 waymarks or mitigation plans may require another policy parameter. They should

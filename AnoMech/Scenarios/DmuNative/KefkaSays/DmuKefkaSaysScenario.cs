@@ -23,6 +23,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
 {
     public string Name => "Kefka Says";
     public IPhase Phase => DmuZone.P4;
+    public float BgmSecondsAtStart => 343.95f;
     public bool SupportsMultiplayer => true;
     public bool SupportsLearnMode => true;
 

@@ -26,8 +26,8 @@ public sealed class DsrEyesAi : IScenarioAi<DsrEyesState>
 
     private static readonly Dictionary<PartyRole, Vector2> EyeSpread = new()
     {
-        [PartyRole.OffTank] = new(6.5f, 2.3f),
-        [PartyRole.ShieldHealer] = new(6.5f, -1.7f),
+        [PartyRole.OffTank] = new(6.5f, -1.7f),
+        [PartyRole.ShieldHealer] = new(6.5f, 2.3f),
         [PartyRole.CasterDps] = new(5f, -5.6f),
         [PartyRole.PhysRangedDps] = new(5f, 6.6f),
         [PartyRole.MainTank] = new(-5.9f, -1.8f),
@@ -107,7 +107,7 @@ public sealed class DsrEyesAi : IScenarioAi<DsrEyesState>
             AnoMech.Core.DiagnosticLog.Info($"[Eyes assignment] {role} yellow pair at={spot}; centre handoff to={PassPartner[role]}");
         foreach (var (role, spot) in AzureOrb)
             AnoMech.Core.DiagnosticLog.Info($"[Eyes assignment] {role} blue orb at={spot}");
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ScheduleRescue(ai);
         ai.Move(0.3f, () => AiMove.Create(Stacked(AlphinaudStack)).NaturalOrder());
@@ -119,14 +119,14 @@ public sealed class DsrEyesAi : IScenarioAi<DsrEyesState>
                 ? $"Orbs: {human}, take red at centre after yellow, then soak your {(orb.Y < 0 ? "north" : "south")}{(orb.X < 0 ? "west" : "east")} blue orb."
                 : $"Orbs: {human}, share the {(GildedOrbSpot[human].X < 0 ? "west" : "east")} yellow orb; let DPS take red before moving west.");
         });
-        Every(ai, 35.5f, 40.5f, TradeWrongColoursOnEstinienThenPreposition);
-        Every(ai, 41.2f, 46.5f, SupportsHandRedToDpsAfterGildedPop);
+        Every(ai, 35.5f, 40.5f, TradeWrongColoursOnEstinienThenPreposition, BotReaction.Tight);
+        Every(ai, 41.2f, 46.5f, SupportsHandRedToDpsAfterGildedPop, BotReaction.Tight);
         Every(ai, 47.0f, 58.5f, DpsToBoxCornersAfterAzurePop);
         for (var dive = 0; dive < DsrEyesState.Dives - 1; dive++)
         {
             var d = dive;
             world.Events.Add(DsrEyesScenario.DiveTimes[d] + 0.2f, () => PlanSwaps(d));
-            Every(ai, DsrEyesScenario.DiveTimes[d] + 0.3f, DsrEyesScenario.DiveTimes[d] + 4.8f, () => SwapIntoDivedCorners(d));
+            Every(ai, DsrEyesScenario.DiveTimes[d] + 0.3f, DsrEyesScenario.DiveTimes[d] + 4.8f, () => SwapIntoDivedCorners(d), BotReaction.Tight);
         }
         world.Events.Add(DsrEyesScenario.DiveTimes[0] + 0.2f, RememberFirstDiveCorners);
     }
@@ -146,9 +146,10 @@ public sealed class DsrEyesAi : IScenarioAi<DsrEyesState>
             var at = 92f + DsrP4RescueSequence.BrightwingTimes[i];
             var drop = i == 1 ? new Vector2(-16.5f, 2.5f) : new Vector2(-5, 0);
             var dropDelay = i == 3 ? 3f : .4f;
-            ai.Move(at - 3, () => AiMove.Create(RescuePair(pair, new(-11, 7))).NaturalOrder(), jitter: 0, sprint: true);
-            ai.Move(at + dropDelay, () => AiMove.Create(RescuePair(pair, drop)).NaturalOrder(), jitter: 0, sprint: true);
-            ai.Move(at + 6, () => AiMove.Create(RescuePair(pair, new(-11, 1))).NaturalOrder(), jitter: 0, sprint: true);
+            var stepInFrontLead = i == 3 ? 3.6f : 3f;
+            ai.Move(at - stepInFrontLead, () => AiMove.Create(RescuePair(pair, new(-11, 7))).NaturalOrder(), jitter: 0, sprint: true, reaction: BotReaction.Tight);
+            ai.Move(at + dropDelay, () => AiMove.Create(RescuePair(pair, drop)).NaturalOrder(), jitter: 0, sprint: true, reaction: BotReaction.Tight);
+            ai.Move(at + 5.7f, () => AiMove.Create(RescuePair(pair, new(-11, 1))).NaturalOrder(), jitter: 0, sprint: true, reaction: BotReaction.Tight);
         }
     }
 
@@ -160,10 +161,10 @@ public sealed class DsrEyesAi : IScenarioAi<DsrEyesState>
         return spots;
     }
 
-    private static void Every(AiManager ai, float from, float to, Func<Vector2?[]> spots)
+    private static void Every(AiManager ai, float from, float to, Func<Vector2?[]> spots, BotReaction? reaction = null)
     {
         for (var t = from; t <= to + 0.001f; t += Step)
-            ai.Move(t, () => AiMove.Create(spots()).NaturalOrder(), jitter: 0f, sprint: true);
+            ai.Move(t, () => AiMove.Create(spots()).NaturalOrder(), jitter: 0f, sprint: true, reaction: reaction ?? BotReaction.Prepared);
     }
 
     private static Vector2?[] SupportsToRedEyeDpsToBlueEye()

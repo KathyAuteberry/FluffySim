@@ -30,10 +30,10 @@ public sealed class StaticeDartboardAi : IScenarioAi<StaticeDartboardState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(0f, -3f)), (PhysRangedDps, new(2f, 1f)), (RegenHealer, new(0f, 3f)), (MeleeDpsA, new(-2f, 1f))), jitter: 0f);
         ai.Move(30f, ClearOfTheBurstsNearYourColour, jitter: 0f);
-        ai.Move(StaticeDartboardScenario.BurstsLand + 0.1f, OnYourColour, jitter: 0f);
+        ai.Move(StaticeDartboardScenario.BurstsLand + 0.1f, OnYourColour, jitter: 0f, deadline: StaticeDartboardScenario.FirstTrapshootingLands);
         ai.Move(StaticeDartboardScenario.UncommonGroundAt + 0.5f, IntoTheSafeSlice, jitter: 0f);
         foreach (var role in StaticeDartboardState.Seats)
             ai.UseAction(StaticeDartboardScenario.FirstPopLands - 2.3f, role, KnockbackImmunity.ActionId);

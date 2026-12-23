@@ -29,7 +29,7 @@ public sealed class TeaPerfectAlexanderSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FinalWordMotionFirst = null;
             Overrides.OpticalSpreadFirst = null;
@@ -80,7 +80,7 @@ public sealed class TeaPerfectAlexanderSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FinalWord.Clear();
             Overrides.OpticalStack.Clear();

@@ -12,10 +12,12 @@ one silently.
 |---|---|---|---|---|
 | C2 | **ActorCast byte 3**: omen delay or base cast time | Codex read it as omen delay (tenths). BossMod `ServerIPC.cs` names it `BaseCastTime100ms` | DSR Spiral Thrust `OmenDelay = 5.0f` (byte 50 in 123 casts, cast 5.7 s); DSR P3 Geirskogul `OmenDelay = 3.5f` (byte 35, cast 4.2 s → 0.7 s warning). TEA casts show 0 and no TEA value depends on it | Watch either telegraph in a Duty Recorder replay: does the omen appear ~0.7 s before cast end? |
 | C13 | **TOP P2 Optimized Bladedance cone width** | BossMod guesses 90° (`AOEShapeCone(100, 45.Degrees())`). Retail (2026-11-17, pull 44): a tank 31° off the clone-to-centre line missed the party standing in the middle, so the cone is at most ~62° wide | Native Limitless Synergy uses a 60° cone, UNVERIFIED; the bots hold tethers 56° clockwise so either width misses the party | RaidTrace visualisation of a Bladedance, or a retail pull where someone stands 31–45° off its axis |
-| C15 | **UWU Mistral Song shape** (Garuda's and the sisters') | Tuufless: a 150° cone whose nearest target takes the tank hit. BossMod (`UWU/P1MistralSong.cs`, "TODO: verify width"): a 10 y wide wild charge. Retail 2026-11-28: the sisters' song hits all eight stacked players, which fits either | `UwuActions.MistralSongGaruda`/`MistralSongSister`: 150° cone (half-angle 75°), front target takes a tank buster | A pull where someone stands 30-70° off the line to the target, or a RaidTrace visualisation |
+| C26 | **DMU P1 Graven Image 3, Elemental Megabin: the last Mystery Magic** | Megabin's sheet names Yan Flash without changes, and its cheat sheet image doesn't show the mechanic. Kitten says Elemental parties play it for uptime instead: the stacks share the lane next to Kefka, and a melee or tank whose spot is struck stands on Kefka | Both versions can be picked (owner's decision, 2026-12-25). Two of the four uptime spread patterns are inferred by mirroring, UNVERIFIED | A log or video of an Elemental party in the two patterns Kitten doesn't draw |
 | C18 | **Aloalo Statice Present Box: missile spots in the two "hard" patterns** (lit east with south-west, or south-east with west) | BossMod (`C033Statice/Fireworks.cs`): missile spots 150° apart on the rim (30° and −120°, mirrored −30° and 120°), only 36.7 y apart at 19 y. Retail 2026-11-27 (6 pulls with those patterns): the pulls whose missile players stood about 180° apart broke the chains, while one at 37 y and one at 32 y failed | `StaticePresentBoxState.Patterns`: 50° and −130° (mirrored −50° and 130°), 38 y apart, still outside every ring and burst; the other six patterns use BossMod's spots, which retail matches | The exact Burning Chains break distance (retail breaks came at 36–39 y; `ChainsBreakAt` = 37 y is UNVERIFIED) |
-| C21 | **DMU P3 Limit Cut: where Exdeath stands for Thunder III and the Decisive Battle** | Retail 2026-11-29 (clear, and an earlier wipe at Limit Cut): the party stays on its Ultima Blaster charge spots through Thunder III and Exdeath ends up with the tank on an east charge spot (~11 y east) in both pulls (a third pull on 2026-12-02 shows the same: Exdeath about 11.5 y east), whichever crystal layout; both bosses are ~9–11 y east for the Decisive Battle. Cast timings already match | `DmuLimitCutAi.ClearForThunder` (bystander tank on the layout diagonal, party clumped 4 y opposite); extrapolated past the 37 s of 2026-11-27 evidence | Yan Flash's text for the Limit Cut Thunder III positions, or more retail pulls showing which tank/charge number carries Exdeath east |
+| C21 | **DMU P3 Limit Cut: where Exdeath stands for Thunder III and the Decisive Battle** | Retail 2026-11-29 (clear, and an earlier wipe at Limit Cut): the party stays on its Ultima Blaster charge spots through Thunder III and Exdeath ends up with the tank on an east charge spot (~11 y east) in both pulls (a third pull on 2026-12-02 shows the same: Exdeath about 11.5 y east), whichever crystal layout; both bosses are ~9–11 y east for the Decisive Battle. **Not always east (2026-12-22):** the first Thunder III after Limit Cut landed west, north-east and north-west in three pulls, probably on the holding tank's own charge spot (not matched to numbers yet). Cast timings already match | `DmuLimitCutAi.ClearForThunder` (bystander tank on the layout diagonal, party clumped 4 y opposite); extrapolated past the 37 s of 2026-11-27 evidence | Yan Flash's text for the Limit Cut Thunder III positions, or more retail pulls showing which tank/charge number carries Exdeath east |
 | C22 | **FRU Crystallize Time: the second Maelstrom pair against a red Ice running north** | Action sheet / BossMod: a 12 y circle on each hourglass, cast 1.2 s from about 27.05 s. Retail 2026-12-02 to 12-08 (43 CTs reaching it): about 25 red Ices with nobody north and no gap closer waited at their east/west waymark until the dragon cleansed them (26.0–26.3 s), then sprinted north along their own side past their hourglass to the north edge (about ∓6, −17 by 28.5 s). Nearly all survived, several logged 8–11 y from a Maelstrom hourglass at its snapshot; two were hit (8.4 y and 9.6 y), both having cut inward. No pull, including the Japanese PF ones (probably Mana), had one sprint north before the cleanse, unlike the Mana bots | Kept the 12 y circle. Both strategies: the red Ice waits on the dragons' circle 2.5 y north of her waymark, pre-casts Sprint at 24.5 s, and once cleansed sprints to (∓7.75, −17.85) as her Dark Blizzard pops (25.9 s; earlier, the donut reaches the Fragment), clearing the circle about 0.3 s before the snapshot | A RaidTrace or Duty Recorder replay of a dash-less red Ice running north (server positions at the snapshot), or the owner's choice of a smaller radius or later snapshot |
+| C23 | **DMU P3 Elements: do the crystal shots clear a wind?** Reopens C14 | Owner's decision of 2026-12-09, following BossMod: any knockback clears it, the crystal shots as well as Vacuum Wave. Retail logs up to 2026-12-22: nobody was seen clearing a wind with the crystal shots; survivors kept theirs until about 1 s after Vacuum Wave. A wind lost early, also by dying, sets off a Cyclone about 1.7 s later, and one that runs out kills its holder (0xBAF7, seen once) | `DmuElementsActions.WindExposure` clears winds on the crystal shots | Owner, 2026-12-23: not sure. The Mana / Yan Flash TLB3 strategy itself ignores the winds and lets Exdeath's knockback clear them, so it doesn't depend on the shots. Kept as is until a pull shows a player knocked back by a crystal shot in the right direction |
+| C24 | **DMU P3 Elements, TLB3: sides of the phys ranged and the caster** | Falenas' clear and the 2026-11-27 pull match the scenario. The owner's group has stood the other way round in its clean sets since early December 2026 | `DmuElementsAi.Tlb3Spot`: phys ranged on the side away from the wind, caster towards it | Owner, 2026-12-23: not sure, the group probably learned it the wrong way round. The scenario keeps the strategy's sides |
 
 The 2026-11-19/25 contributor Duty Recorder replays (build 14251429) are the first retail P3–P7
 evidence: P3 in 10 pulls, P4 in 9, P5 in 8, P6 in 7, P7 in 2 (one through Morn Afah's Edge). Every
@@ -33,6 +35,12 @@ and dragons on 23 y, P6 dragons at ±22 and Cauterize from 34 y on ±11 lanes, P
 Exaflare 7 y steps from 8 y. Player positions at each hit put Gnashing Wheel between 6.7 and 8.2 y and the
 Lashing Wheel hole between 8.2 and 8.4 y (8 y, as the sheet says), and the 5 y towers. The one mismatch,
 P6 Boiling/Freezing turning one second early, is resolved below.
+
+Resolved by the owner on 2026-12-25:
+
+- **C25, DMU P1 Graven Image 3, Elemental Megabin: the third trap knockback goes west/east.** Supports west, DPS
+  east, as built. Yan and Kitten say so, and Megabin's cheat sheet image says it for every trap pass. Only the box
+  plan Megabin links as an extra resource has north/south.
 
 Resolved 2026-11-28 from the contributor Duty Recorder replays (owner: trust the logs). Times are from
 the cast named in each item:
@@ -148,6 +156,15 @@ Resolved from the 2026-11-11/12/13 FRU captures (2026-11-13, `docs/research/fru-
 
 - **FRU phase music.** Codex chose 800/230/802/801 by track name. Retail's director sends the FRU
   arrangements 20134/20135/20105/20137 (plus 20136 for the intermission and 1 for silence before P4/P5).
+- **Where phase music starts.** From retail recordings, every native scenario against its track: `docs/research/native-music-timing.md`
+  (2026-12-25). Still open:
+  - The track starts at the reset, so retail has no fixed second: DSR Strength and Sanctity, TOP Program Loop and Pantokrator, UWU
+    Garuda, FRU Fall of Faith, TEA Living Liquid, and the first track of UWU Infernal Nails and TEA Limit Cut and BJ/CC. Ours
+    start from the top, except TEA's.
+  - No recording: DSR P1. Nothing to line up: FRU Pandora's Box.
+  - TEA Temporal Stasis starts 193.87 s in, the slowest kill; the five recorded pulls had 151 to 181 s.
+  - Follow a kill, set to the middle of the recordings: DMU Kefka Says, TOP Transition and Blue Screen, DSR P7's opening.
+  - From one pull each: TOP Sigma, Omega and Wave Cannon 2. Music was checked against packets, not by ear.
 - **FRU P3 weather and stage.** Time-stop (weather 106, stage slot 40 `0x00200010`) lasts only from the
   Ultimate Relativity cast to 61.25 s after it; Apocalypse runs in weather 105 with the normal stage.
 - **Darklit water head marker.** A Codex test asserted none; retail shows head marker 62 on both water
@@ -170,6 +187,12 @@ Resolved by the owner on 2026-12-09:
   the nails were destroyed in, as in the three retail pulls. `UwuCrimsonCyclone2Scenario` already does this.
 - **C17, UWU Titan arena shrink.** The 16 y and then 12 y lethal rings are right as they are.
 
+Settled by recordings on 2026-12-23:
+
+- **C15, UWU Mistral Song shape.** A cone, as Tuufless says: it hits players 54 degrees off the line to its target and
+  16 y beside it, too wide for BossMod's 10 y charge, and misses from 86 degrees out. The sim's 150 degree cone stays.
+  See `docs/research/falenas-batch-3.md`.
+
 ## 2. Known inaccuracies and unverified behaviour
 
 Headless tests prove the practice model, not what the client draws. Almost every native
@@ -179,10 +202,36 @@ presentation detail added since October still awaits an in-game check. The highe
   - Light Rampant:
     - Tangled topology is unsupported.
     - Chain/Bleed cutoffs and the House cone edge are unverified.
-    - Hammer puddle grace (+0.83 s appear, +1.5 s hazard) is based on the owner's observation.
+    - Hammer puddle grace: appears +0.83 s, hurts from +2.5 s after the hit (was +1.5 s). In 64 retail
+      Light Rampants and 70 Diamond Dusts the earliest bleed that fits a fresh puddle came at +2.63 s (receive times); players
+      stood within 5 y unharmed up to +2.0 to +2.5 s. Diamond Dust uses the same +2.5 s
+      (was +2.4 s); the owner chose it for the hammer on 2026-12-24. Retail bleeds, the sim kills outright.
+    - Bot pace, from the same pulls (median after the cue): leave for the towers +2.2 s, leave the towers for
+      the stacks +0.95 s (10th to 90th percentile +0.75 to +1.95 s), arrive at the stacks 1.5 s before they
+      resolve. Before 2026-12-23 Hard only delayed the opening spots, the tower run and the final clocks.
+      The Mana player beside the fourth puddle cannot wait: the hammer itself hits 1.4 s after the towers, whatever the puddle grace.
     - Missed-tower damage-down is not simulated.
   - Ultimate Relativity: ice donut inner radius is provisional (3); the Return ground trace is unresolved.
-  - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
+    - Laser bait: any aim 60–89° off outward, on the side the hourglass turns away from, misses everyone at 2 y.
+      The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
+      runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
+    - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
+  - Apocalypse: the lights are the game's own ten objects (EObj 0x1EB0FF), driven by ActorControl 413 as in retail: five beats,
+    22.1 to 30.1 s. Their positions, headings, times, beat pattern and turning-direction masks match 40 recorded sequences,
+    all four first axes included. In game they still need the owner's look. ACT's source position for the explosions (40297)
+    lags a wave or two in about half the pulls, because the helpers are reused: don't read the axis from it.
+    - Darkest Dance's jump (and Spirit Taker's, and both of Darklit's): the sim used to put the boss on her landing spot
+      at the hit and then play the jump from there, so she jumped twice. In retail the server sends only the action; the
+      client plays the leap from where she stands, homing in on the target, and her position changes once, as she lands:
+      1.07 s after the hit for Darkest Dance (40) and Somber Dance's first (32), 0.71 s for Spirit Taker (89), 7.54 y
+      short of where the target then is. She stays put for a target already within that reach, as at Somber Dance's
+      second hit. Receive times. How the leap looks in our client is not checked in game.
+    - Native Crystallize Time's Spirit Taker leaps the same way; it used to end on the target.
+    - Darkest Dance's knockback uses its sheet row (201: 21 y at speed 40), as the hit packets do, and slides everyone
+      0.75 s after the hit (39 retail hits on the recording player; receive times). It ignores Arm's Length and
+      Surecast because BossMod does; no logged player had either up in 309 hits.
+      The groups then stack for the third Water 10.6 y from the boss, the median of 39 retail pulls (was 7.8 y, which
+      the later slide leaves no time to reach).
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.
   - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR): the owner checked P1 and P2 in game on
@@ -200,7 +249,35 @@ presentation detail added since October still awaits an in-game check. The highe
         puddle side (puddles on D1 and D3: D4 takes the north tower, the D1 puddle goes west).
       - Darklit: with the macro's lineup, the bots' corners match the recorded pull (healer NW,
         D1 NE, tank SE, D2 SW).
-  - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
+  - Diamond Dust: Thin Ice sliding for the human is inferred.
+    - Heavenly Strike knockback, **the owner's impression and retail disagree** (2026-12-24): the bots slid at the
+      hit, the player about 0.8 s later, and the bots' timing felt more right. In 66 retail hits on the
+      recording player's own character the slide starts about 0.8 s after the hit and never before 0.7 s
+      (receive times), so the bots now wait 0.78 s as well. Arm's Length stops it (one retail case).
+      Resolved: the owner checked the new timing and Arm's Length/Surecast in game the same day; both look correct.
+    - Same comparison elsewhere, not changed: native Death of the Heavens' Faith Unmoving slides bots about 0.24 s
+      before the player, going by upstream's delay (no retail sample).
+    - Darkest Dance bait, who: PLD > ST in both strategies (Tuufless; for Elemental settled by the owner,
+      2026-12-26). The Evansith Apocalypse deck names "T1" on one line and "T2" on two others, never Paladin.
+      Retail (46 pulls with a readable baiter, strategies not separated): the PLD baited 39 of the 40 with a PLD/DRK
+      pair (the other hit a DPS) and the GNB all 5 with a GNB/DRK pair. In the one PLD/WAR pull the WAR baited.
+    - Darkest Dance bait, where: next to the baiter's own second Water stack, an eighth of a turn further against the
+      lights. The owner, Tuufless ("nearest position 2") and the Evansith deck ("Bait Closest always") agree, and so do
+      all 37 retail pulls with readable positions; the second stack is on the side the group spread on in all of them.
+    - Elemental safe spots, checked 2026-12-26: the bots keep T/H's *safe spot* on A/1/D/4, as the Kanabin PF material
+      does ("safe spots coloured group", and its linked "P3 reading safe spots [Elemental]" plan: A 1 D 4 = G1).
+      The Evansith deck still says otherwise: T/H take the *starting light* on red/purple and turn against the lights,
+      which is Mana's method. A change to "locked colors" was made and reverted there on 12/7; the deck doesn't say
+      what it was, and its pictures did not load. The two readings differ only for NE/SW clockwise (deck: T/H south,
+      bots: north) and N/S counterclockwise (deck: north-east, bots: south-west). Kanabin's worked examples are both
+      SE/NW, where they agree.
+      Retail, Elemental parties recognised by waymark 1 in the north-west, two pulls: N/S counterclockwise
+      (2026-12-16) sent T/H south-west, as the bots do; the clear checked on 2026-12-04 (recorded 2026-12-02) was
+      NE/SW counterclockwise, where both readings say west, so it proves nothing here. NE/SW clockwise: no pull yet.
+    - Somber Dance bait: Tuufless gives it to the MT, or the ST if the MT is a PLD. The Evansith deck gives it to
+      T1 and never to a PLD alone, who would lack Hallowed Ground in P5. In 35 of 36 retail pulls it was the tank
+      who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules
+      (settled by the owner, 2026-12-25: one invulnerability per tank).
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.
@@ -250,6 +327,8 @@ presentation detail added since October still awaits an in-game check. The highe
     differ): the Evansith deck says supports west / DPS east and, for two supports or two DPS, "adjust like
     Apoc" (T1 > T2 > H1 > H2 adjusts east). The Kanabin PF page says CT follows the HTD priority
     `<-W: H1H2MTSTD1D2D3D4 :E->`. They disagree for MT+ST and H1+H2 red pairs; the bots follow Kanabin.
+  - Elemental P1 towers, order of the flexible players, unresolved: the Kanabin list and one logged party
+    fill D1, D3, D2; another logged Elemental party fills D1, D2, D3.
   - The same raider said a sim uses "D4 D3 D2 D1" in Light Rampant and Darklit where the PF pastebin uses
     D1 D2 D3 D4. FluffySim's Elemental lineups already stand D1 D2 D3 D4 west to east; ask which sim and
     which priority they meant before changing anything.
@@ -276,7 +355,17 @@ presentation detail added since October still awaits an in-game check. The highe
 - **TEA**
   - Hand of Pain 35% threshold is unverified.
   - P2 Nisi contact model (~1 y), Stasis House Arrest threshold (5 y) and P3 Flarethrower width (90°, inherited) are unconfirmed.
-  - P4 Optical target distribution (one support / one DPS) is inferred.
+  - P3 Flarethrower targets: the scenario takes the closest player each time. In both 2026-12-20 pulls that reach it the
+    third flame went to a DPS while an already burnt tank was still slightly closer, so he may skip whoever he has hit.
+    Not certain: the flame starts with a turn, and the gap is 0.5–1.3 y. The bots stay safe either way.
+  - P3 Inception: Tuufless's guide says Brute Justice and Cruise Chaser take east or west at random. Both recorded pulls
+    have Brute Justice west, as the scenario always does. Needs more pulls.
+  - P2 Super Jump and Apocalyptic Ray are not in the 2026-12-20 data: that party killed Brute Justice first.
+  - P4 jails are not in the 2026-12-20 clear either: it ends during Temporal Prison's cast.
+  - Elemental, answered by the owner on 2026-12-24 from memory ("pretty sure"): who takes which Inception crystal and
+    where each player stands for the Fate Calibration β spread have no assigned order; players improvise ("YOLO/body
+    language"). The bots keep Mana's corners and spots as a default, not as part of the strategy.
+  - P4 Optical target distribution (one support / one DPS) is inferred; the 2026-12-20 clear marked H2 and D4, which fits.
   - P4 late jail cadence is uncertain.
   - The fixed barrier budget and level-80 defensive upgrades are practice choices.
   - Prison order is a fixed practice order, **not established as universal Mana**.
@@ -289,6 +378,11 @@ presentation detail added since October still awaits an in-game check. The highe
     the first layer through FluffySim's own player; which layer retail plays at that point is
     UNVERIFIED.
 - **DMU**
+  - P1, seen in the logs up to 2026-12-22 but not simulated:
+    - A Gravitas puddle wipes the party if someone is still within about 6 y of it roughly 2.7 s after it lands.
+    - Vitrophyre sets off any puddle within about 10 y, the other set's included.
+    - An empty Wave Cannon tower gives everyone Damage Down instead of killing.
+    - Tele-trouncing arrows nobody rides disappear about 18.9 s after they appear.
   - P2 Forsaken (native, Mana/Yan): checked on 2026-11-21 against the 2026-11-20 session (ACT
     `Network_30305_20261120.log`, ten Forsaken pulls; RaidTraces `20261120-120759` and `-144808`).
     Upstream's tower, lockon, End and All Things Ending times, the weather (79 → 89 → 79), the BGM
@@ -314,6 +408,12 @@ presentation detail added since October still awaits an in-game check. The highe
     north-west (SW when it points west, W when it points east), at the closest spot within 45° clear of
     the third wave and the busters, never clockwise of north-west; the bot waits beside Kefka until the
     second wave bursts.
+    - Old version (旧トライン, Yan's before 2026-11-19), never in the simulator: tanks take
+      the northernmost triangle of the first wave, everyone else the southernmost. Kitten's text says the
+      same; its picture is a zigzag N, NW, NE, W, E, SW, SE, S by waymark. For the tanks the eastern triangle
+      comes before the western one, and for the others the western before the eastern: one party playing
+      the old version on 2026-12-23 stood that way in all five Trines. The main tank's spot (9 y out, on the
+      side of the centre triangle nearest the tanks') comes from those five Trines only.
     - UNVERIFIED: when the third wave covers that whole side (centre pointing west with S and W in wave
       3), the main tank takes the next direction counter-clockwise; the owner's rule names only the
       first direction, and no retail pull has shown this pattern.
@@ -351,11 +451,21 @@ presentation detail added since October still awaits an in-game check. The highe
     tank. Owner's criteria (2026-11-28) used instead: a hit passes on Rampart and two short mitigations (40%), the
     second hit on the same tank, through Lightning Resistance Down II, on Rampart and a 40% cooldown (52%). Retail
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
-    the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
+    the same tank 1.0M. Black Hole kept
+    upstream's 60% until 2026-12-25; its shared sets now take the same 40% (owner: "healers adjust"). It is the same hit
+    in the logs, and there every tank had Rampart, the secondary and the short mitigation up for it. Reprisal on Exdeath
+    counts, and nothing requires it. A second hit on the same tank still needs an invuln in Black Hole and 52% in Limit
+    Cut; retail's 1.4 to 1.5M would need about 78%. The threshold itself is UNVERIFIED, since party shields and healer
+    mitigation aren't simulated. What Kitten asks for at each tank hit, and the measurements:
+    `docs/research/dmu-tank-mitigation.md`.
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
   32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
   best Blackfire Trio, which agreed with everything below; rechecked 2026-12-20 against a third party's ACT logs and
-  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet).
+  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet;
+  rechecked 2026-12-23 against the same party's trace and Duty Recorder replay from 2026-12-22, 10 pulls, three
+  reaching P4 and one P5, which agreed with everything below except Twintania's Octet slot. That batch's ACT log is
+  a longer copy of the 2026-12-03 one, not a log of 2026-12-22. Rechecked the same day against a fourth party's trace and
+  replay from 2026-12-20, 7 pulls with the first recorded clear: `docs/research/falenas-batch-3.md`.)
   Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
@@ -388,6 +498,20 @@ presentation detail added since October still awaits an in-game check. The highe
     stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
     the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
     tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
+    The run (12 traced pulls, 2026-12-15 to 12-22): the party leaves the middle for the rim as Nael's dive starts, circles
+    20 y out at about 6 y/s from about 1 s after her dive hits, Sprints once near Bahamut (median 26 s after the trio cast) and
+    turns into the middle with his marker, about 220 degrees on. Trace times count from the trio's action effect, about 3.9 s after its
+    cast begins; the simulator counts from the cast.
+  - Megaflare puddles (Quickmarch, Heavensfall Trio; 79 hits): 6 y, and the only two players caught, both DPS with about 15,900 HP,
+    took 21,680 and 20,157 and died. The sim kills anyone but a tank; whether a tank lives is UNVERIFIED.
+  - Tenstrike opening: recorded parties go round the middle on their own side. In one pull a player stood in the middle, took
+    all three Hatches as the orbs began to move, and the party wiped.
+  - Meteor Stream is cast by four Nael Geminus helpers, and Earth Shaker by four Bahamut ones turned 0.1 s ahead.
+  - Music, from the director's BGM commands in five traces (2026-12-15 to 12-22; 44 P2s, 42 P3s, 12 P4s, 2 P5s): 173 from the reset
+    through P1, 199 from 3.1 s before Heavensfall, 238 from 4.1 s before Seventh Umbral Era to the end of P4, 517 as P4 ends, and
+    499 35.1 s later, 7.5 s before the first Morn Afah. From 199 to Nael's divebombs and from 238 to the end of P4 the fight is on
+    a fixed clock, so each scenario starts its track where retail has reached: 238 is 354 s in at P4. Nael's death is not on that
+    clock; Seventh Umbral Era takes the median (199 ran 121 to 192 s). P1's position depends on when the party pulls.
   - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
     with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
     and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
@@ -395,7 +519,21 @@ presentation detail added since October still awaits an in-game check. The highe
     Twister hits with its attacks 5.1, 8.2 and 11.3 s after the quote, Megaflare at 49.0 and both tank busters at
     58.15. Rotation two runs the same loop 56.7 s later as far as its second Twister (103.6). Nael's P4 lines are
     NpcYell 6504 to 6507; the second always opens with the other of Dynamo and Chariot (4 of 4). Raven Dive and
-    Thermionic Beam targets and the unmarked DPS look random.
+    Thermionic Beam targets and the unmarked DPS look random. The one pull that finished P4 matched both rotations
+    within 0.15 s; Twintania died 104.9 s and Nael 109.3 s after Favor, during the second loop. P4 has weather 31
+    from about 9 s before Favor, with the arena object's beat 4/8, and Nael speaks BattleTalk 18100 3.6 s before
+    Favor and 18101 a second after she falls.
+  - P5 Golden Bahamut (one pull, to the fourth Akh Morn; times from the first Morn Afah cast): Bahamut takes Lohs
+    Daih (status 1437, param 73) 7.8 s before it and is targetable 0.1 s before; action 9991, 14.2 s before it, plays the
+    model's "hide" animation, and the server brings him back with its "show" one (ActionTimeline 4562) 10.9 to 11.0 s
+    after 9991 (two clears); Akh Morn 8.2 (3 hits), Exaflare
+    20.4, Akh Morn 39.6 (4 hits), Morn Afah 55.0, Exaflare 69.2, Morn Afah 88.5, Akh Morn 102.6 (5 hits), Exaflare
+    119.1, Morn Afah 138.2, Akh Morn 152.4 (6 hits), all within 0.2 s of BossMod's chain. The second and third Akh
+    Morn were taken by one tank alone under invulnerability; tank autos move to the off tank about 4 s after the
+    second and back about 4 s after the third. Morn Afah targets look random (once a tank). Exaflares hit 3.97 s
+    after the telegraph, then 1.6 s later, then every 1.47 s, in lanes 4, 12 and 20 y either side of the centre
+    line starting 20 y back, in pairs about 3 s apart; recorded directions E, NW and N. P5 has weather 32 and
+    BGM 499, with the P5 arena object's beat 4/8.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
@@ -404,24 +542,34 @@ presentation detail added since October still awaits an in-game check. The highe
   - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled. Seventeen recorded
     tower sets (4 from 2026-12-11, 13 from 2026-12-15/16) share no pattern, either fixed or relative to Nael. Towers
     appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
+  - Seventh Umbral Era: how close to the centre its hit kills (the sim: 4 y; the recorded party stood at 8 y). Retail
+    parties lived on a tank limit break 2 as well; the sim fills three bars, and only a level 3 counts.
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
-  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth;
-    the sim rolls 90 or 135 either side. Source conflict: the owner (2026-12-20) knows of no rule and believes her
-    slot is random; 8 of 9 at 90 degrees is unlikely by chance, so the sim follows the recordings. Nael's slot looks
-    random.
+  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth
+    up to 2026-12-17; the 2026-12-22 pulls put her 45 degrees from Bahamut in 3 and 135 degrees in 1, and the 2026-12-20 clear 90 degrees. The sim now
+    rolls any slot but the one opposite Bahamut, which was never recorded. Source conflict: the owner (2026-12-20)
+    believes her slot is random; the 2026-12-22 pulls lean that way, but whether she can take the opposite slot is
+    still unknown. Nael's slot looks random.
   - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
     Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
-    bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
-    the rim spot the guide shows.
+    bait, which the owner accepted.
+  - Earth Shaker cones: that Meteor Stream's animation hides its caster, and with it the cones the same helper casts later, is inferred
+    from which cones went missing (owner, 2026-12-24). Meteor Stream now has its own casters; not yet seen in game.
   - Tenstrike, source conflict (2026-12-20): the 2026-12-10 log was read as giving the 25.35 s Earth Shaker icons
     to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
     players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's
     deaths. Told the owner.
-  - P4 Adds: no recording reached the second rotation's tank busters or Megaflare. The sim takes BossMod's delays
-    (busters 8.8 s after the last Twisters, Megaflare 7.1 s after they end), whose first-rotation values match the
-    recordings, and ends after that Megaflare, before the enrage. The weather and music are P3's. The bosses stay
+  - P4 Adds: no recording reached the second rotation's Megaflare; its tank busters come at 113.70 s (one pull). The
+    sim takes BossMod's delay for the Megaflare (7.1 s after the busters end), which matches the first rotation. Twintania and Nael fall together at 132 s, after that Megaflare; retail kills them whenever the
+    party's damage does, often during the second loop's last Twisters. The bosses stay
     on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
     pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
+  - P5 Golden Bahamut: no recording reached the fourth Exaflare or the fifth Morn Afah; the one clear killed Bahamut at
+    175.8 s, in the fourth Akh Morn. The sim takes BossMod's delays for the rest and has him fall at 211 s instead of
+    the enrage. Teraflare, the Phoenix
+    and the countdown battle talks before P5 are left out: the scenario starts as Bahamut turns golden. Morn Afah is
+    a stack of eight in the guide; the smallest stack that survives is unknown, and the sim kills unless all eight
+    share it. Bots dodge the Exaflares as one group from under the boss; Tuufless shows the path only roughly.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank
@@ -438,6 +586,9 @@ presentation detail added since October still awaits an in-game check. The highe
   Its two later pulls jailed the healer at the centre and broke the gaol 6.5 s and 8.7 s after it spawned.
   The sim breaks it 6.0 s after spawning, as the Landslide cast starts, so the freed healer still clears it.
   That is the owner's request, not a retail measurement.
+- **UWU Waking Titan gaols** (2026-12-26): the prisoners stand on the waymarks (Titan's side, 1, far side), as Tuufless's index and the
+  recorded clears have it; Tuufless's diagrams draw a slanted line to the hole instead. Open: the Japanese macro ranks the prisoners
+  D1 > D2 > ST > D3 > D4 > H1 > H2, while the sim hands out attack 1-2-3 in the order ST, H1, H2, D1, D2, D3, D4. See `docs/research/uwu-elemental.md`.
 - **DMU P5 Forsaken and Forsaken Null** (2026-12-02, three recorded layouts: the 2026-11-28 and
   2026-11-29 traces and upstream's log):
   - Holes: centre + a number, two numbers, the last number + a cardinal, two cardinals; which ones is
@@ -459,10 +610,14 @@ presentation detail added since October still awaits an in-game check. The highe
   Limitless Synergy and the P3 transition) and needs another pass. Zone-in flashes every phase's arena for a
   second or two, as FRU does.
   - Program Loop: a bot only intercepts a Blaster tether when its number is due; the human always can.
+    Bots take a wrongly held tether back in time or not at all; not yet checked in game.
   - Hello World: a Nisi passes only to a player without one, bots accept it only in their strat's
     receiving window, and touching is 1.2y. One retail sample per loop shape; tether break distance 10y
     is upstream's P5 value.
   - Oversampled Wave Cannon: five retail samples since the 2026-11-20 log; spots follow its four pulls.
+    Automarker added 2026-12-23. Line-up conflict: Falenas' 2026-12-02 party had its signs ordered by a
+    different job priority (WHM SGE RPR DRK DRG DRK MCH SCH) than the guide's H1 H2 MT ST D1 D2 D3 D4. The
+    sign-to-spot mapping is the same in both; the scenario keeps the guide's order.
   - P4 Blue Screen (2026-11-21, three retail pulls from 2026-11-20): ends with Blue Screen's cast, the DPS
     check is not simulated. UNVERIFIED: the delayed Wave Cannon lines are lethal; the line-stack marker is
     retail's helper action 22393 and its look in the sim is unchecked; MapEffect slot 20's look; P3's BGM

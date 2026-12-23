@@ -22,6 +22,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
     public const float InfernoHowlAt = 36.63f;
     public const float EruptionAt = 41.79f;
     public static readonly float[] NailDiesAt = [54.91f, 59.51f, 62.33f, 63.80f];
+    // Ifrit jumps back to the centre before his second Hellfire.
+    public const float ReturnsToCentreAt = 61.63f;
     public const float SecondHellfireAt = 66.0f;
     public const float SecondHowlAt = 75.40f;
     public const float SecondEruptionAt = 80.52f;
@@ -38,11 +40,10 @@ public sealed class UwuInfernalNailsScenario : IScenario
     public const float DashResolves = 3.0f;
     public const float CrossAt = 119.15f;
     private const float NailHitRange = 8f + 1f;
-    // Only a nail with both Eruption stacks charges Ifrit when it bursts.
-    private const float SurgeChargesIfritAfter = 1.2f;
 
     public string Name => "Nails and Crimson Cyclones";
     public IPhase Phase => UwuNativeZone.Ifrit;
+    public ushort? Bgm => UwuNativeZone.Garuda.Bgm;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuInfernalNailsAi()];
     public void DrawSettings() => settings.Draw();
@@ -63,6 +64,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private PartyRole holder = PartyRole.OffTank;
     private bool warped;
 
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(8.42f, () => world.SwitchBgm(UwuNativeZone.Ifrit.Bgm));
+
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
@@ -82,6 +85,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
             ((IScenarioAi<UwuInfernalNailsState>)AiStrats[idx]).Run(state, world);
 
         if (ifrit != null) ifrit.Provoked += TakenOverBy;
+        world.Events.Add(HellfireAt - 0.1f, () => ifrit?.SetTargetable(true));
         world.Events.Add(HellfireAt, () =>
         {
             FollowTank(PartyRole.OffTank);
@@ -106,7 +110,18 @@ public sealed class UwuInfernalNailsScenario : IScenario
             world.Events.Add(NailDiesAt[k], () => DestroyNail(state.NailKillOrder[order]));
         }
 
-        world.Events.Add(SecondHellfireAt, () => ifrit?.Cast(Actions.Hellfire));
+        world.Events.Add(ReturnsToCentreAt, () =>
+        {
+            warped = true;
+            ifrit?.Follow(null, 0f, 0f);
+        });
+        utils.JumpTo(ifrit, ReturnsToCentreAt, new Placement(Vector3.Zero, 0));
+        world.Events.Add(SecondHellfireAt, () =>
+        {
+            warped = false;
+            FollowTank(holder);
+            ifrit?.Cast(Actions.Hellfire);
+        });
         world.Events.Add(SecondHowlAt, () => mechanics.SearingWind(ifrit, helpers[8], state.CycloneSearingWindHealer, 30f));
         world.Events.Add(SecondEruptionAt, () => mechanics.Eruptions(ifrit, helpers[..8]));
         world.Events.Add(FirstCycloneAt - 1.2f, SpawnClones);
@@ -129,6 +144,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
         world.Events.Add(IfritsAppearAt - 2.2f, () =>
         {
             warped = true;
+            ifrit?.SetTargetable(false);
             ifrit?.Follow(null, 0f, 0f);
             ifrit?.PlayActionTimeline(ActionTimelineId.WarpStart);
         });
@@ -151,6 +167,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
             FollowTank(holder);
             for (var k = 1; k < 4; k++) dashers[k]?.Despawn();
         });
+        world.Events.Add(DashAt[3] + 7.17f, () => ifrit?.SetTargetable(true));
     }
 
     public static Vector3 NailSpot(int bearing) => UwuSpawn.Polar(bearing, UwuNails.Radius(bearing));
@@ -209,11 +226,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
         if (nails[index] is not { } nail || !nail.IsAlive()) return;
         nail.Cast(Actions.InfernalSurge);
         world.Events.Add(0.3f, () => nail.Defeat());
-        if (nailStacks[index] >= 2)
-            world.Events.Add(SurgeChargesIfritAfter, () =>
-            {
-                if (utils.Charge(ifrit)) ifrit?.AddStatus(StatusId.Woken, statusParam: 0);
-            });
+        // Only a nail with both Eruption stacks charges Ifrit when it bursts.
+        if (nailStacks[index] >= 2) utils.ChargeAfterHit(ifrit);
     }
 
     private void InfernalFetters()

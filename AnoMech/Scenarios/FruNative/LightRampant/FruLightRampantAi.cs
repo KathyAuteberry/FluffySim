@@ -21,6 +21,10 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
     private readonly Dictionary<PartyRole, int> towerFor = [];
     private PartyRole northPuddle;
     private PartyRole southPuddle;
+    private const float WalkSpeed = 6f;
+    private const float SprintSpeed = 7.8f;
+    private const float StackArrival = 24.5f;
+    private const float StepClearOfNextPuddle = .5f;
 
     public void Run(FruLightRampantState stateParam, SimWorld worldParam)
     {
@@ -32,15 +36,12 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         world.Events.Add(15.91f, () => MovePuddles(1));
         world.Events.Add(17.47f, () => MovePuddles(2));
         world.Events.Add(19.03f, () => MovePuddles(3));
-        world.Events.Add(19.35f, () => MoveChainArc(0f));
-        world.Events.Add(19.75f, () => MoveChainArc(1f / 3f));
-        world.Events.Add(21.25f, () => MoveChainArc(2f / 3f));
-        world.Events.Add(22.75f, () => MoveChainArc(1f));
+        world.Events.Add(19.35f, LeaveTowersForStacks);
         world.Events.Add(20.59f, () => MovePuddles(4));
         world.Events.Add(22.15f, () =>
         {
-            Move(northPuddle, NorthPuddleExit, 7.8f);
-            Move(southPuddle, -NorthPuddleExit, 7.8f);
+            Move(northPuddle, NorthPuddleExit, SprintSpeed);
+            Move(southPuddle, -NorthPuddleExit, SprintSpeed);
         });
         world.Events.Add(23.05f, MovePuddleCamps);
         world.Events.Add(27.40f, MoveSecondOrbCamps);
@@ -75,7 +76,7 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
             new(-8f, 0f, -3f), new(-3f, 0f, -8f), new(3f, 0f, -8f), new(8f, 0f, -3f),
             new(8f, 0f, 3f), new(3f, 0f, 8f), new(-3f, 0f, 8f), new(-8f, 0f, 3f),
         ];
-        for (var i = 0; i < 8; i++) Move(Ring[i], positions[i]);
+        for (var i = 0; i < 8; i++) Move(Ring[i], positions[i], arriveBy: 8f);
     }
 
     private void AssignTowersAndPuddles()
@@ -83,11 +84,12 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         foreach (var (role, tower) in AssignTowers(state.PuddleTargets))
         {
             towerFor[role] = tower;
-            Move(role, FruLightRampantScenario.OuterTowers[tower]);
+            MoveAfter(Reaction(role, new(1f, 2f, 0f, 0f)), role, FruLightRampantScenario.OuterTowers[tower], arriveBy: 14.6f);
         }
         (northPuddle, southPuddle) = PuddleSides(state.PuddleTargets);
         foreach (var role in state.PuddleTargets) (world.Party.Get(role) as ISimPartyMember)?.UseSprint(14f);
-        MovePuddles(0);
+        MoveAfter(Reaction(northPuddle, new(1f, 2f, 0f, 0f)), northPuddle, NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
+        MoveAfter(Reaction(southPuddle, new(1f, 2f, 0f, 0f)), southPuddle, -NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
     }
 
     protected virtual IReadOnlyDictionary<PartyRole, int> AssignTowers(IReadOnlyList<PartyRole> puddleTargets) => TowerAssignments(puddleTargets);
@@ -114,8 +116,8 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
     private void MovePuddles(int drop)
     {
         var position = NorthPuddleDrop(drop);
-        Move(northPuddle, position, 7.8f);
-        Move(southPuddle, -position, 7.8f);
+        Move(northPuddle, position, SprintSpeed);
+        Move(southPuddle, -position, SprintSpeed);
     }
 
     protected virtual Vector3 NorthPuddleDrop(int drop)
@@ -136,67 +138,95 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         return north ? position : -position;
     }
 
-    private void MoveChainArc(float fraction)
+    private void LeaveTowersForStacks()
     {
         foreach (var (role, tower) in towerFor)
         {
-            var start = FruLightRampantScenario.OuterTowers[tower];
-            var end = Camp(tower % 2 == 0, first: true);
-            var angle = MathF.Atan2(start.X, -start.Z);
-            var delta = MathF.IEEERemainder(MathF.Atan2(end.X, -end.Z) - angle, 2f * MathF.PI);
-            angle += delta * fraction;
-            var radius = fraction == 1f ? 18f : 19.5f;
-            Move(role, new(MathF.Sin(angle) * radius, 0f, -MathF.Cos(angle) * radius));
+            if (world.Party.Get(role) is not { } member) continue;
+            var path = RimPathToStack(tower);
+            var length = Vector3.Distance(member.Position, path[0]) + path.Zip(path.Skip(1), Vector3.Distance).Sum();
+            var available = StackArrival - world.Events.Elapsed;
+            var reaction = Reaction(role, BotReaction.Read);
+            if (NextPuddleReaches(tower)) reaction = MathF.Min(reaction, StepClearOfNextPuddle);
+            var sprints = reaction + length / WalkSpeed > available;
+            var speed = sprints ? SprintSpeed : WalkSpeed;
+            var leave = Math.Clamp(available - length / speed, 0f, reaction);
+            if (sprints) world.Events.Add(leave, () => (member as ISimPartyMember)?.UseSprint(length / SprintSpeed + 1f));
+            var from = member.Position;
+            foreach (var spot in path)
+            {
+                MoveAfter(leave, role, spot, speed);
+                leave += Vector3.Distance(from, spot) / speed;
+                from = spot;
+            }
         }
+    }
+
+    private bool NextPuddleReaches(int tower)
+    {
+        var spot = FruLightRampantScenario.OuterTowers[tower];
+        return MathF.Min(Vector3.Distance(spot, NorthPuddleDrop(3)), Vector3.Distance(spot, -NorthPuddleDrop(3))) <= FruLightRampantRules.PuddleRadius;
+    }
+
+    private static Vector3 RimSpot(float angle, float radius) => new(MathF.Sin(angle) * radius, 0f, -MathF.Cos(angle) * radius);
+
+    private Vector3[] RimPathToStack(int tower)
+    {
+        var start = FruLightRampantScenario.OuterTowers[tower];
+        var end = Camp(tower % 2 == 0, first: true);
+        var angle = MathF.Atan2(start.X, -start.Z);
+        var turn = MathF.IEEERemainder(MathF.Atan2(end.X, -end.Z) - angle, 2f * MathF.PI);
+        return [RimSpot(angle, 19.5f), RimSpot(angle + turn / 3f, 19.5f), RimSpot(angle + turn * 2f / 3f, 19.5f), end];
     }
 
     private void MovePuddleCamps()
     {
-        Move(northPuddle, Camp(true, first: true), 7.8f);
-        Move(southPuddle, Camp(false, first: true), 7.8f);
+        Move(northPuddle, Camp(true, first: true), SprintSpeed);
+        Move(southPuddle, Camp(false, first: true), SprintSpeed);
     }
 
     private void MoveSecondOrbCamps()
     {
-        foreach (var (role, tower) in towerFor) Move(role, Camp(tower % 2 == 0, first: false));
-        Move(northPuddle, Camp(true, first: false));
-        Move(southPuddle, Camp(false, first: false));
+        foreach (var (role, tower) in towerFor) Dodge(role, tower % 2 == 0);
+        Dodge(northPuddle, north: true);
+        Dodge(southPuddle, north: false);
+
+        void Dodge(PartyRole role, bool north) =>
+            MoveAfter(Reaction(role, new(.3f, .9f, .7f, 1.4f)), role, Camp(north, first: false));
     }
 
     private void MoveCentralTower()
     {
-        for (var i = 0; i < 8; i++)
-        {
-            var role = (PartyRole)i;
-            var stacks = world.Party.Get(role)?.FindStatus(FruConstants.StatusId.Lightsteeped)?.Stacks ?? 0;
-            if (FruLightRampantRules.MustSoakCenter(stacks)) Move(role, Vector3.Zero);
-        }
+        foreach (var role in Ring.Where(MustSoakCenter)) Move(role, Vector3.Zero);
     }
 
     private void MoveNonSoakersToClocks()
     {
-        for (var i = 0; i < 8; i++)
-        {
-            var role = (PartyRole)i;
-            var stacks = world.Party.Get(role)?.FindStatus(FruConstants.StatusId.Lightsteeped)?.Stacks ?? 0;
-            if (!FruLightRampantRules.MustSoakCenter(stacks)) Move(role, ClockPosition(role), 7.8f);
-        }
+        foreach (var role in Ring.Where(r => !MustSoakCenter(r))) Move(role, ClockPosition(role), SprintSpeed);
     }
+
+    private bool MustSoakCenter(PartyRole role) =>
+        FruLightRampantRules.MustSoakCenter(world.Party.Get(role)?.FindStatus(FruConstants.StatusId.Lightsteeped)?.Stacks ?? 0);
 
     private void MoveBanish()
     {
-        for (var i = 0; i < 8; i++) Move((PartyRole)i, state.Spread ? ClockPosition((PartyRole)i) : PairPosition((PartyRole)i), 7.8f);
+        foreach (var role in Ring)
+            MoveAfter(Reaction(role, new(.3f, .8f, .6f, 1.1f)), role, state.Spread ? ClockPosition(role) : PairPosition(role), SprintSpeed);
     }
 
     private void MoveClocks()
     {
-        for (var i = 0; i < 8; i++) Move((PartyRole)i, ClockPosition((PartyRole)i));
+        foreach (var role in Ring) MoveAfter(Reaction(role, new(.6f, 1.6f, 0f, 0f)), role, ClockPosition(role), arriveBy: 45.4f);
     }
 
-    private void Move(PartyRole role, Vector3 position, float speed = 6f)
+    private float Reaction(PartyRole role, BotReaction reaction) => world.BotMovement.RollReaction(world.Party.Get(role), reaction);
+
+    private void MoveAfter(float delay, PartyRole role, Vector3 position, float speed = WalkSpeed, float? arriveBy = null)
     {
-        var elapsed = world.Events.Elapsed;
-        float? deadline = elapsed < .1f ? 8f : elapsed is >= 9 and < 9.3f ? 14.6f : elapsed is >= 37.2f and < 37.5f ? 45.4f : null;
-        world.BotMovement.Move(world.Party.Get(role), position, deadline, speed);
+        if (delay <= 0f) Move(role, position, speed, arriveBy);
+        else world.Events.Add(delay, () => Move(role, position, speed, arriveBy));
     }
+
+    private void Move(PartyRole role, Vector3 position, float speed = WalkSpeed, float? arriveBy = null) =>
+        world.BotMovement.Move(world.Party.Get(role), position, arriveBy, speed);
 }

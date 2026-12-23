@@ -6,6 +6,7 @@ using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.UwuNative;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 
 namespace AnoMech.Scenarios.Uwu;
@@ -21,10 +22,17 @@ public sealed class UwuNativeUtils(SimWorld world)
         Natives.Director.SetDirectorData(1, 0, unionData);
     }
 
-    public void Awaken(SimEnemy? enemy, bool isUltima)
+    // How long after a Super Cyclone or an Infernal Surge its charge lands.
+    public const float ChargeLandsAfter = 0.53f;
+
+    // Players can't target a boss from the moment it jumps away until two seconds after it lands.
+    public void JumpTo(SimEnemy? boss, float leavesAt, Placement landing)
     {
-        enemy?.AddStatus(StatusId.Woken, statusParam: (ushort)(isUltima ? 97 : 0));
-        enemy?.SetAnimationState(0, 1);
+        world.Events.Add(leavesAt, () => boss?.SetTargetable(false));
+        world.Events.Add(leavesAt + 0.10f, () => boss?.PlayActionTimeline(ActionTimelineId.WarpStart));
+        world.Events.Add(leavesAt + 2.15f, () => boss?.SetPosition(landing));
+        world.Events.Add(leavesAt + 2.20f, () => boss?.PlayActionTimeline(ActionTimelineId.WarpEnd));
+        world.Events.Add(leavesAt + 4.24f, () => boss?.SetTargetable(true));
     }
 
     // Each dummy drops its rain where its target stood at `targetOffset`.
@@ -77,14 +85,28 @@ public sealed class UwuNativeUtils(SimWorld world)
         });
     }
 
-    // Adds Aetherially Charged stacks; returns true on the fourth, which wakes the boss (Awaken).
-    public bool Charge(SimEnemy? enemy, int stacks = 1)
+    // Adds a stack of Aetherially Charged; the fourth swaps them all for Woken.
+    public void Charge(SimEnemy? enemy)
     {
-        if (enemy == null || enemy.HasStatus(StatusId.Woken)) return false;
-        var charged = (enemy.FindStatus(StatusId.AetheriallyCharged)?.Stacks ?? 0) + stacks;
+        if (enemy == null || enemy.HasStatus(StatusId.Woken)) return;
+        var charged = (enemy.FindStatus(StatusId.AetheriallyCharged)?.Stacks ?? 0) + 1;
+        if (charged < 4)
+        {
+            enemy.SetStatusStacks(StatusId.AetheriallyCharged, charged);
+            return;
+        }
         enemy.RemoveStatus(StatusId.AetheriallyCharged);
-        if (charged >= 4) return true;
-        enemy.SetStatusStacks(StatusId.AetheriallyCharged, charged);
-        return false;
+        enemy.AddStatus(StatusId.Woken, statusParam: 0);
+        enemy.SetAnimationState(0, UwuSpawn.WokenAnimationState);
+        uint? line = enemy.BNpcBaseId switch
+        {
+            BNpcBaseId.Garuda => AwakeningLineId.GarudaWakes,
+            BNpcBaseId.Ifrit => AwakeningLineId.IfritWakes,
+            BNpcBaseId.Titan => AwakeningLineId.TitanWakes,
+            _ => null,
+        };
+        if (line is { } textId) enemy.BattleTalk(textId, 4000);
     }
+
+    public void ChargeAfterHit(SimEnemy? enemy) => world.Events.Add(ChargeLandsAfter, () => Charge(enemy));
 }

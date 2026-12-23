@@ -21,7 +21,7 @@ public sealed class TopBlueScreenSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
             for (var wave = 0; wave < TopBlueScreenState.Waves; wave++) Overrides.Marker(wave).Clear();
         if (SettingsGrid.Begin("##topbluescreenplayers"))
         {

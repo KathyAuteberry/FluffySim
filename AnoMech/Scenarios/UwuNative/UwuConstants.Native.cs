@@ -35,6 +35,7 @@ public partial class UwuConstants
         public const uint SpinyPlume = 0x701FC6;
         public const uint InfernalNail = 0x701FCA;
         public const uint AnnihilationAetheroplasm = 0x7020D8;
+        public const uint RouletteUltimaplasm = 0x701FD9;
     }
 
 
@@ -63,6 +64,13 @@ public partial class UwuConstants
     {
         public const ushort DamageUp = 1544;
         public const ushort VulnerabilityDown = 1545;
+    }
+
+    public class AwakeningLineId
+    {
+        public const uint GarudaWakes = 19304;
+        public const uint IfritWakes = 19309;
+        public const uint TitanWakes = 19314;
     }
 
     public partial class TetherId

@@ -10,9 +10,14 @@ public sealed class TopTransitionSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) Overrides.FirstArmsNorth = null;
+        if (SettingsGrid.ResetButton())
+        {
+            Overrides.FirstArmsNorth = null;
+            if (!PerRole.SeatsActive) Overrides.Debuff.Mine = null;
+        }
         if (SettingsGrid.Begin("##toptransition"))
         {
+            if (!PerRole.SeatsActive) DrawDebuff();
             TopNativeSettings.BoolRow("First arms:", "##arms", Overrides.FirstArmsNorth, v => Overrides.FirstArmsNorth = v, "N/120/240", "60/S/300");
             SettingsGrid.End();
         }
@@ -20,21 +25,18 @@ public sealed class TopTransitionSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.Debuff.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.Debuff.Clear();
         if (SettingsGrid.Begin("##toptransitionplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##toptransitionseat", editingSeat);
-            var v = Overrides.Debuff.Effective(editingSeat);
-            SettingsGrid.PlayerRow("debuff:");
-            if (ImGui.RadioButton("Auto##trdebuff", v == null)) Overrides.Debuff.Set(editingSeat, null);
-            foreach (var d in new[] { SniperDebuff.Sniper, SniperDebuff.HighPowered, SniperDebuff.None })
-            {
-                ImGui.SameLine();
-                if (ImGui.RadioButton($"{d}##trdebuff", v == d)) Overrides.Debuff.Set(editingSeat, d);
-            }
+            DrawDebuff();
             SettingsGrid.ForcedRecapRow("Debuffs set:", Overrides.Debuff);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
     }
+
+    private void DrawDebuff()
+        => SettingsGrid.PlayerChoiceRow("debuff:", "##trdebuff", Overrides.Debuff, editingSeat,
+            [(SniperDebuff.Sniper, "Sniper"), (SniperDebuff.HighPowered, "High-powered"), (SniperDebuff.None, "None")]);
 }

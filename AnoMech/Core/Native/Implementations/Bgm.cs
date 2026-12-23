@@ -16,7 +16,8 @@ namespace AnoMech.Core.Native.Implementations;
 //
 // BGMSystem can't start a track mid-way. Tried and inert: the scene's "disable restart" resume
 // entry (a timer, not a position) and ISoundData.SetSpeed on the music sound (reads back, still
-// plays at 1x). A track that must start mid-way plays on our own output instead.
+// plays at 1x). Nor does it reliably start one from the top: a track started again soon after it
+// stopped can carry on from there. So tracks play on our own output, and the game's is the fallback.
 internal sealed unsafe class Bgm : IBgm
 {
     private const uint ContentSceneId = 3;
@@ -40,8 +41,7 @@ internal sealed unsafe class Bgm : IBgm
     {
         if (bgmId == 0) return; // 0 = use Reset
         if (BGMSystem.Instance() == null) return;
-        if (secondsIn <= 0f && bgmId == current && player == null && playback.Poll()) return;
-        if (!playback.Play(secondsIn > 0f ? SilentBgmId : bgmId))
+        if (!playback.Play(SilentBgmId))
         {
             StopPlayer();
             current = 0;
@@ -51,8 +51,8 @@ internal sealed unsafe class Bgm : IBgm
         StopPlayer();
         pausedAt = null;
         if (secondsIn > 0f) StopFading();
-        var started = secondsIn > 0f && StartPlayer(bgmId, secondsIn);
-        if (!started && secondsIn > 0f) playback.Play(bgmId);
+        var started = bgmId != SilentBgmId && StartPlayer(bgmId, secondsIn);
+        if (!started) playback.Play(bgmId);
         if (!started) gameOutputStartedAt = Stopwatch.GetTimestamp();
         current = bgmId;
     }

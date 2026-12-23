@@ -16,6 +16,7 @@ public static class BotActions
     public static void ExpectRampart(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Rampart);
     public static void ExpectReprisal(SimWorld world, PartyRole role) => ExpectTankAction(world, role, _ => PracticeDefensiveActions.Reprisal);
     public static void ExpectShortMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.ShortTankMitigation);
+    public static void ExpectSecondaryMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.SecondaryTankMitigation);
     public static void ExpectBigMitigation(SimWorld world, PartyRole role) => ExpectTankAction(world, role, PracticeDefensiveActions.BigTankMitigation);
 
     public static void ExpectLimitBreak(SimWorld world, PartyRole role, int level)

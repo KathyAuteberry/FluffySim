@@ -57,6 +57,8 @@ Prey status 562 is applied to the two marker recipients with 23s duration. Early
 
 ## Positions and axes
 
+- **Observed:** from one second before to one and a half after T=0 most of the few recorded player positions lie 4 to 13y from the centre, and by about T+4 most lie at a cardinal spot. These attempts failed and their strategy is not known. The practice therefore starts every seat at its base quadrant (10y out) and gives the one adjustment, 14y at most, until T+3.75.
+
 ACT X is game X (east); ACT Y is game Z (south); ACT Z is game Y (height). Normalize `(ACT X, ACT Y, ACT Z)` to `(X-100, Z, Y-100)` for this arena. The native arena origin is `(100,0,100)`. No fitted rotation is applied. Recorded headings remain native radians; the strategy helper Direction(0) points north (-Z), whereas native heading 0 faces +Z.
 
 - **Observed:** first-wave tower caster coordinates lie on radius 18 (outer) or radius 6 (inner). Outer positions include `(±9, ±15.59)`, `(±15.59, ±9)` and cardinal 18; inner positions are `(±4.24, ±4.24)`. CastExtra coordinates corroborate the same locations within packet quantization.

@@ -13,6 +13,7 @@ Adapted AsuMech's actual live source at `b7a31b630ebae5e1076f65ed069f3a50dda6427
 - Native left/right eyes, Estinien, Alphinaud and the two soul ghosts, appearance timelines, soul lockons/tethers/buffs, eye separation and targetability.
 - Eight delayed-spawn-safe hidden native Nidhogg divers. Random valid initial 4/4 colours and two-red-holder choices per Mirage pair.
 - Actual proximity colour transfers, 3s Bound and Determined lockout. Fixed a reference-loop defect that could reconsider a new red holder during the same update.
+- Spread after the soul buffs, north to south (Tuufless macro and `eyes_02.jpg`): west D1, MT, H1, D2; east D4, ST, H2, D3.
 - T/H obtain red at Estinien. Yellow west MT/H1, east ST/H2; DPS swap after yellow and take blue at D1 NW, D4 NE, D2 SW, D3 SE. Yellow requires two soakers; early, missing, blue-tether and repeated-fire-vulnerability failures resolve through EnemyActions.
 - Mirage baits around the west eye. H1 ccw/H2 cw from true North first; MT ccw/ST cw second; first-hit DPS in D1>D2>D3>D4 priority third. Actual red holders determine random targets, with 4y splash and piercing vulnerability.
 - Colour damage events track red-eye damage and blue-eye healing. Eye HP/DPS is a practice model, not a combat rotation simulator. Blue starts half HP and scripted DPS is offset by erroneous blue hits; both eyes alive at Steep in Rage wipes.
@@ -88,3 +89,57 @@ P4 spawned the ring and applied Imprisonment but never emitted Planar Prison's p
 Focused P1/P4 tests assert actual stationary-human displacement, local carry emission, party positions and cleanup; the initial focused run passed 98 checks in 27.805 seconds. Existing offline/inn initialization contracts remain applicable. Fake-client movement is evidence of the local movement contract, not native visual proof: playtest the pull from both entry modes, including Restart and Leave during the carry.
 
 Final integration validation: the optimized Debug routine suite passed 7,133 checks (2.2816 minutes), including full Eyes/rescue, repeat-entry and offline contracts. Both packet-isolation backends passed 313 checks with three Windows-only skips each. The final focused run passed 101 checks in 27.456 seconds, including Pause/Resume and repeated entry/cleanup during the carry. Carry tests include a displaced bot and stationary human and explicitly check the local self ActorControl 0xF1. Native carry visuals and restoration still require owner testing in both entry modes.
+
+## Soul of Friendship and Soul of Devotion circles — 2026-12-25
+
+Owner question: does retail show white ground circles for the soul buffs? Eleven retail grants were read: nine in the three
+`~/Stažené/aloalo` DSR replays (build 14251429) and two in `~/Stažené/falenas/batch-2`, where the replay, the ACT log and
+RaidTrace `20261202-165710-duty788.rtrace` cover the same session. Times are relative to the two ActionEffects.
+
+| Time | Event |
+|---|---|
+| −6.95 to −6.84 | Haurchefant (BNpcBase 13117) spawns at (97, 102), Ysayle (13118) at (103, 102) |
+| −5.09 to −5.14 | Head marker 286 on one player and 287 on Alphinaud; tether 12 from Haurchefant to the player and from Ysayle to Alphinaud |
+| 0.00 | 26821 Soul of Friendship: Haurchefant, **animation target the marked player**. 26822 Soul of Devotion: Ysayle, **animation target Alphinaud**. Both within 1 ms, no cast bar, animation lock 3.1 s, no ground position |
+| 0.00 | Status lists already hold 2748 and 2749 (89.96 s left) on all eight players and on Alphinaud |
+| +0.63 to +1.06 | EffectResults, one target after another |
+
+Nothing else announces the buffs: no cast, no omen (Action `Omen` 0), no event object and no map effect in the window. The
+Falenas replay decoder has no map effects for its build; the Aloalo replays do and show none here.
+
+The circles come from the actions' own timelines (`mon_sp/c0501/hide/mon_sp007`, `mon_sp/c0601/hide/mon_sp002`). Each plays a
+`_t0x` target effect at scale 1: `c0501_hide_sp07_t0x.avfx` (pale gold) and `c0601_hide_sp02_t0x.avfx` (pale blue). Both hold
+ground decals and decal rings plus picture panels, start 15 frames (0.5 s) after the effect does, run for about two seconds and
+end by themselves (no loop). So there are **two circles**, one around the marked player and one around Alphinaud; with the party
+stacked they overlap. They come **with** the buffs, not before them; the owner confirmed that timing from public videos. The
+advance warning is the pair of markers and tethers about 5.1 s earlier. The decals' own scales are 7.15 to 8.4 with a dark
+backing at 15, wider than the actions' 5y. Whether those numbers are radii in yalms is unmeasured, as is the on-screen size.
+
+### Why the sim showed no circles
+
+Aiming the actions at the right characters (`vprnkm`) did **not** make the client draw them: the owner saw tethers but no
+circles on 2026-12-25. An earlier version of this section blamed an empty animation target. That was wrong: an action aimed at a
+ground point still named its caster as the animation target, and no circle was reported around the ghosts either.
+
+| Field | Retail | Sim |
+|---|---|---|
+| Kind | instant ActionEffect, no cast | same |
+| Source | visible ghost, ModelChara 3289 / 3290 | same; log shows it drawn, models loaded, skeletons 20501 / 20601 |
+| Animation target | marked player / Alphinaud | same since `vprnkm` |
+| Animation ID, lock, variation, flags | action's own ID, 3.1, 0, 0 | same |
+| Targets | eight players and Alphinaud, each a status gain and entry 27 | same nine characters |
+| Position | world origin | the target's position; other targeted actions go out this way too |
+| Rotation | toward the target | same |
+| Ghost's spawn statuses | 2930 / 2931, param 50 (status VFX 296 / 297) | **not sent** |
+| Ghosts leave | fade 3.09 to 3.11 s after the grant | was 1.81 s, now 3.09 s |
+
+None of these is shown to be the cause. Two candidates remain, both unproven: the client drops the timeline (ActionTimeline
+9853 / 9854 are LoadType 2, not resident), or it hides other characters' battle effects through the client's own settings. The
+grant now logs `[EnemyPresentation] action=26821` / `26822` with the ghosts' animation slots, which shows whether 9853 / 9854 ran.
+
+The scenario therefore attaches the two effect files directly to the marked player and Alphinaud at the grant, through the same
+call as DSR's head markers. UNVERIFIED in game. The handle is not kept: these effects end by themselves on the client's clock, and
+removing one that already ended crashes the client. AsuMech's P4 aims both actions at the ground and has no other circle code.
+
+Every retail grant lists all eight players and Alphinaud, so no recording shows a missed buff. Being buffed only within 5y of
+the marked character rests on the Action sheet (a 5y circle around the target); dying at once for a miss is a practice rule.

@@ -16,12 +16,12 @@ public static class TopOversampledWaveCannonLearnSheet
         var cleave = state.OmegaCleavesEast ? "east" : "west";
         LearnSheetRow monitor = state.MonitorRight.TryGetValue(role, out var right) && state.Monitors.Contains(role)
             ? new(MonitorsAt, fires, right ? StatusId.MonitorRight : StatusId.MonitorLeft,
-                ["Oversampled Wave Cannon", right ? "Monitor (right)" : "Monitor (left)", $"Fires out of your {(right ? "right" : "left")} side at the nearest player"])
+                ["Oversampled Wave Cannon", right ? "Monitor (right)" : "Monitor (left)", $"Fires out of your {(right ? "right" : "left")} side at two players there"])
             : new(MonitorsAt, fires, 0, ["Oversampled Wave Cannon", "None", "Catch exactly one monitor shot"]);
         return new LearnSheet(Columns,
         [
             monitor,
-            new(WaveCannonCast, fires, 0, ["Omega's cleave", "Everyone", $"Omega cleaves the {cleave} half"]),
+            new(MonitorsAt, fires, 0, ["Omega's cleave", "Everyone", $"Omega cleaves the {cleave} half"]),
         ]);
     }
 }

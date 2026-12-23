@@ -23,22 +23,22 @@ public sealed class UwuSuppressionAi : IScenarioAi<UwuSuppressionState>
     public void Run(UwuSuppressionState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(5f, TanksSouthWestOthersFanAlongTheNorthWestEdge, jitter: 0);
-        ai.Move(15f, () => NonTanks(Vector2.Zero, Vector2.Zero, Vector2.Zero, Vector2.Zero));
-        ai.Move(18.3f, () => NonTanks(new(2, 2), new(2, 2), new(2, 2), new(2, 2)));
-        ai.Move(18.8f, () => NonTanks(BehindTheSouthWestTanks, BehindTheSouthWestTanks, BehindTheSouthEastSister, BehindTheSouthEastSister));
-        ai.Move(21f, EruptionBaitsLeaveTheirFourthPuddle);
-        ai.Move(23.25f, LightPillarClockwiseOthersAnticlockwise);
-        ai.Move(23.6f, MainTankJoinsTheGaol);
-        ai.Move(25.25f, EveryoneBaitsTheSecondFeathersInTheSongPuddles);
+        ai.Move(15f, () => NonTanks(Vector2.Zero, Vector2.Zero, Vector2.Zero, Vector2.Zero), reaction: BotReaction.Tight);
+        ai.Move(18.3f, () => NonTanks(new(2, 2), new(2, 2), new(2, 2), new(2, 2)), reaction: BotReaction.Quick);
+        ai.Move(18.8f, () => NonTanks(BehindTheSouthWestTanks, BehindTheSouthWestTanks, BehindTheSouthEastSister, BehindTheSouthEastSister), reaction: BotReaction.None);
+        ai.Move(21f, EruptionBaitsLeaveTheirFourthPuddle, reaction: BotReaction.Tight);
+        ai.Move(23.25f, LightPillarClockwiseOthersAnticlockwise, reaction: BotReaction.Tight);
+        ai.Move(23.6f, MainTankJoinsTheGaol, reaction: BotReaction.Tight);
+        ai.Move(25.25f, EveryoneBaitsTheSecondFeathersInTheSongPuddles, reaction: BotReaction.Tight);
         ai.Move(27.05f, () => AiMove.Single(Role(state.PlayerLightPillar), new(6, -5)));
-        ai.Move(29.3f, () => AiMove.Single(Role(state.PlayerLightPillar), new(6.25f, 0)));
-        ai.Move(31f, () => AiMove.All(EastOfTheCentre));
-        ai.Move(33f, () => AiMove.Single(PartyRole.MainTank, new(-5, -7.5f)));
-        ai.Move(33.25f, () => AllButTheMainTank(new(7, 5)));
+        ai.Move(29.3f, () => AiMove.Single(Role(state.PlayerLightPillar), new(6.25f, 0)), reaction: BotReaction.None);
+        ai.Move(31f, () => AiMove.All(EastOfTheCentre), reaction: BotReaction.Tight);
+        ai.Move(33f, () => AiMove.Single(PartyRole.MainTank, new(-5, -7.5f)), sprint: true, reaction: BotReaction.Quick);
+        ai.Move(33.25f, () => AllButTheMainTank(new(7, 5)), reaction: BotReaction.Quick);
         ai.Move(35.75f, () => AllButTheMainTank(EastOfTheCentre));
-        ai.Move(42f, () => AiMove.All(new(7, 5)));
+        ai.Move(42f, () => AiMove.All(new(7, 5)), reaction: BotReaction.Quick);
     }
 
     private static PartyRole Role(SimCharacter? member) => ((ISimPartyMember)member!).Role;

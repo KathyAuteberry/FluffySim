@@ -8,8 +8,8 @@ public static class FruLightRampantRules
     public const float ActiveChainMinimum = 25f;
     public const float PuddleRadius = 6f;
     public const float PuddleSpawnDelay = 0.83f;
-    // UNVERIFIED: practice grace from impact; the exact server hazard cutoff is unmeasured.
-    public const float PuddleHazardActivationDelay = 1.5f;
+    // From impact. Retail bleeds whoever still stands inside about 2.6 s after it.
+    public const float PuddleHazardActivationDelay = 2.5f;
     // UNVERIFIED: exact server Bleed cutoff; native objects survive their fade.
     public const float PuddleLifetime = 10f;
     public const float PuddleVisualLifetime = 12.85f;

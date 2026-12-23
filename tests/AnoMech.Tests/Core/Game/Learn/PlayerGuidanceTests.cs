@@ -221,4 +221,43 @@ public class PlayerGuidanceTests
         Assert.That(route.Min(p => new Vector2(p.X, p.Z).Length()), Is.GreaterThan(2.9f));
         Assert.That(route[^1].Z, Is.EqualTo(10f).Within(0.01f));
     }
+
+    private const uint HallowedGround = 30;
+
+    [Test]
+    public void AnActionToPressDisappearsOncePressed()
+    {
+        var guidance = Guidance();
+        using (guidance.Order("Invuln", 5f)) guidance.ActionOrdered(HallowedGround, null);
+        At(guidance, 2f);
+        Assert.That(guidance.OpenActions.Single().ActionId, Is.EqualTo(HallowedGround));
+        guidance.ActionUsed(HallowedGround);
+        Assert.That(guidance.OpenActions, Is.Empty);
+        using (guidance.Order("Invuln", 5f)) guidance.ActionOrdered(HallowedGround, null);
+        Assert.That(guidance.OpenActions, Is.Empty, "asked for again before its deadline");
+        At(guidance, 5f);
+        Assert.That(guidance.Steps.Single().Grade, Is.EqualTo(StepGrade.OnTime));
+    }
+
+    [Test]
+    public void AnActionToPressDisappearsOnceItIsTooLate()
+    {
+        var guidance = Guidance();
+        using (guidance.Order("Invuln", 5f)) guidance.ActionOrdered(HallowedGround, null);
+        At(guidance, 5.1f);
+        Assert.That(guidance.OpenActions, Is.Empty);
+        guidance.ActionUsed(HallowedGround);
+        At(guidance, 5.2f);
+        Assert.That(guidance.Steps.Single().Grade, Is.EqualTo(StepGrade.Late));
+    }
+
+    [Test]
+    public void AnActionAlreadyInEffectIsNotAskedFor()
+    {
+        var guidance = new PlayerGuidance(() => now, () => null, position: () => here, inEffect: id => id == HallowedGround);
+        using (guidance.Order("Invuln", 5f)) guidance.ActionOrdered(HallowedGround, null);
+        Assert.That(guidance.OpenActions, Is.Empty);
+        At(guidance, 5f);
+        Assert.That(guidance.Steps.Single().Grade, Is.EqualTo(StepGrade.OnTime));
+    }
 }

@@ -148,23 +148,19 @@ public sealed class KetudukeFlukeGaleScenario : IScenario
         }
     }
 
+    // By role: the debuffs run out at this very moment, so some frame rates have already ended them.
     private void FloatAndBind()
     {
-        foreach (var member in world.Party.ActiveMembers())
-        {
-            if (member.HasStatus(StatusId.BubbleWeave))
-            {
-                member.RemoveStatus(StatusId.BubbleWeave);
-                member.AddStatus(StatusId.BubbleNet, 6.22f);
-                member.AddHiddenStatus(MovementLock, 6.22f);
-            }
-            if (member.HasStatus(StatusId.FoamyFetters))
-            {
-                member.RemoveStatus(StatusId.FoamyFetters);
-                member.AddStatus(StatusId.Bind, 6.22f);
-                member.AddHiddenStatus(MovementLock, 6.22f);
-            }
-        }
+        foreach (var role in state.Bubbles) Hold(role, StatusId.BubbleWeave, StatusId.BubbleNet);
+        foreach (var role in state.Fetters) Hold(role, StatusId.FoamyFetters, StatusId.Bind);
+    }
+
+    private void Hold(PartyRole role, ushort from, ushort to)
+    {
+        if (world.Party.Get(role) is not { } member || !member.IsAlive()) return;
+        member.RemoveStatus(from);
+        member.AddStatus(to, 6.22f);
+        member.AddHiddenStatus(MovementLock, 6.22f);
     }
 
     // Each crystal fires from beyond the arena edge behind it, the whole length of its row or column.

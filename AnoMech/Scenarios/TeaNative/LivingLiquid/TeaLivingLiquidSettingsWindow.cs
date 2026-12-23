@@ -10,14 +10,16 @@ public sealed class TeaLivingLiquidSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FirstTornadoesOpenSide = null;
+            Overrides.SecondTornadoesOpenSide = null;
         }
 
         if (SettingsGrid.Begin("##tealivingliquid"))
         {
             Overrides.FirstTornadoesOpenSide = DrawOpenSide("First tornadoes open to:", "##teallfirst", Overrides.FirstTornadoesOpenSide);
+            Overrides.SecondTornadoesOpenSide = DrawOpenSide("Second tornadoes open to:", "##teallsecond", Overrides.SecondTornadoesOpenSide);
             SettingsGrid.End();
         }
     }

@@ -17,7 +17,7 @@ internal static class DamageCheck
         var vuln = CarriedVulnerability(target, spec);
         if (vuln is { RequiredMitigation: null }) return "had vuln up debuff";
         if (severity.Kind == SeverityKind.TankBuster && !IsTank(target)) return "tank buster";
-        if (Survives(target, party, MathF.Max(severity.MinMitigation, vuln?.RequiredMitigation ?? 0f), type, severity.ForceMitigation, severity.CheckBotMitigation)) return null;
+        if (Survives(target, party, MathF.Max(severity.MinMitigation, vuln?.RequiredMitigation ?? 0f), type, severity)) return null;
         return vuln != null ? "not enough mitigation for a hit with vuln up" : "not enough mitigation";
     }
 
@@ -38,14 +38,16 @@ internal static class DamageCheck
     }
 
     // Spending shields here keeps repeated mitigation checks from reusing the same barrier.
-    private static bool Survives(SimCharacter target, SimParty party, float requiredMitigation, DamageType type, bool force, bool checkBots)
+    private static bool Survives(SimCharacter target, SimParty party, float requiredMitigation, DamageType type, Severity severity)
     {
-        if (requiredMitigation <= 0f || !ChecksMitigation(target, party, force, checkBots)) return true;
+        if (requiredMitigation <= 0f || !ChecksMitigation(target, party, severity.ForceMitigation, severity.CheckBotMitigation)) return true;
         var statuses = target.ActiveStatusSnapshot.Select(s => s.StatusId).ToArray();
-        var effective = Mitigation.Effective(statuses, type, target.Proxy?.MaxHealth ?? 0);
+        var weakened = severity.Attacker?.HasStatus(Mitigation.ReprisalStatus) == true;
+        var attackerDamage = weakened ? Mitigation.DamageTaken([Mitigation.ReprisalStatus], type) : 1f;
+        var effective = 1f - attackerDamage * (1f - Mitigation.Effective(statuses, type, target.Proxy?.MaxHealth ?? 0));
         Mitigation.SpendShields(target);
         var survives = effective >= requiredMitigation - 0.0005f;
-        DiagnosticLog.Info($"[EnemyAction] Mitigation check: {(target as ISimPartyMember)?.Role} statuses=[{string.Join(",", statuses)}] has {effective:P1} against {type}, needs {requiredMitigation:P1} -- {(survives ? "survives" : "dies")}.");
+        DiagnosticLog.Info($"[EnemyAction] Mitigation check: {(target as ISimPartyMember)?.Role} statuses=[{string.Join(",", statuses)}]{(weakened ? " and Reprisal on the boss" : "")} has {effective:P1} against {type}, needs {requiredMitigation:P1} -- {(survives ? "survives" : "dies")}.");
         return survives;
     }
 

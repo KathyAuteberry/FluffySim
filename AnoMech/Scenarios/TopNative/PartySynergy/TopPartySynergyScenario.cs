@@ -19,6 +19,7 @@ public sealed class TopPartySynergyScenario : IMultiplayerReplayable
 {
     public string Name => "Party Synergy";
     public IPhase Phase => TopNativeZone.P2;
+    public float BgmSecondsAtStart => 26.08f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
 

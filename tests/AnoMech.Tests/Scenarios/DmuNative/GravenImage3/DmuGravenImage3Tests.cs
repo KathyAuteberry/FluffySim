@@ -10,16 +10,17 @@ public class DmuGravenImage3Tests
 {
     private static IEnumerable<TestCaseData> ForcedVariants()
     {
+        for (var strat = 0; strat < 3; strat++)
         for (var bits = 0; bits < 64; bits++)
-            yield return new TestCaseData(bits).SetName($"DmuGravenImage3 variant {bits:B6}");
+            yield return new TestCaseData(strat, bits).SetName($"DmuGravenImage3 strategy {strat} variant {bits:B6}");
     }
 
     // The bots chain every confused player through all 16 paddles and live through the chase.
     [TestCaseSource(nameof(ForcedVariants))]
-    public void EveryForcedVariantClearsAndResolvesEveryPaddle(int bits)
+    public void EveryForcedVariantClearsAndResolvesEveryPaddle(int strat, int bits)
     {
         var scenario = new DmuGravenImage3Scenario();
-        var run = ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), 0, 3000 + bits, new()
+        var run = ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), strat, 3000 + bits, new()
         {
             ScenarioFactory = () => scenario,
             Overrides = o =>
@@ -81,6 +82,37 @@ public class DmuGravenImage3Tests
             Assert.That(DmuGravenImage3State.DropSpots(new(Arrow.South, Arrow.West, true)).Early, Is.EqualTo(new Vector2(-13f, 6f)));
             Assert.That(DmuGravenImage3State.DropSpots(new(Arrow.South, Arrow.South, true)).Early.X, Is.EqualTo(-13f), "a pair of south arrows goes north-west");
         });
+    }
+
+    [Test]
+    public void TheElementalBoxKeepsEachPairsQuadrantAndPutsTheTurnedArrowOnTheWaymark()
+    {
+        foreach (var first in Enum.GetValues<Arrow>())
+        foreach (var turned in new[] { false, true })
+        foreach (var early in new[] { false, true })
+        {
+            var pair = new ArrowPair(first, turned ? DmuGravenImage3State.Clockwise(first) : first, early);
+            var mana = DmuGravenImage3State.DropSpots(pair);
+            var elemental = DmuGravenImage3ElementalAi.FilipinoBoxSpots(pair);
+            Assert.That(Vector2.Distance(mana.Early, elemental.Early), Is.LessThan(1.5f), $"{pair}");
+            Assert.That(Vector2.Distance(mana.Late, elemental.Late), Is.LessThan(1.5f), $"{pair}");
+            if (turned) Assert.That(Vector2.Abs(early ? elemental.Late : elemental.Early), Is.EqualTo(new Vector2(6f, 6f)), $"{pair}");
+        }
+    }
+
+    [Test]
+    public void UptimeSpreadsPutOneMeleeOnKefkaAndStacksShareHisLane()
+    {
+        PartyRole[] melee = [PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];
+        foreach (var southeast in new[] { false, true })
+        foreach (var firstPair in new[] { false, true })
+        {
+            var thunder = new ThunderRoll(false, southeast, firstPair);
+            Assert.That(melee.Count(r => DmuGravenImage3ElementalUptimeAi.UptimeSpot(r, thunder, stacks: false).Length() < 3f), Is.EqualTo(1), $"{thunder}");
+            var dps = DmuGravenImage3ElementalUptimeAi.UptimeSpot(PartyRole.MeleeDpsA, thunder, stacks: true);
+            var supports = DmuGravenImage3ElementalUptimeAi.UptimeSpot(PartyRole.MainTank, thunder, stacks: true);
+            Assert.That((dps.Y < 0f, supports.Y > 0f, dps.X < 0f, supports.X > 0f), Is.EqualTo((true, true, southeast, southeast)), $"{thunder}");
+        }
     }
 
     [Test]

@@ -37,7 +37,7 @@ public sealed class DsrHolySeeAi : IScenarioAi<DsrHolySeeState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.3f, () => AiMove.Create(TanksNorthPartySouth()).NaturalOrder());
         world.Events.Add(14.5f, OffTankWalksThroughShieldBashTether);
@@ -48,7 +48,7 @@ public sealed class DsrHolySeeAi : IScenarioAi<DsrHolySeeState>
         ai.Move(41.2f, () => AiMove.Create(PreySpreadAndStack(state.SecondSlashTargets, NorthPreyMarkers, new Vector2(0f, 4.5f))).NaturalOrder(), jitter: 0f);
         ai.Move(48.6f, () => AiMove.Create(TanksNorthPartySouth()).NaturalOrder());
         ai.Move(50.9f, () => AiMove.Create(GroupOppositeAdelphel()).NaturalOrder());
-        ai.Move(59.2f, () => AiMove.Create(GroupInSafeQuadrantMainTankPastThem()).NaturalOrder());
+        ai.Move(59.2f, () => AiMove.Create(GroupInSafeQuadrantMainTankPastThem()).NaturalOrder(), reaction: BotReaction.Prepared);
         
         ai.Move(66.0f, () => AiMove.Create(TanksNorthPartySouth()).NaturalOrder());
 
@@ -65,7 +65,7 @@ public sealed class DsrHolySeeAi : IScenarioAi<DsrHolySeeState>
             var drop = pair % 2 == 0 ? PrisonEastDropOffset : PrisonWestDropOffset;
             ai.Move(bait - 3f, () => AiMove.Create(PairBaitsBrightwing(roles)).NaturalOrder(), jitter: 0.1f);
             ai.Move(bait + 0.4f, () => AiMove.Create(PairCarriesSkyblindOut(roles, drop)).NaturalOrder(), jitter: 0.1f);
-            ai.Move(bait + 5.7f, () => AiMove.Create(PairReturnsBehindCharibert(roles)).NaturalOrder(), jitter: 0.1f);
+            ai.Move(bait + 5.7f, () => AiMove.Create(PairReturnsBehindCharibert(roles)).NaturalOrder(), jitter: 0.1f, reaction: BotReaction.Prepared);
         }
         ai.Move(149.0f, () => AiMove.Create(MainTankNorthForThordan()).NaturalOrder());
     }
@@ -74,7 +74,7 @@ public sealed class DsrHolySeeAi : IScenarioAi<DsrHolySeeState>
     {
         if (world.Party.Get(PartyRole.MainTank) is not { } offTank || !world.Party.IsBotDriven(offTank)) return;
         if (state.ShieldBashTether?.B is not { } holder || holder == offTank) return;
-        offTank.MoveTo(new Vector3(holder.Position.X * 0.5f, 0f, holder.Position.Z * 0.5f), 6.5f);
+        world.BotMovement.Move(offTank, new Vector3(holder.Position.X * 0.5f, 0f, holder.Position.Z * 0.5f), speed: 6.5f, reaction: BotReaction.Prepared);
     }
 
     private static Vector2?[] TanksNorthPartySouth() =>

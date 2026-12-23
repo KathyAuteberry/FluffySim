@@ -23,7 +23,7 @@ public sealed class TopDeltaSettingsWindow
             return;
         }
 #endif
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             ResetFight();
             if (solo) ResetMine();
@@ -41,7 +41,7 @@ public sealed class TopDeltaSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (SettingsGrid.ResetButton()) ResetPerPlayer();
         if (SettingsGrid.Begin("##p5deltaplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##deltaseat", editingSeat);

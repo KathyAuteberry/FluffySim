@@ -38,6 +38,7 @@ public sealed class TopHelloWorldScenario : IMultiplayerReplayable
 
     public string Name => "Hello World";
     public IPhase Phase => TopNativeZone.P3;
+    public float BgmSecondsAtStart => 19.29f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopHelloWorldAi()];

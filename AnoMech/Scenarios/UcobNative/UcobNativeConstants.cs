@@ -102,6 +102,7 @@ public static class UcobNativeConstants
         public const uint Hypernova = 2003393;
         public const uint Salvation = 2003412;
         public const uint Earthshaker = 2004579;
+        public const uint SeventhUmbralEra = 2009061;
     }
 
     public static class ActionId
@@ -146,6 +147,9 @@ public static class UcobNativeConstants
         public const uint CauterizeTail = 9934;
         public const uint CauterizeFang = 9935;
         public const uint BahamutAttack = 9936;
+        public const uint SeventhUmbralEra = 9937;
+        public const uint CalamitousFlame = 9938;
+        public const uint CalamitousBlaze = 9939;
         public const uint FlareBreath = 9940;
         public const uint Flatten = 9941;
         public const uint Gigaflare = 9942;
@@ -165,6 +169,13 @@ public static class UcobNativeConstants
         public const uint HeavensfallTrio = 9957;
         public const uint TenstrikeTrio = 9958;
         public const uint GrandOctet = 9959;
+        public const uint AkhMorn = 9962;
+        public const uint AkhMornFollowUp = 9963;
+        public const uint MornAfah = 9964;
+        public const uint Exaflare = 9967;
+        public const uint ExaflareFirst = 9968;
+        public const uint ExaflareRest = 9969;
+        public const uint BecomeGolden = 9991;
     }
 
     public static class StatusId
@@ -177,6 +188,16 @@ public static class UcobNativeConstants
         public const ushort Thunderstruck = 466;
         public const ushort SlashingResistanceDownII = 1272;
         public const ushort ManaHypersensitivity = 1434;
+        public const ushort LohsDaih = 1437;
+    }
+
+    // Lohs Daih's Transformation row: Golden Bahamut.
+    public const ushort GoldenForm = 73;
+
+    public static class BattleTalkId
+    {
+        public const uint AddsAppear = 18100;
+        public const uint NaelFalls = 18101;
     }
 
     public static class LockonId
@@ -199,9 +220,12 @@ public static class UcobNativeConstants
 
     public static class TimelineId
     {
+        // Bahamut's "show" animation, the counterpart of the "hide" one Become Golden ends on.
+        public const ushort GoldenBahamutAppears = 4562;
         public const ushort NeurolinkDrop = 0x94;
         public const ushort Vanish = 0x1E39;
         public const ushort TwintaniaVanish = 0x1E3A;
+        public const ushort BahamutLands = 0x11D1;
         public const ushort Appear = 0x1E43;
         public const ushort TwintaniaAppear = 0x1E44;
     }

@@ -49,7 +49,6 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(P2AiReplayStateMessage), "p2AiReplayState")]
 [JsonDerivedType(typeof(P2LockonsUpdateMessage), "p2LockonsUpdate")]
 [JsonDerivedType(typeof(AnnouncementMessage), "announcement")]
-[JsonDerivedType(typeof(FruApocalypseOverlayMessage), "fruApocalypseOverlay")]
 [JsonDerivedType(typeof(P4AiReplayStateMessage), "p4AiReplayState")]
 [JsonDerivedType(typeof(P5AiReplayStateMessage), "p5AiReplayState")]
 [JsonDerivedType(typeof(TopP6WaveCannon2AiReplayStateMessage), "topP6Wc2AiReplayState")]
@@ -145,7 +144,6 @@ internal interface IPeerMessage
 // One generic Dispatch case per interface instead of one per scenario (see IMultiplayerReplayable).
 internal interface IScenarioReplayStateMessage : IHostOnlyMessage;
 internal interface IScenarioMidRunUpdateMessage : IHostOnlyMessage;
-internal interface IScenarioOverlayMessage : IHostOnlyMessage;
 
 // Peer -> host on connect. Version/Checksum catch a build mismatch before it desyncs. Stream*: the
 // peer's stream (a new epoch for each join) and how far it has taken the host's, -1 if not yet.
@@ -280,8 +278,6 @@ public sealed record P2LockonsUpdateMessage(Dictionary<PartyRole, uint> Lockons)
 // Replay of SimWorld.Announce: a scenario's own mid-run message to the party.
 public sealed record AnnouncementMessage(string Text) : MpMessage, IHostOnlyMessage;
 
-public sealed record FruApocalypseOverlayMessage(int Axis, bool Clockwise) : MpMessage, IScenarioOverlayMessage;
-
 // The subset UmadP4KefkaSaysAi reads (UmadP4KefkaSaysState.FromNetworkReplay); MysteryCast
 // reduced to its three scalars.
 public sealed record P4AiReplayStateMessage(
@@ -333,7 +329,8 @@ public sealed record UltimateSuppressionAiReplayStateMessage(
 
 // Every roll; the Hand mechanics are decided live and the peer reads them off the Hand.
 public sealed record TeaLivingLiquidAiReplayStateMessage(
-    int FirstOpenSide, int FirstCalmTornado, bool FirstHandOrbFromEarlier) : MpMessage, IScenarioReplayStateMessage;
+    int FirstOpenSide, int SecondOpenSide, int FirstCalmTornado, int SecondCalmTornado, bool FirstHandOrbFromEarlier,
+    bool SecondHandOrbFromEarlier, int UntetheredTornado, bool MainTankHoldsEarlierTether, PartyRole[] Throttled) : MpMessage, IScenarioReplayStateMessage;
 
 // The numbers and the first Hawk Blaster axis; a dead number's retarget is the host's alone.
 public sealed record TeaLimitCutAiReplayStateMessage(PartyRole[] Numbers, int FirstBlasterAxis) : MpMessage, IScenarioReplayStateMessage;

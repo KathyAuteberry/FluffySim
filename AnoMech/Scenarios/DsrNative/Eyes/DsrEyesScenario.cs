@@ -26,6 +26,7 @@ public sealed class DsrEyesScenario : IScenario
     public int BlueHealingHits { get; private set; }
     public int RedDamageHits { get; private set; }
     public IPhase Phase => DsrZone.P4;
+    public ushort? Bgm => PhaseMusic.Silence;
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrEyesAi()];
 
@@ -38,7 +39,6 @@ public sealed class DsrEyesScenario : IScenario
     private const float EyeDriftSpeed = 2.4f;
     private static readonly Vector3 DiverWaitingSpot = new(23f, 0f, 4f);
 
-    private const float SoulRadius = 5f;
     // UNVERIFIED: how close a red and a blue holder must stand for the tethers to trade.
     public const float PassRange = 1.5f;
     private const float BoundAndDeterminedSeconds = 3f;
@@ -90,6 +90,13 @@ public sealed class DsrEyesScenario : IScenario
         public float Scale { get; set; }
     }
 
+    public void RunInstanceEvents(SimWorld world)
+    {
+        world.Events.Add(6f, () => world.SwitchBgm(DsrZone.P4.Bgm));
+        world.Events.Add(91.82f, world.SilenceBgm);
+        world.Events.Add(110.92f, () => world.SwitchBgm(DsrEyesConstants.RescueBgm));
+    }
+
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
@@ -120,7 +127,7 @@ public sealed class DsrEyesScenario : IScenario
         world.Events.Add(14.46f, EyesDriftApart);
         world.Events.Add(17.30f, EyesEngage);
         world.Events.Add(17.49f, GrantSouls);
-        world.Events.Add(19.30f, () => { ysayle?.FadeOut(); haurchefant?.FadeOut(); });
+        world.Events.Add(20.58f, () => { ysayle?.FadeOut(); haurchefant?.FadeOut(); });
         world.Events.Add(24.70f, Resentment);
 
         world.Events.Add(30.02f, () => { leftEye?.Cast(ActionId.Hatebound); rightEye?.Cast(ActionId.Hatebound); });
@@ -209,18 +216,16 @@ public sealed class DsrEyesScenario : IScenario
     }
     private void GrantSouls()
     {
-        var friendshipAt = party.Get(state.SoulMarked) is { } marked && !marked.Dead ? marked.Position : AlphinaudSpot;
-        PlayEffect(haurchefant, ActionId.SoulOfFriendship, 1.1f, at: friendshipAt);
-        PlayEffect(ysayle, ActionId.SoulOfDevotion, 1.1f, at: AlphinaudSpot);
-        foreach (var member in AliveMembers().ToList())
-        {
-            var friendship = FlatDistance(member.Position, friendshipAt) <= SoulRadius;
-            var devotion = FlatDistance(member.Position, AlphinaudSpot) <= SoulRadius;
-            if (friendship) member.AddStatus(StatusId.SoulOfFriendship, 89.96f);
-            if (devotion) member.AddStatus(StatusId.SoulOfDevotion, 89.96f);
-            if (!friendship || !devotion)
-                Hit(estinien!, friendship ? ActionId.SoulOfDevotion : ActionId.SoulOfFriendship, [member], (ctx, hit) => ctx.Kill(hit, "missed a soul buff"));
-        }
+        SimCharacter? marked = party.Get(state.SoulMarked) is { Dead: false } member ? member : alphinaud;
+        haurchefant?.Cast(DsrEyesActions.SoulOfFriendship, marked);
+        ysayle?.Cast(DsrEyesActions.SoulOfDevotion, alphinaud);
+        // The actions' own timelines carry these circles, but the client doesn't draw them from the
+        // ghosts' ActionEffects, whoever they are aimed at. They end by themselves.
+        marked?.AddVfx(VfxPath.SoulOfFriendshipCircle, persistent: false);
+        alphinaud?.AddVfx(VfxPath.SoulOfDevotionCircle, persistent: false);
+        foreach (var missed in AliveMembers().Where(m => !m.HasStatus(StatusId.SoulOfFriendship) || !m.HasStatus(StatusId.SoulOfDevotion)).ToList())
+            Hit(estinien!, missed.HasStatus(StatusId.SoulOfFriendship) ? ActionId.SoulOfDevotion : ActionId.SoulOfFriendship, [missed],
+                (ctx, hit) => ctx.Kill(hit, "missed a soul buff"));
     }
 
     private void EyesDriftApart()

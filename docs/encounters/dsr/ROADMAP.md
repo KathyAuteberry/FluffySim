@@ -86,7 +86,7 @@ FRU Light Rampant and Ultimate Relativity remain registered and unchanged. Diamo
 | Ascalon's Mercy visual | 25544 | Cast 18.71s; effect 21.69s |
 | Ascalon's Mercy cones | 25545 | Cast 21.78s; effect 23.26s |
 
-The scenario begins Strength at **3s**, adding actor-loading lead-in; finishes at **30s**, after the final ring's native animation lock. Tests compare emitted native effects with all 46 complete receive timelines within **0.18s**. Damage snapshots retain normal cast-bar-end semantics; they are not asserted to equal network receive timestamps.
+The scenario begins Strength at **3s**, adding actor-loading lead-in, which is the only wait before it; finishes at **30s**, after the final ring's native animation lock. Tests compare emitted native effects with all 46 complete receive timelines within **0.18s**. Damage snapshots retain normal cast-bar-end semantics; they are not asserted to equal network receive timestamps.
 
 ### Observed variations and supported practice rolls
 
@@ -162,7 +162,7 @@ Sources: the complete Part 2 steps and diagrams in [Tuufless Elemental P2](https
 | Six Conviction tower resolutions | 25567 | approximately 36.48 | 15.82 |
 | Unsoaked tower punishment | 25568 | approximately 38.58 | 17.93 |
 
-The independent fragment starts with three seconds to inspect orientation before markers. Receive timestamps are normalized by subtracting 20.65 seconds; this is a practice lead-in, not replaying Part 1. Native effect timelines are compared with every complete recording using a **0.25-second tolerance**, covering observed asynchronous source/network receive differences (the three Leap effects span approximately 32.733–33.009). Damage snapshots are separately the existing Action-sheet cast-bar-end model; tests do not equate those with receive times.
+The independent fragment starts with three seconds to inspect orientation before markers. Receive timestamps are normalized by subtracting 20.65 seconds; this is a practice lead-in, not replaying Part 1. No further wait precedes it. Every start and restart puts the player on the same ring around the centre as the bots. In the recorded pulls the party is around the centre too: a median 5.4y away one second before the markers, 5.8y when Strength is cast and 5.3y when Sanctity is cast. Native effect timelines are compared with every complete recording using a **0.25-second tolerance**, covering observed asynchronous source/network receive differences (the three Leap effects span approximately 32.733–33.009). Damage snapshots are separately the existing Action-sheet cast-bar-end model; tests do not equate those with receive times.
 
 Down for the Count **3165** is observed with approximately 5.95–6.00 seconds remaining after Bash. The scenario applies six seconds and the existing status movement/control locks; tanks stay immobile through Bladedance. Native ActionEffect release locks establish Leap 2.1s, Bash 1.6s, secondary Bash 1.1s, Blade visual 5.1s, individual Blade hits 0.5s, Rage visual 3.1s and tower hits 2.1s. Completion at 21 seconds leaves those animations and the stun time to finish.
 

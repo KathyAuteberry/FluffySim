@@ -25,7 +25,7 @@ public sealed class UwuFrictionAi : IScenarioAi<UwuFrictionState>
 
     public void Run(UwuFrictionState state, SimWorld world)
     {
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         HealersEastTankInFront();
         MainTankDodgesSlipstream(5.2f, TankDrag.Hold(Vector2.Zero, -float.Pi / 2, Geometry.GarudaTankDistance), returnAt: null);
         DragGarudaWestAndStackSouthOfHer();
@@ -56,15 +56,15 @@ public sealed class UwuFrictionAi : IScenarioAi<UwuFrictionState>
         ai.Move(10.5f, () => AiMove.ByRole(
             (RegenHealer, PartyStack), (ShieldHealer, PartyStack), (MeleeDpsA, PartyStack), (MeleeDpsB, PartyStack),
             (PhysRangedDps, PartyStack), (CasterDps, PartyStack)), arrivalTime: 15.5f);
-        ai.Move(13.0f, () => AiMove.ByRole((MainTank, TankDrag.Pull(Vector2.Zero, GarudaWest, Geometry.GarudaTankDistance))), jitter: 0f);
+        ai.Move(13.0f, () => AiMove.ByRole((MainTank, TankDrag.Pull(Vector2.Zero, GarudaWest, Geometry.GarudaTankDistance))), jitter: 0f, reaction: BotReaction.Prepared);
         ai.Move(15.0f, () => AiMove.ByRole((MainTank, MainTankNorthOfGaruda)), jitter: 0f);
         ai.Move(10.5f, () => AiMove.ByRole((OffTank, new(-11f, 0.3f))), jitter: 0f, arrivalTime: 15.5f);
     }
 
-    private void SpreadOutOfFeatherRainsAndGigastorm() => ai.Move(FirstFeatherRainAt + 0.05f, () => AiMove.ByRole(
+    private void SpreadOutOfFeatherRainsAndGigastorm() => ai.Move(FirstFeatherRainAt - 1.4f, () => AiMove.ByRole(
         (MainTank, new(-6.5f, -8f)), (OffTank, new(-12f, 7f)),
         (RegenHealer, AroundTheStack(90)), (ShieldHealer, AroundTheStack(117)), (MeleeDpsA, AroundTheStack(144)), (MeleeDpsB, AroundTheStack(171)),
-        (PhysRangedDps, AroundTheStack(198)), (CasterDps, AroundTheStack(225))), jitter: 0f);
+        (PhysRangedDps, AroundTheStack(198)), (CasterDps, AroundTheStack(225))), jitter: 0f, reaction: BotReaction.Prepared);
 
     private static Vector2 AroundTheStack(float bearing)
     {
@@ -91,10 +91,10 @@ public sealed class UwuFrictionAi : IScenarioAi<UwuFrictionState>
         ai.Move(63.7f, () => AiMove.ByRole((MeleeDpsB, new Vector2(-6f, 1.5f))), jitter: 0f);
     }
 
-    private void SpreadEastForFeatherRains() => ai.Move(SecondFeatherRainAt + 0.05f, () => AiMove.ByRole(
+    private void SpreadEastForFeatherRains() => ai.Move(SecondFeatherRainAt - 1.4f, () => AiMove.ByRole(
         (MainTank, AroundOutside(0)), (OffTank, AroundOutside(30)), (RegenHealer, AroundOutside(60)), (ShieldHealer, AroundOutside(90)),
         (PhysRangedDps, AroundOutside(120)), (CasterDps, AroundOutside(150)),
-        (MeleeDpsA, new(-8f, -3f)), (MeleeDpsB, new(-10f, 3f))), jitter: 0f);
+        (MeleeDpsA, new(-8f, -3f)), (MeleeDpsB, new(-10f, 3f))), jitter: 0f, reaction: BotReaction.Prepared);
 
     private static Vector2 AroundOutside(float bearing)
     {

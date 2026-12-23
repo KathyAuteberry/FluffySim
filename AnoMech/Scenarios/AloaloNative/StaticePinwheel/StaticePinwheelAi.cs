@@ -37,7 +37,7 @@ public sealed class StaticePinwheelAi : IScenarioAi<StaticePinwheelState>
     public void Run(StaticePinwheelState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole([.. InTheMiddle.Select(p => (p.Key, p.Value))]), jitter: 0.3f);
         foreach (var role in StaticePinwheelState.Seats)
         {
@@ -46,9 +46,9 @@ public sealed class StaticePinwheelAi : IScenarioAi<StaticePinwheelState>
             var earliest = spreads ? StaticePinwheelScenario.ChainsAppear + 0.15f : StaticePinwheelScenario.SpreadsMarked + 0.1f;
             var holdUntil = state.BullsEyes.Contains(role) ? StaticePinwheelScenario.UncommonGroundAt + 0.1f : StaticePinwheelScenario.FireworksLand + 0.15f;
             var leave = FirstClearDeparture(InTheMiddle[role], spot, earliest, StaticePinwheelScenario.FireworksLand - Margin, holdUntil) ?? earliest;
-            ai.Move(leave, () => AiMove.ByRole((role, spot)), jitter: 0f);
+            ai.Move(leave, () => AiMove.ByRole((role, spot)), jitter: 0f, reaction: BotReaction.Tight);
             var (back, refuge) = WayOutOfTheWalls(role, spot, holdUntil);
-            ai.Move(back, () => AiMove.ByRole((role, refuge)), jitter: 0f);
+            ai.Move(back, () => AiMove.ByRole((role, refuge)), jitter: 0f, reaction: BotReaction.Tight);
         }
     }
 

@@ -1969,7 +1969,7 @@ traces, not a claim that packet arrival is a damage snapshot.
 | Dark Water cast | 7.2 | 40270 |
 | Water visuals / status assignment | 12.2 / 12.8 | 40272 / status 2461 (10, 29, 38s) |
 | Apocalypse cast | 15.36 | 40296 |
-| First visible light sequence | 22 | practice light/trail visualization |
+| Light sequence (five beats) | 22.1, 24.11, 26.12, 28.12, 30.13 | EObj 0x1EB0FF, ActorControl 413 |
 | First Water | 22.87 | 40271 |
 | Spirit Taker cast / impact | 21.5 / 24.95 | 40288 / 40289 |
 | Dark Eruption cast / spreads | 31.03 / 36.03 | 40273 / 40274 |
@@ -2000,13 +2000,9 @@ actors are created at scenario initialization, giving draw/actor setup time
 before instant actions; they are not created and immediately cast on the same tick.
 There is no strict actor-readiness guard of the kind that broke Diamond Dust.
 
-**Initial white lights and moving streaks use an explicit local world-projected
-practice overlay**, with no safe-spot hints. Native EObj animation activation is
-not verified; no guessed native animation state is applied. The optional overlay
-uses the same positions/rotation model as explosion geometry, and draws short
-purple outlines during native impacts. Disable it only to inspect native effects;
-the mechanic is intentionally provisional until the native and fallback cues are
-manually readable. Overlays stop when the scenario is left.
+The lights are the game's own objects, played by the same ActorControl 413 beats as
+retail. Until 2026-12-25 a local world-projected overlay stood in for them, because
+the animation activation was not known when the scenario was written; it is removed.
 
 Movement coordinates are independently scaled from the executable Mana branch
 and checked against all eight guide diagrams; exact small offsets remain practice
@@ -2026,14 +2022,14 @@ stand in for client movement prediction).
 Self-completing lockon effects retain the existing fire-and-forget safety path;
 removing a native self-freed AVFX pointer is unsafe. A short natural animation
 tail after cancellation is possible and must be checked manually. Actor ownership,
-status removal and overlay teardown are independently tested on cancellation and
+status removal and light teardown are independently tested on cancellation and
 re-entry; no speculative native cleanup was added.
 
 ### Manual playtest
 
 User builds Release personally and reloads; development must remain Debug-only.
 Select **Futures Rewritten (Ultimate) → P3 Apocalypse (Mana)** immediately after
-Ultimate Relativity. Leave the local light/trail overlay enabled for the first run.
+Ultimate Relativity.
 Keep event speed normal. Select your seat and Practice Water Assignment; try
 short, medium and long, and both rotation choices. Observe status countdowns,
 the permanent group swap, first exterior lights and spread slots; follow the

@@ -18,7 +18,6 @@ public sealed partial class MultiplayerManager
         hostRunParams = null;
         pendingEntered = null;
         hostStageSetFor = null;
-        sentOverlay = null;
         DebugBotControl.Enabled = false;
         Plugin.Game.PartyMemberKilled -= OnPartyMemberKilledHost;
         Session.Started = false; // or the Start button stays disabled
@@ -278,7 +277,6 @@ public sealed partial class MultiplayerManager
             if (!aiReplayStateSent) TrySendAiReplayState();
             SendMidRunUpdate();
             SendForcedMoves();
-            SendScenarioOverlay();
             BroadcastRoles();
         }
         else
@@ -292,7 +290,6 @@ public sealed partial class MultiplayerManager
                 return;
             }
             replay?.Tick();
-            ShowHostOverlay();
             TickDebugBotReplay(deltaSeconds);
             SyncClockToHost();
             CatchUpClockToHost();

@@ -152,7 +152,7 @@ public sealed class DmuExaflaresAi : IScenarioAi<DmuExaflaresState>
         {
             var dest = FromCritPerp(pk.Crit, pk.Perp, leftWave);
             float delay = budget - FlatDist(pk.Bot.Position, dest) / DodgeSpeed; // leave late enough to arrive on time
-            if (delay > 0f) world.Events.Add(delay, () => pk.Bot.MoveTo(dest, DodgeSpeed));
+            if (delay > 0f) world.Events.Add(world.BotMovement.LeaveInTime(pk.Bot, delay, BotReaction.Read), () => pk.Bot.MoveTo(dest, DodgeSpeed));
             else pk.Bot.MoveTo(dest, DodgeSpeed);                   // farther than the budget allows: best effort
         }
     }
@@ -180,7 +180,7 @@ public sealed class DmuExaflaresAi : IScenarioAi<DmuExaflaresState>
                 float angle = baseAngle + ((float)world.Rng.NextDouble() - 0.5f) * FanAngleJitter;
                 float radius = inner + (float)world.Rng.NextDouble() * (outer - inner);
                 var target = new Vector3(MathF.Sin(angle) * radius, 0f, MathF.Cos(angle) * radius);
-                bot.MoveTo(target, FanSpeed);
+                world.BotMovement.Move(bot, target, speed: FanSpeed, reaction: BotReaction.Read);
             }
         });
     }

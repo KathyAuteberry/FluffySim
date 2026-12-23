@@ -95,7 +95,7 @@ public class FruUltimateRelativityTests
             Assert.That(state.Clock(role), Is.EqualTo(clocks[slot]));
             var theta = (north + clocks[slot]) * MathF.PI / 4f;
             Assert.That(Vector3.Distance(state.Direction(state.Clock(role)), new Vector3(MathF.Sin(theta), 0f, -MathF.Cos(theta))), Is.LessThan(0.0001f));
-            Assert.That(Vector3.Distance(FruUltimateRelativityAi.BaitPosition(state, role), state.Hourglass(clocks[slot])), Is.EqualTo(1.5f).Within(0.0001f));
+            Assert.That(Vector3.Distance(FruUltimateRelativityAi.BaitPosition(state, role), state.Hourglass(clocks[slot])), Is.EqualTo(2f).Within(0.0001f));
         }
         Assert.That(state.Marker(state.Roles.Single(state.IsIce)), Is.EqualTo(ice ? Sign.Bind3 : Sign.Attack3));
     }
@@ -302,7 +302,7 @@ public class FruUltimateRelativityTests
                 var settings = (FruUltimateRelativityStateOverrides)o;
                 settings.RelativeNorth = 0; settings.PracticeRole = role; settings.PracticeAssignment = RelativityAssignment.ShortDps1;
             },
-            Takeovers = [new(53.82f, null, Facing: MathF.PI / 4f, Bot: bot ? role : null)],
+            Takeovers = [new(55.6f, null, Facing: MathF.PI / 4f, Bot: bot ? role : null)],
             WriteArtifactsOnFailure = false,
         });
         Assert.That(run.Passed, Is.False);

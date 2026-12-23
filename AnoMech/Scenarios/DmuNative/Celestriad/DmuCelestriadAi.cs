@@ -43,7 +43,6 @@ public sealed class DmuCelestriadAi : IScenarioAi<DmuCelestriadState>
 
     private static void PlaceSet(SimWorld world, DmuCelestriadState state, int set, float half)
     {
-        var party = world.Party;
         var freeRoles = state.PlayerDebuffElement.Where(kv => kv.Value is null).Select(kv => kv.Key).ToArray();
 
         // Grouped by element to recover the doubled-pair ordering State guarantees (ascending
@@ -61,23 +60,23 @@ public sealed class DmuCelestriadAi : IScenarioAi<DmuCelestriadState>
 
             var towers = group.ToArray();
             for (var i = 0; i < towers.Length; i++)
-                PlaceAtTower(party, towers[i], i == 0 ? debuffedRoles : freeRoles, half);
+                PlaceAtTower(world, towers[i], i == 0 ? debuffedRoles : freeRoles, half);
         }
     }
 
-    private static void PlaceAtTower(SimParty party, CelestriadTower tower, IReadOnlyList<PartyRole> roles, float half)
+    private static void PlaceAtTower(SimWorld world, CelestriadTower tower, IReadOnlyList<PartyRole> roles, float half)
     {
         var inward = Vector3.Normalize(-tower.Position);
         var lateral = new Vector3(-inward.Z, 0f, inward.X);
 
         for (var i = 0; i < roles.Count; i++)
         {
-            var bot = party.Get(roles[i]);
+            var bot = world.Party.Get(roles[i]);
             if (bot is null || !bot.IsAlive()) continue;
 
             var side = i == 0 ? -1f : 1f;
             var dest = tower.Position + lateral * (side * PairOffset) + inward * (half * HalfOffset);
-            bot.MoveTo(dest, MoveSpeed);
+            world.BotMovement.Move(bot, dest, speed: MoveSpeed, reaction: BotReaction.Read);
         }
     }
 }

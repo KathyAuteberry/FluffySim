@@ -31,8 +31,8 @@ public sealed class FruDiamondDustScenario : IScenario
     public bool PrefixCompleted { get; private set; }
     private readonly Fru.FruNativeHolyPuddles puddles = new();
     private const float ContinuationOffset = 1.03f;
-    // UNVERIFIED: earliest puddle damage is not constrained by clean recordings.
-    private const float PuddleArmsAfterShowing = 1.5f;
+    // Retail bleeds whoever still stands inside about 1.7 s after the puddle shows.
+    private const float PuddleArmsAfterShowing = 1.6f;
     private SimWorld world = null!;
     private FruDiamondDustState state = null!;
     private SimEnemy boss = null!, oracle = null!;

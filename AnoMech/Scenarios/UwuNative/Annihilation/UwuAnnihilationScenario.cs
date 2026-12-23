@@ -24,13 +24,15 @@ public sealed class UwuAnnihilationScenario : IScenario
     public const float SuperCycloneAfterMesohigh = 1.0f;
     public static readonly float[] OrbsAt = [A(18.30f), A(24.28f), A(30.29f), A(36.32f)];
     public static readonly float InfernoHowlAt = A(19.07f);
-    // Garuda's shriek marks where the feathers will fall.
-    public static readonly float[] FeatherRainTargetAt = [A(21.13f), A(38.58f)];
+    // Garuda's shriek marks where the feathers will fall. She is still in Mesohigh's animation until just before it.
+    public static readonly float[] FeatherRainTargetAt = [A(22.10f), A(39.55f)];
     public static readonly float[] FeatherRainAt = [A(23.67f), A(41.05f)];
     public static readonly float CrimsonCycloneAt = A(26.29f);
+    // Woken Ifrit's dash leaves a cross through the centre from the two cardinals beside his corner.
+    public static readonly float CrimsonCycloneCrossAt = A(31.35f);
     public static readonly float[] LandslideAt = [A(27.89f), A(30.15f)];
     public static readonly float TankPurgeAt = A(36.32f);
-    public static readonly float UltimaToCentreAt = A(48.70f);
+    public static readonly float[] UltimaLeavesAt = [A(7.48f), A(44.34f)];
     public static readonly float HomingLasersAt = A(52.81f);
     public static readonly float EndAt = A(55.9f);
     public static readonly Vector3 OrbSpot = new(2f, 0f, -4f);
@@ -47,6 +49,7 @@ public sealed class UwuAnnihilationScenario : IScenario
 
     public string Name => "Ultimate Annihilation";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 146.38f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuAnnihilationAi()];
     public void DrawSettings() => settings.Draw();
@@ -74,12 +77,12 @@ public sealed class UwuAnnihilationScenario : IScenario
         var party = world.Party;
 
         UwuArena.SpawnUltimaFloor(world);
-        ultima = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
+        ultima = world.SpawnEnemy(UwuSpawn.Woken(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
             LayoutId: BNpcLayoutId.UltimaWeapon, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,
-            Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11));
-        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))));
-        ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown);
-        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)));
+            Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11)));
+        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))), targetable: false, woken: true);
+        ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown, woken: true);
+        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)), targetable: false, woken: true);
         helpers = UwuSpawn.Helpers(world, 13);
         var utils = new UwuNativeUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
@@ -90,16 +93,10 @@ public sealed class UwuAnnihilationScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuAnnihilationState>)AiStrats[idx]).Run(state, world);
 
-        world.Events.Add(0.5f, () =>
-        {
-            utils.Awaken(ultima, true);
-            utils.Awaken(titan, false);
-            utils.Awaken(ifrit, false);
-            utils.Awaken(garuda, false);
-        });
         world.Events.Add(AnnihilationAt, () => ultima?.Cast(ActionId.UltimateAnnihilation, animationLock: 3.1f));
         world.Events.Add(0.6f, () => ultima?.SetTarget(party.Get(ultimaTank), follow: false));
 
+        utils.JumpTo(ultima, UltimaLeavesAt[0], new Placement(UltimaNorth, 0));
         world.Events.Add(WeightsAt[0], () => party.Get(state.FlamingCrushTarget)?.AttachLockonVfx(LockonId.FlamingCrush));
         for (var set = 0; set < WeightsAt.Length; set++)
         {
@@ -131,11 +128,12 @@ public sealed class UwuAnnihilationScenario : IScenario
             utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]],
                 FeatherRainTargetAt[k], FeatherRainAt[k]);
         world.Events.Add(CrimsonCycloneAt, () => ifrit?.Cast(Actions.CrimsonCyclone));
+        world.Events.Add(CrimsonCycloneCrossAt, CrimsonCycloneCross);
         world.Events.Add(LandslideAt[0], () => titan?.Cast(ActionId.LandslideTitan, animationLock: 4.1f));
         utils.LandslideLines(() => titan, [() => helpers[5], () => helpers[6], () => helpers[7], () => helpers[8], () => helpers[9]], LandslideAt[0], LandslideType.Normal);
         utils.LandslideLines(() => titan, [() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], LandslideAt[1], LandslideType.Awaken);
         world.Events.Add(TankPurgeAt, () => ultima?.Cast(Actions.TankPurge));
-        world.Events.Add(UltimaToCentreAt, () => ultima?.SetPosition(new Placement(new Vector3(0f, 0f, -2.5f), 0)));
+        utils.JumpTo(ultima, UltimaLeavesAt[1], new Placement(new Vector3(0f, 0f, -2.5f), 0));
         world.Events.Add(HomingLasersAt, () => ultima?.Cast(Actions.HomingLasers, party.Get(ultimaTank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank)));
         world.Events.Add(EndAt, () => { });
     }
@@ -174,6 +172,17 @@ public sealed class UwuAnnihilationScenario : IScenario
             orb.Cast(Actions.AetheroplasmBurst);
             world.Events.Add(1.5f, () => orb.Despawn());
             orbs.RemoveAt(i);
+        }
+    }
+
+    private void CrimsonCycloneCross()
+    {
+        const float Edge = 19.37f;
+        Vector3[] from = [new(0f, 0f, Edge), new(Edge * state.Side, 0f, 0f)];
+        for (var i = 0; i < from.Length; i++)
+        {
+            helpers[5 + i]?.SetPosition(new Placement(from[i], UwuSpawn.FacingCentre(from[i])));
+            helpers[5 + i]?.Cast(Actions.CrimsonCycloneCross);
         }
     }
 

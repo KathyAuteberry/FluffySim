@@ -16,12 +16,12 @@ public sealed class DsrSanctity1Ai : IScenarioAi<DsrSanctity1State>
             foreach (var role in DsrSanctity1State.Roles)
             {
                 var position = state.InitialPosition(role);
-                world.BotMovement.Move(world.Party.Get(role),position,17.1f,6f,AvoidBothGazes(position,state));
+                world.BotMovement.Move(world.Party.Get(role),position,17.1f,6f,AvoidBothGazes(position,state),reaction:BotReaction.Read);
             }
         });
         world.Events.Add(state.MoveEarly ? 20.8f : 22.05f, () =>
         {
-            foreach (var role in DsrSanctity1State.Roles) world.Party.Get(role)?.MoveTo(state.FinalPosition(role),6f);
+            foreach (var role in DsrSanctity1State.Roles) world.BotMovement.Move(world.Party.Get(role),state.FinalPosition(role),reaction:BotReaction.Tight);
         });
     }
     private static float AvoidBothGazes(Vector3 position, DsrSanctity1State state)

@@ -10,10 +10,10 @@ using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage1;
-public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
+public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
 {
-    public string Name => "Mana – Yan Flash";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Yan Flash";
+    public virtual string Group => "Mana";
 
     private static readonly Vector2 PulseWaveStatue = new(0f, -44f);
     private const float PulseWaveDistance = 13f;
@@ -26,17 +26,17 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, PullPositions, deadline: 14.7f);
         ai.UseAction(11.84f, OffTank, Enmity.ProvokeActionId, () => state.Objects.Kefka);
         ai.Move(19.0f, OffTankTakesNorth, deadline: 29.9f);
         ai.Move(30.0f, BeforeMysteryMagic, deadline: 32.45f);
         ai.Move(32.4f, MysteryMagicApproach, arrivalTime: 34.7f, deadline: 34.8f);
-        ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f);
+        ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f, previewAt: 32.6f);
         ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f, deadline: 42.15f);
         ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f, deadline: 45.5f);
         ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f, deadline: 49.4f);
-        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f);
+        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f, reaction: BotReaction.Prepared);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
@@ -52,6 +52,13 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
         ["MysteryMagic2Dodge"] = "Dodge the second Mystery Magic: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "MysteryMagic2Dodge" => 1.25f,
+        "MysteryMagicSpots" or "WaveCannonLine" or "TowerSoaks" => 0.6f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static IAiMove PullPositions() => AiMove.ByRole(
         (MainTank, new(0f, -6.5f)), (OffTank, new(-5f, 0.5f)),
         (RegenHealer, new(-3f, 6f)), (ShieldHealer, new(3f, 6f)),
@@ -63,10 +70,11 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
     private bool Tethered(PartyRole role) => role.IsDps() == state.DpsTethered;
     private IAiMove BeforeMysteryMagic() => AiMove.ByRole(PerRole.All.Select(role =>
         (role, new Vector2(role.IsDps() ? 4f : -4f, Tethered(role) ? -10f : 0f))).ToArray());
-    private Vector2 FinalSpot(PartyRole role)
+    private Vector2 FinalSpot(PartyRole role) => FinalSpot(role, state.Ice1.RealSouthwestNortheast, state.Fire1.Stacks);
+
+    internal static Vector2 FinalSpot(PartyRole role, bool safeNorthwest, bool stacks)
     {
-        var safeNorthwest = state.Ice1.RealSouthwestNortheast;
-        if (state.Fire1.Stacks)
+        if (stacks)
             return role.IsDps()
                 ? safeNorthwest ? new(7.5f, 6f) : new(6.5f, -5.5f)
                 : safeNorthwest ? new(-4.5f, -5.5f) : new(-4f, 5.5f);
@@ -94,7 +102,7 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
 
     private IAiMove MysteryMagicSpots() => AiMove.ByRole(PerRole.All.Select(role => (role, FinalSpot(role))).ToArray());
 
-    private static readonly (PartyRole Role, float X)[] Line =
+    internal static readonly (PartyRole Role, float X)[] Line =
     [
         (ShieldHealer, -19.5f), (RegenHealer, -14f), (OffTank, -9f), (MainTank, -4f),
         (MeleeDpsA, 3.5f), (MeleeDpsB, 8.5f), (PhysRangedDps, 13.5f), (CasterDps, 18.5f),

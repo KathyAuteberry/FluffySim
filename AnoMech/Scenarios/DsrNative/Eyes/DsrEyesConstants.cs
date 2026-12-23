@@ -2,6 +2,8 @@ namespace AnoMech.Scenarios.DsrNative.Eyes;
 
 public static class DsrEyesConstants
 {
+    public const ushort RescueBgm = 924;
+
     public static class BNpcBaseId
     {
         public const uint Haurchefant = 13117;
@@ -69,5 +71,10 @@ public static class DsrEyesConstants
     {
         public const uint SoulOfFriendship = 0x11E;
         public const uint SoulOfDevotion = 0x11F;
+    }
+    public static class VfxPath
+    {
+        public const string SoulOfFriendshipCircle = "vfx/monster/c0501/eff/c0501_hide_sp07_t0x.avfx";
+        public const string SoulOfDevotionCircle = "vfx/monster/c0601/eff/c0601_hide_sp02_t0x.avfx";
     }
 }

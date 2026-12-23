@@ -12,7 +12,7 @@ public sealed class DmuGravenImage2SettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.IceLie = Overrides.DpsSpreadFirst = Overrides.DpsSpreadSecond = null;
             Overrides.FirstCleaveEast = Overrides.SecondCleaveEast = null;

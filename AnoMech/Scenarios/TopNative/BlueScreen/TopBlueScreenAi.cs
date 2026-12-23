@@ -33,7 +33,7 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
 
     public void Run(TopBlueScreenState state, SimWorld world)
     {
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         plan.Clear();
         orders.Clear();
         foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(0.5f, role, SpreadSpot(role), "TakeYourSpreadSpot");
@@ -65,6 +65,14 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
         ["ReturnToSpreads"] = "Back to your spread spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "TakeYourSpreadSpot" or "ReturnToSpreads" => 1.25f,
+        "GatherInsideTheRings" => 1f,
+        "GatherAtStacks" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static readonly float[] Resolves = LinesAt.Select(t => t + ProteansAfterLines).Concat(StacksAt)
         .Concat(WaveRepeaterCasts.SelectMany(cast => RingOffsets.Select(offset => cast + offset))).Order().ToArray();
 
@@ -80,8 +88,9 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
             var due = MathF.Min(next - 0.1f, resolve - 0.2f);
             var deadline = arrival + 0.3f <= due ? due : next + 0.05f;
             var role = order.Role;
+            float? markersShown = order.Label is nameof(GatherAtStacks) or nameof(GatherInsideTheRings) ? MarkersAt.Last(t => t < order.At) + 0.3f : null;
             foreach (var (time, point) in order.Path)
-                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label);
+                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label, previewAt: point == order.Path[^1].Point ? markersShown : null);
         }
     }
 

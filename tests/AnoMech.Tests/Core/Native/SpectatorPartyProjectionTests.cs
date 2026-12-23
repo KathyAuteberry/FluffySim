@@ -110,6 +110,36 @@ public unsafe class SpectatorPartyProjectionTests
         Assert.That(hud[0].EntityId, Is.EqualTo(0x12345678));
         Assert.That(hud.Skip(1).Select(m => m.EntityId), Has.All.Zero);
     }
+    [TestCase(12.4f, false, 12u)]
+    [TestCase(12.5f, false, 13u)]
+    [TestCase(-30f, false, 30u)]
+    [TestCase(0.4f, false, 0u)]
+    [TestCase(9999f, true, 0u)]
+    public void StatusTimersRoundLikeTheGameAndPermanentOnesStayBlank(float remaining, bool permanent, uint seconds)
+        => Assert.That(SpectatorPartyProjection.RemainingSeconds(remaining, permanent), Is.EqualTo(seconds));
+
+    [Test]
+    public void TimersAndHoverTextsGoToTheirOwnSlots()
+    {
+        PartyListStringArray strings = default;
+        ref var row = ref strings.Members[0];
+        Assert.That(System.Runtime.CompilerServices.Unsafe.AreSame(
+            ref row.Data[SpectatorPartyProjection.TimerText], ref row.StatusTexts[0]), Is.True);
+        Assert.That(SpectatorPartyProjection.HoverText, Is.EqualTo(SpectatorPartyProjection.TimerText + row.StatusTexts.Length));
+        Assert.That(SpectatorPartyProjection.HoverText + SpectatorPartyProjection.StatusSlots, Is.EqualTo(row.Data.Length));
+    }
+
+    [TestCase(8, 0)]
+    [TestCase(4, 0)]
+    [TestCase(0, 1)]
+    public void TheNativeListIsHiddenOnlyWithoutAWatchedParty(int count, int hidden)
+    {
+        PartyListNumberArray numbers = default;
+        ((int*)&numbers)[0] = 1 - hidden;
+        SpectatorPartyProjection.PublishCount(ref numbers, count);
+        Assert.That(((int*)&numbers)[0], Is.EqualTo(hidden));
+    }
+
     [Test]
     public void PartyCountCannotExpandBeyondTheNativeEightSlots()
     {

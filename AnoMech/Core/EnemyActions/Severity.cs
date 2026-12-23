@@ -1,3 +1,5 @@
+using AnoMech.Core.SimObjects;
+
 namespace AnoMech.Core.EnemyActions;
 
 public enum SeverityKind
@@ -15,6 +17,8 @@ public sealed record Severity(SeverityKind Kind, float MinMitigation = 0f)
 {
     public bool ForceMitigation { get; init; }
     public bool CheckBotMitigation { get; init; }
+    // The boss whose Reprisal weakens this hit. Needed when a helper casts it, since players only debuff the boss.
+    public SimCharacter? Attacker { get; init; }
 
     public static readonly Severity Normal = new(SeverityKind.Normal);
     public static readonly Severity TankBuster = new(SeverityKind.TankBuster);

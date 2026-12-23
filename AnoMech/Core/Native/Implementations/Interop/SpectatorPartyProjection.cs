@@ -8,7 +8,16 @@ namespace AnoMech.Core.Native.Implementations.Interop;
 
 internal static unsafe class SpectatorPartyProjection
 {
-    internal readonly record struct StatusIcon(uint Icon, bool CanDispel, byte MaxStacks);
+    internal readonly record struct StatusIcon(uint Icon, bool CanDispel, byte MaxStacks, bool IsPermanent = false);
+
+    // A row's texts: each status icon's remaining time, then the same icons' hover texts.
+    internal const int StatusSlots = 10;
+    internal const int TimerText = 3;
+    internal const int HoverText = TimerText + StatusSlots;
+
+    // Rounded like the game's own party list; 0 shows no time.
+    internal static uint RemainingSeconds(float remaining, bool isPermanent)
+        => isPermanent ? 0 : (uint)(MathF.Abs(remaining) + 0.5f);
 
     internal static void PublishMember(BattleChara* actor, ref PartyMember group, ref HudPartyMember hud,
         ref PartyListNumberArray.PartyListMemberNumberArray numbers, byte row, Func<ushort, StatusIcon> statusIcon)
@@ -79,7 +88,8 @@ internal static unsafe class SpectatorPartyProjection
     {
         if (count is < 0 or > 8) throw new ArgumentOutOfRangeException(nameof(count));
         numbers.PartyListCount = count;
-        numbers.IsVisible = count != 0;
+        // Misnamed in FFXIVClientStructs: the game hides the list while this is set.
+        numbers.IsVisible = count == 0;
         numbers.PartyHasMembers = count != 0;
         numbers.HideWhenInSoloParty = false;
         numbers.IsCrossRealmParty = false;

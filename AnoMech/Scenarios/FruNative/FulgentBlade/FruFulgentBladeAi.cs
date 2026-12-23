@@ -21,7 +21,7 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
     public void Run(FruFulgentBladeState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0f, () => MainTankTakesPandoraNorth(), deadline: 10.6f);
         ai.Move(13.2f, () => GatherInTheSafePocket(), jitter: 0f, arrivalTime: 17.2f, previewAt: 9.45f);
         ai.Move(17.2f, () => StepIntoTheFirstGap(), jitter: 0f, arrivalTime: BeforeStripsRoll(0), previewAt: 13.2f);
@@ -42,6 +42,12 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
         ["StepIntoTheFirstGap"] = "Step into the first gap: {where}",
         ["StepIntoTheNextGap"] = "Follow the gap as the strips roll: {where}",
         ["StackWithYourLightParty"] = "Stack with your light party for Akh Morn: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "StepIntoTheFirstGap" or "StepIntoTheNextGap" => 0.8f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private static float DodgeAt(int dodge) => 19.6f + dodge * 2.05f;

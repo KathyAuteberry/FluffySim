@@ -22,7 +22,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
     {
         var start = state.PairPosition(role);
         var end = state.FirstPosition(role);
-        var control = Vector3.Normalize(start)*20f;
+        var control = Vector3.Normalize(start)*23f;
         return Enumerable.Range(0,9).Select(i =>
         {
             var t = i/8f;
@@ -69,7 +69,6 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
     {
-        ["TakeBaseQuadrants"] = "Take your base quadrant: {where}",
         ["PairUp"] = "Pair up: {where}",
         ["SwapCallsInTheMiddle"] = "Read the debuffs and towers: {where}",
         ["BackToYourPair"] = "Back to your pair: {where}",
@@ -84,6 +83,14 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ["KnockbackTakersTakeTheSecondTowers"] = "Ride the knockback into your second tower: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "HeadForTheFirstTowers" or "MeteorsTakeTheSecondTowers" => 0.6f,
+        "BackToYourPair" or "SpreadForMeteorsAndKnockback" or "CarryTheMeteorRound" or "TakeTheFirstTowers" or "WalkTheRimBehindTheMeteors" => 0.5f,
+        "CurveIntoTheSideTower" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private DsrSanctity2State state = null!;
     private SimWorld world = null!;
     private AiManager ai = null!;
@@ -95,8 +102,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ai = new AiManager(world);
         var player = world.Party.PlayerRole;
 
-        ai.Order(.1f, 1.65f, () => TakeBaseQuadrants());
-        ai.Order(1.6f, 3.75f, () => PairUp());
+        ai.Order(.1f, 3.75f, () => PairUp());
         ai.Order(3.7f, 5.95f, () => SwapCallsInTheMiddle());
         ai.Order(5.9f, 8.1f, () => BackToYourPair());
         ai.Order(8.05f, TakesSideTower(state, player) ? 12f : 9.75f, () => HeadForTheFirstTowers());
@@ -142,10 +148,9 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ai.Order(23f, DsrSanctity2Timing.SecondTowers-.1f, () => KnockbackTakersTakeTheSecondTowers());
     }
 
-    private void TakeBaseQuadrants() => Each(role => Move(role,DsrSanctity2State.Direction(DsrSanctity2State.BaseQuadrants[(int)role]*MathF.PI/2)*10));
-    private void PairUp() => Each(role => Move(role,state.PairPosition(role),3.4f));
-    private void SwapCallsInTheMiddle() => Each(role => Move(role,state.CommunicationPosition(role)));
-    private void BackToYourPair() => Each(role => Move(role,state.PairPosition(role),7.5f));
+    private void PairUp() => Each(role => Move(role,state.PairPosition(role),3.4f,reaction:BotReaction.Read));
+    private void SwapCallsInTheMiddle() => Each(role => Move(role,state.CommunicationPosition(role),reaction:BotReaction.Prepared));
+    private void BackToYourPair() => Each(role => Move(role,state.PairPosition(role),7.5f,reaction:BotReaction.Prepared));
 
     private void HeadForTheFirstTowers()
     {
@@ -157,7 +162,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
 
     private void TakeTheFirstTowers()
     {
-        foreach (var role in DsrSanctity2State.Roles.Where(r => !TakesSideTower(state,r))) Move(role,state.FirstPosition(role),11.7f);
+        foreach (var role in DsrSanctity2State.Roles.Where(r => !TakesSideTower(state,r))) Move(role,state.FirstPosition(role),11.7f,reaction:BotReaction.Prepared);
     }
 
     private void SpreadForMeteorsAndKnockback()
@@ -176,7 +181,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
 
     private void TakeTheSecondTowers()
     {
-        foreach (var role in DsrSanctity2State.Roles.Where(r => !state.IsMeteor(r) && !state.TakesKnockback(r))) Move(role,state.FinalPosition(role),DsrSanctity2Timing.SecondTowers-.5f);
+        foreach (var role in DsrSanctity2State.Roles.Where(r => !state.IsMeteor(r) && !state.TakesKnockback(r))) Move(role,state.FinalPosition(role),DsrSanctity2Timing.SecondTowers-.5f,reaction:BotReaction.Prepared);
     }
 
     private void CarryTheMeteorRound(PartyRole role, Vector3 destination) => Move(role, destination);
@@ -193,10 +198,10 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
     }
 
     private void MeteorsTakeTheSecondTowers() { foreach (var role in state.Targets) Move(role,state.FinalPosition(role)); }
-    private void KnockbackTakersTakeTheSecondTowers() { foreach (var role in DsrSanctity2State.Roles.Where(state.TakesKnockback)) Move(role,state.FinalPosition(role)); }
+    private void KnockbackTakersTakeTheSecondTowers() { foreach (var role in DsrSanctity2State.Roles.Where(state.TakesKnockback)) Move(role,state.FinalPosition(role),reaction:BotReaction.Prepared); }
 
     private static void Each(Action<PartyRole> action) { foreach (var role in DsrSanctity2State.Roles) action(role); }
 
-    private void Move(PartyRole role, Vector3 position, float? deadline=null, float? leaveBy=null)
-    { var member=world.Party.Get(role); world.BotMovement.Move(member,position,deadline,member?.HasStatus(50) == true ? 7.8f : 6f,leaveBy:leaveBy); }
+    private void Move(PartyRole role, Vector3 position, float? deadline=null, float? leaveBy=null, BotReaction reaction=default)
+    { var member=world.Party.Get(role); world.BotMovement.Move(member,position,deadline,member?.HasStatus(50) == true ? 7.8f : 6f,leaveBy:leaveBy,reaction:reaction); }
 }

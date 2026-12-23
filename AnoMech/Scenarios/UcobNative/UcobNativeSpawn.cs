@@ -17,6 +17,12 @@ public static class UcobNativeSpawn
     public static SimEnemy? BahamutPrime(SimWorld world, Placement placement, bool visible = true)
         => Boss(world, BNpcBaseId.BahamutPrime, BNpcNameId.BahamutPrime, BNpcLayoutId.BahamutPrime, placement, visible);
 
+    // Golden Bahamut is Bahamut Prime under Lohs Daih.
+    public static SimEnemy? GoldenBahamut(SimWorld world, Placement placement, bool golden)
+        => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.BahamutPrime, BNpcNameId.BahamutPrime, Level, Targetable: golden,
+            EnemyList: EnemyListMode.OnlyWhenVisible, Visibility: SpawnVisibility.Visible, LayoutId: BNpcLayoutId.BahamutPrime,
+            Placement: placement, Statuses: golden ? [new SpawnStatus(StatusId.LohsDaih, GoldenForm)] : null));
+
     private static SimEnemy? Boss(SimWorld world, uint baseId, uint nameId, uint layoutId, Placement placement, bool visible)
         => world.SpawnEnemy(new EnemySpawnConfig(baseId, nameId, Level, Targetable: visible, EnemyList: EnemyListMode.OnlyWhenVisible,
             Visibility: visible ? SpawnVisibility.Visible : SpawnVisibility.HiddenUntilShown, LayoutId: layoutId, Placement: placement));
@@ -43,6 +49,13 @@ public static class UcobNativeSpawn
         .Select(_ => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.Helper, BNpcNameId.BahamutPrime, Level,
             Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
             LayoutId: BNpcLayoutId.BahamutHelper, Engaged: false)))
+        .ToArray();
+
+    // Meteor Stream's own casters. UNVERIFIED: its animation seems to hide whoever plays it, along with what they cast next.
+    public static SimEnemy?[] MeteorHelpers(SimWorld world, int count) => Enumerable.Range(0, count)
+        .Select(_ => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.NaelGeminus, BNpcNameId.NaelGeminus, Level,
+            Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+            LayoutId: BNpcLayoutId.NaelGeminus, Engaged: false)))
         .ToArray();
 
     public static SimEventObject? GroundObject(SimWorld world, uint eObjId, Vector3 position, uint arg = 0x520003,

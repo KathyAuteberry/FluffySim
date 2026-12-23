@@ -20,19 +20,20 @@ public sealed class KetudukeBlowingBubblesAi : IScenarioAi<KetudukeBlowingBubble
     private static readonly Vector2 InsideTheStack = new(12f, -7f);
     private static readonly Vector2 TowardsTheCentre = new(5f, -7f);
     private const float PartnerOffset = 0.5f;
+    private static readonly BotReaction BetweenTheBubbleAndTheBurst = new(.1f, .2f, .25f, .35f);
 
     private KetudukeBlowingBubblesState state = null!;
 
     public void Run(KetudukeBlowingBubblesState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => OwnPathStep(0), jitter: 0f);
-        ai.Move(24.7f, () => OwnPathStep(1), jitter: 0f);
-        ai.Move(26.7f, () => OwnPathStep(2), jitter: 0f);
+        ai.Move(24.7f, () => OwnPathStep(1), jitter: 0f, reaction: BotReaction.Tight);
+        ai.Move(26.7f, () => OwnPathStep(2), jitter: 0f, reaction: BotReaction.Tight);
         ai.Move(28.5f, () => PairSpot(NorthEastCorner), jitter: 0f);
         ai.Move(31.0f, () => PairSpot(StackBesideTheCorner), jitter: 0f);
-        ai.Move(34.55f, () => PairSpot(InsideTheStack), jitter: 0f);
+        ai.Move(34.5f, () => PairSpot(InsideTheStack), jitter: 0f, sprint: true, reaction: BetweenTheBubbleAndTheBurst);
         ai.Move(36.9f, () => PairSpot(TowardsTheCentre), jitter: 0f);
     }
 

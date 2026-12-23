@@ -27,7 +27,7 @@ public sealed class DmuBlackHoleSettingsWindow
             return;
         }
 #endif
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
 #if DEBUG
             Overrides.SlapAttacks[0] = null;
@@ -58,7 +58,7 @@ public sealed class DmuBlackHoleSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (SettingsGrid.ResetButton()) ResetPerPlayer();
         if (SettingsGrid.Begin("##umadp3blackholeplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##bhseat", editingSeat);

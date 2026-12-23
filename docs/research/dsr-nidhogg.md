@@ -31,6 +31,7 @@ At the original implementation checkpoint no native rendering, packet capture or
 - Every number/arrow in each role: west/up, east/down, east facing, correct tower placement and vulnerability lifetimes.
 - Both wheel orders, Eye stacks, tower explosions and Geirskogul visual/impact agreement.
 - Random Drachenlance and final south cone; counted four-tower pips and H/R baits.
+- The main tank stays north-west (waymark 4) from the last Geirskoguls to the four towers. Only when the first Drachenlance covers them do they side-step out of its cone, staying in melee range.
 - MT boss/ST clone pickups, both under boss, real invulnerability actions and failed mitigation.
 - Pause mid-cast/status/tether, God Mode, hide party, restart before/after resolution, Leave and reentry after P2. No leftover slot8 state, actors, statuses or native casts.
 
@@ -61,3 +62,9 @@ Compared AsuMech's actual PlayEffect path and game Action rows. Dive actions2638
 Owner subsequently confirmed corrected P3 arena/scenery, including title-screen offline entry. This confirms the arena fix; it does not certify every mechanic or the later polish as fully native-verified.
 
 Integrated follow-up `suprns`: MT alone baits northwest, party stays north; three bounded southern preparation patterns begin after the second auto, independent of the already-rolled random lance target. Post-tether MT north/party south. Actual targeted auto line geometry remains unchanged; the later fixed-south lance is preserved. Focused P3 suite37 passed12s plus human-MT/target-variation2 passed487ms. Native playtest: final Geir avoidance, MT-only bait, varied lance rotation, four-tower transition and post-tether auto cleaves with both human/bot MT.
+
+## Drachenlance targets in retail (2026-12-26)
+
+Eleven first lances (nine from three Duty Recorder files, two from one ACT log) each point at one player's last recorded position at the cast start (nine within 1°, two within 3°), so the lance targets a player. The targets varied: one lance was aimed straight at the main tank standing north-west, and a second, aimed at a player in the north, still had the main tank inside its 90° cone. That fits the uniform roll over eight seats, which eleven samples cannot prove. All eleven second lances face exactly south.
+
+Both of those main tanks side-stepped west (4.6y and 8.7y) and stayed within 10.2y of the centre. A third stood right on the cone's edge and walked out past its 13y reach instead. Nidhogg's hitbox radius is 8.02y, so that is still melee range. The simulator gives the shortest step past the nearer edge of the cone from where the main tank stands, to the west when aimed straight at them, and none when the lance misses them.

@@ -26,7 +26,7 @@ public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
 
     public void Run(UwuWakingGarudaState state, SimWorld world)
     {
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         StackSouthOfGaruda();
         MainTankBaitsAndDodgesSlipstream(FirstSlipstreamAt, FirstBait, FirstDodge);
         OffTankAndCasterTakeTheMesohighs();
@@ -44,21 +44,21 @@ public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
     private void MainTankBaitsAndDodgesSlipstream(float castAt, Vector2 bait, Vector2 dodge)
     {
         ai.Move(castAt - 2.5f, () => AiMove.ByRole((MainTank, bait)), jitter: 0f, arrivalTime: castAt);
-        ai.Move(castAt + 0.3f, () => AiMove.ByRole((MainTank, dodge)), jitter: 0f);
+        ai.Move(castAt + 0.3f, () => AiMove.ByRole((MainTank, dodge)), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
     private static Vector2 Front(Vector3 garuda, float facing, float distance)
         => new(garuda.X + distance * float.Sin(facing), garuda.Z + distance * float.Cos(facing));
 
     private void OffTankAndCasterTakeTheMesohighs() => ai.Move(EyeOfTheStormHitAt + 0.1f, () => AiMove.ByRole(
-        (OffTank, WestTether), (CasterDps, EastTether)), jitter: 0f, sprint: true);
+        (OffTank, WestTether), (CasterDps, EastTether)), jitter: 0f, sprint: true, reaction: BotReaction.None);
 
     private void MainTankTakesDownburst() => ai.Move(MesohighAt - 2.5f, () => AiMove.ByRole((MainTank, FirstBait)), jitter: 0f, arrivalTime: DownburstAt - 0.4f);
 
-    private void SpreadForFeatherRains() => ai.Move(FeatherRainAt + 0.04f, () => AiMove.ByRole(
+    private void SpreadForFeatherRains() => ai.Move(FeatherRainAt - 1.4f, () => AiMove.ByRole(
         (MainTank, FirstBait + new Vector2(-4.5f, 0f)), (OffTank, WestTether + new Vector2(2f, 4f)), (CasterDps, EastTether + new Vector2(-2f, 4f)),
         (RegenHealer, Around(90)), (ShieldHealer, Around(130)), (MeleeDpsA, Around(170)), (MeleeDpsB, Around(210)), (PhysRangedDps, Around(250))),
-        jitter: 0f);
+        jitter: 0f, reaction: BotReaction.Prepared);
 
     private static Vector2 Around(float bearing)
     {
@@ -72,6 +72,6 @@ public sealed class UwuWakingGarudaAi : IScenarioAi<UwuWakingGarudaState>
     private void StepOutOfWickedWheelThenIntoIt()
     {
         ai.Move(WickedWheelAt + 0.1f, () => AiMove.All(new(1f, 5f)), arrivalTime: WickedWheelHitAt - 0.5f);
-        ai.Move(WickedWheelHitAt + 0.1f, () => AiMove.All(new(GarudaLast.X + 1f, GarudaLast.Z + 2.5f)), jitter: 0.2f);
+        ai.Move(WickedWheelHitAt + 0.1f, () => AiMove.All(new(GarudaLast.X + 1f, GarudaLast.Z + 2.5f)), jitter: 0.2f, reaction: BotReaction.Prepared);
     }
 }

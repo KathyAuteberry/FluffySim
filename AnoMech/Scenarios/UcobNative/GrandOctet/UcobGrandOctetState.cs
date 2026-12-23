@@ -15,8 +15,8 @@ public sealed class UcobGrandOctetStateOverrides
 
 public sealed class UcobGrandOctetState
 {
-    // UNVERIFIED: which Twintania slots can come up; she was 90 degrees from Bahamut in eight recordings and 135 in one.
-    private static readonly int[] TwintaniaOffsets = [90, 135, 225, 270];
+    // UNVERIFIED: whether she can take the slot opposite Bahamut, the only one never recorded.
+    private static readonly int[] TwintaniaOffsets = [45, 90, 135, 225, 270, 315];
 
     public int BahamutBearing { get; }
     public int NaelBearing { get; }

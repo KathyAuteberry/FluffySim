@@ -31,6 +31,7 @@ public sealed class Game : IDisposable
     public SessionMode? Mode => instance?.Mode;
     public IScenario? ActiveScenario => run?.Scenario;
     public PartyRole? WatchedRole => run?.WatchedRole;
+    private bool? staySpectating;
     public float EventClockNow => Events.Elapsed;
     public bool HasScenarioSucceeded => Status == SessionStatus.Succeeded;
     public bool IsScenarioActive => run is not null;
@@ -219,6 +220,13 @@ public sealed class Game : IDisposable
         }, start.Resolved);
     }
 
+    // The player is either seated in the party or parked outside it for the whole stay, so the
+    // mode a stay began with holds until it is left, also between runs.
+    public string? SpectatorSwitchRefusal(bool spectate)
+        => World.Map.IsInInstance && staySpectating is { } current && current != spectate
+            ? "Leave the arena before switching to or from JESUS TAKE THE WHEEL."
+            : null;
+
     private void PrepareRunNow(RunScenarioParams p, int seed)
     {
         if (instance is null || !World.Map.IsInInstance || !Natives.Zone.IsActive) return;
@@ -226,6 +234,7 @@ public sealed class Game : IDisposable
         var player = Natives.BattleCharas.LocalPlayer;
         if (!player.Exists) return;
         World.Reseed(seed);
+        staySpectating = p.WatchedRole is not null;
         World.SeatParty(p.Party.Roster(player.ClassJob, p.Scenario.Party), p.Scenario.Party);
     }
 
@@ -283,6 +292,7 @@ public sealed class Game : IDisposable
 
         EndRun();
         run = next;
+        staySpectating = p.WatchedRole is not null;
         run.Finished += OnRunFinished;
         World.BotDifficulty = Plugin.Config.BotDifficulty;
         World.ShowSimulatedParty = p.WatchedRole is not null || Plugin.Config.ShowSimulatedParty;
@@ -346,6 +356,7 @@ public sealed class Game : IDisposable
         if (instance is null) return;
         instance.Exit();
         instance = null;
+        staySpectating = null;
         InstanceExited?.Invoke();
     }
 
@@ -408,6 +419,7 @@ public sealed class Game : IDisposable
     // gate their own on-death logic on it.
     public void RecordMechanicMistake(uint actionId, string explanation)
     {
+        if (run?.IsOver == true) return;
         run?.RecordMistake();
         DiagnosticLog.Warn($"[Mechanic] action={actionId}: {explanation}");
         Plugin.ChatGui.Print($"[FluffySim] {explanation}");
@@ -417,6 +429,7 @@ public sealed class Game : IDisposable
     {
         if (target == null) return false;
         if (target.Dead) return false;
+        if (run?.IsOver == true) return false;
         if (GodMode)
         {
             var key = (target.Role, actionId, cause);
@@ -433,6 +446,7 @@ public sealed class Game : IDisposable
         if (GodMode)
         {
             // TODO: don't kill player but indicate damage was fatal
+            run?.OnDeathSpared(target.Role);
             return false;
         }
         var character = target as SimCharacter;

@@ -10,9 +10,14 @@ public sealed class TopHelloWorldSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) Overrides.OverflowWithBlue = null;
+        if (SettingsGrid.ResetButton())
+        {
+            Overrides.OverflowWithBlue = null;
+            if (!PerRole.SeatsActive) Overrides.FirstRole.Mine = null;
+        }
         if (SettingsGrid.Begin("##tophelloworld"))
         {
+            if (!PerRole.SeatsActive) DrawFirstRole();
             TopNativeSettings.BoolRow("Defamations:", "##hwcolor", Overrides.OverflowWithBlue, v => Overrides.OverflowWithBlue = v, "Blue", "Red");
             SettingsGrid.End();
         }
@@ -20,21 +25,18 @@ public sealed class TopHelloWorldSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.FirstRole.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.FirstRole.Clear();
         if (SettingsGrid.Begin("##tophelloworldplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##tophelloworldseat", editingSeat);
-            var v = Overrides.FirstRole.Effective(editingSeat);
-            SettingsGrid.PlayerRow("first loop:");
-            if (ImGui.RadioButton("Auto##hwrole", v == null)) Overrides.FirstRole.Set(editingSeat, null);
-            foreach (var r in new[] { HelloRole.Overflow, HelloRole.Synchronization, HelloRole.Local, HelloRole.Remote })
-            {
-                ImGui.SameLine();
-                if (ImGui.RadioButton($"{r}##hwrole", v == r)) Overrides.FirstRole.Set(editingSeat, r);
-            }
+            DrawFirstRole();
             SettingsGrid.ForcedRecapRow("Roles set:", Overrides.FirstRole);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
     }
+
+    private void DrawFirstRole()
+        => SettingsGrid.PlayerChoiceRow("first loop:", "##hwrole", Overrides.FirstRole, editingSeat,
+            [(HelloRole.Overflow, "Overflow"), (HelloRole.Synchronization, "Synchronization"), (HelloRole.Local, "Local"), (HelloRole.Remote, "Remote")]);
 }

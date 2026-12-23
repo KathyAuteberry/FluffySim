@@ -44,4 +44,51 @@ public class ConfigurationMigrationTests
         }
         finally { Directory.Delete(directory, true); }
     }
+
+    // Dalamud reads the saved file into the same class, so a file without a version comes back as 0.
+    private static Configuration Reload(Configuration saved)
+    {
+        var file = new FileInfo(typeof(ConfigurationMigrationTests).Assembly.Location);
+        var read = JsonConvert.DeserializeObject<Configuration>(JsonConvert.SerializeObject(saved))!;
+        return ConfigurationMigration.Load(file, () => read);
+    }
+
+    [TestCase(true, "sim.everscloset.com")]
+    [TestCase(true, "relay.example.com:7890")]
+    [TestCase(true, "mp.fluffysim.net")]
+    [TestCase(false, "relay.example.com:7890")]
+    [TestCase(false, "")]
+    public void EveryoneMovesToTheDefaultServerWithNothingLeftOfTheOldOne(bool custom, string address)
+    {
+        var secret = Network.RelayWire.NewSecret();
+        var config = Reload(new Configuration
+        {
+            UseCustomRelay = custom, RelayServerUrl = address, HostRelayUrl = "wss://eu.sim.everscloset.com",
+            RelayGroupOrigin = "wss://sim.everscloset.com:443", RelayGroupJson = "{}",
+            RelayAccessToken = "password", RelayTokenOrigin = "wss://relay.example.com:443",
+            PeerSecret = secret, PracticeGodMode = true,
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(config.ActiveRelayUrl(), Is.EqualTo("wss://mp.fluffysim.net"));
+            Assert.That(config.UseCustomRelay, Is.False);
+            Assert.That(new[] { config.RelayServerUrl, config.HostRelayUrl, config.RelayGroupOrigin, config.RelayGroupJson, config.RelayAccessToken, config.RelayTokenOrigin }, Is.All.Empty);
+            Assert.That(config.PeerSecret, Is.EqualTo(secret));
+            Assert.That(config.PracticeGodMode, Is.True);
+        });
+    }
+
+    [Test]
+    public void AServerPickedAfterwardsStays([Values(false, true)] bool freshInstall)
+    {
+        var config = freshInstall
+            ? ConfigurationMigration.Load(new FileInfo(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "FluffySim.json")), () => throw new Exception("Nothing saved yet"))
+            : Reload(new Configuration());
+        config.UseCustomRelay = true;
+        config.RelayServerUrl = "relay.example.com";
+        config.RelayAccessToken = "password";
+        var again = Reload(config);
+        Assert.That(again.ActiveRelayUrl(), Is.EqualTo("relay.example.com"));
+        Assert.That(again.TokenForRelay("relay.example.com"), Is.EqualTo("password"));
+    }
 }

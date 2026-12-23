@@ -28,6 +28,7 @@ public sealed class UcobNaelDivebombsScenario : IScenario
 
     public string Name => "Divebombs";
     public IPhase Phase => UcobNativeZone.Nael;
+    public float BgmSecondsAtStart => 131.2f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobNaelDivebombsAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
@@ -48,7 +49,7 @@ public sealed class UcobNaelDivebombsScenario : IScenario
     {
         world = worldParam;
         state = new UcobNaelDivebombsState(world.Rng, settings.Overrides);
-        hazards = new UcobHazards(world, 6);
+        hazards = new UcobHazards(world, 6, meteors: true);
         hazards.AddAllNeurolinks();
         System.Array.Clear(locks);
         dragons = state.Dragons.Select(d => UcobNativeSpawn.Dragon(world, d.Dragon,
@@ -83,7 +84,7 @@ public sealed class UcobNaelDivebombsScenario : IScenario
             world.Events.Add(FirstAttackAt, () =>
             {
                 foreach (var target in state.Meteors.Select(hazards.Living).OfType<SimCharacter>().ToList())
-                    hazards.HelperAt(Vector3.Zero)?.Cast(Actions.MeteorStream, target);
+                    hazards.MeteorStream(target);
             });
             DalamudDive(LateDalamudDiveAt);
         }

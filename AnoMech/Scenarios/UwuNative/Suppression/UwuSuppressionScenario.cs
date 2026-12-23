@@ -18,6 +18,7 @@ public sealed class UwuSuppressionScenario : IScenario
 {
     public string Name => "Ultimate Suppression";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 204.4f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuSuppressionAi()];
     public void DrawSettings() => settingsWindow.Draw();
@@ -135,7 +136,7 @@ public sealed class UwuSuppressionScenario : IScenario
         world.Events.Add(0, () =>
         {
             ultima = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.UltimaWeapon,
                     NameId: BNpcNameId.UltimaWeapon,
                     LayoutId: BNpcLayoutId.UltimaWeapon,
@@ -146,11 +147,11 @@ public sealed class UwuSuppressionScenario : IScenario
                     Placement: new Placement(
                         new Vector3(0, 0, -10),
                         0),
-                    InitialModeAttributeFlags: 0x11)
+                    InitialModeAttributeFlags: 0x11))
                 );
 
             garuda = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Garuda,
                     NameId: BNpcNameId.Garuda,
                     LayoutId: BNpcLayoutId.Garuda,
@@ -160,13 +161,11 @@ public sealed class UwuSuppressionScenario : IScenario
                     Visibility: SpawnVisibility.HiddenUntilShown,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
                 );
 
-            garuda?.AddStatus(StatusId.Woken, statusParam: 0);
-
             ifrit = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Ifrit,
                     NameId: BNpcNameId.Ifrit,
                     LayoutId: BNpcLayoutId.Ifrit,
@@ -177,13 +176,11 @@ public sealed class UwuSuppressionScenario : IScenario
                     DisplayFlags: 0x60008,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
                 );
 
-            ifrit?.AddStatus(StatusId.Woken, statusParam: 0);
-
             titan = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Titan,
                     NameId: BNpcNameId.Titan,
                     LayoutId: BNpcLayoutId.Titan,
@@ -194,10 +191,8 @@ public sealed class UwuSuppressionScenario : IScenario
                     DisplayFlags: 0x60008,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
             );
-
-            titan?.AddStatus(StatusId.Woken, statusParam: 0);
 
             chirada = world.SpawnEnemy(
                 new EnemySpawnConfig(
@@ -255,15 +250,6 @@ public sealed class UwuSuppressionScenario : IScenario
 
             mt?.AddStatus(StatusId.ThermalLow);
             healer?.AddStatus(StatusId.ThermalLow);
-        });
-
-        // Once the engine has created the actors; an ActorControl sent before that is dropped.
-        world.Events.Add(0.5f, () =>
-        {
-            utils.Awaken(ultima, true);
-            utils.Awaken(garuda, false);
-            utils.Awaken(ifrit, false);
-            utils.Awaken(titan, false);
         });
     }
 

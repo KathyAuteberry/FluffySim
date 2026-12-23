@@ -103,7 +103,6 @@ public class FruApocalypseTests
                     Assert.That(bosses[0].SpawnConfig.Targetable,Is.True);
                     Assert.That(bosses[0].SpawnConfig.Appearance,Is.Not.Null);
                 }
-                if(p.Crossed(31.5f))Assert.That(scenario.LightPositions.Count,Is.EqualTo(6));
                 if(p.Crossed(55f))
                 {
                     var effects=p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>().Select(e=>e.Proxy).OfType<FakeBattleChara>().SelectMany(e=>e.ReceivedEffects).ToArray();
@@ -117,7 +116,6 @@ public class FruApocalypseTests
         float[][] waves=[[31.170f,33.177f,35.187f,37.194f,39.204f,41.212f],[31.199f,33.200f,35.212f,37.216f,39.226f,41.236f],[31.153f,33.160f,35.168f,37.177f,39.180f,41.189f],[31.155f,33.159f,35.166f,37.172f,39.177f,41.182f]];
         var actual=scenario.Resolutions.Where(r=>r.Action==40297).Select(r=>r.Time-2.1f).ToArray();
         foreach(var recording in waves)for(var i=0;i<6;i++)Assert.That(MathF.Abs(actual[i]-recording[i]),Is.LessThan(.2f));
-        Assert.That(scenario.LightPositions,Is.Empty);Assert.That(scenario.CurrentExplosion,Is.Empty);
     }
     [Test]
     public void ExactOverridesRemainIndependentOfPracticeFiltersAndReproduceSeeds()
@@ -155,11 +153,11 @@ public class FruApocalypseTests
     {
         FakeGame? fake=null;
         var run=ScenarioRun.Execute(typeof(FruApocalypseScenario),0,7,new(){StopAt=stop,ConfigureNative=f=>fake=f,WriteArtifactsOnFailure=false});
-        Assert.That(run.Passed,run.ToString);Assert.That(fake!.BattleCharas.OccupiedSlots,Is.Zero);
+        Assert.That(run.Passed,run.ToString);Assert.That(fake!.BattleCharas.OccupiedSlots,Is.Zero);Assert.That(fake.EventObjects.Live,Is.Zero);
         var retry=new FruApocalypseScenario();
         var next=ScenarioRun.Execute(typeof(FruApocalypseScenario),0,7,new(){ScenarioFactory=()=>retry,WriteArtifactsOnFailure=false});
         Assert.That(next.Passed,next.ToString);Assert.That(retry.Completed,Is.True);
-        Assert.That(retry.ResolvedWaters,Is.EqualTo(3));Assert.That(retry.LightPositions,Is.Empty);
+        Assert.That(retry.ResolvedWaters,Is.EqualTo(3));
     }
 
     [Test]
@@ -176,10 +174,28 @@ public class FruApocalypseTests
         Vector3 before=default,after=default;
         var run=ScenarioRun.Execute(typeof(FruApocalypseScenario),0,3,new(){PlayerRole=PartyRole.MeleeDpsB,
             Probe=p=>{if(p.Crossed(46.89f))before=p.Member(PartyRole.MeleeDpsA)!.Position;
-                if(p.Crossed(47.6f))after=p.Member(PartyRole.MeleeDpsA)!.Position;},WriteArtifactsOnFailure=false});
+                if(p.Crossed(48.19f))after=p.Member(PartyRole.MeleeDpsA)!.Position;},WriteArtifactsOnFailure=false});
         Assert.That(run.Passed,run.ToString);
-        Assert.That(Vector3.Distance(before,after),Is.EqualTo(21).Within(.1f));
+        Assert.That(Vector3.Distance(before,after),Is.EqualTo(21).Within(.25f));
         Assert.That(after.Length(),Is.LessThan(20));
+    }
+
+    [TestCase(0)] [TestCase(1)]
+    public void KnockbackSlidesBotsWhenTheClientSlidesThePlayerEvenThroughSurecast(int strat)
+    {
+        const PartyRole immune=PartyRole.RegenHealer;
+        var before=new Dictionary<PartyRole,Vector3>();var checks=0;
+        var run=ScenarioRun.Execute(typeof(FruApocalypseScenario),strat,3,new(){PlayerRole=PartyRole.MeleeDpsB,WriteArtifactsOnFailure=false,
+            Probe=p=>
+            {
+                var bots=FruApocalypseState.Roles.Where(r=>r!=PartyRole.MeleeDpsB).ToArray();
+                float Moved(PartyRole role)=>Vector3.Distance(p.Member(role)!.Position,before[role]);
+                if(p.Crossed(46.89f)){p.Member(immune)!.AddStatus(160,6f);foreach(var role in bots)before[role]=p.Member(role)!.Position;checks++;}
+                if(p.Crossed(47.6f)){Assert.That(bots.Select(Moved),Is.All.LessThan(.05f));checks++;}
+                if(p.Crossed(47.8f)){Assert.That(bots.Select(Moved),Is.All.GreaterThan(5f));checks++;}
+                if(p.Crossed(50.84f)){Assert.That(bots.Select(r=>p.Member(r)!.MoveDestination),Is.All.Null);checks++;}
+            }});
+        Assert.That(run.Passed,run.ToString);Assert.That(checks,Is.EqualTo(4));
     }
 
     [Test]

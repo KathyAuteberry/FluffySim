@@ -104,6 +104,14 @@ internal static class SettingsGrid
     public static void PlayerRow(string label) =>
         Row(PerRole.SeatsActive ? label : char.ToUpperInvariant(label[0]) + label[1..]);
 
+    // One seat's own choice. Solo there is no seat picker, so the label says whose it is.
+    public static void PlayerChoiceRow<T>(string label, string id, PerRoleSetting<T> setting, PartyRole seat, IReadOnlyList<(T Value, string Name)> choices)
+        where T : struct
+        => ChoiceRow(PerRole.SeatsActive ? label : $"Your {label}", id, setting.Effective(seat), v => setting.Set(seat, v), choices);
+
+    // Named for what it does: a bare "Auto" above the rows reads as a setting that lost its label.
+    public static bool ResetButton() => ImGui.Button("Reset to defaults");
+
     public static void End() => ImGui.EndTable();
 
     // One row of radio buttons: Auto (null) followed by the named choices.

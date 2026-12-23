@@ -24,7 +24,7 @@ public sealed class DmuExaflaresSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.LeftOrder = ExaFlareOrder.Random;
             Overrides.RightOrder = ExaFlareOrder.Random;

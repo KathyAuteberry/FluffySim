@@ -78,16 +78,6 @@ public sealed partial class MultiplayerManager
         pendingRolesSend = Send(new RolesSnapshotMessage(roles));
     }
 
-    private MpMessage? sentOverlay;
-
-    private void SendScenarioOverlay()
-    {
-        if (Plugin.Game.ActiveScenario is not IMultiplayerOverlay scenario) return;
-        if (scenario.BuildOverlayMessage() is not { } overlay || overlay == sentOverlay) return;
-        sentOverlay = overlay;
-        _ = Send(overlay);
-    }
-
     // An enemy goes by its entity id on the host, as its packets name it.
     private static (uint Enemy, PartyRole? Role) ResolveEnd(SimWorld world, SimCharacter? c)
     {

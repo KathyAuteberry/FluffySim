@@ -28,6 +28,8 @@ public sealed class FruUltimateRelativityScenario : IScenario
     public bool SupportsLearnMode => true;
     public IReadOnlyList<LearnMarker> LearnTimeline => FruUltimateRelativityLearnSheet.Timeline;
     public LearnSheet? LearnSheet { get; private set; }
+    // Shell Crusher needs no reading, so only the debuffs pause.
+    public LearnPacing LearnPacing { get; } = new(Pauses: [FruUltimateRelativityLearnSheet.DebuffsAt], SlowWindows: null);
     public bool Completed { get; private set; }
     public IReadOnlyDictionary<PartyRole, Vector3> ReturnPositions => returns;
     public IReadOnlyList<(float Time, uint Action)> Resolutions => resolutions;
@@ -44,7 +46,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
     private SimWorld world = null!;
     private FruUltimateRelativityState state = null!;
     private bool timeResumed;
-    public static readonly ushort[] PlayerStatuses = [2454, 2455, 2456, 2460, 2461, 2462, 2464, 2452, 4163];
+    public static readonly ushort[] PlayerStatuses = [2454, 2455, 2456, 2460, 2461, 2462, 2464, 2452, 4163, StatusId.RelativityClock];
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -141,6 +143,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
             member.AddStatus(state.IsIce(role) ? (ushort)2462 : (ushort)2455, state.IsIce(role) ? 21f : state.FireGroup(role) * 10f + 1f);
             member.AddStatus(2464, state.ReturnOrder(role) == 1 ? 16f : 26f);
             member.AddStatus(state.FinalStatus(role), 43f);
+            member.AddStatus(StatusId.RelativityClock, 42f);
         }
         for (var i = 0; i < 3; i++) world.Party.Get(state.StackTargets[i])!.AddStatus(2454, 11f + i * 10f);
     }

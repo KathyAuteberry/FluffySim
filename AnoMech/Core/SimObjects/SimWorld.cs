@@ -13,6 +13,7 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
 using AnoMech.Scenarios;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.UserActions;
 
 namespace AnoMech.Core.SimObjects;
 
@@ -300,7 +301,12 @@ public sealed class SimWorld : ISimObject, IDisposable
     public PlayerGuidance? Guidance { get; private set; }
 
     public PlayerGuidance BeginGuidance(IReadOnlyList<LearnMarker> timeline, ILearnTexts? texts)
-        => Guidance = new PlayerGuidance(() => Events.Elapsed, () => Party.Player, timeline, texts, obstacles: Obstacles);
+        => Guidance = new PlayerGuidance(() => Events.Elapsed, () => Party.Player, timeline, texts, obstacles: Obstacles, inEffect: IsPlayerInvulnerableThrough);
+
+    // An invulnerability pressed early, or with the practice button, needs no reminder.
+    private bool IsPlayerInvulnerableThrough(uint actionId)
+        => PracticeDefensiveActions.InvulnerabilityStatus(actionId) is var status and > 0
+           && (PracticeInvulnerability.Active || Party.Player?.HasStatus(status) == true);
 
     public void EndGuidance() => Guidance = null;
 

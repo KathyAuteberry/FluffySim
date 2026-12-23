@@ -40,6 +40,14 @@ by this projection. No bot receives the real player's identity. Row targeting me
 to the actor shown. The simulation roster, damage, camera and input routing are unchanged.
 No outgoing packet or server membership change is produced.
 
+The first party-list number hides the native list while it is set, although FFXIVClientStructs
+names it IsVisible: the client writes 0 for a normal frame and 1 only without a local player.
+Publishing it as 1 hid the native list in spectator mode; DelvUI doesn't read it.
+
+Each row's texts are the number, name and cast name, then ten remaining times and ten hover texts,
+one per status icon. Times use the client's own formatter and rounding, stay blank for permanent
+statuses, and follow the character setting that turns party list timers off.
+
 Native buffer sizes are checked before projecting rows. Status display is capped at ten icons
 while the shared party record retains the full status list. Synthetic enmity values are not
 invented; spectator enmity indicators are cleared rather than showing the parked player's hate.

@@ -20,7 +20,8 @@ public sealed class DsrSanctity2Scenario : IScenario
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IPhase Phase => DsrZone.P2;
-    public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
+    public float LeadInSeconds => 1.5f;
+    public Placement? StartPlacement(PartyRole role) => DsrSanctity2State.StartPlacement(role);
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrSanctity2Ai()];
     public bool SupportsLearnMode => true;
     public LearnSheet? LearnSheet { get; private set; }

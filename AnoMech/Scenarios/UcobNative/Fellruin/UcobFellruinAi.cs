@@ -1,4 +1,5 @@
 using System.Numerics;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.UcobNative.Fellruin.UcobFellruinScenario;
@@ -57,11 +58,11 @@ public sealed class UcobFellruinAi : UcobTrioAi<UcobFellruinState>
     private void ResolveTheSecondAttack()
     {
         Place(FirstAt + 0.35f, r => State.RavenFirst ? SpotForTheSecond(r) : null);
-        Place(FirstAt + 1.5f, r => !State.RavenFirst && r is not (MainTank or OffTank) ? SpotForTheSecond(r) : null);
+        Place(FirstAt + 1.5f, r => !State.RavenFirst && r is not (MainTank or OffTank) ? SpotForTheSecond(r) : null, reaction: BotReaction.Tight);
     }
 
     private void TanksReturnForTheSecondAttack()
-        => Place(SecondAt - 1.15f, r => r is MainTank or OffTank ? SpotForTheSecond(r) : null, jitter: 0f);
+        => Place(SecondAt - 1.15f, r => r is MainTank or OffTank ? SpotForTheSecond(r) : null, jitter: 0f, reaction: BotReaction.Quick);
 
     private Vector2 LinkOf(PartyRole role) => UcobNativeSpawn.Polar2(role switch
     {

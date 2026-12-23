@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Party;
 using AnoMech.Multiplayer;
+using AnoMech.Postmortem;
+using AnoMech.Postmortem.Live;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
@@ -11,10 +14,11 @@ namespace AnoMech.Windows;
 
 public class ConfigWindow : Window, IDisposable
 {
+    private readonly Plugin plugin;
     private readonly Configuration configuration;
+    private string wipeLogFolder;
     private string customRelayUrl;
     private string relayPassword;
-    private bool askedForLocations;
 
     public ConfigWindow(Plugin plugin) : base("FluffySim Settings###AnoMechConfig")
     {
@@ -26,7 +30,9 @@ public class ConfigWindow : Window, IDisposable
         var width = 380 * ImGuiHelpers.GlobalScale;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(width, 0), MaximumSize = new Vector2(width, float.MaxValue) };
 
+        this.plugin = plugin;
         configuration = Plugin.Config;
+        wipeLogFolder = configuration.PostmortemLogFolder;
         customRelayUrl = configuration.RelayServerUrl;
         relayPassword = configuration.TokenForRelay(configuration.ActiveRelayUrl());
     }
@@ -122,6 +128,12 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Button("Open logs folder"))
             Plugin.LogManager.OpenLogsFolder();
 
+        if (plugin.WipeReview?.Service is { } review)
+        {
+            ImGui.Separator();
+            DrawWipeReview(review);
+        }
+
         ImGui.Separator();
         DrawMultiplayerServer();
 
@@ -148,6 +160,126 @@ public class ConfigWindow : Window, IDisposable
 #endif
     }
 
+    private static void DrawPartySetup(ReviewSettings setup)
+    {
+        foreach (var duty in ReviewDuties.All)
+        {
+            var saved = setup.Saved(duty.Territory);
+            var automatic = ReviewDuties.Strategy(duty.Territory, setup.LastPicked(duty.Territory)) is { } picked ? $"Automatic (else {picked.Label})" : "Automatic";
+            ImGui.TextUnformatted($"Strategy in {duty.Name}");
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.BeginCombo($"##strategy{duty.Territory}", ReviewDuties.Strategy(duty.Territory, saved)?.Label ?? automatic))
+            {
+                if (ImGui.Selectable(automatic, saved == null)) setup.SetStrategy(duty.Territory, null);
+                foreach (var strategy in duty.Strategies)
+                    if (ImGui.Selectable(strategy.Label, saved == strategy.Group)) setup.SetStrategy(duty.Territory, strategy.Group);
+                ImGui.EndCombo();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("What the review measures the party against. Joining a party through Party Finder sets it when\n"
+                    + "the description names a strategy. Automatic goes by what the party does in the pull, and only then\nby the strategy you last picked in the simulator.");
+        }
+        if (setup.Saved(ReviewDuties.DancingMad) is null or "Mana")
+        {
+            ImGui.TextUnformatted("Trine in Dancing Mad (Ultimate)");
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.BeginCombo("##trine", TrineLabel(setup.Trine)))
+            {
+                foreach (var version in new TrineVersion?[] { null, TrineVersion.New, TrineVersion.Old })
+                    if (ImGui.Selectable(TrineLabel(version), setup.Trine == version)) setup.PickTrine(version);
+                ImGui.EndCombo();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("New: first safe spot clockwise or counterclockwise. Old: tanks north-northwest, the rest south-southeast.\n"
+                    + "A Party Finder description with 旧 or 旧トライン sets the old one until you leave that party.");
+        }
+        ImGui.TextUnformatted("Your role");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.BeginCombo("##role", setup.Role is { } role ? RoleCall.Label(role) + (setup.PartyRole != null ? " (from party chat)" : "") : "Automatic"))
+        {
+            if (ImGui.Selectable("Automatic", setup.Role == null)) setup.PickRole(null);
+            foreach (var each in Enum.GetValues<PartyRole>())
+                if (ImGui.Selectable(RoleCall.Label(each), setup.Role == each)) setup.PickRole(each);
+            ImGui.EndCombo();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Automatic tells it from the log. In a party you joined through Party Finder, writing only your role\n"
+                + "in party chat, such as D1, sets it until you leave. Ignored while it doesn't fit your job.\n"
+                + "Changes count from the next pull. Descriptions and chat are never stored or sent anywhere.");
+    }
+
+    private static string TrineLabel(TrineVersion? version) => version switch
+    {
+        TrineVersion.New => "Yan's new version",
+        TrineVersion.Old => "Yan's old version (旧トライン)",
+        _ => "Automatic",
+    };
+
+    private void DrawWipeReview(PostmortemService review)
+    {
+        var enabled = review.Enabled;
+        if (ImGui.Checkbox("Explain wipes in supported duties", ref enabled))
+        {
+            configuration.PostmortemEnabled = enabled;
+            SaveWipeReview();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake caused a wipe in a real pull.\n"
+                + "Only reads the log file. Supported: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).");
+        ImGui.SameLine();
+        if (ImGui.Button("Open")) plugin.WipeReview?.OpenReview();
+
+        if (enabled)
+        {
+            ImGui.Indent();
+            var echo = configuration.PostmortemEcho;
+            if (ImGui.Checkbox("Say the cause in Echo chat", ref echo))
+            {
+                configuration.PostmortemEcho = echo;
+                configuration.Save();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Only you see it. Nothing is sent to your party.");
+
+            var autoOpen = configuration.PostmortemAutoOpen;
+            if (ImGui.Checkbox("Open the window after a wipe", ref autoOpen))
+            {
+                configuration.PostmortemAutoOpen = autoOpen;
+                configuration.Save();
+            }
+
+            var hideNames = configuration.PostmortemHideNames;
+            if (ImGui.Checkbox("Show roles instead of names", ref hideNames))
+            {
+                configuration.PostmortemHideNames = hideNames;
+                configuration.Save();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("MT, ST, H1, H2, D1-D4, or the job where the log can't tell the role.");
+
+            DrawPartySetup(review.Settings);
+
+            ImGui.SetNextItemWidth(-1);
+            ImGui.InputTextWithHint("##wipeLogFolder", review.Status.Folder ?? "Folder with Network_*.log files", ref wipeLogFolder, 512);
+            if (ImGui.IsItemDeactivatedAfterEdit())
+            {
+                configuration.PostmortemLogFolder = wipeLogFolder.Trim();
+                SaveWipeReview();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Log folder. Leave empty to use IINACT's.");
+            ImGui.Unindent();
+        }
+
+        var status = review.Status;
+        ImGui.PushStyleColor(ImGuiCol.Text, status.IsProblem && enabled ? MultiplayerUi.WarnColor : MultiplayerUi.MutedColor);
+        ImGui.TextWrapped(status.Text);
+        ImGui.PopStyleColor();
+    }
+
+    private void SaveWipeReview()
+    {
+        configuration.Save();
+        plugin.WipeReview?.Service?.Refresh(Plugin.ClientState.TerritoryType);
+    }
+
     private void DrawMultiplayerServer()
     {
         ImGui.TextUnformatted("Multiplayer server");
@@ -156,15 +288,14 @@ public class ConfigWindow : Window, IDisposable
 
         var activeUrl = configuration.ActiveRelayUrl();
         var valid = MultiplayerUi.IsPlausibleRelayUrl(activeUrl);
-        // Only a server the player typed in, or asked about, is contacted from here: opening Settings
+        // Only a server the player typed in is contacted from here: opening Settings
         // mustn't contact the default server for someone who never uses multiplayer. The Multiplayer
         // screen asks.
-        var ask = configuration.UseCustomRelay || (askedForLocations && !RelayGroups.Known);
         (RelayServerStatus.Reachability State, bool RequiresPassword)? status =
-            !valid ? null : ask ? RelayServerStatus.Of(activeUrl) : RelayServerStatus.Known(activeUrl);
+            !valid ? null : configuration.UseCustomRelay ? RelayServerStatus.Of(activeUrl) : RelayServerStatus.Known(activeUrl);
         var needsPassword = status?.RequiresPassword ?? false;
 
-        if (ImGui.RadioButton("Default server", !configuration.UseCustomRelay)) UseCustomRelay(false);
+        if (ImGui.RadioButton($"{DefaultRelay.Name} ({DefaultRelay.Address})", !configuration.UseCustomRelay)) UseCustomRelay(false);
         if (!configuration.UseCustomRelay)
         {
             if (status is { } defaultStatus)
@@ -205,18 +336,9 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Unindent();
     }
 
-    // A default server may run in several locations, which only its list says: until that's
-    // fetched, naming the one built in would read as the only one. Pings come from the
-    // Multiplayer screen; Settings never measures them.
+    // Pings come from the Multiplayer screen; Settings never measures them.
     private void DrawLocations(string? builtIn)
     {
-        if (!RelayGroups.Known)
-        {
-            if (builtIn == null) return;
-            if (ImGui.Button("Connect to see available locations")) askedForLocations = true;
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Asks the default server which locations it has.");
-            return;
-        }
         if (RelayGroups.Current is not { Members.Length: > 1 } group)
         {
             if ((RelayGroups.Current?.Members[0].Location ?? builtIn) is { } location) ImGui.TextDisabled($"Location: {location}");

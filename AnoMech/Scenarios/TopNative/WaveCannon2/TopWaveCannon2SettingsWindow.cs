@@ -12,7 +12,7 @@ public sealed class TopWaveCannon2SettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) ResetAll();
+        if (SettingsGrid.ResetButton()) ResetAll();
         if (SettingsGrid.Begin("##p6wavecannon2"))
         {
             SettingsGrid.FightOnlyNote();

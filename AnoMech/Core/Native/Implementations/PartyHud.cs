@@ -8,6 +8,7 @@ using Dalamud.Hooking;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Arrays;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.Game.Party;
@@ -175,7 +176,7 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
     {
         if (statusIcons.TryGetValue(id, out var icon)) return icon;
         var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>();
-        icon = sheet.TryGetRow(id, out var row) ? new(row.Icon, row.CanDispel, row.MaxStacks) : default;
+        icon = sheet.TryGetRow(id, out var row) ? new(row.Icon, row.CanDispel, row.MaxStacks, row.IsPermanent) : default;
         statusIcons[id] = icon;
         return icon;
     }
@@ -198,6 +199,7 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
             || stringData == null || stringData->StringArray == null || stringData->Size < sizeof(PartyListStringArray) / sizeof(nint)) return;
         var numbers = (PartyListNumberArray*)numberData->IntArray;
         var strings = (PartyListStringArray*)stringData->StringArray;
+        var showTimers = !Plugin.GameConfig.UiControl.TryGetUInt("PartyListStatusTimer", out var timers) || timers != 0;
         for (var i = 0; i < count; i++)
         {
             var actor = (BattleChara*)presentedActors[i];
@@ -212,9 +214,13 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
             var statusSlot = 0;
             foreach (var status in actor->StatusManager.Status)
             {
-                if (status.StatusId == 0 || StatusIcon(status.StatusId).Icon == 0) continue;
-                SetPartyString(stringData, strings, i, 3 + statusSlot++, Natives.Data.StatusName(status.StatusId));
-                if (statusSlot == 10) break;
+                if (status.StatusId == 0) continue;
+                var icon = StatusIcon(status.StatusId);
+                if (icon.Icon == 0) continue;
+                var seconds = showTimers ? SpectatorPartyProjection.RemainingSeconds(status.RemainingTime, icon.IsPermanent) : 0;
+                SetPartyString(stringData, strings, i, SpectatorPartyProjection.TimerText + statusSlot, seconds == 0 ? "" : TimeText(seconds));
+                SetPartyString(stringData, strings, i, SpectatorPartyProjection.HoverText + statusSlot, Natives.Data.StatusName(status.StatusId));
+                if (++statusSlot == SpectatorPartyProjection.StatusSlots) break;
             }
         }
         gm->MainGroup.MemberCount = (byte)count;
@@ -222,6 +228,12 @@ internal sealed unsafe class PartyHud : IPartyHud, IDisposable
         for (var i = count; i < hud->PartyMembers.Length; i++) hud->PartyMembers[i] = default;
         SpectatorPartyProjection.PublishCount(ref *numbers, count);
         numberData->UpdateState = 1;
+    }
+
+    private static string TimeText(uint seconds)
+    {
+        var text = RaptureTextModule.Instance();
+        return text == null ? seconds.ToString() : text->FormatTimeSpan(seconds, true).ToString();
     }
 
     private static void SetPartyString(StringArrayData* data, PartyListStringArray* strings, int row, int field, string text)

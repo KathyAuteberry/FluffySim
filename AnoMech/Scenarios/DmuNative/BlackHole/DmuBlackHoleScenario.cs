@@ -32,6 +32,7 @@ public sealed class DmuBlackHoleScenario : IScenario
 
     public string Name => "Black Hole";
     public IPhase Phase => DmuZone.P3;
+    public float BgmSecondsAtStart => 163.35f;
     public bool SupportsMultiplayer => true;
 
     public void DrawSettings() => settingsWindow.Draw();
@@ -322,7 +323,7 @@ public sealed class DmuBlackHoleScenario : IScenario
     private void RunThunder(int setNumber, float time, SimEnemy? exdeath, SimEnemy? helper)
     {
         world.Events.Add(time - 0.2f, () => exdeath?.Follow());
-        var thunder = DmuP3Actions.ThunderIII(setNumber == 1 ? state.ThunderSet1 : state.ThunderSet2);
+        var thunder = DmuP3Actions.BlackHoleThunderIIIFor(setNumber == 1 ? state.ThunderSet1 : state.ThunderSet2, exdeath);
         world.Events.Add(time, () => helper?.Cast(thunder, party.Find.Closest(exdeath!.Position)));
         world.Events.Add(time + 3f, () => helper?.Cast(thunder, party.Find.Closest(exdeath!.Position)));
         world.Events.Add(time + 3.5f, () => HoldExdeath(exdeath));
