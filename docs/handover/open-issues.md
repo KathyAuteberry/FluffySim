@@ -276,7 +276,16 @@ presentation detail added since October still awaits an in-game check. The highe
 - **TEA**
   - Hand of Pain 35% threshold is unverified.
   - P2 Nisi contact model (~1 y), Stasis House Arrest threshold (5 y) and P3 Flarethrower width (90°, inherited) are unconfirmed.
-  - P4 Optical target distribution (one support / one DPS) is inferred.
+  - P3 Flarethrower targets: the scenario takes the closest player each time. In both 2026-12-20 pulls that reach it the
+    third flame went to a DPS while an already burnt tank was still slightly closer, so he may skip whoever he has hit.
+    Not certain: the flame starts with a turn, and the gap is 0.5–1.3 y. The bots stay safe either way.
+  - P3 Inception: Tuufless's guide says Brute Justice and Cruise Chaser take east or west at random. Both recorded pulls
+    have Brute Justice west, as the scenario always does. Needs more pulls.
+  - P2 Super Jump and Apocalyptic Ray are not in the 2026-12-20 data: that party killed Brute Justice first.
+  - P4 jails are not in the 2026-12-20 clear either: it ends during Temporal Prison's cast.
+  - Elemental has two places its guide leaves open: who takes which Inception crystal (Mana's priority is used) and the
+    Fate Calibration β spread (Mana's spots are used).
+  - P4 Optical target distribution (one support / one DPS) is inferred; the 2026-12-20 clear marked H2 and D4, which fits.
   - P4 late jail cadence is uncertain.
   - The fixed barrier budget and level-80 defensive upgrades are practice choices.
   - Prison order is a fixed practice order, **not established as universal Mana**.
