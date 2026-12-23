@@ -19,7 +19,7 @@
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | 🧪 5 / 12 | ✅ 12 / 12 |
+| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | 🧪 7 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 13 / 15 | — 0 / 15 |
 
@@ -189,16 +189,14 @@
 | **Intermission 1** | Limit Cut | 🧪 Alpha | ✅ Verified | I1 › Limit Cut |
 | **P2 Brute Justice and Cruise Chaser** | Nisi, water and lightning | 🧪 Alpha | ✅ Verified | P2 › BJ/CC |
 | **Intermission 2** | Temporal Stasis | 🧪 Alpha | ✅ Verified | I2 › Temporal Stasis |
-| **P3 Alexander Prime** | Inception Formation | [⬜ Not implemented][tea-p3-inception-formation-e] | ✅ Verified | P3 › Inception |
-|  | Wormhole Formation | [⬜ Not implemented][tea-p3-wormhole-formation-e] | ✅ Verified | P3 › Wormhole (Normal Practice, Learn Mode) |
+| **P3 Alexander Prime** | Inception Formation | 🧪 Alpha | ✅ Verified | P3 › Inception |
+|  | Wormhole Formation | 🧪 Alpha | ✅ Verified | P3 › Wormhole (Normal Practice, Learn Mode) |
 | **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Full Phase |
 |  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Full Phase |
 |  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Full Phase |
 |  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Full Phase |
 |  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Full Phase |
 
-[tea-p3-inception-formation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20Inception%20Formation%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20Inception%20Formation&strategy=Elemental%3A%20
-[tea-p3-wormhole-formation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20Wormhole%20Formation%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20Wormhole%20Formation&strategy=Elemental%3A%20
 [tea-p4-forced-march-final-word-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Forced%20March%20%28Final%20Word%29%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Forced%20March%20%28Final%20Word%29&strategy=Elemental%3A%20
 [tea-p4-fate-calibration-alpha-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B1%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B1&strategy=Elemental%3A%20
 [tea-p4-fate-calibration-beta-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B2%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B2&strategy=Elemental%3A%20

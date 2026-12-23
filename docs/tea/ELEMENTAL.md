@@ -77,3 +77,21 @@ Fixed places, Mana's with the two robots' pairs exchanged:
 | Aggravated Assault | At the edge on Brute Justice's side |
 
 Both recorded pulls that reach it take these places, and the clear's casts and hits lie within 0.2 s of the scenario.
+
+## Alexander Prime
+
+Positions below are for Alexander Prime south in Inception; north, everything is mirrored.
+
+| Step | What the bots do |
+| --- | --- |
+| Chastening Heat 1 and 2 | ST invulnerable for the first, MT for the second, in front of him to the north; the tanks swap after the spears |
+| Orbs | Holders cross to Alexander Prime's side, then two drop to the east and west dots and two stay a notch in from the south dots |
+| Crystals | Square of 10.6 y opposite him. The guide names no order, so Mana's priority picks the corner |
+| Flarethrowers | MT away from him, then ST in the middle, then the party by the wall between him and Brute Justice |
+| Debuffs | Facing the heart: tanks and Shared Sentence left, everyone else right |
+| Super Jump, Alpha Swords | ST far east, H1 north, H2 south, the blue-tether DPS west, everyone else east |
+| Wormhole | 09STOP: odd west, even east. 3 or 4 opposite Brute Justice baits the jump further in, the other stands at the edge. Soaks 5+6, 7+8, 1+2 |
+| Incinerating Heat, Enumeration | D1, D3 a little west, D2, D4 a little east; west D1, D3, H1, east D2, D4, H2, with D1 and D2 swapping when one side has both markers |
+
+Both recorded pulls agree with the scenario's casts and hits within 0.3 s, and their parties stand in these places. In the
+clear the ST took the first Flarethrower and was burnt again by the MT's.
