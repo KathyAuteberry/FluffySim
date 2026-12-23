@@ -8,6 +8,8 @@ public static class ReportText
 {
     public static string Clock(double t) => string.Create(CultureInfo.InvariantCulture, $"{(int)t / 60}:{(int)t % 60:00}");
 
+    public static string Number(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
+
     public static IEnumerable<string> Lines(Verdict v)
     {
         var pull = v.Pull;

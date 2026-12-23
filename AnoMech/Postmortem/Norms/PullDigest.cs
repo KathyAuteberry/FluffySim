@@ -87,7 +87,7 @@ public sealed class PullDigest
 
     // Vulnerabilities and Damage Down only repeat what the hit that gave them already says.
     internal static IEnumerable<StatusSpan> EnemyStatuses(Pull pull)
-        => pull.Statuses.Where(s => pull.IsEnemy(s.Source) && Pull.IsPlayer(s.Target) && s.Name != "Damage Down" && !DeathCause.IsVulnerability(s.Name));
+        => pull.Statuses.Where(s => pull.IsEnemy(s.Source) && Pull.IsPlayer(s.Target) && !GivingUp.IsDamageDown(s) && !DeathCause.IsVulnerability(s.Name));
 
     internal static bool SameMoment(double volley, double t) => t >= volley && t <= volley + LongestVolley;
 

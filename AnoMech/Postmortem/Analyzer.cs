@@ -14,7 +14,11 @@ public static class Analyzer
     public static Verdict Run(Pull pull, Func<Type, string?>? strategy = null, Action<IMechanicCheck, Exception>? failed = null)
     {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
-        SeatResolver.Resolve(pull, checks.SelectMany(c => c.SeatHints(pull)).ToList());
+        var hints = new List<SeatHint>();
+        foreach (var check in checks)
+            try { hints.AddRange(check.SeatHints(pull)); }
+            catch (Exception e) when (failed != null) { failed(check, e); }
+        SeatResolver.Resolve(pull, hints);
         var ctx = new PullContext(pull, strategy ?? (_ => null));
         var findings = new List<Finding>();
         foreach (var check in checks)
@@ -29,7 +33,20 @@ public static class Analyzer
             findings.AddRange(NormCheck.Check(pull, odd).Where(f => !known.Any(k => Explains(k, f))));
         }
         var verdict = Judge.Decide(pull, findings);
-        return verdict with { FirstDeathReason = DeathCause.First(pull, verdict.FirstDeath, odd, norms) };
+        var reason = DeathCause.First(pull, verdict.FirstDeath, odd, norms);
+        // Jumping off as the enrage goes out isn't a restart.
+        if (reason is { Kind: DeathKind.Enrage } && verdict.Cause?.Key == Judge.ResetKey) verdict = verdict with { Cause = null, Chain = [] };
+        else verdict = Restarted(pull, verdict, reason);
+        return verdict with { FirstDeathReason = reason };
+    }
+
+    // Jumping off together only says that something had gone wrong before.
+    private static Verdict Restarted(Pull pull, Verdict verdict, DeathReason? reason)
+    {
+        var reset = verdict.Cause is { Key: Judge.ResetKey } found ? found : null;
+        if (reset == null && (verdict.Cause != null || reason is not { Kind: DeathKind.GaveUp })) return verdict;
+        var left = reset?.T ?? reason!.Death.T;
+        return GivingUp.Explain(pull, left, reset?.Until ?? left + 15) is { } why ? verdict with { Cause = why, Chain = reset == null ? [why] : [why, reset] } : verdict;
     }
 
     // Around a mistake a check has recognised, and until its consequences end, odd counts are that same mistake again.

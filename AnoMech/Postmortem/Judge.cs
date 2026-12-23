@@ -21,7 +21,11 @@ public static class Judge
         var suspect = findings.FirstOrDefault(f => f.Confidence == Confidence.Possible && f.Impact >= Impact.Kills && (cause == null || f.T < cause.T)
                                                    && Reaches(f, findings, collapse, pull, []));
         var chain = cause == null ? [] : Chain(cause, decisive);
-        return new(pull, cause, chain, findings.Except(chain).Where(f => f != suspect).ToList(), suspect, collapse);
+        return new(pull, cause, chain, findings.Except(chain).Where(f => f != suspect).ToList(), suspect, collapse)
+        {
+            // Once people are down, what the rest get wrong is mostly a consequence.
+            AlsoDecisive = decisive.Except(chain).Where(f => collapse == null || f.T <= collapse.T).ToList(),
+        };
     }
 
     // Being off and getting away with it is not a mistake worth reporting.
@@ -38,6 +42,9 @@ public static class Judge
 
     private static bool Causes(Finding f, Finding next) => next.Key != "" && f.LeadsTo.Contains(next.Key) && next.T >= f.T - 0.5;
 
+    // Someone who has only just been raised is hardly back on their feet, and going down again is the same trouble.
+    private const double Steady = 8;
+
     // The first death after the last moment all eight were up. Earlier deaths were recovered from.
     public static Death? Collapse(Pull pull)
     {
@@ -45,8 +52,7 @@ public static class Judge
         foreach (var death in pull.Deaths.OrderBy(d => d.T))
         {
             if (!pull.Party.Any(m => m.Id == death.Victim)) continue;
-            var before = death.T - 0.05;
-            if (start == null || pull.Party.All(m => !pull.IsDead(m.Id, before))) start = death;
+            if (start == null || (pull.Party.All(m => !pull.IsDead(m.Id, death.T - 0.05)) && !pull.IsDead(death.Victim, death.T - Steady))) start = death;
         }
         return start;
     }

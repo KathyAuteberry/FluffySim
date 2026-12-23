@@ -1,0 +1,39 @@
+using System;
+using AnoMech.Postmortem.Log;
+
+namespace AnoMech.Postmortem.Live;
+
+// Log lines in, a finished report out whenever a pull ends.
+public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? isMe = null, Action<string>? warn = null)
+{
+    private readonly PullReader reader = new(Analyzer.Follows);
+    private uint owner;
+
+    // Takes in who and where without reporting pulls that are over; their contents were skipped.
+    public void Prime(in LogLine line) => Take(line);
+
+    public PullReport? Feed(in LogLine line) => Take(line) is { } pull ? Report(pull) : null;
+
+    public PullReport? Finish() => reader.Finish() is { } pull ? Report(pull) : null;
+
+    private Pull? Take(in LogLine line)
+    {
+        // The character the log was recorded on.
+        if (line.Type == 2) owner = line.Hex(2);
+        return reader.Feed(line);
+    }
+
+    private PullReport Report(Pull pull)
+    {
+        var me = pull.Get(owner) is { } member && (isMe == null || isMe(member.Name)) ? owner : 0;
+        try
+        {
+            return PullReport.From(Analyzer.Run(pull, strategy, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}")), me);
+        }
+        catch (Exception e)
+        {
+            warn?.Invoke($"Pull {pull.Index} could not be analysed: {e}");
+            return PullReport.Failed(pull, me);
+        }
+    }
+}

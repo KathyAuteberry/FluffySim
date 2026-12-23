@@ -14,6 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Postmortem/Fixtures/Live/*.log" LogicalName="Postmortem.Live.%(Filename)" />
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP2Layers.json" />
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP3Layers.json" />
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP5Layers.json" />
@@ -65,6 +66,7 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
+    <None Update="Postmortem/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Sanctity1/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Strength2/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Scenarios/DsrNative/Strength1/RecordedTimelines.json" CopyToOutputDirectory="PreserveNewest" />

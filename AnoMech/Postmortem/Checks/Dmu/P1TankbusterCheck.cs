@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
@@ -110,14 +112,15 @@ public sealed class P1TankbusterCheck : IMechanicCheck
 
     private static Finding TooHard(Pull pull, string mechanic, Member tank, Hit hit, List<uint> victims, double until)
     {
-        var up = pull.Statuses.Where(s => s.Target == tank.Id && Defensives.Contains(s.Status) && s.ActiveAt(hit.T)).Select(s => s.Name).Distinct().ToList();
+        var missed = Mitigation.Missed(pull, hit);
         var late = pull.Statuses.Where(s => s.Target == tank.Id && Defensives.Contains(s.Status) && s.Gained > hit.T && s.Gained < hit.T + 1.2).Select(s => s.Name).Distinct().ToList();
         var beside = P1Log.Members(pull, pull.HitsOf(hit.Action, hit.T - 0.2, hit.T + 0.2).Where(h => h.Target != tank.Id && victims.Contains(h.Target)).Select(h => h.Target));
-        var evidence = new List<Evidence> { new(hit.T, up.Count > 0 ? $"Active on {tank.Name}: {string.Join(", ", up)}." : $"No tank cooldown was active on {tank.Name}.") };
+        var evidence = new List<Evidence> { new(hit.T, Mitigation.Describe(pull, hit)) };
         if (late.Count > 0) evidence.Add(new(hit.T, $"Landed too late to count: {string.Join(", ", late)}."));
-        return new(hit.T, mechanic, $"{tank.Name} died to the tankbuster: {P1Log.Thousands(hit.Damage)} damage on {P1Log.Thousands(hit.HpBefore)} health")
+        return new(hit.T, mechanic, $"{tank.Name} died to the tankbuster: {P1Log.Thousands(hit.Damage)} damage on {P1Log.Thousands(hit.HpBefore)} health{(hit.Damage > hit.HpBefore ? $", {P1Log.Thousands(hit.Damage - hit.HpBefore)} too much" : "")}")
         {
-            Detail = "It needed more mitigation or healing."
+            Detail = (missed is { } gone ? string.Create(CultureInfo.InvariantCulture, $"{gone.Name} ran out {Math.Max(0.1, gone.Early):F1} s before the hit; with it, {tank.Name} would have lived.") : "It needed more mitigation or healing.")
+                     + (hit.HpBefore < hit.MaxHp * 0.95 && hit.Damage < hit.MaxHp ? " At full health it would have been survived too." : "")
                      + (beside.Count > 0 ? $" {P1Log.Names(beside)} stood close enough to be hit too." : "")
                      + (victims.Count > 1 + beside.Count ? " With the tank dead, the next hit went into the party." : ""),
             Victims = victims, Confidence = Confidence.Likely, Until = until, Evidence = evidence,

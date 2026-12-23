@@ -4,12 +4,12 @@ using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
 namespace AnoMech.Postmortem.Checks.Dmu;
 
-// A party that jumps off together is restarting, and that is nobody's mistake. A lone jump isn't
-// reported either: it is how players get rid of Damage Down.
+// A party that jumps off together is restarting; GivingUp looks for what made it. A lone jump isn't
+// reported: it is how players get rid of Damage Down.
 public sealed class P1ResetCheck : IMechanicCheck
 {
     private const int Together = 4;
-    private const double Within = 15, Follows = 6, KnockbackTime = 3, RecentDamageDown = 30;
+    private const double Within = 15, Follows = 6, KnockbackTime = 3;
     // Hits that don't move anyone.
     private static readonly uint[] Harmless = [ActionId.AutoAttack, ActionId.LightOfJudgment];
 
@@ -34,12 +34,9 @@ public sealed class P1ResetCheck : IMechanicCheck
 
     private static Finding Reset(Pull pull, List<Death> jumps, double left)
     {
-        var marked = pull.Statuses.Where(s => s.Status == P1Log.DamageDown && s.Gained < left && s.Gained > left - RecentDamageDown).OrderBy(s => s.Gained).ToList();
-        var detail = "Everyone was still up when the first one jumped.";
-        if (marked.Count > 0) detail = $"Just before, {P1Log.Names(pull, marked.Select(s => s.Target))} had picked up Damage Down.";
         return new(left, "Reset", "The party jumped off the platform together to restart")
         {
-            Detail = detail,
+            Detail = "Everyone was still up when the first one jumped, and the log doesn't show why.",
             Victims = jumps.Select(d => d.Victim).ToList(),
             Confidence = Confidence.Certain,
             Impact = Impact.Wipes,

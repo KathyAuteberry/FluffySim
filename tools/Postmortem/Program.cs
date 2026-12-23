@@ -14,6 +14,7 @@ if (args.Length < 2)
 {
     Console.Error.WriteLine("""
         postmortem report  LOG [--pull N] [--zone ID]       what ended each pull
+        postmortem chat    LOG [--pull N] [--roles] [--deaths] [--tally]   the Echo lines a player would get
         postmortem events  LOG --pull N [--from S --to S] [--npc] [--all]   readable timeline with positions
         postmortem norms   LOG... -o FILE --zone ID         learn what clean passages of a duty look like
         postmortem measure LOG... --norms FILE --zone ID [--list]   how often those norms object, and when
@@ -41,6 +42,24 @@ switch (args[0])
             Console.WriteLine("  seats: " + string.Join(", ", pull.Party.Select(m => $"{m.Name}={m.Role?.ToString() ?? "?"}")));
             Console.WriteLine();
         }
+        return 0;
+    case "chat":
+        var reports = new List<AnoMech.Postmortem.Live.PullReport>();
+        foreach (var pull in pulls)
+        {
+            var report = AnoMech.Postmortem.Live.PullReport.From(Analyzer.Run(pull), 0);
+            Console.WriteLine(report.Title);
+            foreach (var line in report.Chat) Console.WriteLine($"  {report.Names.Plain(line, args.Contains("--roles"))}");
+            if (args.Contains("--deaths"))
+                foreach (var death in report.Deaths) Console.WriteLine($"    {ReportText.Clock(death.T)} {report.Names.Plain(death.Text, args.Contains("--roles"))}");
+            reports.Add(report);
+        }
+        if (args.Contains("--tally"))
+            foreach (var by in Enum.GetValues<AnoMech.Postmortem.Live.Grouping>())
+            {
+                Console.WriteLine($"-- {by}");
+                foreach (var (name, ended) in AnoMech.Postmortem.Live.PullReport.Tally(reports, by)) Console.WriteLine($"{ended.Count}x {ended[^1].Names.Plain(name, args.Contains("--roles"))}: {string.Join(" ", ended.Select(r => r.Number))}");
+            }
         return 0;
     case "events":
         foreach (var pull in pulls) Events(pull);
@@ -70,6 +89,7 @@ void Events(Pull pull)
     rows.AddRange(pull.Statuses.Where(s => all || !Pull.IsPlayer(s.Source)).Where(s => npcToo || Pull.IsPlayer(s.Target)).Select(s => (s.Gained, $"status {s.Status:X4} {s.Name} x{s.Stacks} {s.Duration:F1}s on {Who(s.Target, s.Gained)} lost {(s.Lost is { } l ? l.ToString("F2") : "-")}")));
     rows.AddRange(pull.Tethers.Select(x => (x.T, $"tether {x.Id:X4} {x.SourceName} {x.Source:X8}{Where(x.Source, x.T)} -> {Who(x.Target, x.T)}")));
     rows.AddRange(pull.Markers.Select(x => (x.T, $"marker {x.Id:X4} on {Who(x.Target, x.T)}")));
+    rows.AddRange(pull.Signs.Select(x => (x.T, $"sign   {x.Id} {(x.On ? "on" : "off")} {Who(x.Target, x.T)}")));
     rows.AddRange(pull.MapEffects.Select(x => (x.T, $"map    {x.Location:X2} {x.Flags:X8}")));
     rows.AddRange(pull.Deaths.Select(x => (x.T, $"DEATH  {Who(x.Victim, x.T)} by {x.KillerName}")));
     foreach (var (t, text) in rows.Where(r => r.T >= from && r.T <= to).OrderBy(r => r.T)) Console.WriteLine($"{t,8:F2} {text}");
@@ -121,7 +141,7 @@ int Fixture(Pull pull, string output)
 {
     var alias = pull.Party.Select((m, i) => (m, i)).ToDictionary(x => x.m.Id, x => (Id: $"1000000{x.i + 1}", Name: $"Player {x.i + 1}"));
     var names = pull.Party.ToDictionary(m => m.Name, m => alias[m.Id].Name);
-    var keep = new HashSet<string> { "20", "21", "22", "25", "26", "27", "30", "33", "35", "37", "39", "257", "260", "261", "270", "271" };
+    var keep = new HashSet<string> { "20", "21", "22", "24", "25", "26", "27", "29", "30", "33", "35", "37", "38", "39", "257", "260", "261", "270", "271", "272" };
     var clean = new List<string>();
     var start = pull.Start;
     clean.Add($"01|{start:O}|{pull.Territory:X}|Fixture|");

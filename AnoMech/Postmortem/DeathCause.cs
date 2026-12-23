@@ -65,10 +65,10 @@ public static class DeathCause
             var push = pull.Hits.LastOrDefault(h => h.Target == death.Victim && pull.IsEnemy(h.Source) && h.T <= death.T && h.T > death.T - 5);
             return new(death, DeathKind.Fell, $"{name} fell off the arena at {at}{(push == null ? "" : $", {Seconds(death.T - push.T)} after {Attack(pull, push)} hit them")}");
         }
-        if (hit == null) return new(death, DeathKind.DamageOverTime, $"{name} died at {at} to damage over time from {tick!.SourceName}, with {Percent(tick.HpBefore, tick.MaxHp)} HP left");
+        if (hit == null) return new(death, DeathKind.DamageOverTime, $"{name} died at {at} to damage over time{(Pull.IsPlayer(tick!.Source) || tick.SourceName == "" ? "" : $" from {tick.SourceName}")}, with {Percent(tick.HpBefore, tick.MaxHp)} HP left");
         if (Pull.IsPlayer(hit.Source))
         {
-            var confused = pull.Statuses.Any(s => s.Target == hit.Source && s.Name == "Confused" && s.ActiveAt(hit.T));
+            var confused = pull.Statuses.Any(s => s.Target == hit.Source && s.Name is "Confused" or "混乱" && s.ActiveAt(hit.T));
             return new(death, DeathKind.Ally, $"{name} was killed at {at} by {hit.SourceName}{(confused ? ", who was confused and attacking the party" : "")}") { Hit = hit };
         }
         return new(death, DeathKind.Hit, $"{name} died to {Attack(pull, hit)} at {at}{Because(pull, death, hit, odd, norms)}") { Hit = hit };
@@ -82,11 +82,14 @@ public static class DeathCause
         var struck = pull.Hits.Where(h => h.Seq == hit.Seq && h.Source == hit.Source && h.Action == hit.Action && Pull.IsPlayer(h.Target)).OrderBy(h => h.TargetIndex).ToList();
         var deviation = odd.FirstOrDefault(d => !d.Volley.IsStatus && d.Volley.Id == hit.Action && PullDigest.SameMoment(d.Volley.T, hit.T));
 
-        if (deviation is { Kind: Oddity.TooManyPerResolve, Usual: > 0 })
-            reasons.Add($"it hit {struck.Count} players instead of {deviation.Usual}, the other{(struck.Count > 2 ? "s" : "")} being {Names(pull, struck.Where(h => h.Target != hit.Target))}");
+        var others = struck.Where(h => h.Target != hit.Target).DistinctBy(h => h.Target).ToList();
+
+        // Of several casts at once, the one that killed may not be the one that hit too many.
+        if (deviation is { Kind: Oddity.TooManyPerResolve, Usual: > 0 } && others.Count >= deviation.Usual)
+            reasons.Add($"it hit {others.Count + 1} players instead of {deviation.Usual}{(others.Count > 3 ? "" : $", the other{(others.Count > 1 ? "s" : "")} being {Names(pull, others)}")}");
         else if (deviation is { Kind: Oddity.HitsNonTank } && pull.Get(hit.Target) is { IsTank: false }) reasons.Add("it is meant for a tank");
         else if (deviation is { Kind: Oddity.TooManyPerResolve, Usual: 0 }) reasons.Add("it normally hits nobody");
-        else if (deviation is { Kind: Oddity.TooFewPlayers }) reasons.Add($"it hit only {deviation.Actual} instead of {deviation.Usual}");
+        else if (deviation is { Kind: Oddity.TooFewPlayers }) reasons.Add($"it hit only {deviation.Actual} player{(deviation.Actual == 1 ? "" : "s")} instead of {deviation.Usual}");
         else if (deviation is { Kind: Oddity.NeverSeen }) reasons.Add("it only goes off when a mechanic has failed");
 
         var burst = pull.Hits.Where(h => h.Target == hit.Target && h != hit && h.Damage > 0 && h.T <= hit.T && h.T > hit.T - Pending && pull.IsEnemy(h.Source)).ToList();
@@ -96,7 +99,7 @@ public static class DeathCause
 
         var missing = hit.MaxHp > 0 && hit.HpBefore < hit.MaxHp * 0.8;
         if (atOnce != null && share >= 100) { }
-        else if (hit.Damage < hit.HpBefore && burst.Count > 0) reasons.Add($"it came on top of {Attack(pull, burst[^1])}");
+        else if (hit.Damage < hit.HpBefore && burst.Count > 0) reasons.Add(burst[^1].Action == hit.Action ? "it hit them more than once" : $"it came on top of {Attack(pull, burst[^1])}");
         else if (missing && share < 110)
             reasons.Add($"they had only {Percent(hit.HpBefore, hit.MaxHp)} HP left{(Unhealed(pull, hit) is { } since ? $", with no healing for {Seconds(since)}" : "")}");
 
@@ -108,6 +111,7 @@ public static class DeathCause
         // In a full wipe the individual circumstances no longer matter.
         var together = pull.Deaths.Count(d => d.Victim != death.Victim && Math.Abs(d.T - death.T) < 3 && Fatal(pull, d).Hit?.Action == hit.Action);
         var text = reasons.Count == 0 ? "" : ": " + string.Join(", and ", reasons.Take(2));
+        if (share < 150 && hit.Damage > hit.HpBefore) text += $" ({ReportText.Number(hit.Damage - hit.HpBefore)} too much)";
         return together > 0 ? $"{text} ({together} other{(together > 1 ? "s" : "")} died to it as well)" : text;
     }
 
@@ -133,7 +137,9 @@ public static class DeathCause
     }
 
     internal static bool IsVulnerability(string status)
-        => status.Contains("Vulnerability Up", StringComparison.Ordinal) || status.Contains("Resistance Down", StringComparison.Ordinal);
+        => status.Contains("Vulnerability Up", StringComparison.Ordinal) || status.Contains("Resistance Down", StringComparison.Ordinal)
+           || status.Contains("耐性低下", StringComparison.Ordinal) || status.Contains("被ダメージ上昇", StringComparison.Ordinal)
+           || (status.StartsWith('被') && status.Contains("ダメージ増加", StringComparison.Ordinal));
 
     // Seconds without any HP gained before the hit, when long enough to matter.
     private static double? Unhealed(Pull pull, Hit hit)
@@ -165,7 +171,7 @@ public static class DeathCause
         return (hits.LastOrDefault(h => h.Damage >= h.HpBefore) ?? hits.LastOrDefault(), null);
     }
 
-    private static string Attack(Pull pull, Hit hit)
+    internal static string Attack(Pull pull, Hit hit)
     {
         if (hit.Name != "" && !hit.Name.StartsWith("unknown_", StringComparison.Ordinal)) return hit.Name;
         // Auto-attacks have no name; nothing else unnamed keeps hitting single targets all pull long.

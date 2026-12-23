@@ -43,6 +43,15 @@ public sealed class JudgeTests
     }
 
     [Test]
+    public void Dying_again_right_after_a_raise_is_still_the_same_collapse()
+    {
+        var pull = Wipe((21, Tank), (45, Tank), (90, Healer));
+        Raise(pull, Tank, 40);
+
+        Assert.That(Judge.Collapse(pull)!.T, Is.EqualTo(21));
+    }
+
+    [Test]
     public void A_failed_mechanic_counts_without_a_death()
     {
         var pull = Wipe((90, Healer));

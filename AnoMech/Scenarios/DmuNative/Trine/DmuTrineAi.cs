@@ -62,22 +62,23 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
             (PhysRangedDps, new(east * 1.6f, 1.8f)), (CasterDps, new(east * 2.6f, 1.8f)));
     }
 
-    private TrineTriangle PartyTriangle() => state.FirstWaveTriangles.MinBy(t => DmuTrineLayout.Bearing(t.Centre))!;
+    private TrineTriangle PartyTriangle() => PartyTriangle(state.FirstWaveTriangles);
 
-    private TrineTriangle TankTriangle()
+    internal static TrineTriangle PartyTriangle(IReadOnlyList<TrineTriangle> firstWave) => firstWave.MinBy(t => DmuTrineLayout.Bearing(t.Centre))!;
+
+    private static TrineTriangle TankTriangle(IReadOnlyList<TrineTriangle> firstWave)
     {
-        var party = PartyTriangle();
-        return state.FirstWaveTriangles.Where(t => t != party)
+        var party = PartyTriangle(firstWave);
+        return firstWave.Where(t => t != party)
             .MinBy(t => (TankCounterClockwiseFrom - DmuTrineLayout.Bearing(t.Centre) + 360f) % 360f)!;
     }
 
-    private IReadOnlyList<Vector2> ThirdWaveBursts() => [.. state.ThirdWaveTriangles.SelectMany(t => t.Corners)];
+    internal static Vector2 OffTankSpot(IReadOnlyList<TrineTriangle> firstWave) => Vector2.Normalize(TankTriangle(firstWave).Centre) * OffTankRadius;
 
     private IAiMove FirstTrineSpots()
     {
         var party = PartyTriangle().Centre;
-        var tankDirection = Vector2.Normalize(TankTriangle().Centre);
-        var offTank = tankDirection * OffTankRadius;
+        var offTank = OffTankSpot(state.FirstWaveTriangles);
         return AiMove.ByRole(PerRole.All.Where(role => role != MainTank).Select(role => (role, role switch
         {
             OffTank => offTank,
@@ -89,29 +90,32 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
 
     private IAiMove MainTankToBusterSpot() => AiMove.ByRole((MainTank, MainTankBusterSpot()));
 
-    private Vector2 MainTankBusterSpot()
+    private Vector2 MainTankBusterSpot() => MainTankBusterSpot(state.FirstWaveTriangles, state.ThirdWaveTriangles);
+
+    internal static Vector2 MainTankBusterSpot(IReadOnlyList<TrineTriangle> firstWave, IReadOnlyList<TrineTriangle> thirdWave)
     {
-        var party = PartyTriangle().Centre;
-        var offTank = Vector2.Normalize(TankTriangle().Centre) * OffTankRadius;
-        foreach (var direction in MainTankDirections())
-            if (ClosestSafeToKefka(direction, party, offTank) is { } spot)
+        var party = PartyTriangle(firstWave).Centre;
+        var offTank = OffTankSpot(firstWave);
+        var directions = MainTankDirections(thirdWave.Single(t => t.Centre == Vector2.Zero));
+        foreach (var direction in directions)
+            if (ClosestSafeToKefka(direction, party, offTank, [.. thirdWave.SelectMany(t => t.Corners)]) is { } spot)
                 return spot;
-        return MainTankDirection() * 10f;
+        return directions[0] * 10f;
     }
 
-    private Vector2 MainTankDirection() => MainTankDirections().First();
+    private Vector2 MainTankDirection() => MainTankDirections(DmuTrineLayout.Centre(state.CentrePointsEast))[0];
 
-    private IEnumerable<Vector2> MainTankDirections()
+    private static List<Vector2> MainTankDirections(TrineTriangle centre)
     {
-        var corners = DmuTrineLayout.Centre(state.CentrePointsEast).Corners;
+        var corners = centre.Corners;
         return Enumerable.Range(0, corners.Count)
             .Select(i => Vector2.Normalize((corners[i] + corners[(i + 1) % corners.Count]) / 2f))
-            .OrderBy(d => (TankCounterClockwiseFrom - DmuTrineLayout.Bearing(d) + 360f) % 360f);
+            .OrderBy(d => (TankCounterClockwiseFrom - DmuTrineLayout.Bearing(d) + 360f) % 360f)
+            .ToList();
     }
 
-    private Vector2? ClosestSafeToKefka(Vector2 direction, Vector2 party, Vector2 offTank)
+    private static Vector2? ClosestSafeToKefka(Vector2 direction, Vector2 party, Vector2 offTank, IReadOnlyList<Vector2> bursts)
     {
-        var bursts = ThirdWaveBursts();
         var heading = MathF.Atan2(direction.X, direction.Y);
         for (var radius = 4f; radius < party.Length() - 0.5f; radius += 0.25f)
         {

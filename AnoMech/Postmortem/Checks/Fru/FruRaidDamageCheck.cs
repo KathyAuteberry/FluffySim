@@ -32,6 +32,8 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40174] = ("Edge of Oblivion", 8), [40239] = ("Darklit Dragonsong", 8), [40190] = ("the Path of Light cones", 1), [40284] = ("the Somber Dance tank buster", 1), [40285] = ("the Somber Dance tank buster", 1),
         [40298] = ("Crystallize Time", 8), [40241] = ("a dragon head", 1), [40280] = ("Dark Aero III", 0), [Quietus] = ("Quietus", 8), [40332] = ("Hallowed Wings", 8),
         [40303] = ("Akh Morn", 0), [40248] = ("Akh Morn", 0), [40250] = ("Morn Afah", 8),
+        [40306] = ("Fulgent Blade", 8), [40311] = ("the Akh Morn stacks", 4), [40312] = ("the Akh Morn stacks", 4), [40320] = ("the towers", 2), [40317] = ("the Polarizing Strikes lines", 4), [40318] = ("the Polarizing Strikes lines", 4),
+        [40314] = ("Pandora's cleave", 1), [40315] = ("Pandora's cleave", 1), [39879] = ("the light tank buster", 1), [39880] = ("the dark tank buster", 1), [40326] = ("Pandora's Box", 8),
     };
 
     // Hits nobody is supposed to take.
@@ -48,6 +50,7 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
         [40297] = ("one of the lights", "Apocalypse"),
         [40227] = ("Hallowed Wings", "Darklit Dragonsong"), [40228] = ("Hallowed Wings", "Darklit Dragonsong"),
         [40299] = ("an hourglass", "Crystallize Time"), [40252] = ("Tidal Light", "Crystallize Time"), [40253] = ("Tidal Light", "Crystallize Time"),
+        [40307] = ("one of the lines", "Fulgent Blade"), [40308] = ("one of the lines", "Fulgent Blade"), [40118] = ("one of the lines", "Fulgent Blade"), [40309] = ("one of the lines", "Fulgent Blade"),
     };
 
     // Hits that leave a bleed on everyone.

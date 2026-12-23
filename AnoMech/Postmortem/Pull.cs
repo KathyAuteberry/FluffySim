@@ -26,11 +26,21 @@ public sealed record StatusSpan(uint Status, string Name, uint Target, uint Sour
 }
 
 public sealed record Tether(double T, uint Source, string SourceName, uint Target, uint Id);
+// A party sign (Attack 1, Bind 1, …) put on or taken off a player. Id counts as the game's Sign enum does, from 0.
+public sealed record PartySign(double T, uint Id, uint Target, bool On);
 public sealed record DotTick(double T, uint Target, uint Source, string SourceName, int Damage, int HpBefore, int MaxHp);
 public sealed record HeadMarker(double T, uint Target, uint Id);
 public sealed record MapEffect(double T, uint Location, uint Flags);
 public sealed record Death(double T, uint Victim, uint Killer, string KillerName);
 public sealed record Npc(uint Id, string Name, uint BaseId, uint NameId, double FirstSeen, uint Owner = 0);
+
+// A placed object such as an arrow, tower or puddle. States are its animation states with the time each
+// began; an id can be reused once the first object is gone.
+public sealed record EventObject(double T, uint Id, uint BaseId, Vector2 At, float Heading)
+{
+    public double? Removed { get; internal set; }
+    public List<(double T, uint State)> States { get; } = [];
+}
 
 // Age is how far T is from the nearest logged position; past about a second the spot is a guess.
 public readonly record struct Sample(Vector2 At, float Heading, double Age);
@@ -69,11 +79,20 @@ public sealed class Pull
     public List<StatusSpan> Statuses { get; } = [];
     public List<Tether> Tethers { get; } = [];
     public List<HeadMarker> Markers { get; } = [];
+    // Signs already up when the pull began carry a T below zero.
+    public List<PartySign> Signs { get; } = [];
     public List<MapEffect> MapEffects { get; } = [];
     public List<Death> Deaths { get; } = [];
+    public List<EventObject> Objects { get; } = [];
     public List<DotTick> Ticks { get; } = [];
     // Seq is set when the sample is the game applying that action, and 0 otherwise.
     public Dictionary<uint, List<(double T, int Hp, int MaxHp, uint Seq)>> Health { get; } = [];
+    // Shields as the game shows them, in percent of max HP.
+    public Dictionary<uint, List<(double T, int Percent, int MaxHp)>> Shields { get; } = [];
+    // Seconds the countdown still had to run when combat began; null without one.
+    public double? CountdownLeft { get; internal set; }
+    // Who attacked first during that countdown.
+    public uint? Puller { get; internal set; }
     internal Dictionary<uint, List<(double T, Vector2 At, float Heading)>> Tracks { get; } = [];
 
     public Member? Get(uint id) => Party.FirstOrDefault(m => m.Id == id);
@@ -92,6 +111,13 @@ public sealed class Pull
 
     public IEnumerable<StatusSpan> StatusesOf(uint member, uint status) => Statuses.Where(s => s.Target == member && s.Status == status);
     public bool Has(uint member, uint status, double t) => StatusesOf(member, status).Any(s => s.ActiveAt(t));
+
+    // A sign sits on one player at a time, and a player wears one sign at a time.
+    public uint? SignHolder(uint sign, double t)
+    {
+        if (Signs.LastOrDefault(s => s.Id == sign && s.T <= t) is not { On: true } last) return null;
+        return Signs.Any(s => s.On && s.Target == last.Target && s.Id != sign && s.T > last.T && s.T <= t) ? null : last.Target;
+    }
 
     // Dead from the death line until the raised player next acts or is hit; no log line says "raised".
     public bool IsDead(uint member, double t)

@@ -11,7 +11,9 @@ namespace AnoMech.Windows;
 
 public class ConfigWindow : Window, IDisposable
 {
+    private readonly Plugin plugin;
     private readonly Configuration configuration;
+    private string wipeLogFolder;
     private string customRelayUrl;
     private string relayPassword;
     private bool askedForLocations;
@@ -26,7 +28,9 @@ public class ConfigWindow : Window, IDisposable
         var width = 380 * ImGuiHelpers.GlobalScale;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(width, 0), MaximumSize = new Vector2(width, float.MaxValue) };
 
+        this.plugin = plugin;
         configuration = Plugin.Config;
+        wipeLogFolder = configuration.PostmortemLogFolder;
         customRelayUrl = configuration.RelayServerUrl;
         relayPassword = configuration.TokenForRelay(configuration.ActiveRelayUrl());
     }
@@ -123,6 +127,9 @@ public class ConfigWindow : Window, IDisposable
             Plugin.LogManager.OpenLogsFolder();
 
         ImGui.Separator();
+        DrawWipeReview();
+
+        ImGui.Separator();
         DrawMultiplayerServer();
 
 #if DEBUG
@@ -146,6 +153,70 @@ public class ConfigWindow : Window, IDisposable
                 "the sim zone this way. You still can't send anything to the server " +
                 "while in the instance.");
 #endif
+    }
+
+    private void DrawWipeReview()
+    {
+        var review = plugin.Postmortem;
+        var enabled = review.Enabled;
+        if (ImGui.Checkbox("Explain wipes in supported duties", ref enabled))
+        {
+            configuration.PostmortemEnabled = enabled;
+            SaveWipeReview();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake decided a real pull.\n"
+                + "Only reads the log file. Supported: Dancing Mad (Ultimate).");
+        ImGui.SameLine();
+        if (ImGui.Button("Open")) plugin.PostmortemWindow.IsOpen = true;
+
+        if (enabled)
+        {
+            ImGui.Indent();
+            var echo = configuration.PostmortemEcho;
+            if (ImGui.Checkbox("Say the cause in Echo chat", ref echo))
+            {
+                configuration.PostmortemEcho = echo;
+                configuration.Save();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Only you see it. Nothing is sent to your party.");
+
+            var autoOpen = configuration.PostmortemAutoOpen;
+            if (ImGui.Checkbox("Open the window after a wipe", ref autoOpen))
+            {
+                configuration.PostmortemAutoOpen = autoOpen;
+                configuration.Save();
+            }
+
+            var hideNames = configuration.PostmortemHideNames;
+            if (ImGui.Checkbox("Show roles instead of names", ref hideNames))
+            {
+                configuration.PostmortemHideNames = hideNames;
+                configuration.Save();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("MT, ST, H1, H2, D1-D4, or the job where the log can't tell the role.");
+
+            ImGui.SetNextItemWidth(-1);
+            ImGui.InputTextWithHint("##wipeLogFolder", review.Status.Folder ?? "Folder with Network_*.log files", ref wipeLogFolder, 512);
+            if (ImGui.IsItemDeactivatedAfterEdit())
+            {
+                configuration.PostmortemLogFolder = wipeLogFolder.Trim();
+                SaveWipeReview();
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Log folder. Leave empty to use IINACT's.");
+            ImGui.Unindent();
+        }
+
+        var status = review.Status;
+        ImGui.PushStyleColor(ImGuiCol.Text, status.IsProblem && enabled ? MultiplayerUi.WarnColor : MultiplayerUi.MutedColor);
+        ImGui.TextWrapped(status.Text);
+        ImGui.PopStyleColor();
+    }
+
+    private void SaveWipeReview()
+    {
+        configuration.Save();
+        plugin.Postmortem.Refresh(Plugin.ClientState.TerritoryType);
     }
 
     private void DrawMultiplayerServer()
