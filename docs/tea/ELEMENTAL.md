@@ -2,7 +2,7 @@
 
 Strategy source: Tuufless's Elemental TEA guide, macro and diagrams
 (`FFXIV-Elemental-raid-macros/_elemental/tea`). Retail check: a RaidTrace and Duty Recorder replay of one evening
-(2026-12-20, eleven pulls). Its party plays the same guide; one pull runs from the start to Temporal Prison and is the
+(2026-12-20, eleven pulls). Its party plays the same guide; the last pull is a clear and is the
 one compared here. No ACT log covers these pulls.
 
 Bots follow the guide wherever the recorded party did something else.
@@ -42,3 +42,25 @@ clockwise and faces out and forward, the even number faces out and back. Everyon
 
 In the recorded pull the pack starts north-east and each pair stands 14–17° apart, 17–19 y out, as here. Every blast and hit
 lies within 0.2 s of the scenario. Its even numbers did not all face the wall; the guide does ask for it.
+
+## Brute Justice and Cruise Chaser
+
+Tollgate: both bosses stay stacked in the middle, the MT on Cruise Chaser and the ST on Brute Justice. Mana has them the other
+way round, so the strategy tells the scenario which tank holds which boss (`IAssignsTheRobots`).
+
+| Step | What the bots do |
+| --- | --- |
+| Start | ST and MT south-west and south-east, H1 and H2 beside them, D3 and D4 north, D1 and D2 south; the tanks swap sides at Photon |
+| Nisi 1 | ST–D2, H1–D3 and H2–D4 after Photon, MT–D1 after Spin Crusher |
+| Water 1, lightning 1 | North: the healer and D2, D3, D4 without the lightning holder. East: the lightning DPS and the ST |
+| Mines, Enumeration | H1 and H2 bait west and east. West D1, D3, H1, east D2, D4, H2; D1 and D2 swap when one side has both markers |
+| Nisi 2 | Healers with D3 and D4, each tank with the melee on its side |
+| Water 2, lightning 2 | South: the four DPS. Middle: ST to MT |
+| Shield, Flarethrower | Shield faces west with all DPS in front; the ST burns the south tornado |
+| Nisi 3 | The DPS run through H1, MT, ST, H2 from west to east; the second water's holder turns back west |
+| Water 3, lightning 3 | South-east: H2 and the other three DPS. North: MT to H1 |
+| Nisi 4 | MT, H1, ST, H2 in a line west of the ice, Cruise Chaser pulled east of it |
+| Super Jump | D3 baits it south, everyone else north and out of the ray's reach |
+
+Against the recorded clear every cast up to Double Rocket Punch lies within 0.1 s, and its party stands in the same places. It
+killed Brute Justice before Super Jump, so the jump and the ray are still unchecked.
