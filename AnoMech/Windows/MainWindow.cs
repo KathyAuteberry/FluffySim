@@ -523,7 +523,7 @@ public unsafe class MainWindow : Window, IDisposable
         }
     }
 
-    private static string StrategyKey(IScenarioAi ai) => $"{ai.Group}\n{ai.Name}";
+    private static string StrategyKey(IScenarioAi ai) => Postmortem.Live.SelectedStrategies.Key(ai);
 
     private void SaveStrategy()
     {

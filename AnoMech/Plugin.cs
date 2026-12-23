@@ -71,6 +71,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private ConfigWindow ConfigWindow { get; init; }
     internal static MainWindow MainWindow { get; private set; } = null!;
     private FailureBanner? FailureBanner { get; init; }
+    internal Postmortem.Live.PostmortemService Postmortem { get; private set; } = null!;
+    internal PostmortemWindow PostmortemWindow { get; private set; } = null!;
 #if DEBUG
     private DamageDebugWindow DamageDebugWindow { get; init; }
 #endif
@@ -98,11 +100,14 @@ public sealed class Plugin : IAsyncDalamudPlugin
             Runs = new RunController(Game, Multiplayer);
             Captures = new Capture.CaptureCommands(Runs, Game);
             if (Config.EnableUserActions) Natives.UserActions.Enable();
+            Postmortem = new Postmortem.Live.PostmortemService();
+            PostmortemWindow = new PostmortemWindow(Postmortem, OpenSettings);
             ConfigWindow = new ConfigWindow(this);
             MainWindow = new MainWindow(this);
 
             windowSystem.AddWindow(ConfigWindow);
             windowSystem.AddWindow(MainWindow);
+            windowSystem.AddWindow(PostmortemWindow);
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
             windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
@@ -118,7 +123,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop"
+                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop, wipe [log file]"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
@@ -254,6 +259,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
         TimelineDebug.Shutdown();
         Captures?.Dispose();
+        PostmortemWindow?.Dispose();
+        Postmortem?.Dispose();
         Multiplayer?.Dispose();
         Game?.Dispose();
         Natives.Dispose();
@@ -326,6 +333,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private void OnTerritoryChanged(uint territory)
     {
         ZoneControl.NoteTerritoryChanged(territory);
+        Postmortem.Refresh(territory);
         var row = DataManager.GetExcelSheet<TerritoryType>()?.GetRowOrDefault(territory);
         var isInn = row?.TerritoryIntendedUse.RowId == 2; // TerritoryIntendedUse.Inn
         if (!isInn)
@@ -381,8 +389,16 @@ public sealed class Plugin : IAsyncDalamudPlugin
             });
             return;
         }
+        if (trimmed.StartsWith("wipe ", StringComparison.OrdinalIgnoreCase))
+        {
+            PostmortemWindow.OpenFile(trimmed[5..]);
+            return;
+        }
         switch (args.Trim())
         {
+            case "wipe":
+                PostmortemWindow.Toggle();
+                break;
             case "firewall":
                 ChatGui.Print($"FluffySim firewall: {Natives.Zone.FirewallStatus}");
                 break;

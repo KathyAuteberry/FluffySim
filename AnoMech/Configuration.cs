@@ -31,6 +31,15 @@ public class Configuration : IPluginConfiguration
     public bool AutoCollapseWhileRunning { get; set; } = false;
     public Dictionary<string, string> ScenarioStrategies { get; set; } = new();
     public bool AutoDisableAutoRestart { get; set; } = true;
+
+    // Wipe review. Null until the player decides: then it is on if a log folder exists.
+    public bool? PostmortemEnabled { get; set; }
+    // Empty finds IINACT's folder by itself.
+    public string PostmortemLogFolder { get; set; } = "";
+    public bool PostmortemEcho { get; set; } = true;
+    public bool PostmortemAutoOpen { get; set; }
+    public bool PostmortemHideNames { get; set; }
+
     public string LastSelectedScenario { get; set; } = "";
 
     // The player's own multiplayer server (see AnoMech.Relay.Host/README.md), used instead of

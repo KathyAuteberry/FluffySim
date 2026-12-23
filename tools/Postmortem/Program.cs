@@ -12,6 +12,7 @@ if (args.Length < 2)
 {
     Console.Error.WriteLine("""
         postmortem report  LOG [--pull N] [--zone ID]       what ended each pull
+        postmortem chat    LOG [--pull N] [--roles]         the Echo lines a player would get
         postmortem events  LOG --pull N [--from S --to S] [--npc] [--all]   readable timeline with positions
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
         """);
@@ -35,6 +36,14 @@ switch (args[0])
             foreach (var line in ReportText.Lines(Analyzer.Run(pull, failed: (check, e) => Console.Error.WriteLine($"{check.GetType().Name}: {e}")))) Console.WriteLine(line);
             Console.WriteLine("  seats: " + string.Join(", ", pull.Party.Select(m => $"{m.Name}={m.Role?.ToString() ?? "?"}")));
             Console.WriteLine();
+        }
+        return 0;
+    case "chat":
+        foreach (var pull in pulls)
+        {
+            var report = AnoMech.Postmortem.Live.PullReport.From(Analyzer.Run(pull), 0);
+            Console.WriteLine(report.Title);
+            foreach (var line in report.Chat) Console.WriteLine($"  {report.Names.Plain(line, args.Contains("--roles"))}");
         }
         return 0;
     case "events":
