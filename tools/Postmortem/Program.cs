@@ -6,6 +6,8 @@ using System.Linq;
 using System.Text;
 using AnoMech.Postmortem;
 using AnoMech.Postmortem.Log;
+using AnoMech.Postmortem.Norms;
+using System.Text.Json;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 if (args.Length < 2)
@@ -13,6 +15,8 @@ if (args.Length < 2)
     Console.Error.WriteLine("""
         postmortem report  LOG [--pull N] [--zone ID]       what ended each pull
         postmortem events  LOG --pull N [--from S --to S] [--npc] [--all]   readable timeline with positions
+        postmortem norms   LOG... -o FILE --zone ID         learn what clean passages of a duty look like
+        postmortem measure LOG... --norms FILE --zone ID [--list]   how often those norms object, and when
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
         """);
     return 1;
@@ -25,6 +29,7 @@ var zone = Option("--zone") is { } z ? uint.Parse(z) : (uint?)null;
 var from = double.Parse(Option("--from") ?? "0");
 var to = double.Parse(Option("--to") ?? "1e9");
 bool Follows(uint territory) => zone is { } id ? territory == id : territory == 1363 || Analyzer.Follows(territory);
+var logs = args.Skip(1).TakeWhile(a => !a.StartsWith('-')).ToList();
 var pulls = PullReader.ReadAll(log, Follows).Where(x => only == null || x.Index == only);
 
 switch (args[0])
@@ -40,6 +45,10 @@ switch (args[0])
     case "events":
         foreach (var pull in pulls) Events(pull);
         return 0;
+    case "norms":
+        return Learn(Option("-o")!, zone!.Value);
+    case "measure":
+        return Measure(NormSet.Parse(File.ReadAllText(Option("--norms")!)), args.Contains("--list"));
     case "fixture":
         return Fixture(pulls.Single(), args[^1]);
     default:
@@ -64,6 +73,47 @@ void Events(Pull pull)
     rows.AddRange(pull.MapEffects.Select(x => (x.T, $"map    {x.Location:X2} {x.Flags:X8}")));
     rows.AddRange(pull.Deaths.Select(x => (x.T, $"DEATH  {Who(x.Victim, x.T)} by {x.KillerName}")));
     foreach (var (t, text) in rows.Where(r => r.T >= from && r.T <= to).OrderBy(r => r.T)) Console.WriteLine($"{t,8:F2} {text}");
+}
+
+int Learn(string output, uint territory)
+{
+    var builder = new NormBuilder(territory);
+    foreach (var pull in logs.SelectMany(l => PullReader.ReadAll(l, t => t == territory))) builder.Add(pull);
+    var norms = builder.Build();
+    File.WriteAllText(output, NormSet.Format(norms), new UTF8Encoding(false));
+    Console.WriteLine($"{norms.Pulls} pulls, {norms.Anchors.Count} anchors, {norms.Actions.Count} actions, {norms.Moments.Count} moments -> {output}");
+    return 0;
+}
+
+// An objection is wrong when the party then went on unharmed. For a wiped pull what counts is
+// whether the first objection came before the first death of the wipe.
+int Measure(NormSet norms, bool list)
+{
+    int count = 0, moments = 0, clean = 0, cleanOdd = 0, wiped = 0, before = 0, early = 0;
+    foreach (var pull in logs.SelectMany(l => PullReader.ReadAll(l, t => t == norms.Territory)).Where(p => p.Outcome != Outcome.Left && p.Party.Count == 8 && p.Length >= 15))
+    {
+        count++;
+        var digest = PullDigest.Of(pull);
+        var odd = NormCheck.Deviations(digest, norms).ToList();
+        foreach (var v in digest.Volleys.Where(v => v.AllUp))
+        {
+            moments++;
+            if (NormBuilder.IsClean(digest, v)) clean++;
+        }
+        cleanOdd += odd.Count(d => NormBuilder.IsClean(digest, d.Volley));
+        var collapse = Judge.Collapse(pull);
+        if (pull.Outcome == Outcome.Wipe && collapse != null)
+        {
+            wiped++;
+            if (odd.Any(d => d.Volley.T <= collapse.T && d.Volley.T > collapse.T - 30)) before++;
+            if (Judge.Decide(pull, NormCheck.Check(pull, odd).ToList()) is { } verdict && (verdict.Cause ?? verdict.Suspect) is { } f && f.T <= collapse.T) early++;
+        }
+        if (!list) continue;
+        Console.WriteLine($"-- pull {pull.Index} {ReportText.Clock(pull.Length)} {pull.Outcome} collapse {(collapse == null ? "-" : collapse.T.ToString("F1"))}");
+        foreach (var d in odd) Console.WriteLine($"   {d.Volley.T,7:F1} {(NormBuilder.IsClean(digest, d.Volley) ? "clean" : "     ")} {d.Text}   [{d.Key}]");
+    }
+    Console.WriteLine($"{count} pulls; {cleanOdd} objections in {clean} clean moments ({moments} in all); {before} of {wiped} wipes had one in the 30 s before the first death, {early} are explained by a finding");
+    return 0;
 }
 
 // Keeps every line type the reader uses, renames the players and drops everything else that identifies them.

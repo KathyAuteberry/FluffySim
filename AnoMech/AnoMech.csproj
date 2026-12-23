@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="../AnoMech.Relay/AnoMech.Relay.csproj" />
     <EmbeddedResource Include="../images/offline-icon.png" LogicalName="AnoMech.OfflineIcon.png" Visible="false" />
+    <EmbeddedResource Include="Postmortem/Norms/*.json" LogicalName="AnoMech.Postmortem.Norms.%(Filename).json" />
     <InternalsVisibleTo Include="AnoMech.Tests" />
     <InternalsVisibleTo Include="Postmortem" />
     <AdditionalFiles Include="BannedSymbols.txt" />
