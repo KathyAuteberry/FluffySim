@@ -71,7 +71,7 @@ does not send automated movement or actions to the game server.
 
 ## Wipe review
 
-In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake decided it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party unless you press the party chat button yourself. Supported so far: Dancing Mad (Ultimate).
+In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake decided it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party unless you press the party chat button yourself. Supported so far: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).
 
 It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, so one of them must be running with log writing turned on. IINACT's folder is found automatically; for ACT, enter the folder in the settings. If no log is being written, the window and the settings say so.
 
