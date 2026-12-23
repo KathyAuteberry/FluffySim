@@ -147,7 +147,7 @@ Ultima falls at the recorded time whatever the party did. Its enrage is not play
   Wind (~97 %), Wicked Tornado and Freefire (up to 2.1×) are close to lethal in retail.
 - Damage delays of most new actions, Vulcan Burst / Upheaval push speeds, Rock/Mountain Buster cone width
   (45°), Slipstream/Downburst half-angle (45°, BossMod's 90° cone).
-- Mistral Song as a 150° cone (open issue C15).
+- Mistral Song's exact width: 150° in the sim, retail between 108° and 172°.
 - Bubble lifetime beyond the logged 22 s; Satin Plume movement (they follow a target at 1.5 y/s and die
   on the logged times; Thermal Tumult is not modelled).
 - Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones

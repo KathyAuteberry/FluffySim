@@ -143,7 +143,7 @@ public class ManaLimitCutTests
     [Test]
     public void ManaEastWinsTheEastWestTie()
     {
-        Assert.That(TeaLimitCutAi.StartHeading(2), Is.EqualTo(90));
+        Assert.That(TeaLimitCutAi.NorthOrEast(2), Is.EqualTo(90));
         Assert.That(new TeaLimitCutAi().Group, Is.EqualTo("Mana"));
     }
 }

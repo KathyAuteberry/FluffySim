@@ -12,7 +12,6 @@ one silently.
 |---|---|---|---|---|
 | C2 | **ActorCast byte 3**: omen delay or base cast time | Codex read it as omen delay (tenths). BossMod `ServerIPC.cs` names it `BaseCastTime100ms` | DSR Spiral Thrust `OmenDelay = 5.0f` (byte 50 in 123 casts, cast 5.7 s); DSR P3 Geirskogul `OmenDelay = 3.5f` (byte 35, cast 4.2 s → 0.7 s warning). TEA casts show 0 and no TEA value depends on it | Watch either telegraph in a Duty Recorder replay: does the omen appear ~0.7 s before cast end? |
 | C13 | **TOP P2 Optimized Bladedance cone width** | BossMod guesses 90° (`AOEShapeCone(100, 45.Degrees())`). Retail (2026-11-17, pull 44): a tank 31° off the clone-to-centre line missed the party standing in the middle, so the cone is at most ~62° wide | Native Limitless Synergy uses a 60° cone, UNVERIFIED; the bots hold tethers 56° clockwise so either width misses the party | RaidTrace visualisation of a Bladedance, or a retail pull where someone stands 31–45° off its axis |
-| C15 | **UWU Mistral Song shape** (Garuda's and the sisters') | Tuufless: a 150° cone whose nearest target takes the tank hit. BossMod (`UWU/P1MistralSong.cs`, "TODO: verify width"): a 10 y wide wild charge. Retail 2026-11-28: the sisters' song hits all eight stacked players, which fits either | `UwuActions.MistralSongGaruda`/`MistralSongSister`: 150° cone (half-angle 75°), front target takes a tank buster | A pull where someone stands 30-70° off the line to the target, or a RaidTrace visualisation |
 | C18 | **Aloalo Statice Present Box: missile spots in the two "hard" patterns** (lit east with south-west, or south-east with west) | BossMod (`C033Statice/Fireworks.cs`): missile spots 150° apart on the rim (30° and −120°, mirrored −30° and 120°), only 36.7 y apart at 19 y. Retail 2026-11-27 (6 pulls with those patterns): the pulls whose missile players stood about 180° apart broke the chains, while one at 37 y and one at 32 y failed | `StaticePresentBoxState.Patterns`: 50° and −130° (mirrored −50° and 130°), 38 y apart, still outside every ring and burst; the other six patterns use BossMod's spots, which retail matches | The exact Burning Chains break distance (retail breaks came at 36–39 y; `ChainsBreakAt` = 37 y is UNVERIFIED) |
 | C21 | **DMU P3 Limit Cut: where Exdeath stands for Thunder III and the Decisive Battle** | Retail 2026-11-29 (clear, and an earlier wipe at Limit Cut): the party stays on its Ultima Blaster charge spots through Thunder III and Exdeath ends up with the tank on an east charge spot (~11 y east) in both pulls (a third pull on 2026-12-02 shows the same: Exdeath about 11.5 y east), whichever crystal layout; both bosses are ~9–11 y east for the Decisive Battle. Cast timings already match | `DmuLimitCutAi.ClearForThunder` (bystander tank on the layout diagonal, party clumped 4 y opposite); extrapolated past the 37 s of 2026-11-27 evidence | Yan Flash's text for the Limit Cut Thunder III positions, or more retail pulls showing which tank/charge number carries Exdeath east |
 | C22 | **FRU Crystallize Time: the second Maelstrom pair against a red Ice running north** | Action sheet / BossMod: a 12 y circle on each hourglass, cast 1.2 s from about 27.05 s. Retail 2026-12-02 to 12-08 (43 CTs reaching it): about 25 red Ices with nobody north and no gap closer waited at their east/west waymark until the dragon cleansed them (26.0–26.3 s), then sprinted north along their own side past their hourglass to the north edge (about ∓6, −17 by 28.5 s). Nearly all survived, several logged 8–11 y from a Maelstrom hourglass at its snapshot; two were hit (8.4 y and 9.6 y), both having cut inward. No pull, including the Japanese PF ones (probably Mana), had one sprint north before the cleanse, unlike the Mana bots | Kept the 12 y circle. Both strategies: the red Ice waits on the dragons' circle 2.5 y north of her waymark, pre-casts Sprint at 24.5 s, and once cleansed sprints to (∓7.75, −17.85) as her Dark Blizzard pops (25.9 s; earlier, the donut reaches the Fragment), clearing the circle about 0.3 s before the snapshot | A RaidTrace or Duty Recorder replay of a dash-less red Ice running north (server positions at the snapshot), or the owner's choice of a smaller radius or later snapshot |
@@ -169,6 +168,12 @@ Resolved by the owner on 2026-12-09:
 - **C16, UWU Crimson Cyclone #2.** The real (blue) Ifrit dashes first, and the order follows the order
   the nails were destroyed in, as in the three retail pulls. `UwuCrimsonCyclone2Scenario` already does this.
 - **C17, UWU Titan arena shrink.** The 16 y and then 12 y lethal rings are right as they are.
+
+Settled by recordings on 2026-12-23:
+
+- **C15, UWU Mistral Song shape.** A cone, as Tuufless says: it hits players 54 degrees off the line to its target and
+  16 y beside it, too wide for BossMod's 10 y charge, and misses from 86 degrees out. The sim's 150 degree cone stays.
+  See `docs/research/falenas-batch-3.md`.
 
 ## 2. Known inaccuracies and unverified behaviour
 
@@ -358,7 +363,8 @@ presentation detail added since October still awaits an in-game check. The highe
   traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet;
   rechecked 2026-12-23 against the same party's trace and Duty Recorder replay from 2026-12-22, 10 pulls, three
   reaching P4 and one P5, which agreed with everything below except Twintania's Octet slot. That batch's ACT log is
-  a longer copy of the 2026-12-03 one, not a log of 2026-12-22.)
+  a longer copy of the 2026-12-03 one, not a log of 2026-12-22. Rechecked the same day against a fourth party's trace and
+  replay from 2026-12-20, 7 pulls with the first recorded clear: `docs/research/falenas-batch-3.md`.)
   Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
@@ -419,9 +425,11 @@ presentation detail added since October still awaits an in-game check. The highe
   - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled. Seventeen recorded
     tower sets (4 from 2026-12-11, 13 from 2026-12-15/16) share no pattern, either fixed or relative to Nael. Towers
     appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
+  - Seventh Umbral Era: how close to the centre its hit kills (the sim: 4 y; the recorded party stood at 8 y). Retail
+    parties lived on a tank limit break 2 as well; the sim fills three bars, and only a level 3 counts.
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
   - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth
-    up to 2026-12-17; the 2026-12-22 pulls put her 45 degrees from Bahamut in 3 and 135 degrees in 1. The sim now
+    up to 2026-12-17; the 2026-12-22 pulls put her 45 degrees from Bahamut in 3 and 135 degrees in 1, and the 2026-12-20 clear 90 degrees. The sim now
     rolls any slot but the one opposite Bahamut, which was never recorded. Source conflict: the owner (2026-12-20)
     believes her slot is random; the 2026-12-22 pulls lean that way, but whether she can take the opposite slot is
     still unknown. Nael's slot looks random.
@@ -433,14 +441,14 @@ presentation detail added since October still awaits an in-game check. The highe
     to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
     players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's
     deaths. Told the owner.
-  - P4 Adds: no recording reached the second rotation's tank busters or Megaflare. The sim takes BossMod's delays
-    (busters 8.8 s after the last Twisters, Megaflare 7.1 s after they end), whose first-rotation values match the
-    recordings. Twintania and Nael fall together at 132 s, after that Megaflare; retail kills them whenever the
+  - P4 Adds: no recording reached the second rotation's Megaflare; its tank busters come at 113.70 s (one pull). The
+    sim takes BossMod's delay for the Megaflare (7.1 s after the busters end), which matches the first rotation. Twintania and Nael fall together at 132 s, after that Megaflare; retail kills them whenever the
     party's damage does, often during the second loop's last Twisters. The bosses stay
     on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
     pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
-  - P5 Golden Bahamut: no recording reached the fourth Exaflare, the fifth Morn Afah or the end of the phase; the
-    sim takes BossMod's delays for them and has Bahamut fall at 211 s instead of the enrage. Teraflare, the Phoenix
+  - P5 Golden Bahamut: no recording reached the fourth Exaflare or the fifth Morn Afah; the one clear killed Bahamut at
+    175.8 s, in the fourth Akh Morn. The sim takes BossMod's delays for the rest and has him fall at 211 s instead of
+    the enrage. Teraflare, the Phoenix
     and the countdown battle talks before P5 are left out: the scenario starts as Bahamut turns golden. Morn Afah is
     a stack of eight in the guide; the smallest stack that survives is unknown, and the sim kills unless all eight
     share it. Bots dodge the Exaflares as one group from under the boss; Tuufless shows the path only roughly.
