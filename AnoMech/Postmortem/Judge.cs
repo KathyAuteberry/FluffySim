@@ -18,7 +18,11 @@ public static class Judge
         var suspect = findings.FirstOrDefault(f => f.Confidence == Confidence.Possible && f.Impact >= Impact.Kills && (cause == null || f.T < cause.T)
                                                    && Reaches(f, findings, collapse, pull, []));
         var chain = cause == null ? [] : Chain(cause, decisive);
-        return new(pull, cause, chain, findings.Except(chain).Where(f => f != suspect).ToList(), suspect, collapse);
+        return new(pull, cause, chain, findings.Except(chain).Where(f => f != suspect).ToList(), suspect, collapse)
+        {
+            // Once people are down, what the rest get wrong is mostly a consequence.
+            AlsoDecisive = decisive.Except(chain).Where(f => collapse == null || f.T <= collapse.T).ToList(),
+        };
     }
 
     // The first death after the last moment all eight were up. Earlier deaths were recovered from.

@@ -12,12 +12,15 @@ public sealed class PullReader(Func<uint, bool> follows)
 {
     private static readonly Vector2 ArenaCentre = new(100f, 100f);
     private const uint DirectorClear = 0x40000003, DirectorWipe = 0x40000005;
+    // Whoever still stood at the wipe is logged dead up to a second after it.
+    private const double LastDeathsAfterWipe = 1.25;
 
     private readonly Dictionary<uint, (string Name, uint Job)> players = [];
     private readonly Dictionary<uint, Npc> npcs = [];
     private readonly HashSet<uint> partyIds = [];
     private uint territory;
     private int count;
+    private bool inCombat, awaitCombatEnd;
     private Pull? pull;
 
     public Pull? Current => pull;
@@ -34,10 +37,14 @@ public sealed class PullReader(Func<uint, bool> follows)
 
     public Pull? Feed(in LogLine l)
     {
+        // Combat ends about three seconds after the wipe, too long to keep the players waiting for.
+        var ended = pull?.WipeAt is { } wipe && T(l) > wipe + LastDeathsAfterWipe ? Close(l.Time) : null;
+        if (ended != null) awaitCombatEnd = inCombat;
         switch (l.Type)
         {
             case 1:
-                var closed = Close(l.Time);
+                var closed = ended ?? Close(l.Time);
+                inCombat = awaitCombatEnd = false;
                 territory = l.Hex(2);
                 npcs.Clear();
                 return closed;
@@ -51,8 +58,11 @@ public sealed class PullReader(Func<uint, bool> follows)
             // 260|time|in ACT combat|in game combat|... The game's own flag drops at the wipe, about three
             // seconds before ACT's, and the last deaths are logged in between.
             case 260 when follows(territory):
-                if (l.Int(3) == 1 && pull == null) Open(l.Time);
-                else if (l.Int(2) == 0) return Close(l.Time);
+                inCombat = l.Int(3) == 1;
+                awaitCombatEnd &= inCombat;
+                // What is left of a wiped pull must not open another.
+                if (inCombat && pull == null) { if (!awaitCombatEnd) Open(l.Time); }
+                else if (l.Int(2) == 0) return ended ?? Close(l.Time);
                 break;
             case 33 when pull != null:
                 if (l.Hex(3) == DirectorClear) pull.Outcome = Outcome.Clear;
@@ -60,7 +70,7 @@ public sealed class PullReader(Func<uint, bool> follows)
                 break;
         }
         if (pull != null) Collect(l);
-        return null;
+        return ended;
     }
 
     private void Combatant(uint id, string name, uint job, int baseId, int nameId, DateTimeOffset time)
