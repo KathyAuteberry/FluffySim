@@ -179,7 +179,14 @@ presentation detail added since October still awaits an in-game check. The highe
   - Light Rampant:
     - Tangled topology is unsupported.
     - Chain/Bleed cutoffs and the House cone edge are unverified.
-    - Hammer puddle grace (+0.83 s appear, +1.5 s hazard) is based on the owner's observation.
+    - Hammer puddle grace: appears +0.83 s, hurts from +2.5 s after the hit (was +1.5 s). In 64 retail
+      Light Rampants and 70 Diamond Dusts the earliest bleed that fits a fresh puddle came at +2.63 s (receive times); players
+      stood within 5 y unharmed up to +2.0 to +2.5 s. Diamond Dust uses the same +2.5 s
+      (was +2.4 s); the owner chose it for the hammer on 2026-12-24. Retail bleeds, the sim kills outright.
+    - Bot pace, from the same pulls (median after the cue): leave for the towers +2.2 s, leave the towers for
+      the stacks +0.95 s (10th to 90th percentile +0.75 to +1.95 s), arrive at the stacks 1.5 s before they
+      resolve. Before 2026-12-23 Hard only delayed the opening spots, the tower run and the final clocks.
+      The Mana player beside the fourth puddle cannot wait: the hammer itself hits 1.4 s after the towers, whatever the puddle grace.
     - Missed-tower damage-down is not simulated.
   - Ultimate Relativity: ice donut inner radius is provisional (3); the Return ground trace is unresolved.
   - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
@@ -200,7 +207,7 @@ presentation detail added since October still awaits an in-game check. The highe
         puddle side (puddles on D1 and D3: D4 takes the north tower, the D1 puddle goes west).
       - Darklit: with the macro's lineup, the bots' corners match the recorded pull (healer NW,
         D1 NE, tank SE, D2 SW).
-  - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
+  - Diamond Dust: Thin Ice sliding for the human is inferred.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.
