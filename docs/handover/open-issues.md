@@ -355,7 +355,10 @@ presentation detail added since October still awaits an in-game check. The highe
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
   32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
   best Blackfire Trio, which agreed with everything below; rechecked 2026-12-20 against a third party's ACT logs and
-  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet).
+  traces from 2026-12-15 to 12-17, 30 ACT pulls plus 6 traced, 12 of them reaching Tenstrike Trio and 11 Grand Octet;
+  rechecked 2026-12-23 against the same party's trace and Duty Recorder replay from 2026-12-22, 10 pulls, three
+  reaching P4 and one P5, which agreed with everything below except Twintania's Octet slot. That batch's ACT log is
+  a longer copy of the 2026-12-03 one, not a log of 2026-12-22.)
   Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
@@ -395,7 +398,19 @@ presentation detail added since October still awaits an in-game check. The highe
     Twister hits with its attacks 5.1, 8.2 and 11.3 s after the quote, Megaflare at 49.0 and both tank busters at
     58.15. Rotation two runs the same loop 56.7 s later as far as its second Twister (103.6). Nael's P4 lines are
     NpcYell 6504 to 6507; the second always opens with the other of Dynamo and Chariot (4 of 4). Raven Dive and
-    Thermionic Beam targets and the unmarked DPS look random.
+    Thermionic Beam targets and the unmarked DPS look random. The one pull that finished P4 matched both rotations
+    within 0.15 s; Twintania died 104.9 s and Nael 109.3 s after Favor, during the second loop. P4 has weather 31
+    from about 9 s before Favor, with the arena object's beat 4/8, and Nael speaks BattleTalk 18100 3.6 s before
+    Favor and 18101 a second after she falls.
+  - P5 Golden Bahamut (one pull, to the fourth Akh Morn; times from the first Morn Afah cast): Bahamut takes Lohs
+    Daih (status 1437, param 73) 7.8 s before it and is targetable 0.1 s before; Akh Morn 8.2 (3 hits), Exaflare
+    20.4, Akh Morn 39.6 (4 hits), Morn Afah 55.0, Exaflare 69.2, Morn Afah 88.5, Akh Morn 102.6 (5 hits), Exaflare
+    119.1, Morn Afah 138.2, Akh Morn 152.4 (6 hits), all within 0.2 s of BossMod's chain. The second and third Akh
+    Morn were taken by one tank alone under invulnerability; tank autos move to the off tank about 4 s after the
+    second and back about 4 s after the third. Morn Afah targets look random (once a tank). Exaflares hit 3.97 s
+    after the telegraph, then 1.6 s later, then every 1.47 s, in lanes 4, 12 and 20 y either side of the centre
+    line starting 20 y back, in pairs about 3 s apart; recorded directions E, NW and N. P5 has weather 32 and
+    BGM 499, with the P5 arena object's beat 4/8.
   UNVERIFIED:
   - Arena: the 23 y edge; whether the scripted map states (Neurolinks, the Heavensfall pillar, P3 weather) look right.
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
@@ -405,10 +420,11 @@ presentation detail added since October still awaits an in-game check. The highe
     tower sets (4 from 2026-12-11, 13 from 2026-12-15/16) share no pattern, either fixed or relative to Nael. Towers
     appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
-  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth;
-    the sim rolls 90 or 135 either side. Source conflict: the owner (2026-12-20) knows of no rule and believes her
-    slot is random; 8 of 9 at 90 degrees is unlikely by chance, so the sim follows the recordings. Nael's slot looks
-    random.
+  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth
+    up to 2026-12-17; the 2026-12-22 pulls put her 45 degrees from Bahamut in 3 and 135 degrees in 1. The sim now
+    rolls any slot but the one opposite Bahamut, which was never recorded. Source conflict: the owner (2026-12-20)
+    believes her slot is random; the 2026-12-22 pulls lean that way, but whether she can take the opposite slot is
+    still unknown. Nael's slot looks random.
   - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
     Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
     bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
@@ -419,9 +435,15 @@ presentation detail added since October still awaits an in-game check. The highe
     deaths. Told the owner.
   - P4 Adds: no recording reached the second rotation's tank busters or Megaflare. The sim takes BossMod's delays
     (busters 8.8 s after the last Twisters, Megaflare 7.1 s after they end), whose first-rotation values match the
-    recordings, and ends after that Megaflare, before the enrage. The weather and music are P3's. The bosses stay
+    recordings. Twintania and Nael fall together at 132 s, after that Megaflare; retail kills them whenever the
+    party's damage does, often during the second loop's last Twisters. The bosses stay
     on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
     pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
+  - P5 Golden Bahamut: no recording reached the fourth Exaflare, the fifth Morn Afah or the end of the phase; the
+    sim takes BossMod's delays for them and has Bahamut fall at 211 s instead of the enrage. Teraflare, the Phoenix
+    and the countdown battle talks before P5 are left out: the scenario starts as Bahamut turns golden. Morn Afah is
+    a stack of eight in the guide; the smallest stack that survives is unknown, and the sim kills unless all eight
+    share it. Bots dodge the Exaflares as one group from under the boss; Tuufless shows the path only roughly.
 - **UCoB Elemental strategy**: Tuufless, which builds on clees. Bots follow the guide even where the recorded party
   did something else.
 - **UWU Ultimate Annihilation** (2026-12-02): retail's main tank provokes Ultima (or the other tank

@@ -37,7 +37,11 @@ public sealed class UcobAddsScenario : IScenario
     public static readonly float[] TankBustersAt = [58.15f, 114.70f];
     public const float SwapAfterBusters = 4.2f;
     public const float RavenDiveWalkBackAfter = 1.5f;
-    public const float EndsAt = 133f;
+    // The party's damage decides when they fall; a strong party kills them during the second loop's
+    // last Twisters. The sim plays the whole second loop, then both fall together.
+    public const float BossesFallAt = 132f;
+    public const float NaelFallsLineAfter = 1f;
+    public const float EndsAt = 137f;
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.Adds;
@@ -61,7 +65,7 @@ public sealed class UcobAddsScenario : IScenario
         new(TwisterCasts[2 * r + 1] + UcobTwintaniaScenario.TwisterHitsAfter, "Twisters"),
         new(MegaflareAt[r], "Megaflare"),
         new(TankBustersAt[r], "Tank busters"),
-    }).OrderBy(m => m.Time).ToList();
+    }).Append(new LearnMarker(BossesFallAt, "Both fall")).OrderBy(m => m.Time).ToList();
 
     private readonly UcobAddsSettingsWindow settings = new();
     private SimWorld world = null!;
@@ -75,6 +79,7 @@ public sealed class UcobAddsScenario : IScenario
     {
         twintania = UcobNativeSpawn.Twintania(worldParam, new Placement(new Vector3(-5.5f, 0f, -11f), 0f));
         nael = UcobNativeSpawn.Nael(worldParam, new Placement(new Vector3(5.5f, 0f, -11f), 0f));
+        worldParam.Map.BattleTalk(BNpcNameId.Nael, BattleTalkId.AddsAppear, 3000);
     }
 
     public void Run(SimWorld worldParam, int? selectedAi)
@@ -106,6 +111,7 @@ public sealed class UcobAddsScenario : IScenario
             Megaflare(MegaflareAt[r]);
             TankBusters(TankBustersAt[r]);
         }
+        BothFall();
         world.Events.Add(EndsAt, () => { });
     }
 
@@ -203,6 +209,16 @@ public sealed class UcobAddsScenario : IScenario
     }
 
     private void Megaflare(float at) => world.Events.Add(at, () => nael?.Cast(Actions.MegaflareRaidwide));
+
+    private void BothFall()
+    {
+        world.Events.Add(BossesFallAt, () =>
+        {
+            twintania?.Defeat();
+            nael?.Defeat();
+        });
+        world.Events.Add(BossesFallAt + NaelFallsLineAfter, () => world.Map.BattleTalk(BNpcNameId.Nael, BattleTalkId.NaelFalls, 3000));
+    }
 
     private void TankBusters(float at)
     {

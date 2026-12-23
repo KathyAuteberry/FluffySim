@@ -44,7 +44,9 @@ using AnoMech.Scenarios.Top.P6WaveCannon2;
 using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
+using AnoMech.Scenarios.UcobNative.Exaflares;
 using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GoldenBahamut;
 using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
@@ -235,6 +237,8 @@ public sealed class ScenarioCatalog
         new UcobTenstrikeScenario(),
         new UcobGrandOctetScenario(),
         new UcobAddsScenario(),
+        new UcobGoldenBahamutScenario(),
+        new UcobExaflaresScenario(),
         new UcobP5ExaflaresScenario(),
         new KetudukeFlukeGaleScenario(),
         new KetudukeBlowingBubblesScenario(),

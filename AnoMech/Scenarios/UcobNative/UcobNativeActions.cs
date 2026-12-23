@@ -183,4 +183,27 @@ public static class UcobNativeActions
     };
 
     public static EnemyAction Trio(uint actionId) => Visual(actionId);
+
+    // -- Golden Bahamut --
+    public static readonly EnemyAction BecomeGolden = Visual(ActionId.BecomeGolden);
+    // UNVERIFIED: the smallest stack that lives; the guide asks for all eight.
+    public static readonly EnemyAction MornAfah = Lock(ActionId.MornAfah, 1.6f, Damage(split: Distribution.Stack(8)));
+    // Each hit lands on whoever the boss targets, and on anyone within 4y of them.
+    public static readonly EnemyAction AkhMorn = Lock(ActionId.AkhMorn, 0.1f, Damage(TankBuster));
+    public static readonly EnemyAction AkhMornFollowUp = Instant(ActionId.AkhMornFollowUp, Damage(TankBuster));
+    public static readonly EnemyAction Exaflare = Lock(ActionId.Exaflare, 3.1f);
+    public static readonly EnemyAction ExaflareFirst = new(ActionId.ExaflareFirst)
+    {
+        Cast = new() { AnimationLock = 1.6f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.52f },
+        DeathExplanation = "caught by an Exaflare",
+    };
+    public static readonly EnemyAction ExaflareRest = new(ActionId.ExaflareRest)
+    {
+        Cast = new() { AnimationLock = 1.5f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.22f },
+        DeathExplanation = "caught by an Exaflare",
+    };
 }

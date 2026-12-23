@@ -165,6 +165,13 @@ public static class UcobNativeConstants
         public const uint HeavensfallTrio = 9957;
         public const uint TenstrikeTrio = 9958;
         public const uint GrandOctet = 9959;
+        public const uint AkhMorn = 9962;
+        public const uint AkhMornFollowUp = 9963;
+        public const uint MornAfah = 9964;
+        public const uint Exaflare = 9967;
+        public const uint ExaflareFirst = 9968;
+        public const uint ExaflareRest = 9969;
+        public const uint BecomeGolden = 9991;
     }
 
     public static class StatusId
@@ -177,6 +184,16 @@ public static class UcobNativeConstants
         public const ushort Thunderstruck = 466;
         public const ushort SlashingResistanceDownII = 1272;
         public const ushort ManaHypersensitivity = 1434;
+        public const ushort LohsDaih = 1437;
+    }
+
+    // Lohs Daih's Transformation row: Golden Bahamut.
+    public const ushort GoldenForm = 73;
+
+    public static class BattleTalkId
+    {
+        public const uint AddsAppear = 18100;
+        public const uint NaelFalls = 18101;
     }
 
     public static class LockonId
