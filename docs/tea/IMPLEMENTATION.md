@@ -2,7 +2,7 @@
 
 This work integrates Evernow's `TEA-work` encounter foundation while preserving
 its ancestry and the current unpublished FRU/DSR work. It implements Mana first;
-Elemental is an extension point, not a selectable or implemented strategy.
+the Elemental strategies added since are in [ELEMENTAL.md](ELEMENTAL.md).
 No plugin version, release metadata, installed binary or publication is changed.
 
 ## Source coverage

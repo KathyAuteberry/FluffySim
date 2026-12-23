@@ -19,7 +19,7 @@
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | — 0 / 12 | ✅ 12 / 12 |
+| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | 🧪 2 / 12 | ✅ 12 / 12 |
 | [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 13 / 15 | — 0 / 15 |
 
@@ -184,8 +184,8 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1 Living Liquid** | Jagd Dolls | [⬜ Not implemented][tea-p1-jagd-dolls-e] | ✅ Verified | P1 › Living Liquid |
-|  | Protean Waves | [⬜ Not implemented][tea-p1-protean-waves-e] | ✅ Verified | P1 › Living Liquid |
+| **P1 Living Liquid** | Jagd Dolls | 🧪 Alpha | ✅ Verified | P1 › Living Liquid |
+|  | Protean Waves | 🧪 Alpha | ✅ Verified | P1 › Living Liquid |
 | **Intermission 1** | Limit Cut | [⬜ Not implemented][tea-intermission-1-limit-cut-e] | ✅ Verified | I1 › Limit Cut |
 | **P2 Brute Justice and Cruise Chaser** | Nisi, water and lightning | [⬜ Not implemented][tea-p2-nisi-water-and-lightning-e] | ✅ Verified | P2 › BJ/CC |
 | **Intermission 2** | Temporal Stasis | [⬜ Not implemented][tea-intermission-2-temporal-stasis-e] | ✅ Verified | I2 › Temporal Stasis |
@@ -197,8 +197,6 @@
 |  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Full Phase |
 |  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Full Phase |
 
-[tea-p1-jagd-dolls-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Jagd%20Dolls%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Jagd%20Dolls&strategy=Elemental%3A%20
-[tea-p1-protean-waves-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P1%20Protean%20Waves%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P1%20Protean%20Waves&strategy=Elemental%3A%20
 [tea-intermission-1-limit-cut-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20Intermission%201%20Limit%20Cut%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=Intermission%201%20Limit%20Cut&strategy=Elemental%3A%20
 [tea-p2-nisi-water-and-lightning-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P2%20Nisi%2C%20water%20and%20lightning%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P2%20Nisi%2C%20water%20and%20lightning&strategy=Elemental%3A%20
 [tea-intermission-2-temporal-stasis-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20Intermission%202%20Temporal%20Stasis%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=Intermission%202%20Temporal%20Stasis&strategy=Elemental%3A%20
