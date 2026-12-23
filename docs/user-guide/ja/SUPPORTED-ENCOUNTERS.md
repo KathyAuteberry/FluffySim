@@ -19,7 +19,7 @@
 | [絶もうひとつの未来](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [絶オメガ検証戦](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [絶竜詩戦争](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [絶アレキサンダー討滅戦](#the-epic-of-alexander-ultimate) | 🧪 2 / 12 | ✅ 12 / 12 |
+| [絶アレキサンダー討滅戦](#the-epic-of-alexander-ultimate) | 🧪 3 / 12 | ✅ 12 / 12 |
 | [絶アルテマウェポン破壊作戦](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
 | [絶バハムート討滅戦](#the-unending-coil-of-bahamut-ultimate) | 🧪 13 / 15 | — 0 / 15 |
 
@@ -196,7 +196,7 @@
 | --- | --- | --- | --- | --- |
 | **P1 リビングリキッド** | Jagd Dolls | 🧪 アルファ | ✅ 検証済み | P1 › Living Liquid |
 |  | Protean Waves | 🧪 アルファ | ✅ 検証済み | P1 › Living Liquid |
-| **中間フェーズ1** | リミッターカット (Limit Cut) | [⬜ 未実装][tea-intermission-1-limit-cut-e] | ✅ 検証済み | I1 › Limit Cut |
+| **中間フェーズ1** | リミッターカット (Limit Cut) | 🧪 アルファ | ✅ 検証済み | I1 › Limit Cut |
 | **P2 ブルートジャスティスとクルーズチェイサー** | Nisi, water and lightning | [⬜ 未実装][tea-p2-nisi-water-and-lightning-e] | ✅ 検証済み | P2 › BJ/CC |
 | **中間フェーズ2** | 時間停止 (Temporal Stasis) | [⬜ 未実装][tea-intermission-2-temporal-stasis-e] | ✅ 検証済み | I2 › Temporal Stasis |
 | **P3 アレキサンダー・プライム** | 時空潜行のマーチ (Inception Formation) | [⬜ 未実装][tea-p3-inception-formation-e] | ✅ 検証済み | P3 › Inception |
@@ -207,7 +207,6 @@
 |  | Exatrines | [⬜ 未実装][tea-p4-exatrines-e] | ✅ 検証済み | P4 › Exatrines, P4 › Full Phase |
 |  | 時の牢獄 (Temporal Prison) | [⬜ 未実装][tea-p4-temporal-prison-e] | ✅ 検証済み | P4 › Full Phase |
 
-[tea-intermission-1-limit-cut-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20Intermission%201%20Limit%20Cut%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=Intermission%201%20Limit%20Cut&strategy=Elemental%3A%20
 [tea-p2-nisi-water-and-lightning-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P2%20Nisi%2C%20water%20and%20lightning%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P2%20Nisi%2C%20water%20and%20lightning&strategy=Elemental%3A%20
 [tea-intermission-2-temporal-stasis-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20Intermission%202%20Temporal%20Stasis%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=Intermission%202%20Temporal%20Stasis&strategy=Elemental%3A%20
 [tea-p3-inception-formation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P3%20Inception%20Formation%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P3%20Inception%20Formation&strategy=Elemental%3A%20

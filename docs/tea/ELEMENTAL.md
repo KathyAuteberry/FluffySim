@@ -33,3 +33,12 @@ Against the recorded pull, aligned on the first Cascade, every cast from the fir
 
 The recorded party differs from the guide in one place: the ST brought the Hand south during the second puddle Proteans, which
 the guide names as the alternative.
+
+## Limit Cut
+
+1211 like Mana's, with two differences: the pack starts on the half between west and north-east (Mana: north-west to east),
+and both numbers of a pair stand side by side at the wall instead of one outside and one inside. The odd number stands
+clockwise and faces out and forward, the even number faces out and back. Everyone uses Arm's Length or Surecast.
+
+In the recorded pull the pack starts north-east and each pair stands 14–17° apart, 17–19 y out, as here. Every blast and hit
+lies within 0.2 s of the scenario. Its even numbers did not all face the wall; the guide does ask for it.
