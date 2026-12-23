@@ -463,6 +463,9 @@ presentation detail added since October still awaits an in-game check. The highe
     receiving window, and touching is 1.2y. One retail sample per loop shape; tether break distance 10y
     is upstream's P5 value.
   - Oversampled Wave Cannon: five retail samples since the 2026-11-20 log; spots follow its four pulls.
+    Automarker added 2026-12-23. Line-up conflict: Falenas' 2026-12-02 party had its signs ordered by a
+    different job priority (WHM SGE RPR DRK DRG DRK MCH SCH) than the guide's H1 H2 MT ST D1 D2 D3 D4. The
+    sign-to-spot mapping is the same in both; the scenario keeps the guide's order.
   - P4 Blue Screen (2026-11-21, three retail pulls from 2026-11-20): ends with Blue Screen's cast, the DPS
     check is not simulated. UNVERIFIED: the delayed Wave Cannon lines are lethal; the line-stack marker is
     retail's helper action 22393 and its look in the sim is unchecked; MapEffect slot 20's look; P3's BGM

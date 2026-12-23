@@ -127,6 +127,12 @@ centre (−4, 0), west (−15.5, 0), south-middle (2, 10.5), monitors (9.4, −1
 (line-up H1 H2 MT ST D1 D2 D3 D4); monitors turn to face. Each monitor picks two on its side, as upstream's P5
 monitors do.
 
+Automarker: monitors Bind 1-3 and the others Attack 1-5, each north to south in the line-up above, as in the
+guide's position diagrams. All nine automarked retail sets (one 2026-11-17, four 2026-11-20, four in Falenas'
+2026-12-02 log) use these signs for the same spots. Retail's marker places them one by one, Bind 1 about 0.7 s
+after the monitors to Attack 5 about 2.4 s after, and clears them about 0.3 s after the shots. The scenario places
+all eight at once 1.5 s after the monitors, and the bots leave for their spots 0.3 s later.
+
 ## P4 Blue Screen
 
 Three retail pulls from 2026-11-20, all with the same boss sequence. Times from Omega's reboot (the untargeted
@@ -152,6 +158,7 @@ FRU (a shared zone-load issue, not TOP-specific); Pantokrator past the telegraph
 - Tower EObj visuals, layout IDs and director args (Program Loop); flame and puddle omens (Pantokrator).
 - Clone looks and warps in Limitless Synergy; Omega-M's shield look.
 - Transition arms and rings; Hello World tower omens, tethers and statuses; monitor VFX.
+- Oversampled Wave Cannon: Bind 1-3 and Attack 1-5 appear 1.5 s after the monitors, match the spots, then clear.
 - Bot movement looks sane at every step; the human-only rules above feel right.
 - P4: the line-stack marker (helper action 22393) shows on its targets; delayed line and protean telegraphs;
   the arena with MapEffect slot 20 and weather 89.
