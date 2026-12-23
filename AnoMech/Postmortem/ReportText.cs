@@ -23,7 +23,7 @@ public static class ReportText
         else if (v.FirstDeath is { } death) yield return $"Not sure what caused this. First death: {pull.NameOf(death.Victim)} at {Clock(death.T)}.";
         else yield return "Not sure what caused this, and nobody died before the wipe.";
         if (v.Suspect is { } s) yield return $"May have started earlier: {Line(s)}";
-        foreach (var f in v.Others.Where(f => f.Impact > Impact.Harmless)) yield return $"Also: {Line(f)}";
+        foreach (var f in v.Others) yield return $"Also: {Line(f)}";
     }
 
     private static string Line(Finding f) => $"{Clock(f.T)} {f.Mechanic}: {f.Summary}{(f.Confidence == Confidence.Certain ? "" : f.Confidence == Confidence.Likely ? " (likely)" : " (possible)")}";
