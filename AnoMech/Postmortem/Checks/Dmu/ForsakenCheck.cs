@@ -18,6 +18,8 @@ public sealed class ForsakenCheck : IMechanicCheck
     private const float OnSpot = 0.8f;
     // From the hit that kills to the client's death line.
     private const double DeathLag = 4.5;
+    private const float BarelyInside = 0.5f;
+    private const float AimTolerance = 1.5f * MathF.PI / 180;
 
     private static readonly uint[] EndHits = [ActionId.FuturesEndResolve, ActionId.PastsEndResolve, ActionId.FuturesEndCloneResolve, ActionId.PastsEndCloneResolve];
     private static readonly uint[] SpellHits = [ActionId.Spelldriver, ActionId.Spellscatter, ActionId.Spellwave];
@@ -242,7 +244,7 @@ public sealed class ForsakenCheck : IMechanicCheck
             var depth = hit.TargetAt is { } at ? Vector2.Dot(at - clone, cleaved) : (float?)null;
             return new Finding(hit.T, Mechanic, $"{victim.Name} was still {side} {(clone.Length() < 0.5f ? "Kefka" : "a clone")} when All Things Ending went off before {Set(wave)}")
             {
-                Detail = spotSafe ? "The other side was safe." : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
+                Detail = spotSafe ? $"The other side was safe.{(depth is < BarelyInside ? BarelyCaught(pull, cast, clone, victim, cleaved) : "")}" : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
                 AtFault = spotSafe ? [victim] : [],
                 Victims = [victim.Id],
                 Confidence = spotSafe ? Confidence.Certain : Confidence.Possible,
@@ -253,6 +255,25 @@ public sealed class ForsakenCheck : IMechanicCheck
             };
         }
         return null;
+    }
+
+    // Each cleave aims at a random member as its cast starts and never turns again. The nearer that
+    // member stands to an off-centre clone, the further it turns from where the stack should send it.
+    private static string BarelyCaught(Pull pull, Cast cast, Vector2 clone, Member victim, Vector2 cleaved)
+    {
+        var text = $" One step {Compass(-cleaved)} was enough.";
+        var party = pull.Party.Where(m => !pull.IsDead(m.Id, cast.T)).Select(m => (Member: m, At: pull.At(m.Id, cast.T))).Where(x => x.At is { Age: < 1.5 })
+            .Select(x => (x.Member, At: x.At!.Value.At)).ToList();
+        if (party.Count == 0 || pull.At(victim.Id, cast.T + cast.Duration) is not { } caught) return text;
+        var middle = party.Aggregate(Vector2.Zero, (sum, x) => sum + x.At) / party.Count;
+        if (middle.Length() < 1) return text;
+        var stack = Vector2.Normalize(middle) * (cast.Action == ActionId.AllThingsEndingPast ? DmuForsakenAi.PastMeleeFromCenter : DmuForsakenAi.FutureMeleeFromCenter);
+        var forward = cast.Action == ActionId.AllThingsEndingPast ? -cleaved : cleaved;
+        var intended = Vector2.Normalize(stack - clone) * (cast.Action == ActionId.AllThingsEndingPast ? -1 : 1);
+        if (Vector2.Dot(caught.At - clone, intended) > 0) return text;
+        var near = party.Where(x => Vector2.Distance(x.At, clone) < Vector2.Distance(stack, clone) - 1
+            && Vector2.Dot(Vector2.Normalize(x.At - clone), forward) > MathF.Cos(AimTolerance)).OrderBy(x => Vector2.Distance(x.At, clone)).ToList();
+        return near.Count == 0 ? text : $"{text} {near[0].Member.Name} stood nearest to the clone as it picked a random target, and may have turned it further than planned.";
     }
 
     // ---- a stack without three ----

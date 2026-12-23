@@ -34,6 +34,8 @@ public sealed class ForsakenCheckTests
 
         Assert.That(verdict.Cause!.AtFault.Select(m => m.Job), Is.EqualTo(new[] { 39 }));
         Assert.That(verdict.Cause.Summary, Does.Contain("All Things Ending"));
+        Assert.That(verdict.Cause.Detail, Does.Contain("One step south-east was enough"));
+        Assert.That(verdict.Cause.Detail, Does.Contain("stood nearest to the clone").And.Not.Contain($"{verdict.Cause.AtFault.Single().Name} stood nearest"));
         Assert.That(verdict.Chain.Skip(1), Is.Not.Empty);
         Assert.That(verdict.Chain.Skip(1).SelectMany(f => f.AtFault), Is.Empty);
     }

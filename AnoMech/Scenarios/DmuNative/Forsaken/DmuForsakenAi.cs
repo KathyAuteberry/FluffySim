@@ -17,8 +17,8 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
     public string Group => "Mana";
 
     private const int FinalTower = 7;
-    private const float PastMeleeFromCenter = 9.7f;
-    private const float FutureMeleeFromCenter = 11f;
+    internal const float PastMeleeFromCenter = 9.7f;
+    internal const float FutureMeleeFromCenter = 11f;
 
     private const float PreciseReach = 0.5f;
 
