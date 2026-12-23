@@ -72,7 +72,7 @@ int Fixture(Pull pull, string output)
 {
     var alias = pull.Party.Select((m, i) => (m, i)).ToDictionary(x => x.m.Id, x => (Id: $"1000000{x.i + 1}", Name: $"Player {x.i + 1}"));
     var names = pull.Party.ToDictionary(m => m.Name, m => alias[m.Id].Name);
-    var keep = new HashSet<string> { "20", "21", "22", "25", "26", "27", "29", "30", "33", "35", "37", "39", "257", "260", "261", "270", "271", "272" };
+    var keep = new HashSet<string> { "20", "21", "22", "24", "25", "26", "27", "29", "30", "33", "35", "37", "38", "39", "257", "260", "261", "270", "271", "272" };
     var clean = new List<string>();
     var start = pull.Start;
     clean.Add($"01|{start:O}|{pull.Territory:X}|Fixture|");
