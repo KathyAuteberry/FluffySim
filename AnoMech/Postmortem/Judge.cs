@@ -12,8 +12,8 @@ public static class Judge
 
     public static Verdict Decide(Pull pull, IReadOnlyList<Finding> all)
     {
-        var findings = all.OrderBy(f => f.T).ToList();
         var collapse = Collapse(pull);
+        var findings = all.Where(f => CostSomething(f, all, collapse, pull, [])).OrderBy(f => f.T).ToList();
         if (pull.Outcome == Outcome.Clear || (collapse == null && pull.Outcome != Outcome.Wipe)) return new(pull, null, [], findings, null, null);
 
         var decisive = findings.Where(f => f.Confidence >= Confidence.Likely && f.Impact >= Impact.Kills && Reaches(f, findings, collapse, pull, [])).ToList();
@@ -28,6 +28,20 @@ public static class Judge
         };
     }
 
+    // Being off and getting away with it is not a mistake worth reporting.
+    private static bool CostSomething(Finding f, IReadOnlyList<Finding> all, Death? collapse, Pull pull, HashSet<Finding> seen)
+    {
+        if (f.Impact == Impact.Harmless || !seen.Add(f)) return false;
+        if (f.MechanicFailed || KilledSomeone(f, pull)) return true;
+        if (f.Impact == Impact.Wipes && pull.Outcome == Outcome.Wipe && collapse != null && Reaches(f, [f], collapse, pull, [])) return true;
+        return all.Any(next => Causes(f, next) && CostSomething(next, all, collapse, pull, seen));
+    }
+
+    private static bool KilledSomeone(Finding f, Pull pull)
+        => pull.Deaths.Any(d => d.T >= f.T - 0.5 && d.T <= f.Until && f.Victims.Contains(d.Victim));
+
+    private static bool Causes(Finding f, Finding next) => next.Key != "" && f.LeadsTo.Contains(next.Key) && next.T >= f.T - 0.5;
+
     // The first death after the last moment all eight were up. Earlier deaths were recovered from.
     public static Death? Collapse(Pull pull)
     {
@@ -41,13 +55,13 @@ public static class Judge
         return start;
     }
 
-    private static bool Reaches(Finding f, List<Finding> all, Death? collapse, Pull pull, HashSet<Finding> seen)
+    private static bool Reaches(Finding f, IReadOnlyList<Finding> all, Death? collapse, Pull pull, HashSet<Finding> seen)
     {
         if (!seen.Add(f)) return false;
         if (f.Impact == Impact.Wipes && (pull.WipeAt is not { } wipe || (f.T <= wipe && Recovered(pull, f) == false))) return true;
         // A mistake that killed someone in the collapse counts even when others died a moment earlier.
         if (collapse != null && pull.Deaths.Any(d => d.T >= collapse.T - 0.05 && d.T >= f.T - 0.5 && d.T <= f.Until && f.Victims.Contains(d.Victim))) return true;
-        return all.Any(next => next.Key != "" && f.LeadsTo.Contains(next.Key) && next.T >= f.T - 0.5 && Reaches(next, all, collapse, pull, seen));
+        return all.Any(next => Causes(f, next) && Reaches(next, all, collapse, pull, seen));
     }
 
     // All eight up well after a supposed wipe mistake means the party survived it.

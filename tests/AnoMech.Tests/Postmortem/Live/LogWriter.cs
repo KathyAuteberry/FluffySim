@@ -26,12 +26,12 @@ internal sealed class LogWriter : IDisposable
 
     public void Party(double t) => Line(11, t, $"8|{string.Join('|', Enumerable.Range(1, 8).Select(Id))}");
 
-    public void Zone(double t, uint territory, bool withPlayers = true)
+    public void Zone(double t, uint territory, bool withPlayers = true, string world = "")
     {
         Line(1, t, $"{territory:X}|Zone");
         Line(2, t, $"{Id(1)}|{Name(1)}");
         if (!withPlayers) return;
-        for (var i = 1; i <= 9; i++) Line(3, t, $"{Id(i)}|{Name(i)}|13|64|0000|00||0|0|1|1|10000|10000|||100.00|100.00|0.00|0.00");
+        for (var i = 1; i <= 9; i++) Line(3, t, $"{Id(i)}|{Name(i)}|13|64|0000|00|{world}|0|0|1|1|10000|10000|||100.00|100.00|0.00|0.00");
     }
 
     public void Open(double t) => Line(260, t, "1|1|0|1");

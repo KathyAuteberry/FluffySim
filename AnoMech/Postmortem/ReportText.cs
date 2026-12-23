@@ -20,10 +20,13 @@ public static class ReportText
             foreach (var e in cause.Evidence) yield return $"  · {Clock(e.T)} {e.Text}";
             foreach (var f in v.Chain.Skip(1)) yield return $"  → {Line(f)}";
         }
+        else if (v.FirstDeathReason is { Kind: DeathKind.GaveUp } fall) yield return $"Not sure what caused this. The party dropped off the arena from {Clock(fall.Death.T)} on, before any attack had killed someone.";
+        else if (v.FirstDeathReason is { Kind: DeathKind.Enrage } enrage) yield return $"{enrage.Text}.";
+        else if (v.FirstDeathReason is { } reason) yield return $"Not sure what caused this. First death: {reason.Text}.";
         else if (v.FirstDeath is { } death) yield return $"Not sure what caused this. First death: {pull.NameOf(death.Victim)} at {Clock(death.T)}.";
         else yield return "Not sure what caused this, and nobody died before the wipe.";
         if (v.Suspect is { } s) yield return $"May have started earlier: {Line(s)}";
-        foreach (var f in v.Others.Where(f => f.Impact > Impact.Harmless)) yield return $"Also: {Line(f)}";
+        foreach (var f in v.Others) yield return $"Also: {Line(f)}";
     }
 
     private static string Line(Finding f) => $"{Clock(f.T)} {f.Mechanic}: {f.Summary}{(f.Confidence == Confidence.Certain ? "" : f.Confidence == Confidence.Likely ? " (likely)" : " (possible)")}";

@@ -23,6 +23,7 @@ internal sealed class PostmortemService : IDisposable
     private bool disposed;
 
     public event Action<PullReport>? Wiped;
+    public event Action<PullReport>? Ended;
     public event Action<PullReport>? LinkClicked;
 
     public PostmortemService()
@@ -75,6 +76,7 @@ internal sealed class PostmortemService : IDisposable
             pulls.RemoveAt(0);
         }
         if (Plugin.Config.PostmortemEcho) Echo(report);
+        Ended?.Invoke(report);
         if (report.Wiped) Wiped?.Invoke(report);
     }
 

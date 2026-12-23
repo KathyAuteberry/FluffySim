@@ -26,10 +26,11 @@ public sealed record StatusSpan(uint Status, string Name, uint Target, uint Sour
 }
 
 public sealed record Tether(double T, uint Source, string SourceName, uint Target, uint Id);
+public sealed record DotTick(double T, uint Target, uint Source, string SourceName, int Damage, int HpBefore, int MaxHp);
 public sealed record HeadMarker(double T, uint Target, uint Id);
 public sealed record MapEffect(double T, uint Location, uint Flags);
 public sealed record Death(double T, uint Victim, uint Killer, string KillerName);
-public sealed record Npc(uint Id, string Name, uint BaseId, uint NameId, double FirstSeen);
+public sealed record Npc(uint Id, string Name, uint BaseId, uint NameId, double FirstSeen, uint Owner = 0);
 
 // Age is how far T is from the nearest logged position; past about a second the spot is a guess.
 public readonly record struct Sample(Vector2 At, float Heading, double Age);
@@ -38,6 +39,8 @@ public sealed class Member
 {
     public required uint Id { get; init; }
     public required string Name { get; init; }
+    // The home world; empty when the log didn't say.
+    public string World { get; init; } = "";
     public uint Job { get; internal set; }
     // Null until a seat resolver can tell; the two tanks and the two melees need the fight to show who is who.
     public PartyRole? Role { get; set; }
@@ -70,11 +73,16 @@ public sealed class Pull
     public List<HeadMarker> Markers { get; } = [];
     public List<MapEffect> MapEffects { get; } = [];
     public List<Death> Deaths { get; } = [];
+    public List<DotTick> Ticks { get; } = [];
+    // Seq is set when the sample is the game applying that action, and 0 otherwise.
+    public Dictionary<uint, List<(double T, int Hp, int MaxHp, uint Seq)>> Health { get; } = [];
     internal Dictionary<uint, List<(double T, Vector2 At, float Heading)>> Tracks { get; } = [];
 
     public Member? Get(uint id) => Party.FirstOrDefault(m => m.Id == id);
     public Member? Get(PartyRole role) => Party.FirstOrDefault(m => m.Role == role);
     public string NameOf(uint id) => Get(id)?.Name ?? (Npcs.TryGetValue(id, out var npc) ? npc.Name : id.ToString("X8"));
+    // Pets and player-owned effects are logged as enemies are, apart from their owner.
+    public bool IsEnemy(uint id) => id is not (0 or 0xE0000000) && !IsPlayer(id) && !(Npcs.TryGetValue(id, out var npc) && IsPlayer(npc.Owner));
     public static bool IsPlayer(uint id) => id >> 28 == 1;
 
     public IEnumerable<Hit> HitsOf(uint action, double from = double.MinValue, double to = double.MaxValue)

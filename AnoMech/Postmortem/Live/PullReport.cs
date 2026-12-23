@@ -33,6 +33,7 @@ public sealed class PullReport
     public IReadOnlyList<ReportStep> Evidence { get; init; } = [];
     // What is said right after the wipe, one entry per chat line.
     public IReadOnlyList<string> Chat { get; init; } = [];
+    public Stats.PullFacts? Facts { get; internal set; }
 
     // The headline as one self-contained sentence, for the clipboard and party chat.
     public string Summary => Mechanic == "" ? Headline : $"{Mechanic}: {Headline}";

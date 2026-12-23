@@ -15,7 +15,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     // Whoever still stood at the wipe is logged dead up to a second after it.
     private const double LastDeathsAfterWipe = 1.25;
 
-    private readonly Dictionary<uint, (string Name, uint Job)> players = [];
+    private readonly Dictionary<uint, (string Name, uint Job, string World)> players = [];
     private readonly Dictionary<uint, Npc> npcs = [];
     private readonly HashSet<uint> partyIds = [];
     private uint territory;
@@ -49,20 +49,21 @@ public sealed class PullReader(Func<uint, bool> follows)
                 npcs.Clear();
                 return closed;
             case 3:
-                Combatant(l.Hex(2), l[3], l.Hex(4), l.Int(10), l.Int(9), l.Time);
+                Combatant(l.Hex(2), l[3], l.Hex(4), l[8], l.Int(10), l.Int(9), l.Hex(6), l.Time);
                 break;
             case 11:
                 partyIds.Clear();
                 for (var i = 0; i < l.Int(2); i++) partyIds.Add(l.Hex(3 + i));
                 break;
             // 260|time|in ACT combat|in game combat|... The game's own flag drops at the wipe, about three
-            // seconds before ACT's, and the last deaths are logged in between.
+            // seconds before ACT's, and the last deaths are logged in between. ACT's flag alone also drops
+            // when nobody can be hit for a while, as in a phase transition.
             case 260 when follows(territory):
                 inCombat = l.Int(3) == 1;
                 awaitCombatEnd &= inCombat;
                 // What is left of a wiped pull must not open another.
                 if (inCombat && pull == null) { if (!awaitCombatEnd) Open(l.Time); }
-                else if (l.Int(2) == 0) return ended ?? Close(l.Time);
+                else if (l.Int(2) == 0 && !inCombat) return ended ?? Close(l.Time);
                 break;
             case 33 when pull != null:
                 if (l.Hex(3) == DirectorClear) pull.Outcome = Outcome.Clear;
@@ -73,10 +74,10 @@ public sealed class PullReader(Func<uint, bool> follows)
         return ended;
     }
 
-    private void Combatant(uint id, string name, uint job, int baseId, int nameId, DateTimeOffset time)
+    private void Combatant(uint id, string name, uint job, string world, int baseId, int nameId, uint owner, DateTimeOffset time)
     {
-        if (Pull.IsPlayer(id)) players[id] = (name, job);
-        else npcs[id] = new(id, name, (uint)baseId, (uint)nameId, pull == null ? 0 : (time - pull.Start).TotalSeconds);
+        if (Pull.IsPlayer(id)) players[id] = (name, job, world);
+        else npcs[id] = new(id, name, (uint)baseId, (uint)nameId, pull == null ? 0 : (time - pull.Start).TotalSeconds, owner);
         if (pull != null && npcs.TryGetValue(id, out var npc)) pull.Npcs[id] = npc;
     }
 
@@ -111,6 +112,8 @@ public sealed class PullReader(Func<uint, bool> follows)
                 Ability(l, t);
                 break;
             case 24:
+                if (l[4] == "DoT" && Pull.IsPlayer(l.Hex(2))) pull.Ticks.Add(new(t, l.Hex(2), l.Hex(17), l[18], (int)l.Hex(6), l.Int(7), l.Int(8)));
+                Health(l.Hex(2), t, l, 7);
                 Track(l.Hex(2), t, l, 13, 16);
                 break;
             case 25:
@@ -130,12 +133,15 @@ public sealed class PullReader(Func<uint, bool> follows)
                 pull.Tethers.Add(new(t, l.Hex(2), l[3], l.Hex(4), l.Hex(8)));
                 break;
             case 37:
+                Health(l.Hex(2), t, l, 5, l.Hex(4));
                 Track(l.Hex(2), t, l, 11, 14);
                 break;
             case 38:
+                Health(l.Hex(2), t, l, 5);
                 Track(l.Hex(2), t, l, 11, 14);
                 break;
             case 39:
+                Health(l.Hex(2), t, l, 4);
                 Track(l.Hex(2), t, l, 10, 13);
                 break;
             case 257:
@@ -164,6 +170,7 @@ public sealed class PullReader(Func<uint, bool> follows)
         var (kind, damage) = Effect(l);
         pull!.Hits.Add(new(t, l.Hex(44), source, l[3], l.Hex(4), l[5], target, l.Int(45), l.Int(46), kind, damage,
             l.Int(24), l.Int(25), Local(l, 30), Local(l, 40), l.Float(43) ?? 0));
+        Health(target, t, l, 24);
         Track(target, t, l, 30, 33);
         Track(source, t, l, 40, 43);
     }
@@ -173,7 +180,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     {
         if (!Pull.IsPlayer(id) || pull!.Party.Count >= 8 || pull.Get(id) != null || !players.TryGetValue(id, out var player)) return;
         if (partyIds.Count > 0 && !partyIds.Contains(id)) return;
-        pull.Party.Add(new() { Id = id, Name = player.Name, Job = player.Job });
+        pull.Party.Add(new() { Id = id, Name = player.Name, World = player.World, Job = player.Job });
     }
 
     private static (HitKind, int) Effect(in LogLine l)
@@ -198,7 +205,7 @@ public sealed class PullReader(Func<uint, bool> follows)
         var id = l.Hex(3);
         float? x = null, y = null, heading = null;
         string? name = null;
-        uint? baseId = null, job = null;
+        uint? baseId = null, job = null, owner = null;
         for (var i = 4; i + 1 < l.Count; i += 2)
             switch (l[i])
             {
@@ -208,14 +215,22 @@ public sealed class PullReader(Func<uint, bool> follows)
                 case "Name": name = l[i + 1]; break;
                 case "BNpcID": baseId = l.Hex(i + 1); break;
                 case "Job": job = l.Hex(i + 1); break;
+                case "OwnerID": owner = l.Hex(i + 1); break;
             }
-        if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j);
-        if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t));
+        if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j, players.TryGetValue(id, out var known) && known.Name == name ? known.World : "");
+        if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t, owner ?? 0));
         if (x == null && y == null && heading == null) return;
         // A change line lists only what changed.
         var last = pull!.Tracks.TryGetValue(id, out var track) && track.Count > 0 ? track[^1] : default;
         if (track is not { Count: > 0 } && (x == null || y == null)) return;
         AddPoint(id, t, new(x is { } px ? px - ArenaCentre.X : last.At.X, y is { } py ? py - ArenaCentre.Y : last.At.Y), heading ?? last.Heading);
+    }
+
+    private void Health(uint id, double t, in LogLine l, int at, uint seq = 0)
+    {
+        if (!Pull.IsPlayer(id) || l.Int(at + 1) <= 0) return;
+        if (!pull!.Health.TryGetValue(id, out var track)) pull.Health[id] = track = [];
+        track.Add((t, l.Int(at), l.Int(at + 1), seq));
     }
 
     private static Vector2? Local(in LogLine l, int i) => l.Float(i) is { } x && l.Float(i + 1) is { } y ? new Vector2(x, y) - ArenaCentre : null;

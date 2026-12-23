@@ -83,6 +83,19 @@ It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, s
 
 The review knows only what the log contains and the strategy last selected for each scenario in FluffySim. Treat it as a hint, not as a judgement of anyone.
 
+### Raid record
+
+FluffySim can remember who was in your real pulls and which wipes the review put down to them. Everyone causes wipes, so read the numbers next to your own.
+
+- `/fluffysim stats Firstname Lastname@World` answers in Echo chat, which only you see: pulls together, wipes, clears, the wipes that person decided alone or shared, how sure the review was, and the mechanics. The world can be left out if only one person on record has that name.
+- Percentages appear only from 20 pulls on. Next to them are your own share of the same pulls and the average of everyone else on record.
+- `/fluffysim stats` opens a window with everyone on record and every pull. The review can be wrong: **Not their fault** takes the blame off someone, **Change...** sets who decided a wipe. Your word stays, even when the log is read again.
+- Only wipes with a certain or likely cause count against anyone. Restarts nobody is to blame for, simulated runs and played-back recordings are left out.
+- **Options → Read older logs** adds the pulls in the wipe review's log folder. Pulls already on record are not counted twice, but get the newest verdict.
+- When you open a Party Finder listing, a small window beside it shows the members you have been in a pull with. It uses what the game has already loaded for that listing and asks the server for nothing. People known only from older logs are not recognised there, because logs don't contain the character's permanent ID.
+
+The record is one file on your computer, `raid-record.json` in FluffySim's configuration folder. It is never uploaded or shared. It holds names, home worlds and the game's character ID, only for people you were in a pull with. A character who changes name or world keeps their record, as long as you meet them again with recording on; the former name is no longer shown. In the window you can forget one person or everyone, turn recording off, or turn off the Party Finder window. Reading older logs after forgetting everyone brings the people in them back.
+
 ## Title-screen offline practice
 
 Offline mode loads a virtual inn without logging into a world. **Dalamud and FluffySim must already be loaded** for the title-screen **FluffySim offline mode** entry to appear. This is not a standalone application.
