@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AnoMech.Postmortem.Checks.Dmu;
+
+namespace AnoMech.Postmortem.Checks.Fru;
+
+// A kick close in or far out while four players take cones and four drop stars, a knockback, two
+// moving stacks of four, and a slide on ice into the safe side of two cleaves.
+public sealed class FruDiamondDustCheck : IMechanicCheck
+{
+    private const string Mechanic = "Diamond Dust";
+    private const uint DiamondDust = 40197, Cone = 40206, Star = 40199, StarMark = 345, Icicle = 40198, StarCross = 40201, StarCircle = 40200,
+        Knockback = 40207, Stack = 40209;
+
+    private static readonly Dictionary<uint, string> Cleaves = new() { [40193] = "Twin Stillness", [40196] = "Twin Stillness", [40194] = "Twin Silence", [40195] = "Twin Silence" };
+
+    public uint Territory => FruLog.Territory;
+
+    public IEnumerable<Finding> Check(PullContext ctx)
+    {
+        var pull = ctx.Pull;
+        if (pull.HitsOf(DiamondDust).FirstOrDefault() is not { } start || !P1Log.StillOpen(pull, start.T)) yield break;
+        var end = start.T + 45;
+        foreach (var finding in Baits(pull, start.T)) yield return finding;
+        if (FruLog.Struck(pull, pull.HitsOf(Icicle, start.T, end), Mechanic, "Icicle Impact", "The ice falls in circles, first on one pair of opposite spots and then on the others.") is { } ice) yield return ice;
+        if (FruLog.Struck(pull, pull.HitsOf(StarCross, start.T, end).Concat(pull.HitsOf(StarCircle, start.T, end)), Mechanic, "a Frigid Needle", "Every dropped star bursts into a circle and an eight-way cross.") is { } star) yield return star;
+        if (pull.HitsOf(Knockback, start.T, end).FirstOrDefault() is { } push
+            && FruLog.KnockedOff(pull, push, Mechanic, "Heavenly Strike pushes everyone 12y away from the middle, so stand close to it.") is { } off) yield return off;
+        if (Stacks(pull, start.T) is { } stacks) yield return stacks;
+
+        var cleaves = pull.Hits.Where(h => Cleaves.ContainsKey(h.Action) && h.T > start.T && h.T < end).ToList();
+        if (cleaves.Count > 0 && FruLog.Struck(pull, cleaves, Mechanic, $"{Cleaves[cleaves[0].Action]} after the slide on the ice",
+                "The clone cleaves three quarters of the arena on one side and then the last quarter: first stand where it hits second, then slide across.") is { } cleaved) yield return cleaved;
+    }
+
+    private static IEnumerable<Finding> Baits(Pull pull, double start)
+    {
+        var cones = FruLog.Resolves(pull, start, start + 13, Cone).Where(c => c.Count > 0).ToList();
+        if (cones.Count == 0 || !FruLog.Counts(pull, cones[0][0].T)) yield break;
+        var t = cones[0][0].T;
+        var marked = pull.Markers.Where(m => m.Id == StarMark && m.T > start && m.T < start + 13).Select(m => m.Target).ToHashSet();
+        var stars = pull.HitsOf(Star, start, start + 14).ToList();
+        var both = P1Log.Members(pull, cones.SelectMany(c => c).Select(h => h.Target).Where(marked.Contains));
+        var aimed = P1Log.Members(pull, cones.Where(c => c.Count == 1).Select(c => c[0].Target).Where(marked.Contains));
+        var left = pull.Party.Where(m => !marked.Contains(m.Id) && cones.All(c => c.All(h => h.Target != m.Id))).ToList();
+        if (marked.Count == 4 && aimed.Count == 1 && left.Count == 1)
+        {
+            if (FruLog.Report(pull, t, Mechanic, $"{aimed[0].Name} took a cone meant for {left[0].Name}, and then their own star as well",
+                    $"The cones go at the four players closest to the kick, and those hit by one can't take a star too. {aimed[0].Name} had a star and was closer{Distances(pull, t, aimed[0], left[0])}.",
+                    cones.SelectMany(c => c).Concat(stars), [aimed[0], left[0]], Confidence.Certain) is { } swapped) yield return swapped with { Until = t + 6 };
+            yield break;
+        }
+        var together = cones.SelectMany(c => c).Concat(stars).ToList();
+        if (both.Count > 0 && P1Log.KilledBy(pull, together) is { Count: > 0 } killed && killed.Any(id => both.Any(m => m.Id == id)))
+            yield return FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(both)} {P1Log.Were(both)} hit by a cone and by a star",
+                "Four players take a cone and the other four a star. A cone hits everyone in its way, so the stars need to be out of line with the cone players.", together, [], Confidence.Certain)! with { Until = t + 6 };
+        else if (FruLog.Overlap(pull, cones, Mechanic, "Four cones go at the four closest players, each in its own direction.") is { } overlap) yield return overlap;
+        else if (FruLog.Overlap(pull, FruLog.Resolves(pull, start, start + 14, Star), Mechanic, "The four marked players each drop their star alone.") is { } close) yield return close;
+    }
+
+    private static string Distances(Pull pull, double t, Member closer, Member further)
+        => P1Log.At(pull, closer.Id, t) is { } a && P1Log.At(pull, further.Id, t) is { } b ? $": {P1Log.Yalms(a.Length())} from the middle against {P1Log.Yalms(b.Length())}" : "";
+
+    // Three in a stack is enough, but both stacks on the same players is not.
+    private static Finding? Stacks(Pull pull, double start)
+    {
+        foreach (var wave in FruLog.Waves(pull, 0.8, start, start + 40, Stack))
+        {
+            var t = wave[0][0].T;
+            if (wave.Count != 2 || !FruLog.Counts(pull, t)) return null;
+            var twice = wave[0].Select(h => h.Target).Intersect(wave[1].Select(h => h.Target)).ToList();
+            if (twice.Count == 0)
+            {
+                if (wave.FirstOrDefault(w => w.Count <= 2 && P1Log.KilledBy(pull, w).Count > 0) is not { } few) continue;
+                var missing = pull.Party.Where(m => wave.All(w => w.All(h => h.Target != m.Id))).ToList();
+                return FruLog.Report(pull, t, "Sinbound Holy", $"{P1Log.Names(pull, few.Select(h => h.Target))} {(few.Count == 1 ? "was" : "were")} left alone in the stack", $"The group has to stay together while the stack moves. {P1Log.Names(missing)} {P1Log.Were(missing)} outside it.", few, [], Confidence.Certain);
+            }
+            var healers = P1Log.Members(pull, twice).Where(m => m.IsHealer).ToList();
+            var hits = wave.SelectMany(w => w).ToList();
+            return healers.Count == 2
+                ? FruLog.Report(pull, t, "Sinbound Holy", $"{P1Log.Names(healers)} were in the same group, so it took both stacks", "Each healer gets a stack, so each group of four needs exactly one healer.", hits, healers, Confidence.Certain)
+                : FruLog.Report(pull, t, "Sinbound Holy", $"The two stacks were too close together and hit {twice.Count} players twice", "The groups walk away from each other and stay on opposite sides.", hits, [], Confidence.Certain);
+        }
+        return null;
+    }
+}
