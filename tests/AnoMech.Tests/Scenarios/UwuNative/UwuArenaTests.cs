@@ -33,6 +33,7 @@ public class UwuArenaTests
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Predation.UwuPredationScenario))]
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Annihilation.UwuAnnihilationScenario))]
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Suppression.UwuSuppressionScenario))]
+    [TestCase(typeof(AnoMech.Scenarios.UwuNative.PrimalRoulette.UwuPrimalRouletteScenario))]
     public void AnUltimaScenarioRunFirstAfterZoneInSpawnsAndRevealsItsArena(Type scenario)
     {
         FakeGame? native = null;

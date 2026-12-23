@@ -215,6 +215,7 @@ public sealed class ScenarioCatalog
         new UwuNative.Predation.UwuPredationScenario(),
         new UwuNative.Annihilation.UwuAnnihilationScenario(),
         new UwuNative.Suppression.UwuSuppressionScenario(),
+        new UwuNative.PrimalRoulette.UwuPrimalRouletteScenario(),
         new DsrP3NidhoggScenario(),
         new DsrP5WrathOfTheHeavensScenario(),
         new DsrP5DeathOfTheHeavensScenario(),

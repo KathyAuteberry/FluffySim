@@ -220,6 +220,40 @@ public static partial class UwuActions
         Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
     };
 
+    // -- Primal Roulette --
+    public static readonly EnemyAction UltimaRaidwide = new(ActionId.Ultima)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(VulnSpec.None.ProtectedByLevelThree(), Lethal)],
+        Timing = new() { ImpactDelay = 1.0f }, // UNVERIFIED
+        DeathExplanation = "Ultima hit without a tank limit break 3",
+    };
+
+    // Shields that stop the damage stop the knockback too; the sim only spares Arm's Length and
+    // Surecast.
+    public static readonly EnemyAction AethericBoom = new(ActionId.AethericBoom)
+    {
+        Cast = new() { AnimationLock = 2.1f },
+        Effects = [Damage(), Push((_, target) => KnockbackImmunity.Has(target) ? null : 10f, speed: 20)], // UNVERIFIED push speed
+        Timing = new() { ImpactDelay = 1.0f },
+    };
+
+    // One hit split between everyone in it: a tank lives through it alone, others need company.
+    public static readonly EnemyAction UltimaplasmBurst = new(ActionId.UltimaplasmBurst)
+    {
+        Cast = new() { AnimationLock = 0.6f, FaceTarget = false },
+        Effects = [Damage(split: Distribution.Stack(3, understacked: TankBuster))],
+        Timing = new() { ImpactDelay = 0.5f }, // UNVERIFIED
+    };
+
+    public static readonly EnemyAction FusionBurst = new(ActionId.FusionBurst)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(InstantDeath)],
+        Timing = new() { ImpactDelay = 0.6f }, // UNVERIFIED
+        DeathExplanation = "two tethered orbs met",
+    };
+
     // Thermal Low is consumed by UwuThermalLow's own Cleanse, which counts the stacks first.
     public static EnemyAction MesohighNative => mesohighNative ??= Mesohigh with
     {

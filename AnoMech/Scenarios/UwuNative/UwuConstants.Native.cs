@@ -35,6 +35,7 @@ public partial class UwuConstants
         public const uint SpinyPlume = 0x701FC6;
         public const uint InfernalNail = 0x701FCA;
         public const uint AnnihilationAetheroplasm = 0x7020D8;
+        public const uint RouletteUltimaplasm = 0x701FD9;
     }
 
 

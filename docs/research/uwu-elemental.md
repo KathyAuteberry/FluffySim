@@ -98,8 +98,8 @@ Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT
 ## Ultimate Predation and Ultimate Suppression
 
 Native copies of upstream's NAUR scenarios (`Uwu/UltimatePredation`, `Uwu/UltimateSuppression`, left
-untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
-against a retail log, because none of the 2026-11-28 pulls got past Titan. Only the bots changed.
+untouched), menu "Ultima". Timeline, spawns and rolls are upstream's. Traces of 2026-12-20 later confirmed both to
+within 0.4 s (see `falenas-batch-3.md`). Only the bots changed.
 
 - Predation follows Tuufless's Method 1, the Japanese standard. The bots go to the cardinal diagonally
   opposite Garuda's quadrant and away from Titan, then sidestep along the rim to dodge Ifrit's dash and
@@ -117,6 +117,28 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   - The party stacks east of the centre while the MT takes Mesohigh.
   The Elemental AI keeps those coordinates.
 - Ceruleum Vent is an 8 y circle on Ultima plus Ultima's hitbox, so the bots keep 15 y from Ultima.
+
+## Primal Roulette
+
+Built 2026-12-23 from the only recorded clear (`20261220-144017-duty539.rtrace`, last pull). It runs from the second
+Ultima to the kill, and the Full Phase now ends with it. Times count from the Ultima cast; "+" counts from the
+primal's own Prepare cast (11475 Garuda, 11476 Ifrit, 11477 Titan).
+
+- Ultima hits at 4.87 and needs tank LB3. Aetheric Boom is cast at 11.16 and pushes 10 y from the centre.
+- Four tethered orb pairs appear at 17.43 around (±8, ±8). Each orb sits 0.75 y per soaker of the matching
+  Annihilation orb from the pair's middle (NW first, then NE, SE, SW), so Elemental's 2-2-1-1 gives 1.5 y and
+  0.75 y. They start to close 2.9 s later at 0.6 y/s: the southern pairs meet about 4.5 s and the northern
+  ones about 6.2 s after they appear. Touching one bursts it in 8 y and removes its partner. A burst shares about
+  50,000 damage: a lone tank lived (19,000), a lone caster died (79,000).
+- Viscous Aetheroplasm goes on three random players at 36.32 and goes off at 49.16, 69.12 and 89.11.
+- Prepares at 38.36, 58.51 and 78.63. Garuda: Wicked Wheel +6.28, Wicked Tornado +11.42, Aerial Blast +13.25, screech
+  +21.41, Feather Rain +22.86. Ifrit: two clones on neighbouring cardinals dash +6.22, three Eruptions +6.30,
+  Hellfire +14.29. Titan: four Weights of the Land each at +4.11, +7.17 and +10.19, Earthen Fury +13.28.
+- Ultima leaves at 98.70, returns at (0, -12) at 100.93 and starts filling its gauge at 103.15. It died at 110.1.
+
+UNVERIFIED: the two other primal orders (Tuufless, BossMod), which get the same slot times; whether the clones take
+other cardinals than south and east; the push speed. Simplified: the sim always spaces the orbs for 2-2-1-1, and
+Ultima falls at the recorded time whatever the party did. Its enrage is not played.
 
 ## UNVERIFIED and reference-derived values
 
@@ -163,6 +185,5 @@ woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken 
 
 ## Not built
 
-I2 and I3 by request; Ultimate Annihilation and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
-Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
-the Land counts and positions there are not representative.
+I2 and I3 by request; Ultima's extra attacks when the party does not push it in time after Ultimate Annihilation; and
+Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the Land, more Landslides).
