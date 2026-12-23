@@ -64,3 +64,16 @@ way round, so the strategy tells the scenario which tank holds which boss (`IAss
 
 Against the recorded clear every cast up to Double Rocket Punch lies within 0.1 s, and its party stands in the same places. It
 killed Brute Justice before Super Jump, so the jump and the ray are still unchecked.
+
+## Temporal Stasis
+
+Fixed places, Mana's with the two robots' pairs exchanged:
+
+| Debuff | Place |
+| --- | --- |
+| None | East robot, support north, DPS south |
+| House Arrest (red/green) | West robot, support north, DPS south |
+| Restraining Order (blue) | Support west, DPS east; the one on Cruise Chaser's side stands closer in |
+| Aggravated Assault | At the edge on Brute Justice's side |
+
+Both recorded pulls that reach it take these places, and the clear's casts and hits lie within 0.2 s of the scenario.
