@@ -28,7 +28,8 @@ public static class Analyzer
             var known = findings.ToList();
             findings.AddRange(NormCheck.Check(pull, odd).Where(f => !known.Any(k => Explains(k, f))));
         }
-        return Judge.Decide(pull, findings);
+        var verdict = Judge.Decide(pull, findings);
+        return verdict with { FirstDeathReason = DeathCause.First(pull, verdict.FirstDeath, odd, norms) };
     }
 
     // Around a mistake a check has recognised, and until its consequences end, odd counts are that same mistake again.
