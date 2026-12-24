@@ -16,8 +16,10 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
     public string Group => "Elemental";
 
     private static readonly Vector2 TrueSouthStack = new(0f, 6.5f);
-    private const float ArrowClearance = 6.2f;
+    private const float ArrowClearance = 6.8f;
     private const float TetherLead = 56f;
+    private const float TetherGrabShare = 0.3f;
+    private const float TetherGrabbedBy = TethersAt + 1.7f;
 
     private TopLimitlessSynergyState state = null!;
     private SimWorld world = null!;
@@ -29,8 +31,8 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         world = worldParam;
         ai = new AiManager(world);
         ai.Move(0.5f, () => GatherTrueSouth(), jitter: 0.3f, deadline: TethersAt);
-        TanksTakeTethersClockwise(PartyRole.MainTank, state.BladedanceNorthBearing);
-        TanksTakeTethersClockwise(PartyRole.OffTank, state.BladedanceSouthBearing);
+        TanksTakeTethersClockwise(PartyRole.MainTank, state.TetherSeeds[0], state.BladedanceNorthBearing);
+        TanksTakeTethersClockwise(PartyRole.OffTank, state.TetherSeeds[1], state.BladedanceSouthBearing);
         ai.Move(SagittariusCast + 1.0f, () => StepClearOfTheArrow(), jitter: 0.2f, deadline: BladedanceHit - 0.2f);
         ai.Move(BladedanceHit + 0.6f, () => TanksBaitTheJumpAroundTheMiddle(), jitter: 0.2f, deadline: BeyondDefenseJump - 0.3f);
         world.Events.Add(BeyondDefenseJump + 0.15f, JumpedTankLeavesOtherTankStacks);
@@ -46,6 +48,13 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         ["JumpedTankLeavesTheStack"] = "Jumped tank leaves, the other tank shares the middle: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "GatherTrueSouth" or "TakeTheTetherClockwise" or "TanksBaitTheJumpAroundTheMiddle" => 0.8f,
+        "StepClearOfTheArrow" => 0.6f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private IAiMove GatherTrueSouth() => AiMove.All(TrueSouthStack);
     private IAiMove StepClearOfTheArrow() => NonTanks(ClearOfArrow());
 
@@ -55,13 +64,18 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         return new Vector2(p.X, p.Z);
     }
 
-    private void TanksTakeTethersClockwise(PartyRole tank, float cloneBearing)
+    private void TanksTakeTethersClockwise(PartyRole tank, PartyRole tethered, float cloneBearing)
     {
         var clone = Polar(cloneBearing, CloneRadius);
-        var grab = TrueSouthStack + (clone - TrueSouthStack) * 0.45f;
         var spot = TetherSpot(clone, cloneBearing);
-        ai.Move(TethersAt + 0.3f, () => GrabYourBladedanceTether(tank, grab), jitter: 0f, deadline: SagittariusCast + 0.55f);
-        ai.Move(SagittariusCast + 0.5f, () => TakeTheTetherClockwise(tank, spot), jitter: 0f, deadline: BladedanceHit - 0.2f);
+        ai.Move(TethersAt + 0.3f, () => GrabYourBladedanceTether(tank, OnTheTether(tethered, clone)), jitter: 0f, deadline: TetherGrabbedBy);
+        ai.Move(TetherGrabbedBy + 0.05f, () => TakeTheTetherClockwise(tank, spot), jitter: 0f, deadline: BladedanceHit - 0.2f);
+    }
+
+    private Vector2 OnTheTether(PartyRole tethered, Vector2 clone)
+    {
+        var holder = world.Party.Get(tethered)?.Position is { } p ? new Vector2(p.X, p.Z) : TrueSouthStack;
+        return Vector2.Lerp(holder, clone, TetherGrabShare);
     }
 
     private static IAiMove GrabYourBladedanceTether(PartyRole tank, Vector2 grab) => AiMove.Single(tank, grab);

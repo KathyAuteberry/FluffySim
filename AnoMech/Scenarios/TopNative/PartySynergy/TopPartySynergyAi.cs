@@ -52,6 +52,14 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>, ILear
         ["StackWithYourGroup"] = "Stack with your group: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "DodgeTheCloneAttacks" => 0.8f,
+        "StackWithYourGroup" => 0.6f,
+        "SpreadForTheGlitch" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private int Symbol(PartyRole role) => Array.IndexOf(state.Order.List, role) / 2;
 
     private int Rank(PartyRole role) => Array.IndexOf(TopToBottom, Symbol(role));

@@ -52,6 +52,15 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTex
         ["DuckInsideTheFirstArms"] = "Duck inside beside the first arms: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "DuckInsideTheLastRing" => 1.25f,
+        "BackOutToTheEdge" => 0.8f,
+        "TakeYourSpotAtTheEdge" => 0.6f,
+        "StandBesideTheSecondArms" or "DuckInsideTheFirstArms" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static float FirstRingHit(int repeater, int ring) => WaveRepeaterCasts[repeater] + RingOffsets[ring];
 
     private IAiMove TakeYourSpotAtTheEdge() => Each(r => Polar(home[r], Edge));
