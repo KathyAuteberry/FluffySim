@@ -64,7 +64,8 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     public float ReachFor(string label) => label switch
     {
-        "ExdeathTankPullsExdeathToTheEmptyCorner" or "PartyToTlb3Spots" => 1.5f,
+        "PartyToTlb3Spots" or "AllToTlb3Spots" => 1.5f,
+        "ExdeathTankPullsExdeathToTheEmptyCorner" => 1.25f,
         "ImplosionSpots" => 0.6f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };

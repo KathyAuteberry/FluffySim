@@ -57,9 +57,11 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
 
     public float ReachFor(string label) => label switch
     {
+        "TrapPass" => 1.5f,
         "NorthStack" => 1.25f,
-        "SetSpots" => 0.8f,
-        "SouthStack" or "SafeHalf" => 0.5f,
+        "SetSpots" => 0.6f,
+        "SouthStack" => 0.5f,
+        "SafeHalf" => 0.4f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Core.Game.Party.PartyRole;
@@ -11,10 +12,21 @@ using static AnoMech.Scenarios.UcobNative.NaelLines.UcobNaelLinesScenario;
 
 namespace AnoMech.Scenarios.UcobNative.NaelLines;
 
-public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
+public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>, ILearnTexts
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+
+    public float ReachFor(string label) => label switch
+    {
+        nameof(SpreadForRavenDive) or nameof(ResolveTheThirdLine) => 0.6f,
+        nameof(ThundersLeftAndRightInsideTheFirstDynamo) => 0.8f,
+        nameof(ResolveTheFirstLine) or nameof(StackForTheBeamThenResolveTheSecondLine) or nameof(DodgeThreeWingsAndCleanseTheSecondDooms)
+            or nameof(DodgeThreeWingsAndCleanseTheThirdDooms) => 1f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
 
     private const float WingStep = 6.4f;
     private const float ClearOfWing = 5.4f;

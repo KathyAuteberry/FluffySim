@@ -26,12 +26,12 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>, ILearn
 
     public float ReachFor(string label) => label switch
     {
-        "SpreadForSpiritTaker" => 1f,
         "StepInTheDragonPuddle" => 1.25f,
         "MoveOnAfterTheEarlySoak" => 1f,
         "TakeYourRewindSpot" => 0.8f,
         "MoveOnAfterCleansing" or "MoveOnAfterTheSecondHourglasses" or "DodgeTheLastTidalLight" => 0.6f,
-        "MoveOnAfterTheFirstHourglasses" or "RegroupAfterTheAeroKnockback" or "MoveOnAfterUnholyDarkness" or "DodgeTheThirdTidalLight" => 0.5f,
+        "MoveOnAfterTheFirstHourglasses" or "RegroupAfterTheAeroKnockback" or "MoveOnAfterUnholyDarkness" or "DodgeTheThirdTidalLight"
+            or "SpreadForSpiritTaker" => 0.5f,
         "SetUpForTheFirstHourglasses" or "SprintNorthAlongYourSide" => 0.4f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };

@@ -92,6 +92,12 @@ public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveC
 
     public IReadOnlyDictionary<string, string> LearnTexts => learnTexts;
 
+    public float ReachFor(string label) => label switch
+    {
+        "TakeYourAstohSpot" => 0.8f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private void DescribeTheSpotFor(PartyRole player)
     {
         var monitors = MonitorsNorthToSouth();

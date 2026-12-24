@@ -37,6 +37,7 @@ public sealed class TopDeltaAi : ILearnTexts, IScenarioAi<TopDeltaState>
 
     public float ReachFor(string label) => label switch
     {
+        "MonitorPositions" => 1.5f,
         "FistResolveSlots" => 1f,
         "TetherResolveStep" => 0.8f,
         "MonitorAdjustment" => 0.8f,

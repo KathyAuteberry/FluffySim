@@ -54,7 +54,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
 
     public float ReachFor(string label) => label switch
     {
-        "DodgeSlap" => 1.5f,
+        "DodgeSlap" or "StackCentre" or "PullTether" => 1.5f,
         "DodgeEdictAndLookUpon" or "StompStackAndTowers" => 1f,
         "StompBlizzardCorners" => 0.8f,
         "DodgeImplosion" => 0.5f,
