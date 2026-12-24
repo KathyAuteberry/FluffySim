@@ -138,4 +138,36 @@ public class RatingsTests
         Assert.That(Value(1), Is.LessThan(Value(1, Other)));
         Assert.That(new Ratings(pulls).Of(1, Other).Pulls, Is.EqualTo(40));
     }
+
+    private double Expected(int person) => new Ratings(pulls).Of(person).Expected;
+
+    [Test]
+    public void AClearEarnsAtLeastAsMuchAsAnyOtherPull()
+    {
+        for (var i = 0; i < 40; i++) Wipe(60 + i * 30, [i % 7 + 2], [2, 3, 4, 5, 6, 7, 8]);
+        Wipe(1300, [], [20]);
+        // Shorter than the longest wipes, as the party did more damage.
+        pulls.Add(new() { Start = Day.AddDays(1), Territory = Duty, Length = 700, End = PullEnd.Clear, Party = [21] });
+        Assert.That(Expected(21), Is.GreaterThan(0).And.EqualTo(Expected(20)).Within(1e-9));
+        Assert.That(Value(21), Is.GreaterThan(1000));
+    }
+
+    [Test]
+    public void AOnePullClearEarnsHalfAsMuchAgain()
+    {
+        for (var i = 0; i < 40; i++) Wipe(60, [i % 7 + 2], [2, 3, 4, 5, 6, 7, 8]);
+        Clear([20]).First = true;
+        Clear([21]);
+        Wipe(500, [], [22]).First = true;
+        Assert.That(Expected(20), Is.EqualTo(1.5 * Expected(21)).Within(1e-9));
+        Assert.That(Expected(22), Is.EqualTo(Expected(21)).Within(1e-9));
+        Assert.That(Value(20) - Value(21), Is.Positive.And.LessThan(Value(21) - 1000));
+    }
+
+    [Test]
+    public void AClearWhereNobodyWasEverBlamedAddsNothing()
+    {
+        Clear().First = true;
+        Assert.That(Value(1), Is.EqualTo(Rating.Average));
+    }
 }

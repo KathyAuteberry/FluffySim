@@ -15,6 +15,7 @@ public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Leng
     string Mechanic, bool Certain, IReadOnlyList<Seat> Party, IReadOnlyList<uint> AtFault, uint Recorder)
 {
     public PullDetail? Detail { get; init; }
+    public bool First { get; init; }
 
     public static PullFacts? Of(PullReport report) => report.Facts is { } facts ? facts with { Detail = PullDetail.Of(report) } : null;
 
@@ -26,7 +27,7 @@ public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Leng
         return new(pull.Start, pull.Territory, pull.WipeAt ?? pull.Length, clear ? PullEnd.Clear : PullEnd.Wipe, clear || cause != null || IsWipe(v),
             cause?.Mechanic ?? "", cause?.Confidence == Confidence.Certain,
             pull.Party.Select(m => new Seat(m.Id, m.Name, m.World)).ToList(),
-            cause?.AtFault.Select(m => m.Id).Distinct().ToList() ?? [], recorder);
+            cause?.AtFault.Select(m => m.Id).Distinct().ToList() ?? [], recorder) { First = pull.First };
     }
 
     // Everybody down without a hit to show for it is a restart, whether or not a check said so.

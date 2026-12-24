@@ -354,7 +354,7 @@ internal sealed class RaidRecordWindow : Window
             config.Save();
         }
 
-        ImGui.TextWrapped($"Fluffiness says how reliably somebody gets through mechanics. It compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+        ImGui.TextWrapped($"Fluffiness says how reliably somebody gets through mechanics. It compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A clear earns the most, and a one-pull clear a little extra. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
         foreach (var (from, color) in FluffinessColors.Scale)
         {
             if (from > 0) ImGui.SameLine();

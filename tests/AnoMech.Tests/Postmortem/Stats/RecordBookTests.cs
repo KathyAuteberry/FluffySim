@@ -71,6 +71,14 @@ public class RecordBookTests
     }
 
     [Test]
+    public void AnotherLogThatBeganLaterDoesNotUndoAFirstPull()
+    {
+        book.Take(Pull(0, end: PullEnd.Clear) with { First = true }, "1");
+        book.Take(Pull(0, end: PullEnd.Clear), "1");
+        Assert.That(book.Pulls.Single().OnePullClear, Is.True);
+    }
+
+    [Test]
     public void ARestartIsLeftOutAndDropsAnEarlierVerdictUnlessCorrected()
     {
         Assert.That(book.Take(Pull(0, counts: false), "1"), Is.EqualTo(Taken.LeftOut));

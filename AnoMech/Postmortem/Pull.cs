@@ -76,6 +76,8 @@ public sealed class Pull
     // The server ran this duty. A simulated arena and a played-back recording log the same zone, but
     // none of the messages an instance sends.
     public bool InInstance { get; internal set; }
+    // Known to be the first of its instance. False also when the log doesn't show the instance starting.
+    public bool First { get; init; }
     public double Length { get; internal set; }
     public Outcome Outcome { get; internal set; } = Outcome.Left;
     public double? WipeAt { get; internal set; }

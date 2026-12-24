@@ -22,12 +22,14 @@ public readonly record struct Rating(double Blame, double Expected, int Pulls)
 // Everyone's Fluffiness, as the player sees it called: how reliably they get through mechanics, worked out from the pulls alone, so a changed verdict or formula needs no conversion.
 // At each moment a wipe was blamed on somebody, that blame is what everyone who got at least that far in the
 // duty was up against. It is spread evenly over them, so a mechanic many fail expects more of everybody, and
-// getting past it is worth more. A pull stops counting once it is lost: what comes after proves nothing.
+// getting past it is worth more, and a clear, which is past everything, most of all. A pull stops counting once it is lost: what comes after proves nothing.
 public sealed class Ratings
 {
     // Pulls of one person until an older one counts half.
     private const double HalfLife = 100;
     private const double Likely = 0.5;
+    // A one-pull clear earns this much of the clear again: noticeable, but mostly the whole party's doing.
+    private const double OnePullBonus = 0.5;
 
     private readonly List<(SavedPull Pull, double Expected)> newestFirst;
     private readonly Dictionary<uint, Dictionary<int, Rating>> known = [];
@@ -63,7 +65,7 @@ public sealed class Ratings
         foreach (var end in ends)
         {
             if (seats > 0) expected += end.Sum(p => p.Party.Sum(x => Blame(p, x))) / seats;
-            foreach (var pull in end) yield return (pull, expected);
+            foreach (var pull in end) yield return (pull, pull.OnePullClear ? expected * (1 + OnePullBonus) : expected);
             seats -= end.Sum(p => p.Party.Count);
         }
     }
@@ -75,7 +77,9 @@ public sealed class Ratings
     // How far into the pull people still had a fair chance: up to its cause, or the first death when none was found.
     private static double Reached(SavedPull pull)
     {
-        if (pull.End == PullEnd.Clear || pull.Detail is not { } detail) return pull.Length;
+        // A fast clear may be shorter than another party's late wipe.
+        if (pull.End == PullEnd.Clear) return double.PositiveInfinity;
+        if (pull.Detail is not { } detail) return pull.Length;
         var steps = pull.Mechanic != "" && detail.Chain.Count > 0 ? detail.Chain : detail.Deaths;
         return steps.Count > 0 ? steps[0].T : pull.Length;
     }

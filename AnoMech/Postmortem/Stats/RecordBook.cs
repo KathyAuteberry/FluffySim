@@ -54,6 +54,10 @@ public sealed class SavedPull
     // Null for pulls recorded before details were kept.
     public PullDetail? Detail { get; set; }
 
+    // The first pull of its instance, as far as a log has shown.
+    public bool First { get; set; }
+
+    [JsonIgnore] public bool OnePullClear => First && End == PullEnd.Clear;
     [JsonIgnore] public Blamed Fault => Correction ?? Verdict;
 }
 
@@ -100,6 +104,8 @@ public sealed class RecordBook
         saved.Mechanic = facts.Mechanic;
         saved.Certain = facts.Certain;
         saved.JudgedBy = judgedBy;
+        // Another log of the same pull may have begun too late to tell.
+        saved.First |= facts.First;
         saved.Detail = facts.Detail?.WithoutNames(facts.Party, seat => seats.GetValueOrDefault(seat.EntityId)) ?? saved.Detail;
         saved.Verdict = new(facts.AtFault.Where(seats.ContainsKey).Select(id => seats[id]).Distinct().ToList(), facts.AtFault.Count);
         return added ? Taken.Added : Taken.Updated;

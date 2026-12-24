@@ -44,5 +44,5 @@ public static class RecordText
 
     // The two numbers a rating is made of.
     public static string Behind(PersonStats s) => string.Create(CultureInfo.InvariantCulture,
-        $"Behind that number: somebody average would have been blamed {s.Rating.Expected:F1} times after getting as far in the same pulls. {(s.Me ? "You were" : "They were")} {s.Rating.Blame:F1} times. Newer pulls count more, a likely verdict counts half, and shared blame is split.");
+        $"Behind that number: somebody average would have been blamed {s.Rating.Expected:F1} times after getting as far in the same pulls. {(s.Me ? "You were" : "They were")} {s.Rating.Blame:F1} times. Newer pulls count more, a likely verdict counts half, shared blame is split, and a one-pull clear counts one and a half times.");
 }

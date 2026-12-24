@@ -11,7 +11,7 @@ namespace AnoMech.Postmortem;
 public sealed class PullReader(Func<uint, bool> follows)
 {
     private static readonly Vector2 ArenaCentre = new(100f, 100f);
-    private const uint DirectorClear = 0x40000003, DirectorWipe = 0x40000005;
+    private const uint DirectorStart = 0x40000001, DirectorClear = 0x40000003, DirectorWipe = 0x40000005;
     // Whoever still stood at the wipe is logged dead up to a second after it.
     private const double LastDeathsAfterWipe = 1.25;
     private const int EventObjectType = 7;
@@ -24,6 +24,8 @@ public sealed class PullReader(Func<uint, bool> follows)
     private string duty = "";
     private DateTimeOffset entered;
     private bool inInstance;
+    // The instance was seen starting, and nothing has been tried in it yet.
+    private bool untouched;
     private int count;
     private bool inCombat, awaitCombatEnd;
     private Pull? pull;
@@ -46,7 +48,12 @@ public sealed class PullReader(Func<uint, bool> follows)
     public Pull? Feed(in LogLine l)
     {
         // Combat ends about three seconds after the wipe, too long to keep the players waiting for.
-        if (l.Type == 33) inInstance = true;
+        if (l.Type == 33)
+        {
+            inInstance = true;
+            // A party can also wipe without ever being in combat.
+            if (l.Hex(3) is DirectorStart or DirectorWipe) untouched = l.Hex(3) == DirectorStart && pull == null;
+        }
         var ended = pull?.WipeAt is { } wipe && T(l) > wipe + LastDeathsAfterWipe ? Close(l.Time) : null;
         if (ended != null) awaitCombatEnd = inCombat;
         switch (l.Type)
@@ -54,7 +61,7 @@ public sealed class PullReader(Func<uint, bool> follows)
             case 1:
                 var closed = ended ?? Close(l.Time);
                 inCombat = awaitCombatEnd = false;
-                (territory, duty, entered, inInstance) = (l.Hex(2), l[3], l.Time, false);
+                (territory, duty, entered, inInstance, untouched) = (l.Hex(2), l[3], l.Time, false, false);
                 npcs.Clear();
                 return closed;
             case 3:
@@ -113,7 +120,8 @@ public sealed class PullReader(Func<uint, bool> follows)
 
     private void Open(DateTimeOffset time)
     {
-        pull = new() { Index = ++count, Territory = territory, Start = time, Duty = duty, Entered = entered };
+        pull = new() { Index = ++count, Territory = territory, Start = time, Duty = duty, Entered = entered, First = untouched };
+        untouched = false;
         if (countdownEnd is { } end && end > time) (pull.CountdownLeft, pull.Puller) = ((end - time).TotalSeconds, puller);
         countdownEnd = null;
         foreach (var ((target, status, source), s) in prepared)
