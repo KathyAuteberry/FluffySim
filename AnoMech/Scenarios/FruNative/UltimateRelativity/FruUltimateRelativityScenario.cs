@@ -28,6 +28,8 @@ public sealed class FruUltimateRelativityScenario : IScenario
     public bool SupportsLearnMode => true;
     public IReadOnlyList<LearnMarker> LearnTimeline => FruUltimateRelativityLearnSheet.Timeline;
     public LearnSheet? LearnSheet { get; private set; }
+    // Shell Crusher needs no reading, so only the debuffs pause.
+    public LearnPacing LearnPacing { get; } = new(Pauses: [FruUltimateRelativityLearnSheet.DebuffsAt], SlowWindows: null);
     public bool Completed { get; private set; }
     public IReadOnlyDictionary<PartyRole, Vector3> ReturnPositions => returns;
     public IReadOnlyList<(float Time, uint Action)> Resolutions => resolutions;
