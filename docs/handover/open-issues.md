@@ -208,6 +208,13 @@ presentation detail added since October still awaits an in-game check. The highe
       - Darklit: with the macro's lineup, the bots' corners match the recorded pull (healer NW,
         D1 NE, tank SE, D2 SW).
   - Diamond Dust: Thin Ice sliding for the human is inferred.
+    - Heavenly Strike knockback, **the owner's impression and retail disagree** (2026-12-24): the bots slid at the
+      hit, the player about 0.8 s later, and the bots' timing felt more right. In 66 retail hits on the
+      recording player's own character the slide starts about 0.8 s after the hit and never before 0.7 s
+      (receive times), so the bots now wait 0.78 s as well. Arm's Length stops it (one retail case).
+    - Same comparison elsewhere, not changed: native Apocalypse's Darkest Dance pushes everyone at the hit, retail
+      about 0.75 s later (39 hits); native Death of the Heavens' Faith Unmoving slides bots about 0.24 s before
+      the player, going by upstream's delay (no retail sample).
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.
