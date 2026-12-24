@@ -138,4 +138,23 @@ public class RatingsTests
         Assert.That(Value(1), Is.LessThan(Value(1, Other)));
         Assert.That(new Ratings(pulls).Of(1, Other).Pulls, Is.EqualTo(40));
     }
+
+    [Test]
+    public void TheListOfPeopleHasEveryDutyWhateverItIsNarrowedTo()
+    {
+        for (var i = 0; i < 40; i++) Wipe(60, [i % 2 == 0 ? 1 : 2 + i % 7], duty: Duty);
+        for (var i = 0; i < 50; i++) Wipe(60, [2 + i % 7], duty: Other);
+        Wipe(60, [], [2], duty: Duty);
+        var book = new RecordBook();
+        book.People.AddRange(Party.Select(p => new Person { Id = p, Name = $"Player {p}", World = "Atomos" }));
+        book.Pulls.AddRange(pulls);
+        var ratings = new Ratings(pulls);
+
+        var row = PersonRow.All(book, Duty).Single(r => r.Id == 1);
+        Assert.That((row.Rating, row.Overall), Is.EqualTo((ratings.Of(1, Duty), ratings.Of(1))));
+        Assert.That(row.ByDuty, Is.EqualTo(new[] { new DutyRating(Other, ratings.Of(1, Other)), new DutyRating(Duty, ratings.Of(1, Duty)) }));
+        Assert.That(PersonStats.Of(book, book.Get(1)!).ByDuty, Is.EqualTo(row.ByDuty));
+        // One pool of pulls, not an average of the two.
+        Assert.That(row.Overall.Pulls, Is.EqualTo(row.ByDuty.Sum(d => d.Rating.Pulls)));
+    }
 }

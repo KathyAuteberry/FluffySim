@@ -22,10 +22,14 @@ public sealed record Tally(int Pulls, int Wipes, int Clears, int Alone, int Shar
     }
 }
 
+public sealed record DutyRating(uint Territory, Rating Rating);
+
 public sealed record DutyStats(uint Territory, Tally Tally, Rating Rating);
 
 public sealed record PersonStats(int Id, string Name, bool Me, Tally Total, Rating Rating, IReadOnlyList<DutyStats> Duties)
 {
+    public IReadOnlyList<DutyRating> ByDuty { get; } = Duties.Select(d => new DutyRating(d.Territory, d.Rating)).ToList();
+
     public static PersonStats Of(RecordBook book, Person person, Ratings? ratings = null)
     {
         ratings ??= new(book.Pulls);
@@ -43,7 +47,8 @@ public sealed record PersonStats(int Id, string Name, bool Me, Tally Total, Rati
     }
 }
 
-public sealed record PersonRow(int Id, string Name, bool Me, int Pulls, int BlamedFor, Rating Rating, DateTimeOffset Last)
+// Rating is for the duty the list is narrowed to, Overall and ByDuty never are.
+public sealed record PersonRow(int Id, string Name, bool Me, int Pulls, int BlamedFor, Rating Rating, Rating Overall, IReadOnlyList<DutyRating> ByDuty, DateTimeOffset Last)
 {
     public static List<PersonRow> All(RecordBook book, uint? duty = null)
     {
@@ -55,7 +60,9 @@ public sealed record PersonRow(int Id, string Name, bool Me, int Pulls, int Blam
                 var c = counts.GetValueOrDefault(id);
                 counts[id] = (c.Pulls + 1, c.BlamedFor + (pull.End == PullEnd.Wipe && pull.Fault.People.Contains(id) ? 1 : 0), pull.Start > c.Last ? pull.Start : c.Last);
             }
-        return book.People.Where(p => counts.ContainsKey(p.Id)).Select(p => new PersonRow(p.Id, p.FullName, p.Me, counts[p.Id].Pulls, counts[p.Id].BlamedFor, ratings.Of(p.Id, duty), counts[p.Id].Last))
+        var duties = book.Pulls.Select(p => p.Territory).Distinct().ToList();
+        List<DutyRating> ByDuty(int person) => duties.Select(d => new DutyRating(d, ratings.Of(person, d))).Where(d => d.Rating.Pulls > 0).OrderByDescending(d => d.Rating.Pulls).ThenBy(d => d.Territory).ToList();
+        return book.People.Where(p => counts.ContainsKey(p.Id)).Select(p => new PersonRow(p.Id, p.FullName, p.Me, counts[p.Id].Pulls, counts[p.Id].BlamedFor, ratings.Of(p.Id, duty), ratings.Of(p.Id), ByDuty(p.Id), counts[p.Id].Last))
             .OrderByDescending(r => r.Last).ThenByDescending(r => r.Pulls).ToList();
     }
 }
