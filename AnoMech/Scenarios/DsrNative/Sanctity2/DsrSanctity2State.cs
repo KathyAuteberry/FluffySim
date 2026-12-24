@@ -114,12 +114,13 @@ public sealed class DsrSanctity2State
     public Vector3 FirstPosition(PartyRole role)
     {
         var index = FirstTowers[(int)role]; var position = TowerPosition(index);
-        if (index >= 12) return Vector3.Normalize(position)*3.3f;
+        if (index >= 12) return Vector3.Normalize(position)*3.8f;
         if (IsMeteor(role))
         {
             var cardinal = Direction(Quadrant(role)*MathF.PI/2)*18f;
             if (Vector3.Distance(position,cardinal) > 0.1f) position += Vector3.Normalize(cardinal-position)*2.6f;
         }
+        else position = Vector3.Normalize(position)*18.7f;
         return position;
     }
     public Vector3 CommunicationPosition(PartyRole role) => PairPosition(role)+Vector3.Normalize(FirstPosition(role)-PairPosition(role))*3;

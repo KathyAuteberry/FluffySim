@@ -9,7 +9,7 @@ public class LearnCircleTests
     private const int Bearings = 8;
 
     // Their circles are not sized yet.
-    private static readonly string[] Unsized = ["TopOversampledWaveCannon", "Dsr", "Ucob"];
+    private static readonly string[] Unsized = ["TopOversampledWaveCannon", "Ucob"];
 
     private static bool IsSized(IScenario scenario) => !Unsized.Any(scenario.GetType().Name.StartsWith);
 
