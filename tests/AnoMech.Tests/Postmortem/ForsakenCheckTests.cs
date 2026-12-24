@@ -1,0 +1,76 @@
+using System.IO.Compression;
+using AnoMech.Core.Game.Party;
+using AnoMech.Postmortem;
+using AnoMech.Postmortem.Checks.Dmu;
+using AnoMech.Postmortem.Log;
+
+namespace AnoMech.Tests.Postmortem;
+
+public sealed class ForsakenCheckTests
+{
+    [Test]
+    public void An_exploded_tower_names_the_player_who_was_due_in_it()
+    {
+        var cause = Cause("forsaken-missed-tower");
+
+        Assert.That(cause.AtFault.Select(m => m.Role), Is.EqualTo(new PartyRole?[] { PartyRole.RegenHealer }));
+        Assert.That(cause.Summary, Does.Contain("did not take the west tower"));
+        Assert.That(cause.Confidence, Is.EqualTo(Confidence.Certain));
+    }
+
+    [Test]
+    public void Two_players_in_each_others_places_are_both_named()
+    {
+        var cause = Cause("forsaken-swapped-places");
+
+        Assert.That(cause.AtFault.Select(m => m.Role), Is.EquivalentTo(new PartyRole?[] { PartyRole.OffTank, PartyRole.CasterDps }));
+        Assert.That(cause.Summary, Does.Contain("in each other's places"));
+    }
+
+    [Test]
+    public void A_player_caught_by_the_clone_cleave_is_the_cause_and_later_sets_follow_from_it()
+    {
+        var verdict = Analyzer.Run(Load("forsaken-clone-cleave"));
+
+        Assert.That(verdict.Cause!.AtFault.Select(m => m.Job), Is.EqualTo(new[] { 39 }));
+        Assert.That(verdict.Cause.Summary, Does.Contain("All Things Ending"));
+        Assert.That(verdict.Cause.Detail, Does.Contain("One step south-east was enough"));
+        Assert.That(verdict.Cause.Detail, Does.Contain("stood nearest to the clone").And.Not.Contain($"{verdict.Cause.AtFault.Single().Name} stood nearest"));
+        Assert.That(verdict.Chain.Skip(1), Is.Not.Empty);
+        Assert.That(verdict.Chain.Skip(1).SelectMany(f => f.AtFault), Is.Empty);
+    }
+
+    // One soaker stood over 6y from the usual spot and everyone lived.
+    [Test]
+    public void A_sloppy_passage_that_worked_reports_nothing() => Assert.That(Findings("forsaken-sloppy-but-fine"), Is.Empty);
+
+    [Test]
+    public void A_clean_passage_reports_nothing() => Assert.That(Findings("forsaken-clean"), Is.Empty);
+
+    private static Finding Cause(string fixture)
+    {
+        var verdict = Analyzer.Run(Load(fixture));
+        Assert.That(verdict.Cause, Is.Not.Null);
+        return verdict.Cause!;
+    }
+
+    private static List<Finding> Findings(string fixture)
+    {
+        var pull = Load(fixture);
+        Analyzer.Run(pull);
+        Assert.That(ForsakenWaves.Read(pull).Count(w => w.Jobs.Count == 8), Is.EqualTo(8));
+        return new ForsakenCheck().Check(new PullContext(pull, _ => null)).ToList();
+    }
+
+    private static Pull Load(string fixture)
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            using (var packed = new GZipStream(File.OpenRead(Path.Combine(TestContext.CurrentContext.TestDirectory, "Postmortem", "Fixtures", fixture + ".log.gz")), CompressionMode.Decompress))
+            using (var plain = File.Create(path)) packed.CopyTo(plain);
+            return PullReader.ReadAll(path, _ => true).Single();
+        }
+        finally { File.Delete(path); }
+    }
+}

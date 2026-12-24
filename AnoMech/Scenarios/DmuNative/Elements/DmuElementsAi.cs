@@ -62,10 +62,18 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ["AllToTlb3Spots"] = "Back to your TLB3 spot for the second elements ({where})",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "ExdeathTankPullsExdeathToTheEmptyCorner" or "PartyToTlb3Spots" => 1.5f,
+        "ImplosionSpots" => 0.6f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private Vector2 Wind => DmuElementsCorners.Direction(state.WindCorner);
     private Vector2 Water => DmuElementsCorners.Direction(state.WaterCorner);
 
     private Vector2 Spot(float towardWind, float towardWater) => Wind * towardWind + Water * towardWater;
+    private Vector2 Tlb3Spot(PartyRole role) => Tlb3Spot(role, Wind, Water);
 
     private static IAiMove SouthOfKefka() => AiMove.ByRole(PerRole.All.Select(r => (r, new Vector2(0f, 4f))).ToArray());
 
@@ -85,17 +93,21 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     private IAiMove ExdeathTankPullsExdeathToTheEmptyCorner() => AiMove.ByRole((ExdeathTank, Spot(-15.5f, 0f)));
 
-    private Vector2 Tlb3Spot(PartyRole role) => role switch
+    internal static Vector2 Tlb3Spot(PartyRole role, Vector2 wind, Vector2 water)
     {
-        MainTank => Spot(6f, 0.6f),
-        OffTank => Spot(6f, -0.6f),
-        RegenHealer => Spot(5.4f, 0.3f),
-        ShieldHealer => Spot(5.4f, -0.3f),
-        MeleeDpsA => Spot(18f, 0.5f),
-        MeleeDpsB => Spot(18f, -0.5f),
-        PhysRangedDps => Spot(-6.5f, 17f),
-        _ => Spot(6.5f, 15f),
-    };
+        var (towardWind, towardWater) = role switch
+        {
+            MainTank => (6f, 0.6f),
+            OffTank => (6f, -0.6f),
+            RegenHealer => (5.4f, 0.3f),
+            ShieldHealer => (5.4f, -0.3f),
+            MeleeDpsA => (18f, 0.5f),
+            MeleeDpsB => (18f, -0.5f),
+            PhysRangedDps => (-6.5f, 17f),
+            _ => (6.5f, 15f),
+        };
+        return wind * towardWind + water * towardWater;
+    }
 
     private IAiMove PartyToTlb3Spots() =>
         AiMove.ByRole(PerRole.All.Where(r => !r.IsTank()).Select(r => (r, Tlb3Spot(r))).ToArray());

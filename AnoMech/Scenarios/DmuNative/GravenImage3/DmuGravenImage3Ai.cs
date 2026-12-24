@@ -47,6 +47,15 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILear
         ["FinalMysteryMagic"] = "Dodge the last Mystery Magic: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "FinalMysteryMagic" => 1.25f,
+        "TrapStacks" => 0.6f,
+        "DropSpots" => 0.5f,
+        "TeleportSpread" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static IAiMove StartPositions() => AiMove.ByRole(
         (MainTank, new(0f, -6f)), (OffTank, new(-3f, -2f)),
         (RegenHealer, new(-3f, 3f)), (ShieldHealer, new(3f, 3f)),
@@ -68,7 +77,7 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILear
         return (role, new Vector2(side * (HoldsTrap(role) ? 8f : 4.5f), 0f));
     }).ToArray());
 
-    private static Vector2 SpreadSpot(PartyRole role) => role switch
+    internal static Vector2 SpreadSpot(PartyRole role) => role switch
     {
         MainTank => new(-4.2f, -4.6f), OffTank => new(3.7f, -4.6f),
         MeleeDpsA => new(-4.4f, 3.7f), MeleeDpsB => new(3.4f, 3.7f),
@@ -86,15 +95,14 @@ public sealed class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILear
         PhysRangedDps => new(-18.5f, 0f), _ => new(0f, -18.5f),
     };
 
-    private IAiMove FinalMysteryMagic()
+    internal static Vector2 FinalSpot(PartyRole role, ThunderRoll thunder, bool stacks)
     {
-        bool Safe(Vector2 p) => DmuMysteryMagic.SafeFromThunder(p, state.Thunder, margin: 1.5f);
-        return AiMove.ByRole(PerRole.All.Select(role =>
-        {
-            var anchor = state.Fire.Stacks ? role.IsDps() ? new Vector2(-7.5f, -7.5f) : new Vector2(6f, 6f) : SpreadAnchor(role);
-            return (role, DmuMysteryMagic.NearestSafe(anchor, Safe, reach: 19f));
-        }).ToArray());
+        var anchor = stacks ? role.IsDps() ? new Vector2(-7.5f, -7.5f) : new Vector2(6f, 6f) : SpreadAnchor(role);
+        return DmuMysteryMagic.NearestSafe(anchor, p => DmuMysteryMagic.SafeFromThunder(p, thunder, margin: 1.5f), reach: 19f);
     }
+
+    private IAiMove FinalMysteryMagic()
+        => AiMove.ByRole(PerRole.All.Select(role => (role, FinalSpot(role, state.Thunder, state.Fire.Stacks))).ToArray());
 
     private void FaceTheGaze()
     {

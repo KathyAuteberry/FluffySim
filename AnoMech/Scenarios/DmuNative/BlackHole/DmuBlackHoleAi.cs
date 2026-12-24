@@ -52,6 +52,15 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["StompSwapEast"] = "Swap stack and towers, {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "DodgeSlap" => 1.5f,
+        "DodgeEdictAndLookUpon" or "StompStackAndTowers" => 1f,
+        "StompBlizzardCorners" => 0.8f,
+        "DodgeImplosion" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private int TetherSeat(int seat) => state.MarkerSeat(seat);
 
     private void PressSelfmarks()
