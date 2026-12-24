@@ -24,8 +24,8 @@ public sealed class UwuAnnihilationScenario : IScenario
     public const float SuperCycloneAfterMesohigh = 1.0f;
     public static readonly float[] OrbsAt = [A(18.30f), A(24.28f), A(30.29f), A(36.32f)];
     public static readonly float InfernoHowlAt = A(19.07f);
-    // Garuda's shriek marks where the feathers will fall.
-    public static readonly float[] FeatherRainTargetAt = [A(21.13f), A(38.58f)];
+    // Garuda's shriek marks where the feathers will fall. She is still in Mesohigh's animation until just before it.
+    public static readonly float[] FeatherRainTargetAt = [A(22.10f), A(39.55f)];
     public static readonly float[] FeatherRainAt = [A(23.67f), A(41.05f)];
     public static readonly float CrimsonCycloneAt = A(26.29f);
     // Woken Ifrit's dash leaves a cross through the centre from the two cardinals beside his corner.
@@ -187,7 +187,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         for (var i = 0; i < from.Length; i++)
         {
             helpers[5 + i]?.SetPosition(new Placement(from[i], UwuSpawn.FacingCentre(from[i])));
-            helpers[5 + i]?.Cast(Actions.CrimsonCycloneAwaken);
+            helpers[5 + i]?.Cast(Actions.CrimsonCycloneCross);
         }
     }
 

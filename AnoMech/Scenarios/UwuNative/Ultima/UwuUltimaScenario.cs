@@ -5,23 +5,22 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.UwuNative.Annihilation;
 using AnoMech.Scenarios.UwuNative.Predation;
+using AnoMech.Scenarios.UwuNative.PrimalRoulette;
 using AnoMech.Scenarios.UwuNative.Suppression;
 
 namespace AnoMech.Scenarios.UwuNative.Ultima;
 
-// The Ultima Weapon from Ultimate Predation to the end of Ultimate Suppression, each mechanic's own
-// scenario started where seven retail pulls have it. Primal Roulette and later are not covered by
-// any recording yet. Each mechanic brings its own bosses, so they step out and back in between.
+// The Ultima Weapon from Ultimate Predation to the kill, each mechanic's own scenario started where
+// the fight has it. Each mechanic brings its own bosses, so they step out and back in between.
 public sealed class UwuUltimaScenario : IScenario
 {
     public static readonly float AnnihilationStartsAt = 78.34f;
     public static readonly float SuppressionStartsAt = 136.30f;
+    public static readonly float PrimalRouletteStartsAt = 183.25f;
     // A mechanic's last hits can land after the next one starts.
     private const float StageLinger = 3f;
 
     public string Name => "Full Phase";
-    // No recording reaches past Aetheric Boom, so the run stops after Ultimate Suppression.
-    public bool IsIncomplete => true;
     public IPhase Phase => UwuNativeZone.Ultima;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuUltimaAi()];
@@ -39,6 +38,7 @@ public sealed class UwuUltimaScenario : IScenario
         world.Events.Add(0f, () => Begin(new UwuPredationScenario(), selectedAi));
         world.Events.Add(AnnihilationStartsAt, () => Begin(new UwuAnnihilationScenario(), selectedAi));
         world.Events.Add(SuppressionStartsAt, () => Begin(new UwuSuppressionScenario(), selectedAi));
+        world.Events.Add(PrimalRouletteStartsAt, () => Begin(new UwuPrimalRouletteScenario(), selectedAi));
     }
 
     public void Tick(float delta, float elapsed) => stage?.Tick(delta, elapsed - stageStarted);

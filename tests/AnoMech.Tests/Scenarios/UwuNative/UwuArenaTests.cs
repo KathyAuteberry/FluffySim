@@ -26,13 +26,14 @@ public class UwuArenaTests
     }
 
     [Test]
-    public void AnUltimaScenarioResetsTitansRing()
+    public void AnUltimaScenarioResetsTitansRingAndUltimasCharge()
         => Assert.That(Beats(typeof(AnoMech.Scenarios.UwuNative.Predation.UwuPredationScenario), 1f),
-            Is.EqualTo(new[] { (0f, SimTimeline.Params(4, 8)) }).Using<(float, string)>(Close));
+            Is.EqualTo(new[] { (0f, SimTimeline.Params(4, 8)), (0f, SimTimeline.Params(4, 8)) }).Using<(float, string)>(Close));
 
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Predation.UwuPredationScenario))]
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Annihilation.UwuAnnihilationScenario))]
     [TestCase(typeof(AnoMech.Scenarios.UwuNative.Suppression.UwuSuppressionScenario))]
+    [TestCase(typeof(AnoMech.Scenarios.UwuNative.PrimalRoulette.UwuPrimalRouletteScenario))]
     public void AnUltimaScenarioRunFirstAfterZoneInSpawnsAndRevealsItsArena(Type scenario)
     {
         FakeGame? native = null;

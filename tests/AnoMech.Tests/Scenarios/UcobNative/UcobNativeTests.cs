@@ -4,13 +4,16 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
+using AnoMech.Scenarios.UcobNative.Exaflares;
 using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GoldenBahamut;
 using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.SeventhUmbralEra;
 using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using static AnoMech.Core.Game.Party.PartyRole;
@@ -47,6 +50,18 @@ public class UcobNativeTests
         => Negative<UcobNaelLinesScenario>(MeleeDpsA)
             .TeleportAt(UcobNaelLinesScenario.DynamoAt - 0.3f, to: new(0f, 12f))
             .ShouldKill(ActionId.LunarDynamo, MeleeDpsA);
+
+    [Test]
+    public void CalamitousBlazeKillsThePartyWithoutATankLimitBreak()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .At(1f, p => p.World.Party.LimitBreak.Set(0f))
+            .ShouldKill(ActionId.CalamitousBlaze, AllBut());
+
+    [Test]
+    public void TheSeventhUmbralEraPushesPlayersFarFromTheCentreIntoTheWall()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .TeleportAt(UcobSeventhUmbralEraScenario.HitAt - 0.5f, to: new(0f, 14f))
+            .ShouldKill(TheEnvironment, MeleeDpsA);
 
     [Test]
     public void StandingInTheMiddleOfTheQuickmarchDivesKills()
@@ -194,6 +209,7 @@ public class UcobNativeTests
     public void AnEmptyGrandOctetTowerKills()
         => Negative<UcobGrandOctetScenario>(MainTank)
             .Overrides<UcobGrandOctetStateOverrides>(o => o.TwintaniaBait = CasterDps)
+            .Seed(1)
             .MoveBotAt(UcobGrandOctetScenario.TowersAt + 6f, MeleeDpsA, new(0f, 0f))
             .ShouldKillSomeone(ActionId.MegaflareStrike);
 
@@ -253,4 +269,52 @@ public class UcobNativeTests
         Assert.That(run.Passed, run.ToString);
         Assert.That(native!.Timeline.Rows.Count(r => r["kind"] == "cast" && r["id"] == ActionId.Twister.ToString()), Is.EqualTo(twisters));
     }
+
+    private static IEnumerable<TestCaseData> ExaflareDirections() =>
+        from direction in Direction.All
+        select new TestCaseData(direction.Index());
+
+    [TestCaseSource(nameof(ExaflareDirections))]
+    public void BotsDodgeExaflaresTogetherInEveryDirection(int direction)
+    {
+        for (var seed = 0; seed < 8; seed++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobExaflaresScenario), 0, seed, new()
+            {
+                Overrides = o => ((UcobExaflaresStateOverrides)o).Direction = Direction.All[direction],
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [TestCaseSource(nameof(ExaflareDirections))]
+    public void BotsClearTheGoldenBahamutPhase(int direction)
+    {
+        for (var seed = 0; seed < 3; seed++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGoldenBahamutScenario), 0, seed * 31 + direction, new()
+            {
+                Overrides = o =>
+                {
+                    var directions = ((UcobGoldenBahamutStateOverrides)o).ExaflareDirections;
+                    for (var i = 0; i < directions.Length; i++)
+                        directions[i] = Direction.All[(direction + 3 * i) % Direction.All.Count];
+                },
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [Test]
+    public void AnExaflareKillsWhoeverStaysInItsLane()
+        => Negative<UcobExaflaresScenario>(MeleeDpsA)
+            .Overrides<UcobExaflaresStateOverrides>(o => o.Direction = Direction.N)
+            .TeleportAt(UcobExaflaresScenario.ExaflareAt + 1f, to: new(0f, 0f))
+            .ShouldKill(ActionId.ExaflareRest, MeleeDpsA);
+
+    [Test]
+    public void AkhMornKillsADpsWhoJoinsTheTanks()
+        => Negative<UcobGoldenBahamutScenario>(MeleeDpsA)
+            .TeleportAt(UcobGoldenBahamutScenario.AkhMornAt[0] - 0.5f, to: new(0f, 8.75f))
+            .ShouldKill(ActionId.AkhMorn, MeleeDpsA);
 }

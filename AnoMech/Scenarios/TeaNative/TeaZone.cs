@@ -59,7 +59,7 @@ public sealed class TeaZone : IZone
     public StatusLanding? TankLimitBreakLanding => new StatusLanding(1.27f, 0.145f);
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
-        [new WaymarkLayout("Mana", TeaManaWaymarks.Layout)];
+        [new WaymarkLayout("Mana", TeaManaWaymarks.Layout), new WaymarkLayout("Elemental", TeaElementalWaymarks.Layout)];
 
     public DutyInitData DutyInitData => TeaReplayData.DutyInitData;
 
