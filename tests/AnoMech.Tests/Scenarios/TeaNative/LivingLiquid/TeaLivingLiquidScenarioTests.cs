@@ -741,6 +741,12 @@ public class TeaLivingLiquidScenarioTests
             Assert.That(replayed!.FirstTornadoes, Is.EqualTo(host!.FirstTornadoes));
             Assert.That(replayed.FirstCalmTornado, Is.EqualTo(host.FirstCalmTornado));
             Assert.That(replayed.FirstHandOrbFromEarlier, Is.EqualTo(host.FirstHandOrbFromEarlier));
+            Assert.That(replayed.SecondTornadoes, Is.EqualTo(host.SecondTornadoes));
+            Assert.That(replayed.SecondCalmTornado, Is.EqualTo(host.SecondCalmTornado));
+            Assert.That(replayed.SecondHandOrbFromEarlier, Is.EqualTo(host.SecondHandOrbFromEarlier));
+            Assert.That(replayed.UntetheredTornado, Is.EqualTo(host.UntetheredTornado));
+            Assert.That(replayed.MainTankHoldsEarlierTether, Is.EqualTo(host.MainTankHoldsEarlierTether));
+            Assert.That(replayed.Throttled, Is.EqualTo(host.Throttled));
         });
     }
 
@@ -749,9 +755,15 @@ public class TeaLivingLiquidScenarioTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(TeaLivingLiquidState.FromNetworkReplay(30, 0, true), Is.Null);
-            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 3, true), Is.Null);
-            Assert.That(TeaLivingLiquidState.FromNetworkReplay(315, 2, false), Is.Not.Null);
+            PartyRole[] six = [MainTank, OffTank, RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB];
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(30, 0, 0, 0, true, true, 0, true, six), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 30, 0, 0, true, true, 0, true, six), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 0, 3, 0, true, true, 0, true, six), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 0, 0, 3, true, true, 0, true, six), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 0, 0, 0, true, true, 3, true, six), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 0, 0, 0, true, true, 0, true, six[..5]), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(0, 0, 0, 0, true, true, 0, true, [.. six[..5], MainTank]), Is.Null);
+            Assert.That(TeaLivingLiquidState.FromNetworkReplay(315, 45, 2, 1, false, true, 2, false, six), Is.Not.Null);
         });
     }
 }

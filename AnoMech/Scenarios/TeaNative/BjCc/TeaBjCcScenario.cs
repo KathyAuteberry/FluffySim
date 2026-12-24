@@ -61,7 +61,7 @@ public class TeaBjCcScenario : IMultiplayerReplayable
     public string Name => "BJ/CC";
     public IPhase Phase => TeaZone.P2;
     public bool SupportsMultiplayer => true;
-    public virtual IReadOnlyList<IScenarioAi> AiStrats => [new TeaBjCcAi()];
+    public virtual IReadOnlyList<IScenarioAi> AiStrats => [new TeaBjCcAi(), new TeaBjCcElementalAi()];
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();
@@ -75,6 +75,7 @@ public class TeaBjCcScenario : IMultiplayerReplayable
     private SimWorld world = null!;
     private SimParty party = null!;
     private TeaBjCcState state = null!;
+    private IAssignsTheRobots? robotTanks;
 
     private SimEnemy? bruteJustice;
     private SimEnemy? cruiseChaser;
@@ -129,8 +130,9 @@ public class TeaBjCcScenario : IMultiplayerReplayable
                            + string.Join(" ", state.Judgment.Select(kv => $"{kv.Key}={kv.Value}")) + $", water {state.FirstWater}, lightning {state.FirstLightning}, "
                            + $"chakram axis {state.ChakramAxis}, enumerations {string.Join(" ", state.Enumerations)}, ice {state.IceTank}.");
 
-        if (selectedAi is { } idx && idx < AiStrats.Count)
-            ((IScenarioAi<TeaBjCcState>)AiStrats[idx]).Run(state, world);
+        var strat = selectedAi is { } idx && idx < AiStrats.Count ? AiStrats[idx] : null;
+        robotTanks = strat as IAssignsTheRobots;
+        (strat as IScenarioAi<TeaBjCcState>)?.Run(state, world);
 
         world.Events.Add(0f, SpawnRobots);
         world.Events.Add(1.91f, () => world.Map.BattleTalk(BNpcNameId.BruteJustice, BattleTalkId.BruteJusticeArrives, 4000));
@@ -330,7 +332,7 @@ public class TeaBjCcScenario : IMultiplayerReplayable
     private EnemyActionCast? CastBy(Robot robot, EnemyAction action, CastTarget target = default)
         => Up(robot) ? RobotOf(robot)!.Cast(action, target) : null;
 
-    private SimCharacter? TankOf(Robot robot) => party.Get(robot == Robot.BruteJustice ? MainTank : OffTank) is { } tank && tank.IsAlive() ? tank : null;
+    private SimCharacter? TankOf(Robot robot) => party.Get(robotTanks?.TankFor(robot) ?? (robot == Robot.BruteJustice ? MainTank : OffTank)) is { } tank && tank.IsAlive() ? tank : null;
 
     // Both exist unseen from the start: Brute Justice shows himself with J Kick, Cruise Chaser warps
     // back in beside him.
@@ -358,7 +360,6 @@ public class TeaBjCcScenario : IMultiplayerReplayable
         world.Map.AddEffect(0x00020004, 7);
     }
 
-    // Each turns on its tank: Brute Justice the MT, Cruise Chaser the OT.
     private void RobotsTurnTargetable()
     {
         foreach (var robot in new[] { Robot.BruteJustice, Robot.CruiseChaser })

@@ -6,11 +6,12 @@ namespace AnoMech.Tests;
 public class TeaCatalogTests
 {
     [Test]
-    public void EveryEntryExposesOnlyImplementedManaStrategies()
+    public void EveryEntryLeadsWithManaAndOffersOnlyJapaneseStrategies()
     {
         var entries = ScenarioCatalog.Create().Scenarios.Where(s => s.Phase.Zone == TeaZone.Instance).ToArray();
         Assert.That(entries, Has.Length.EqualTo(10));
-        Assert.That(entries.SelectMany(s => s.AiStrats).Select(a => a.Group), Is.All.EqualTo("Mana"));
+        Assert.That(entries.Select(s => s.AiStrats[0].Group), Is.All.EqualTo("Mana"));
+        Assert.That(entries.SelectMany(s => s.AiStrats).Select(a => a.Group), Is.All.AnyOf("Mana", "Elemental"));
         Assert.That(entries.SelectMany(s => s.AiStrats).Any(a => a.Name.Contains("NAUR") || a.Name.Contains("1256") || a.Name.Contains("APT")), Is.False);
     }
 
