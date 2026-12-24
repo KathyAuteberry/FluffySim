@@ -10,7 +10,7 @@ public sealed class TeaLivingLiquidSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FirstTornadoesOpenSide = null;
         }

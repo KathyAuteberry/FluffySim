@@ -11,7 +11,7 @@ public sealed class DmuTrineSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) Overrides.CentrePointsEast = Overrides.WingsCleaveLeft = null;
+        if (SettingsGrid.ResetButton()) Overrides.CentrePointsEast = Overrides.WingsCleaveLeft = null;
         if (!SettingsGrid.Begin("##dmutrine")) return;
         Overrides.CentrePointsEast = Choice("Centre triangle:", "##dmutrinecentre", CentreLabels, Overrides.CentrePointsEast);
         Overrides.WingsCleaveLeft = Choice("Wings cleave Kefka's:", "##dmutrinewings", WingsLabels, Overrides.WingsCleaveLeft);

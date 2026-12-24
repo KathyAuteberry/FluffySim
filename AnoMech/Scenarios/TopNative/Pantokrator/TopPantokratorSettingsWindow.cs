@@ -10,16 +10,18 @@ public sealed class TopPantokratorSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FirstFlameBearing = null;
             Overrides.FlamesClockwise = null;
             Overrides.OnesAdjust = Overrides.TwosAdjust = Overrides.ThreesAdjust = Overrides.FoursAdjust = null;
             if (!PerRole.SeatsActive) Overrides.Number.Mine = null;
+            if (!PerRole.SeatsActive) Overrides.FirstWaveCannon.Mine = null;
         }
         if (SettingsGrid.Begin("##toppantokrator"))
         {
             TopNativeSettings.YourNumberRow(Overrides.Number, "##pkmynumber");
+            if (!PerRole.SeatsActive) DrawWaveCannon();
             SettingsGrid.Row("First flames:");
             if (ImGui.RadioButton("Auto##flame", Overrides.FirstFlameBearing == null)) Overrides.FirstFlameBearing = null;
             for (var b = 0; b < 180; b += 30)
@@ -39,7 +41,7 @@ public sealed class TopPantokratorSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.Number.Clear();
             Overrides.FirstWaveCannon.Clear();
@@ -48,16 +50,17 @@ public sealed class TopPantokratorSettingsWindow
         {
             editingSeat = SettingsGrid.SeatRow("##toppantokratorseat", editingSeat);
             TopNativeSettings.NumberRow(Overrides.Number, editingSeat, "number:", "##pknumber");
-            var v = Overrides.FirstWaveCannon.Effective(editingSeat);
-            SettingsGrid.PlayerRow("wave cannon:");
-            if (ImGui.RadioButton("Auto##pkwc", v == null)) Overrides.FirstWaveCannon.Set(editingSeat, null);
-            ImGui.SameLine();
-            if (ImGui.RadioButton("First##pkwc", v == true)) Overrides.FirstWaveCannon.Set(editingSeat, true);
-            ImGui.SameLine();
-            if (ImGui.RadioButton("Second##pkwc", v == false)) Overrides.FirstWaveCannon.Set(editingSeat, false);
+            DrawWaveCannon();
             SettingsGrid.ForcedRecapRow("Numbers set:", Overrides.Number);
             SettingsGrid.End();
         }
         SettingsGrid.ConflictRows(Overrides.Validate());
+    }
+
+    private void DrawWaveCannon()
+    {
+        SettingsGrid.PlayerChoiceRow("wave cannon:", "##pkwc", Overrides.FirstWaveCannon, editingSeat, [(true, "First"), (false, "Second")]);
+        ImGui.SameLine();
+        ImGui.TextDisabled("(tanks never get one)");
     }
 }

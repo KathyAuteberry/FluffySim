@@ -8,7 +8,7 @@ public class UwuSuppressionSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             ResetAll();
         }

@@ -32,7 +32,7 @@ public sealed class DmuLimitCutSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             ResetAll();
             if (solo) ResetMine();
@@ -75,7 +75,7 @@ public sealed class DmuLimitCutSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (SettingsGrid.ResetButton()) ResetPerPlayer();
         if (SettingsGrid.Begin("##p3limitcutplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##lcseat", editingSeat);

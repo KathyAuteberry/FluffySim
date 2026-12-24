@@ -8,7 +8,7 @@ public sealed class DsrNidhoggSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.PlayerLine = null;
             Overrides.PlayerArrow = null;

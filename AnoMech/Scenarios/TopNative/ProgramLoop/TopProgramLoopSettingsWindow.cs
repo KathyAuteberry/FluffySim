@@ -19,7 +19,7 @@ public sealed class TopProgramLoopSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.Number.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.Number.Clear();
         if (SettingsGrid.Begin("##topprogramloopplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##topprogramloopseat", editingSeat);

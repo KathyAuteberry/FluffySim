@@ -16,7 +16,7 @@ public sealed class TopSigmaSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             ResetFight();
             if (solo) ResetMine();
@@ -44,7 +44,7 @@ public sealed class TopSigmaSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) ResetPerPlayer();
+        if (SettingsGrid.ResetButton()) ResetPerPlayer();
         if (SettingsGrid.Begin("##p5sigmaplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##sigmaseat", editingSeat);

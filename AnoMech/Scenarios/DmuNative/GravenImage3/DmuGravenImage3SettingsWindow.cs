@@ -13,7 +13,7 @@ public sealed class DmuGravenImage3SettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.DpsIdentical = Overrides.DpsConfused = Overrides.AveMaria = null;
             Overrides.FireLie = Overrides.FireStackMarkers = Overrides.ThunderLie = null;

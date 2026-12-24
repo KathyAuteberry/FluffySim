@@ -18,7 +18,7 @@ public sealed class TeaLimitCutSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.FirstBlasterAxis = null;
             if (solo) Overrides.Number.Mine = null;
@@ -39,7 +39,7 @@ public sealed class TeaLimitCutSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.Number.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.Number.Clear();
         if (SettingsGrid.Begin("##tealimitcutplayers"))
         {
             editingSeat = SettingsGrid.SeatRow("##tealcseat", editingSeat);

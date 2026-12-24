@@ -10,7 +10,7 @@ public sealed class FruFulgentBladeSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) ResetAll();
+        if (SettingsGrid.ResetButton()) ResetAll();
         if (SettingsGrid.Begin("##frup5fulgentblade"))
         {
             SettingsGrid.FightOnlyNote();

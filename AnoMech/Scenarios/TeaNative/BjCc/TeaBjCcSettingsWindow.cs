@@ -22,7 +22,7 @@ public sealed class TeaBjCcSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.NisiOnDps = null;
             Overrides.FirstWaterHealer = null;
@@ -68,7 +68,7 @@ public sealed class TeaBjCcSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.Nisi.Clear();
             Overrides.Judgment.Clear();

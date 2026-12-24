@@ -19,7 +19,7 @@ public sealed class DsrDeathOfTheHeavensSettingsWindow
             Plugin.Config.DsrDeathDoom = Overrides.PlayerDoom;
             Plugin.Config.Save();
         }
-        if (ImGui.Button("Auto")) Overrides.PlayerCongaSlot = null;
+        if (SettingsGrid.ResetButton()) Overrides.PlayerCongaSlot = null;
 
         if (SettingsGrid.Begin("##dsrp5death"))
         {

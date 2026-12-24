@@ -22,7 +22,7 @@ public sealed class DmuForsakenSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto")) ResetAll();
+        if (SettingsGrid.ResetButton()) ResetAll();
         if (SettingsGrid.Begin("##dmuforsaken"))
         {
             // The two Stack rows name a seat, but the fight picks one player out of a group --

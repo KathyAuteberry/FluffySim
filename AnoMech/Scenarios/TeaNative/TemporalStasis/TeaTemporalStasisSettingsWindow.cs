@@ -17,7 +17,7 @@ public sealed class TeaTemporalStasisSettingsWindow
     public void Draw()
     {
         var solo = !PerRole.SeatsActive;
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.BruteJusticeEast = null;
             if (solo) Overrides.Debuff.Mine = null;
@@ -36,7 +36,7 @@ public sealed class TeaTemporalStasisSettingsWindow
 
     public void DrawPerPlayer()
     {
-        if (ImGui.Button("Auto")) Overrides.Debuff.Clear();
+        if (SettingsGrid.ResetButton()) Overrides.Debuff.Clear();
         if (SettingsGrid.Begin("##teai2players"))
         {
             editingSeat = SettingsGrid.SeatRow("##teai2seat", editingSeat);

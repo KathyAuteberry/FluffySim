@@ -12,7 +12,7 @@ public sealed class DmuGravenImage1SettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.DpsTethered = null;
             Overrides.Ice1Lie = Overrides.Fire1Lie = Overrides.Fire1StackMarkers = null;

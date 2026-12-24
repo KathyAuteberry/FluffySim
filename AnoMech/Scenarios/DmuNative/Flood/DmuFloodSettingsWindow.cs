@@ -31,7 +31,7 @@ public sealed class DmuFloodSettingsWindow
 
     public void Draw()
     {
-        if (ImGui.Button("Auto"))
+        if (SettingsGrid.ResetButton())
         {
             Overrides.LineNeSw = FloodDirection.Random;
             Overrides.LineNwSe = FloodDirection.Random;
