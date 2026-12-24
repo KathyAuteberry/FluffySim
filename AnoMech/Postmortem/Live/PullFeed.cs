@@ -5,7 +5,7 @@ using AnoMech.Postmortem.Stats;
 namespace AnoMech.Postmortem.Live;
 
 // Log lines in, a finished report out whenever a pull ends.
-public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? isMe = null, Action<string>? warn = null)
+public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? isMe = null, Action<string>? warn = null, Action<Pull>? simulated = null)
 {
     private readonly PullReader reader = new(Analyzer.Follows);
     private uint owner;
@@ -13,9 +13,9 @@ public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? i
     // Takes in who and where without reporting pulls that are over; their contents were skipped.
     public void Prime(in LogLine line) => Take(line);
 
-    public PullReport? Feed(in LogLine line) => Take(line) is { InInstance: true } pull ? Report(pull) : null;
+    public PullReport? Feed(in LogLine line) => Report(Take(line));
 
-    public PullReport? Finish() => reader.Finish() is { InInstance: true } pull ? Report(pull) : null;
+    public PullReport? Finish() => Report(reader.Finish());
 
     private Pull? Take(in LogLine line)
     {
@@ -24,8 +24,13 @@ public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? i
         return reader.Feed(line);
     }
 
-    private PullReport Report(Pull pull)
+    private PullReport? Report(Pull? pull)
     {
+        if (pull is not { InInstance: true })
+        {
+            if (pull != null) simulated?.Invoke(pull);
+            return null;
+        }
         var me = pull.Get(owner) is { } member && (isMe == null || isMe(member.Name)) ? owner : 0;
         try
         {

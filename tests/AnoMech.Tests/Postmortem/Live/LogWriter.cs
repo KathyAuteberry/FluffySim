@@ -61,6 +61,16 @@ internal sealed class LogWriter : IDisposable
         CombatEnds(t + 30.05);
     }
 
+    // The same in a simulated arena: no server, so no director line.
+    public void SimulatedPull(double t, int victim)
+    {
+        Open(t);
+        for (var i = 1; i <= 8; i++) Hit(t + i, i, damage: 1);
+        Hit(t + 20, victim);
+        Death(t + 21, victim);
+        CombatEnds(t + 30.05);
+    }
+
     public static string Id(int player) => $"1000000{player}";
     public static string Name(int player) => $"Player {player}";
 

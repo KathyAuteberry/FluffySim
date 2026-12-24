@@ -10,10 +10,10 @@ using AnoMech.Postmortem.Log;
 namespace AnoMech.Postmortem.Stats;
 
 // Others counts the pulls each character that isn't the player's recorded.
-public sealed record ImportProgress(string File, float Done, bool Finished, int Added, int Updated, IReadOnlyDictionary<string, int> Others, string? Error = null);
+public sealed record ImportProgress(string File, float Done, bool Finished, int Added, int Updated, int Removed, IReadOnlyDictionary<string, int> Others, string? Error = null);
 
 // Goes through a folder of older logs and adds the pulls that aren't on record yet. The ones that
-// are get today's verdict; corrections stay.
+// are get today's verdict; corrections stay. Simulated pulls an earlier version took in are removed.
 public sealed class LogImport(RecordStore store, string judgedBy, Action<string> warn) : IDisposable
 {
     private CancellationTokenSource? stop;
@@ -29,7 +29,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
         stop?.Dispose();
         stop = new();
         var ct = stop.Token;
-        progress = new("", 0, false, 0, 0, new Dictionary<string, int>());
+        progress = new("", 0, false, 0, 0, 0, new Dictionary<string, int>());
         task = Task.Factory.StartNew(() => Run(folder, strategies, ct), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
@@ -49,10 +49,14 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
     {
         // The game is running next to this.
         Thread.CurrentThread.Priority = ThreadPriority.Lowest;
-        int added = 0, updated = 0;
+        int added = 0, updated = 0, removed = 0;
         var others = new Dictionary<string, int>();
         var name = "";
-        void Show(float done, bool finished, string? error = null) => progress = new(name, done, finished, added, updated, new Dictionary<string, int>(others), error);
+        void Show(float done, bool finished, string? error = null) => progress = new(name, done, finished, added, updated, removed, new Dictionary<string, int>(others), error);
+        void Drop(Pull pull)
+        {
+            if (store.Change(b => b.Remove(pull.Start, pull.Territory)).GetAwaiter().GetResult()) removed++;
+        }
         void Take(PullReport report)
         {
             if (PullFacts.Of(report) is not { } facts) return;
@@ -72,7 +76,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
                 name = Path.GetFileName(log.Path);
                 try
                 {
-                    var feed = new PullFeed(strategies.GetValueOrDefault, warn: warn);
+                    var feed = new PullFeed(strategies.GetValueOrDefault, warn: warn, simulated: Drop);
                     var tail = new LogTail(log.Path);
                     var shown = -1L;
                     foreach (var line in tail.Read())

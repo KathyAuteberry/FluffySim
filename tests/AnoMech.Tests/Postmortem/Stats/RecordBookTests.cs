@@ -51,8 +51,8 @@ public class RecordBookTests
 
         Assert.That(book.Pulls, Has.Count.EqualTo(1));
         Assert.That(book.Pulls[0].JudgedBy, Is.EqualTo("2"));
-        Assert.That(Stats("Alex Example").Total.Decided, Is.Zero);
-        Assert.That(Stats("Blair Sample").Total.Decided, Is.EqualTo(1));
+        Assert.That(Stats("Alex Example").Total.BlamedFor, Is.Zero);
+        Assert.That(Stats("Blair Sample").Total.BlamedFor, Is.EqualTo(1));
     }
 
     [Test]
@@ -62,7 +62,7 @@ public class RecordBookTests
         var alex = book.Find("Alex Example").Single().Id;
         book.Correct(Day, Duty, []);
         book.Take(Pull(0, [2]), "2");
-        Assert.That(Stats("Alex Example").Total.Decided, Is.Zero);
+        Assert.That(Stats("Alex Example").Total.BlamedFor, Is.Zero);
 
         book.Correct(Day, Duty, [alex]);
         Assert.That(Stats("Alex Example").Total.Corrected, Is.EqualTo(1));
@@ -98,7 +98,7 @@ public class RecordBookTests
         book.Take(Pull(0, [2]), "1", Live((2, 20, "Alex Example", "Tonberry")));
         book.Take(Pull(60, [], [Me, new(9, "Casey Changed", "Ramuh")]), "1", Live((9, 20, "Casey Changed", "Ramuh")));
 
-        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(2).And.Property("Decided").EqualTo(1));
+        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(2).And.Property("BlamedFor").EqualTo(1));
         Assert.That(book.Find("Alex Example"), Is.Empty);
         Assert.That(Newtonsoft.Json.JsonConvert.SerializeObject(book), Does.Not.Contain("Alex"));
 
@@ -116,8 +116,8 @@ public class RecordBookTests
         book.Take(Pull(0, [2]), "1", Live((2, 20, "Alex Example", "Tonberry")));
         book.Take(Pull(60), "1", Live((2, 21, "Alex Example", "Tonberry")));
 
-        Assert.That(Stats("Alex Example").Total, Has.Property("Pulls").EqualTo(1).And.Property("Decided").EqualTo(0));
-        Assert.That(PersonStats.Of(book, book.Get(20ul)!).Total.Decided, Is.EqualTo(1));
+        Assert.That(Stats("Alex Example").Total, Has.Property("Pulls").EqualTo(1).And.Property("BlamedFor").EqualTo(0));
+        Assert.That(PersonStats.Of(book, book.Get(20ul)!).Total.BlamedFor, Is.EqualTo(1));
         Assert.That(book.Get(20ul)!.FullName, Does.Not.Contain("Alex"));
     }
 
@@ -131,7 +131,7 @@ public class RecordBookTests
         // Renamed, with the new name already on record from a log.
         book.Take(Pull(120, [2], [Me, new(2, "Casey Changed", "Ramuh")]), "1");
         book.Take(Pull(180, [], [Me, new(2, "Casey Changed", "Ramuh")]), "1", Live((2, 20, "Casey Changed", "Ramuh")));
-        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(4).And.Property("Decided").EqualTo(2));
+        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(4).And.Property("BlamedFor").EqualTo(2));
     }
 
     [Test]
@@ -233,9 +233,9 @@ public class RecordBookTests
 
         Assert.That(Minutes(new()), Is.EqualTo(new[] { 0, 5, 10, 15, 20 }));
         Assert.That(Minutes(new(alex)), Is.EqualTo(new[] { 0, 5, 10, 15 }));
-        Assert.That(Minutes(new(alex, Kind: PullKind.Decided)), Is.EqualTo(new[] { 0, 10 }));
+        Assert.That(Minutes(new(alex, Kind: PullKind.Blamed)), Is.EqualTo(new[] { 0, 10 }));
         Assert.That(Minutes(new(alex, 1238)), Is.EqualTo(new[] { 10 }));
-        Assert.That(Minutes(new(null, Duty, PullKind.Decided, "Spread")), Is.EqualTo(new[] { 5 }));
+        Assert.That(Minutes(new(null, Duty, PullKind.Blamed, "Spread")), Is.EqualTo(new[] { 5 }));
         Assert.That(Minutes(new(Kind: PullKind.Clears)), Is.EqualTo(new[] { 15 }));
         Assert.That(Minutes(new(Kind: PullKind.Corrected)), Is.EqualTo(new[] { 20 }));
         Assert.That(PersonRow.All(book, 1238).Single(r => r.Id == alex), Has.Property("Pulls").EqualTo(1));

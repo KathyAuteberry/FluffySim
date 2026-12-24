@@ -15,7 +15,7 @@ internal sealed class RaidRecordWindow : Window
     private const int ShownPulls = 200;
     private static readonly (PullKind Kind, string Everyone, string Person)[] Kinds =
     [
-        (PullKind.All, "All pulls", "All pulls"), (PullKind.Decided, "Somebody's fault", "Their fault"), (PullKind.Wipes, "Wipes", "Wipes"),
+        (PullKind.All, "All pulls", "All pulls"), (PullKind.Blamed, "Blamed on somebody", "Blamed on them"), (PullKind.Wipes, "Wipes", "Wipes"),
         (PullKind.Clears, "Clears", "Clears"), (PullKind.Corrected, "Set by you", "Set by you"),
     ];
 
@@ -150,7 +150,7 @@ internal sealed class RaidRecordWindow : Window
         if (!ImGui.BeginTable("##people", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInnerV)) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
-        foreach (var column in new[] { "Pulls", "Decided", "Share", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
+        foreach (var column in new[] { "Pulls", "Blamed for", "Share", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
         ImGui.TableHeadersRow();
         foreach (var row in view.People)
         {
@@ -161,9 +161,9 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{row.Pulls}");
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{row.Decided}");
+            ImGui.TextUnformatted($"{row.BlamedFor}");
             ImGui.TableNextColumn();
-            if (row.Pulls >= PersonStats.EnoughPulls) ImGui.TextUnformatted(RecordText.Percent((double)row.Decided / row.Pulls));
+            if (row.Pulls >= PersonStats.EnoughPulls) ImGui.TextUnformatted(RecordText.Percent((double)row.BlamedFor / row.Pulls));
             else ImGui.TextDisabled("few pulls");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(RecordText.Day(row.Last));
@@ -227,7 +227,7 @@ internal sealed class RaidRecordWindow : Window
         {
             ImGui.TableSetupScrollFreeze(0, 1);
             ImGui.TableSetupColumn("Pull", ImGuiTableColumnFlags.WidthFixed);
-            foreach (var column in new[] { "Duty", "What ended it", "Decided by" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthStretch);
+            foreach (var column in new[] { "Duty", "What ended it", "Blamed on" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableSetupColumn("##change", ImGuiTableColumnFlags.WidthFixed);
             ImGui.TableHeadersRow();
             foreach (var pull in view.Pulls) DrawRow(pull);
@@ -250,7 +250,7 @@ internal sealed class RaidRecordWindow : Window
         ImGui.TableNextColumn();
         ImGui.TextWrapped(Ending(pull));
         ImGui.TableNextColumn();
-        if (pull.End == PullEnd.Wipe) ImGui.TextWrapped(DecidedBy(pull));
+        if (pull.End == PullEnd.Wipe) ImGui.TextWrapped(BlamedOn(pull));
         ImGui.TableNextColumn();
         if (pull.End == PullEnd.Wipe) DrawCorrection(pull, filter.Person);
         ImGui.PopID();
@@ -258,7 +258,7 @@ internal sealed class RaidRecordWindow : Window
 
     private static string Ending(PullRow pull) => pull.End == PullEnd.Clear ? "Cleared" : pull.Mechanic == "" ? "Not certain" : pull.Mechanic;
 
-    private static string DecidedBy(PullRow pull)
+    private static string BlamedOn(PullRow pull)
     {
         var fault = pull.Party.Where(p => p.AtFault).Select(p => Shown(p.Name, p.Me)).ToList();
         return $"{(fault.Count == 0 ? "Nobody" : string.Join(", ", fault))}{(pull.Corrected ? " (set by you)" : fault.Count > 0 && !pull.Certain ? " (likely)" : "")}";
@@ -279,7 +279,7 @@ internal sealed class RaidRecordWindow : Window
         }
         if (detail.When != "") ImGui.TextDisabled(detail.When);
         ImGui.TextWrapped(detail.Headline);
-        if (pull.Corrected) Wrapped(MultiplayerUi.WarnColor, $"You set who decided it: {DecidedBy(pull)}. The text is FluffySim's own review.");
+        if (pull.Corrected) Wrapped(MultiplayerUi.WarnColor, $"You set who is to blame: {BlamedOn(pull)}. The text is FluffySim's own review.");
         Paragraph("What should have happened", detail.Expected);
         Steps("How it ended", detail.Chain);
         Paragraph("May have started earlier (not certain)", detail.Earlier);
@@ -315,7 +315,7 @@ internal sealed class RaidRecordWindow : Window
         }
         if (ImGui.SmallButton("Change...")) ImGui.OpenPopup("##correct");
         if (!ImGui.BeginPopup("##correct")) return;
-        ImGui.TextDisabled("Who decided this wipe?");
+        ImGui.TextDisabled("Who is to blame for this wipe?");
         foreach (var seat in pull.Party)
         {
             var at = seat.AtFault;
@@ -389,7 +389,7 @@ internal sealed class RaidRecordWindow : Window
         ImGui.TextWrapped("Goes through the wipe review's log folder. Pulls already on record are not counted twice, but get the newest verdict and its details. Large folders take several minutes.");
         if (import.Progress is not { Finished: true } done) return;
         if (done.Error != null) Wrapped(MultiplayerUi.WarnColor, done.Error);
-        ImGui.TextUnformatted($"{RecordText.Count(done.Added, "new pull")}, {done.Updated} judged again.");
+        ImGui.TextUnformatted($"{RecordText.Count(done.Added, "new pull")}, {done.Updated} judged again{(done.Removed > 0 ? $", {RecordText.Count(done.Removed, "simulated pull")} removed" : "")}.");
         if (done.Others.Count == 0) return;
         ImGui.TextWrapped("Left out, because these characters recorded them. If one is yours, say so and read the logs again:");
         foreach (var (character, pulls) in done.Others)

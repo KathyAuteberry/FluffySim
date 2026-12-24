@@ -80,4 +80,36 @@ public class RecordStoreTests
         var headline = await store.Ask(b => b.Pulls[0].Detail!.Headline);
         Assert.That(headline, Does.Contain("{").And.Not.Contain(LogWriter.Name(3)));
     }
+
+    [Test]
+    public async Task ReadingAgainRemovesSimulatedPullsAndKeepsCorrectionsOnRealOnes()
+    {
+        using var log = new LogWriter();
+        log.Zone(0, LogWriter.Duty, world: "Atomos");
+        log.Pull(10, victim: 3);
+        log.Zone(200, LogWriter.Duty, world: "Atomos");
+        log.SimulatedPull(210, victim: 3);
+        using var store = Open();
+        using var import = new LogImport(store, "2", _ => { });
+        await store.Change(b => b.IAm(new(0, LogWriter.Name(1), "Atomos")));
+        import.Start(log.Folder, new Dictionary<Type, string>());
+        await import.Completion;
+        Assert.That(import.Progress, Has.Property("Added").EqualTo(1).And.Property("Removed").EqualTo(0));
+
+        // As an earlier version left it: the simulated pull on record, with somebody known from nowhere else.
+        await store.Change(b =>
+        {
+            var real = b.Pulls.Single();
+            b.Correct(real.Start, real.Territory, []);
+            b.People.Add(new() { Id = 99, Name = "Bot Only", World = "Atomos" });
+            var simulated = real.Start.AddSeconds(200);
+            b.Pulls.Add(new() { Start = simulated, Territory = real.Territory, Party = [.. real.Party, 99] });
+            b.Correct(simulated, real.Territory, [99]);
+            return true;
+        });
+        import.Start(log.Folder, new Dictionary<Type, string>());
+        await import.Completion;
+        Assert.That(import.Progress, Has.Property("Removed").EqualTo(1).And.Property("Updated").EqualTo(1));
+        Assert.That(await store.Ask(b => (b.Pulls.Count, b.Pulls[0].Correction?.Sharers, b.Pulls[0].Party.Count, b.People.Count)), Is.EqualTo((1, (int?)0, 8, 8)));
+    }
 }

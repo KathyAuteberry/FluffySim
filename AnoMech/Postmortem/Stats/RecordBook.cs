@@ -78,7 +78,7 @@ public sealed class RecordBook
         if (facts.Party.FirstOrDefault(s => s.EntityId == facts.Recorder) is not { } mine) return Taken.NotMine;
         if (live == null && Resolve(mine, facts.Start, null, add: false) is not { Me: true }) return Taken.NotMine;
 
-        var saved = Pulls.FirstOrDefault(p => p.Territory == facts.Territory && (p.Start - facts.Start).Duration() <= SamePull);
+        var saved = Saved(facts.Start, facts.Territory);
         if (!facts.Counts)
         {
             if (saved is { Correction: null }) Pulls.Remove(saved);
@@ -104,6 +104,19 @@ public sealed class RecordBook
         saved.Verdict = new(facts.AtFault.Where(seats.ContainsKey).Select(id => seats[id]).Distinct().ToList(), facts.AtFault.Count);
         return added ? Taken.Added : Taken.Updated;
     }
+
+    // For a pull that turned out never to have happened, so a correction on it goes too, and with it
+    // whoever is on record for nothing else.
+    public bool Remove(DateTimeOffset start, uint territory)
+    {
+        if (Saved(start, territory) is not { } pull) return false;
+        Pulls.Remove(pull);
+        People.RemoveAll(p => !p.Me && pull.Party.Contains(p.Id) && !Pulls.Any(other => other.Party.Contains(p.Id)));
+        return true;
+    }
+
+    private SavedPull? Saved(DateTimeOffset start, uint territory)
+        => Pulls.FirstOrDefault(p => p.Territory == territory && (p.Start - start).Duration() <= SamePull);
 
     public Person IAm(Identity me)
     {

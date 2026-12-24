@@ -59,7 +59,7 @@ internal sealed class PartyFinderRecordWindow : Window
         if (known.Count == 0) ImGui.TextDisabled("Nobody here has been in a pull with you while recording was on.");
         foreach (var s in known)
         {
-            ImGui.TextUnformatted($"{RaidRecordWindow.Shown(s.Name, s.Me)}: {RecordText.Count(s.Total.Pulls, "pull")}, decided {RecordText.Count(s.Total.Decided, "wipe")}{(s.Enough ? $" ({RecordText.Percent((double)s.Total.Decided / s.Total.Pulls)})" : "")}");
+            ImGui.TextUnformatted($"{RaidRecordWindow.Shown(s.Name, s.Me)}: {RecordText.Count(s.Total.Pulls, "pull")}, blamed for {RecordText.Count(s.Total.BlamedFor, "wipe")}{(s.Enough ? $" ({RecordText.Percent((double)s.Total.BlamedFor / s.Total.Pulls)})" : "")}");
             if (!ImGui.IsItemHovered()) continue;
             ImGui.BeginTooltip();
             foreach (var line in RecordText.Lines(s, RaidRecord.Duty).Skip(1)) ImGui.TextUnformatted(line);
