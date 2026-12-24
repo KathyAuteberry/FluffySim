@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -57,6 +58,14 @@ internal sealed class RaidRecord : IDisposable
 
     public bool CanReadOlderLogs => review.Status.Folder != null && Me() != null && !Import.Running;
 
+    // Whether reading older logs could still bring back a pull's details. A log is named after the day it was begun.
+    public bool HasLogOf(DateTimeOffset start)
+    {
+        if (review.Status.Folder is not { } folder) return false;
+        try { return LogFolder.Logs(folder).Any(p => Path.GetFileNameWithoutExtension(p) is var n && new[] { 0, -1 }.Any(d => n.EndsWith(start.LocalDateTime.AddDays(d).ToString("_yyyyMMdd", CultureInfo.InvariantCulture), StringComparison.Ordinal))); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     // Waits for a running import to stop, or the pull it is on would come right back.
     public void ForgetEveryone()
     {
@@ -96,7 +105,7 @@ internal sealed class RaidRecord : IDisposable
     private void OnEnded(PullReport report)
     {
         // A simulated arena and a played-back recording show the duty without the people being there.
-        if (!Plugin.Config.RaidRecordEnabled || Natives.Zone.IsActive || Plugin.Condition[ConditionFlag.DutyRecorderPlayback] || report.Facts is not { } facts) return;
+        if (!Plugin.Config.RaidRecordEnabled || Natives.Zone.IsActive || Plugin.Condition[ConditionFlag.DutyRecorderPlayback] || PullFacts.Of(report) is not { } facts) return;
         See();
         var live = new Dictionary<uint, Identity>(roster);
         Store.Change(b => { b.Take(facts, Version, live); });

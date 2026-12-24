@@ -55,7 +55,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
         void Show(float done, bool finished, string? error = null) => progress = new(name, done, finished, added, updated, new Dictionary<string, int>(others), error);
         void Take(PullReport report)
         {
-            if (report.Facts is not { } facts) return;
+            if (PullFacts.Of(report) is not { } facts) return;
             var taken = store.Change(b => b.Take(facts, judgedBy)).GetAwaiter().GetResult();
             if (taken == Taken.Added) added++;
             if (taken == Taken.Updated) updated++;

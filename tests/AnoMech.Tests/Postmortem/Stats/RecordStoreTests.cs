@@ -46,6 +46,15 @@ public class RecordStoreTests
     }
 
     [Test]
+    public async Task ARecordFromBeforeDetailsIsKeptAndGainsThem()
+    {
+        System.IO.File.WriteAllText(File, """{"Version":1,"NextId":3,"People":[{"Id":1,"Name":"My Self","World":"Atomos","Me":true},{"Id":2,"Name":"Alex Example","World":"Ramuh"}],"Pulls":[{"Start":"2026-01-01T12:00:00+00:00","Territory":1363,"Party":[1,2],"Verdict":{"People":[2],"Sharers":1},"Correction":{"People":[],"Sharers":0}}]}""");
+        using (var store = Open()) await store.Change(b => b.IAm(new(9, "My Self", "Atomos")));
+        using var next = Open();
+        Assert.That(await next.Ask(b => (b.Version, b.Pulls.Count, b.Pulls[0].Detail, b.Pulls[0].Correction!.Sharers)), Is.EqualTo((RecordBook.CurrentVersion, 1, (PullDetail?)null, 0)));
+    }
+
+    [Test]
     public async Task OlderLogsAreCountedOnceAndOnlyWhenIRecordedThem()
     {
         using var log = new LogWriter();
@@ -68,5 +77,7 @@ public class RecordStoreTests
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Added").EqualTo(0).And.Property("Updated").EqualTo(2));
         Assert.That(await store.Ask(b => (b.Pulls.Count, b.Pulls[0].Party.Count, b.People.Count(p => p.Me))), Is.EqualTo((2, 8, 1)));
+        var headline = await store.Ask(b => b.Pulls[0].Detail!.Headline);
+        Assert.That(headline, Does.Contain("{").And.Not.Contain(LogWriter.Name(3)));
     }
 }

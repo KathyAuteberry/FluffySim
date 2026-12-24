@@ -73,8 +73,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private FailureBanner? FailureBanner { get; init; }
     internal Postmortem.Live.PostmortemService Postmortem { get; private set; } = null!;
     internal PostmortemWindow PostmortemWindow { get; private set; } = null!;
-    internal Postmortem.Stats.RaidRecord RaidRecord { get; private set; } = null!;
-    internal RaidRecordWindow RaidRecordWindow { get; private set; } = null!;
+    private RaidRecordFeature? RaidRecord { get; set; }
 #if DEBUG
     private DamageDebugWindow DamageDebugWindow { get; init; }
 #endif
@@ -104,16 +103,13 @@ public sealed class Plugin : IAsyncDalamudPlugin
             if (Config.EnableUserActions) Natives.UserActions.Enable();
             Postmortem = new Postmortem.Live.PostmortemService();
             PostmortemWindow = new PostmortemWindow(Postmortem, OpenSettings);
-            RaidRecord = new Postmortem.Stats.RaidRecord(Postmortem);
-            RaidRecordWindow = new RaidRecordWindow(RaidRecord);
             ConfigWindow = new ConfigWindow(this);
             MainWindow = new MainWindow(this);
 
             windowSystem.AddWindow(ConfigWindow);
             windowSystem.AddWindow(MainWindow);
             windowSystem.AddWindow(PostmortemWindow);
-            windowSystem.AddWindow(RaidRecordWindow);
-            windowSystem.AddWindow(new PartyFinderRecordWindow(RaidRecord));
+            RaidRecord = new RaidRecordFeature(Postmortem, windowSystem);
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
             windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
@@ -129,7 +125,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop, wipe [log file], stats [First Last[@World]]"
+                HelpMessage = "Open FluffySim. Subcommands: config, mp, start, reset, leave, snapshot <label>, dump <scenario> [strat] | dump stop, record start [label] | record stop, wipe [log file]"
             });
             CommandManager.AddHandler(CommandAlias, new CommandInfo(OnCommand)
             {
@@ -401,16 +397,9 @@ public sealed class Plugin : IAsyncDalamudPlugin
             PostmortemWindow.OpenFile(trimmed[5..]);
             return;
         }
-        if (trimmed.StartsWith("stats ", StringComparison.OrdinalIgnoreCase))
-        {
-            RaidRecord.Print(trimmed[6..]);
-            return;
-        }
+        if (RaidRecord?.Handles(trimmed) == true) return;
         switch (args.Trim())
         {
-            case "stats":
-                RaidRecordWindow.Toggle();
-                break;
             case "wipe":
                 PostmortemWindow.Toggle();
                 break;

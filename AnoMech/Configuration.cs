@@ -1,8 +1,10 @@
 using Dalamud.Configuration;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using AnoMech.Multiplayer;
 using AnoMech.Network;
+using Newtonsoft.Json;
 
 namespace AnoMech;
 
@@ -40,8 +42,10 @@ public class Configuration : IPluginConfiguration
     public bool PostmortemAutoOpen { get; set; }
     public bool PostmortemHideNames { get; set; }
     // The local record of who was in which pull, and showing it beside an opened Party Finder listing.
-    public bool RaidRecordEnabled { get; set; } = true;
-    public bool RaidRecordInPartyFinder { get; set; } = true;
+    // Left out of the file unless changed from the default.
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordUnlocked { get; set; }
+    [DefaultValue(true), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordEnabled { get; set; } = true;
+    [DefaultValue(true), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordInPartyFinder { get; set; } = true;
 
     public string LastSelectedScenario { get; set; } = "";
 

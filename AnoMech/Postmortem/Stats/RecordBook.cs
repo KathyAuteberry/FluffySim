@@ -51,6 +51,9 @@ public sealed class SavedPull
     // The player's own word on it. Reading the log again never touches it.
     public Blamed? Correction { get; set; }
 
+    // Null for pulls recorded before details were kept.
+    public PullDetail? Detail { get; set; }
+
     [JsonIgnore] public Blamed Fault => Correction ?? Verdict;
 }
 
@@ -59,11 +62,12 @@ public enum Taken { Added, Updated, LeftOut, NotMine }
 // Everything remembered about the people the player raided with. Not thread-safe; RecordStore guards it.
 public sealed class RecordBook
 {
-    public const int CurrentVersion = 1;
+    // 2 added the details of a pull. An older FluffySim would drop them on saving, so it has to refuse the file.
+    public const int CurrentVersion = 2;
     // Two programs logging the same pull disagree by well under this, and no two pulls start this close together.
     private static readonly TimeSpan SamePull = TimeSpan.FromSeconds(5);
 
-    public int Version { get; init; } = CurrentVersion;
+    public int Version { get; set; } = CurrentVersion;
     public int NextId { get; set; } = 1;
     public List<Person> People { get; init; } = [];
     public List<SavedPull> Pulls { get; init; } = [];
@@ -96,6 +100,7 @@ public sealed class RecordBook
         saved.Mechanic = facts.Mechanic;
         saved.Certain = facts.Certain;
         saved.JudgedBy = judgedBy;
+        saved.Detail = facts.Detail?.WithoutNames(facts.Party, seat => seats.GetValueOrDefault(seat.EntityId)) ?? saved.Detail;
         saved.Verdict = new(facts.AtFault.Where(seats.ContainsKey).Select(id => seats[id]).Distinct().ToList(), facts.AtFault.Count);
         return added ? Taken.Added : Taken.Updated;
     }
@@ -195,6 +200,7 @@ public sealed class RecordBook
             pull.Party.AddRange(party);
             pull.Verdict = pull.Verdict with { People = Swap(pull.Verdict.People) };
             pull.Correction = pull.Correction is { } c ? c with { People = Swap(c.People) } : null;
+            pull.Detail = pull.Detail?.Merged(from.Id, into.Id);
         }
         into.Me |= from.Me;
         People.Remove(from);

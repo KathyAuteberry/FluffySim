@@ -52,10 +52,10 @@ public sealed record PersonStats(int Id, string Name, bool Me, Tally Total, IRea
 
 public sealed record PersonRow(int Id, string Name, bool Me, int Pulls, int Decided, DateTimeOffset Last)
 {
-    public static List<PersonRow> All(RecordBook book)
+    public static List<PersonRow> All(RecordBook book, uint? duty = null)
     {
         var counts = new Dictionary<int, (int Pulls, int Decided, DateTimeOffset Last)>();
-        foreach (var pull in book.Pulls)
+        foreach (var pull in book.Pulls.Where(p => duty == null || p.Territory == duty))
             foreach (var id in pull.Party)
             {
                 var c = counts.GetValueOrDefault(id);

@@ -180,4 +180,64 @@ public class RecordBookTests
         Assert.That(RaidRecord.Answer(book, " ALEX example@ramuh ", _ => "")[0], Does.StartWith("Alex Example@Ramuh: 1 pull together"));
         Assert.That(RaidRecord.Answer(book, "Nobody Here", _ => "").Single(), Does.StartWith("No record of Nobody Here."));
     }
+
+    private static PullFacts Told(int minute, uint[] fault, string headline, params Seat[] party)
+        => Pull(minute, fault, party.Length == 0 ? null : party) with { Detail = new(headline, "Towers at 1:00", "P1", "", "", [new(60, headline)], [], [], []) };
+
+    private string Headline(int pull) => book.Pulls[pull].Detail!.WithNames(id => book.Get(id)?.Name ?? "someone").Headline;
+
+    [Test]
+    public void AReviewOnRecordFollowsARenameAndLosesWhoeverIsForgotten()
+    {
+        const string told = "Alex Example stood in Blair Sample's tower.";
+        book.Take(Told(0, [2], told), "1", Live((2, 20, "Alex Example", "Tonberry")));
+        Assert.That(Newtonsoft.Json.JsonConvert.SerializeObject(book.Pulls), Does.Not.Contain("Alex").And.Not.Contain("Blair"));
+        Assert.That(Headline(0), Is.EqualTo(told));
+
+        book.Take(Pull(60, null, [Me, new(9, "Casey Changed", "Ramuh")]), "1", Live((9, 20, "Casey Changed", "Ramuh")));
+        book.Forget(book.Find("Blair Sample").Single().Id);
+        Assert.That(Headline(0), Is.EqualTo("Casey Changed stood in someone's tower."));
+
+        book.Take(Told(0, [2], told), "2");
+        Assert.That(Headline(0), Is.EqualTo("Casey Changed stood in someone's tower."));
+    }
+
+    [Test]
+    public void AReviewSurvivesTwoRecordsBecomingOne()
+    {
+        book.Take(Pull(0), "1", Live((2, 20, "Alex Example", "Tonberry")));
+        book.Take(Told(60, [2], "Casey Changed fell.", Me, new(2, "Casey Changed", "Ramuh")), "1");
+        book.Take(Pull(120, null, [Me, new(2, "Casey Changed", "Ramuh")]), "1", Live((2, 20, "Casey Changed", "Ramuh")));
+        Assert.That(Headline(1), Is.EqualTo("Casey Changed fell."));
+    }
+
+    [Test]
+    public void AReadingWithoutDetailsKeepsTheOnesOnRecord()
+    {
+        book.Take(Told(0, [2], "Alex Example fell."), "1");
+        book.Take(Pull(0, [2]), "2");
+        Assert.That(Headline(0), Is.EqualTo("Alex Example fell."));
+    }
+
+    [Test]
+    public void PullsCanBeNarrowedByPersonDutyKindAndMechanic()
+    {
+        book.Take(Pull(0, [2], mechanic: "Towers"), "1");
+        book.Take(Pull(5, [3], mechanic: "Spread"), "1");
+        book.Take(Pull(10, [2], mechanic: "Spread") with { Territory = 1238 }, "1");
+        book.Take(Pull(15, end: PullEnd.Clear), "1");
+        book.Take(Pull(20, null, [Me, Blair]), "1");
+        book.Correct(Day.AddMinutes(20), Duty, []);
+        var alex = book.Find("Alex Example").Single().Id;
+        int[] Minutes(PullFilter f) => book.Pulls.Where(f.Matches).Select(p => (int)(p.Start - Day).TotalMinutes).ToArray();
+
+        Assert.That(Minutes(new()), Is.EqualTo(new[] { 0, 5, 10, 15, 20 }));
+        Assert.That(Minutes(new(alex)), Is.EqualTo(new[] { 0, 5, 10, 15 }));
+        Assert.That(Minutes(new(alex, Kind: PullKind.Decided)), Is.EqualTo(new[] { 0, 10 }));
+        Assert.That(Minutes(new(alex, 1238)), Is.EqualTo(new[] { 10 }));
+        Assert.That(Minutes(new(null, Duty, PullKind.Decided, "Spread")), Is.EqualTo(new[] { 5 }));
+        Assert.That(Minutes(new(Kind: PullKind.Clears)), Is.EqualTo(new[] { 15 }));
+        Assert.That(Minutes(new(Kind: PullKind.Corrected)), Is.EqualTo(new[] { 20 }));
+        Assert.That(PersonRow.All(book, 1238).Single(r => r.Id == alex), Has.Property("Pulls").EqualTo(1));
+    }
 }

@@ -102,6 +102,7 @@ public sealed class RecordStore : IDisposable
                 (readOnly, problem) = (true, "The raid record was written by a newer FluffySim. Update to use it; nothing is recorded until then.");
                 return;
             }
+            read.Version = RecordBook.CurrentVersion;
             lock (guard) book = read;
         }
         catch (JsonException e)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Postmortem.Live;
 
 namespace AnoMech.Postmortem.Stats;
 
@@ -13,6 +14,10 @@ public sealed record Seat(uint EntityId, string Name, string World);
 public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Length, PullEnd End, bool Counts,
     string Mechanic, bool Certain, IReadOnlyList<Seat> Party, IReadOnlyList<uint> AtFault, uint Recorder)
 {
+    public PullDetail? Detail { get; init; }
+
+    public static PullFacts? Of(PullReport report) => report.Facts is { } facts ? facts with { Detail = PullDetail.Of(report) } : null;
+
     public static PullFacts Of(Verdict v, uint recorder)
     {
         var pull = v.Pull;
