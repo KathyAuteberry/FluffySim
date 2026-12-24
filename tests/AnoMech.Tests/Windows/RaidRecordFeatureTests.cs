@@ -26,6 +26,24 @@ public class RaidRecordFeatureTests
     }
 
     [Test]
+    public void ADashedCodeIsCheckedWhole()
+    {
+        const string code = "abcde-fghij-klmno-pqrst-uvwxy";
+        Assert.That(code, Has.Length.EqualTo(29));
+        var before = Plugin.Config;
+        DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        try
+        {
+            var typed = new List<string>();
+            using var feature = new RaidRecordFeature(null!, new WindowSystem("dashed"));
+            feature.Handles($"unlock {code}", t => { typed.Add(t); return false; });
+            Assert.That(typed, Is.EqualTo(new[] { code }));
+            Assert.That(UnlockCode.Matches(typed[0], UnlockCode.HashOf(code)), Is.True);
+        }
+        finally { DalamudServices.Install(nameof(Plugin.Config), before); }
+    }
+
+    [Test]
     public void ASavedConfigurationSaysNothingUntilUnlocked()
     {
         Assert.That(JsonConvert.SerializeObject(new Configuration()), Does.Not.Contain("RaidRecord"));

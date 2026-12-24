@@ -7,7 +7,7 @@ namespace AnoMech.Postmortem.Stats;
 // The raid record stays out of sight until its code has been typed. Only the hash belongs in this repository.
 internal static class UnlockCode
 {
-    private const string Hash = "ae4a39500e2b2f6776b20609bf5c1d8a115e6ff20ed0b790bdc31f9ef1ace402";
+    private const string Hash = "6991640516fe94ba07d9656b1ae7f81e7058c918617e3b4bc8e38d55ce22302c";
 
     public static bool Matches(string typed) => Matches(typed, Hash);
 

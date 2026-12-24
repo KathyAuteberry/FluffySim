@@ -24,10 +24,12 @@ internal sealed class RaidRecordFeature : IDisposable
     }
 
     // False means the command isn't one of ours, as far as anyone can tell.
-    public bool Handles(string command)
+    public bool Handles(string command) => Handles(command, UnlockCode.Matches);
+
+    internal bool Handles(string command, Func<string, bool> unlocks)
     {
         var parts = command.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (parts.Length == 2 && parts[0].Equals("unlock", StringComparison.OrdinalIgnoreCase) && UnlockCode.Matches(parts[1]))
+        if (parts.Length == 2 && parts[0].Equals("unlock", StringComparison.OrdinalIgnoreCase) && unlocks(parts[1]))
         {
             Unlock();
             return true;
