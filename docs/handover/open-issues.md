@@ -417,7 +417,9 @@ presentation detail added since October still awaits an in-game check. The highe
     from about 9 s before Favor, with the arena object's beat 4/8, and Nael speaks BattleTalk 18100 3.6 s before
     Favor and 18101 a second after she falls.
   - P5 Golden Bahamut (one pull, to the fourth Akh Morn; times from the first Morn Afah cast): Bahamut takes Lohs
-    Daih (status 1437, param 73) 7.8 s before it and is targetable 0.1 s before; Akh Morn 8.2 (3 hits), Exaflare
+    Daih (status 1437, param 73) 7.8 s before it and is targetable 0.1 s before; action 9991, 14.2 s before it, plays the
+    model's "hide" animation, and the server brings him back with its "show" one (ActionTimeline 4562) 10.9 to 11.0 s
+    after 9991 (two clears); Akh Morn 8.2 (3 hits), Exaflare
     20.4, Akh Morn 39.6 (4 hits), Morn Afah 55.0, Exaflare 69.2, Morn Afah 88.5, Akh Morn 102.6 (5 hits), Exaflare
     119.1, Morn Afah 138.2, Akh Morn 152.4 (6 hits), all within 0.2 s of BossMod's chain. The second and third Akh
     Morn were taken by one tank alone under invulnerability; tank autos move to the off tank about 4 s after the

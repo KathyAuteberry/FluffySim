@@ -220,6 +220,8 @@ public static class UcobNativeConstants
 
     public static class TimelineId
     {
+        // Bahamut's "show" animation, the counterpart of the "hide" one Become Golden ends on.
+        public const ushort GoldenBahamutAppears = 4562;
         public const ushort NeurolinkDrop = 0x94;
         public const ushort Vanish = 0x1E39;
         public const ushort TwintaniaVanish = 0x1E3A;

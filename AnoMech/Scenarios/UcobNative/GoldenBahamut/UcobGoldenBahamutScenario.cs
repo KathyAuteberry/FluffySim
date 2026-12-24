@@ -15,6 +15,7 @@ public sealed class UcobGoldenBahamutScenario : IScenario
 {
     public const float BecomeGoldenAt = 0.5f;
     public const float GoldenAt = 6.95f;
+    public const float AppearsAt = 11.45f;
     public const float TargetableAt = 14.59f;
     // UNVERIFIED: the fourth Exaflare and fifth Morn Afah, which no recording reached; their delays follow BossMod's.
     public static readonly float[] MornAfahAt = [14.71f, 69.73f, 103.20f, 152.95f, 203.56f];
@@ -74,6 +75,7 @@ public sealed class UcobGoldenBahamutScenario : IScenario
 
         world.Events.Add(BecomeGoldenAt, () => bahamut?.Cast(Actions.BecomeGolden));
         world.Events.Add(GoldenAt, () => bahamut?.AddStatus(StatusId.LohsDaih, 0f, GoldenForm));
+        world.Events.Add(AppearsAt, () => bahamut?.PlayActionTimeline(TimelineId.GoldenBahamutAppears));
         world.Events.Add(TargetableAt, () =>
         {
             bahamut?.SetTargetable(true);

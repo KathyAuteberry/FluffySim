@@ -305,6 +305,25 @@ public class UcobNativeTests
         }
     }
 
+    // Become Golden's own animation hides his model; only the "show" one brings it back.
+    [Test]
+    public void GoldenBahamutIsShownAgainAfterBecomingGoldenAndBeforeHeCanBeTargeted()
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGoldenBahamutScenario), 0, 3, new() { ConfigureNative = game => native = game });
+        Assert.That(run.Passed, run.ToString);
+        static float Time(IReadOnlyDictionary<string, string> row) => float.Parse(row["t"], System.Globalization.CultureInfo.InvariantCulture);
+        var rows = native!.Timeline.Rows;
+        var hides = rows.Single(r => r["kind"] == "ability" && r["id"] == ActionId.BecomeGolden.ToString());
+        var shows = rows.Where(r => r["kind"] == "ac" && r["id"] == "0x197" && r["actor"] == hides["actor"]).ToArray();
+        var targetable = rows.Last(r => r["kind"] == "ac" && r["id"] == "0x36" && r["actor"] == hides["actor"] && Time(r) < 20f);
+        Assert.That(shows, Has.Length.EqualTo(1));
+        Assert.That(shows[0]["p"], Is.EqualTo($"0x{TimelineId.GoldenBahamutAppears:X}"));
+        Assert.That(Time(shows[0]) - Time(hides), Is.EqualTo(10.95f).Within(0.1f));
+        Assert.That(targetable["p"], Is.EqualTo("0x1"));
+        Assert.That(Time(targetable), Is.GreaterThan(Time(shows[0])));
+    }
+
     [Test]
     public void AnExaflareKillsWhoeverStaysInItsLane()
         => Negative<UcobExaflaresScenario>(MeleeDpsA)
