@@ -15,6 +15,9 @@ public readonly record struct Rating(double Blame, double Expected, int Pulls)
     private const double HeadStart = 4;
     private const double PerHalving = 200;
 
+    public int Clears { get; init; }
+    public int OnePullClears { get; init; }
+
     public bool Settled => Pulls >= SettledPulls;
     public int Value => (int)Math.Round(Math.Max(0, Average - PerHalving * Math.Log2((Blame + HeadStart) / (Expected + HeadStart))));
 }
@@ -52,7 +55,11 @@ public sealed class Ratings
             {
                 var r = all.GetValueOrDefault(person);
                 var weight = Math.Pow(0.5, r.Pulls / HalfLife);
-                all[person] = new(r.Blame + weight * Blame(pull, person), r.Expected + weight * expected, r.Pulls + 1);
+                all[person] = new(r.Blame + weight * Blame(pull, person), r.Expected + weight * expected, r.Pulls + 1)
+                {
+                    Clears = r.Clears + (pull.End == PullEnd.Clear ? 1 : 0),
+                    OnePullClears = r.OnePullClears + (pull.OnePullClear ? 1 : 0),
+                };
             }
         return all;
     }

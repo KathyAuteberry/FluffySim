@@ -76,7 +76,8 @@ internal sealed class PartyFinderRecordWindow : Window
     {
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
-        ImGui.TextUnformatted(RaidRecordWindow.Shown(s.Name, s.Me));
+        var name = RaidRecordWindow.Shown(s.Name, s.Me);
+        ImGui.TextUnformatted(name);
         if (ImGui.IsItemHovered())
         {
             ImGui.BeginTooltip();
@@ -84,9 +85,9 @@ internal sealed class PartyFinderRecordWindow : Window
             ImGui.EndTooltip();
         }
         ImGui.TableNextColumn();
-        RaidRecordWindow.DrawRating(s.Duties.FirstOrDefault(d => d.Territory == duty)?.Rating ?? default);
+        FluffinessCard.Cell(name, s.Duties.FirstOrDefault(d => d.Territory == duty)?.Rating ?? default, s.Rating, s.ByDuty);
         ImGui.TableNextColumn();
-        RaidRecordWindow.DrawRating(s.Rating);
+        FluffinessCard.Cell(name, s.Rating, s.Rating, s.ByDuty);
         ImGui.TableNextColumn();
         ImGui.TextUnformatted($"{s.Total.Pulls}");
         ImGui.TableNextColumn();

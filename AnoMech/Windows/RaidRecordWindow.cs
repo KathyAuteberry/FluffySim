@@ -162,7 +162,7 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{row.Pulls}");
             ImGui.TableNextColumn();
-            DrawRating(row.Rating);
+            FluffinessCard.Cell(Shown(row.Name, row.Me), row.Rating, row.Overall, row.ByDuty);
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{row.BlamedFor}");
             ImGui.TableNextColumn();
@@ -354,7 +354,7 @@ internal sealed class RaidRecordWindow : Window
             config.Save();
         }
 
-        ImGui.TextWrapped($"Fluffiness says how reliably somebody gets through mechanics. It compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A clear earns the most, and a one-pull clear a little extra. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+        ImGui.TextWrapped($"Fluffiness says how reliably somebody gets through mechanics. It compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A clear earns the most, and a one-pull clear a little extra. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little. Hover over a number in the list of people to see it duty by duty.");
         foreach (var (from, color) in FluffinessColors.Scale)
         {
             if (from > 0) ImGui.SameLine();
@@ -408,14 +408,6 @@ internal sealed class RaidRecordWindow : Window
             ImGui.SameLine();
             ImGui.TextUnformatted($"{Shown(character, false)}: {RecordText.Count(pulls, "pull")}");
         }
-    }
-
-    // A question mark and no colour while it rests on too few pulls.
-    public static void DrawRating(Rating rating)
-    {
-        if (rating.Pulls == 0) ImGui.TextDisabled("-");
-        else if (FluffinessColors.Of(rating) is { } color) ImGui.TextColored(color, RecordText.Number(rating));
-        else ImGui.TextUnformatted(RecordText.Number(rating));
     }
 
     private static void Wrapped(Vector4 color, string text)
