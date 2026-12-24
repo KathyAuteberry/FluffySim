@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using AnoMech.Core;
-using AnoMech.Scenarios;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -17,7 +15,12 @@ internal sealed class PostmortemService : IDisposable
     private const int KeptPulls = 100;
     private const ushort LinkColor = 710;
 
+    // Pull links use the pull's time, so a small number can't be one of them.
+    private const uint SettingsLink = 1;
+
     private readonly PostmortemWorker worker;
+    private readonly SetupDetector detector;
+    private readonly DalamudLinkPayload settingsLink;
     private readonly List<PullReport> pulls = [];
     private DateTimeOffset lastStart = DateTimeOffset.MinValue;
     private bool disposed;
@@ -25,16 +28,22 @@ internal sealed class PostmortemService : IDisposable
     public event Action<PullReport>? Wiped;
     public event Action<PullReport>? Ended;
     public event Action<PullReport>? LinkClicked;
+    public event Action? SettingsClicked;
 
     public PostmortemService()
     {
+        Settings = new(Plugin.Config, territory => SelectedStrategies.Group(Plugin.Game.Catalog.Scenarios, Plugin.Config.ScenarioStrategies, Plugin.Config.LastSelectedScenario, territory), Plugin.Config.Save);
         var iinact = Path.Combine(Plugin.PluginInterface.ConfigFile.DirectoryName ?? "", "IINACT.json");
         var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         worker = new(configured => LogFolder.Find(configured, iinact, documents),
             report => _ = Plugin.Framework.RunOnFrameworkThread(() => Add(report)),
             message => DiagnosticLog.Warn($"[Postmortem] {message}"));
         Refresh(Plugin.ClientState.TerritoryType);
+        settingsLink = Plugin.ChatGui.AddChatLinkHandler(SettingsLink, (_, _) => SettingsClicked?.Invoke());
+        detector = new(Settings, () => Enabled, SayChange);
     }
+
+    public ReviewSettings Settings { get; }
 
     // Newest last.
     public IReadOnlyList<PullReport> Pulls => pulls;
@@ -46,20 +55,25 @@ internal sealed class PostmortemService : IDisposable
     public void Refresh(uint territory)
     {
         var config = Plugin.Config;
-        worker.Update(new(config.PostmortemEnabled, config.PostmortemLogFolder, Analyzer.Follows(territory), SelectedStrategies.Of(Plugin.Game.Catalog.Scenarios, config.ScenarioStrategies)));
+        // A strategy may have been picked in the simulator since.
+        Settings.Refresh();
+        worker.Update(new(config.PostmortemEnabled, config.PostmortemLogFolder, Analyzer.Follows(territory), SetupOf));
     }
 
     public void Analyse(string path)
     {
         var me = Plugin.ObjectTable.LocalPlayer?.Name.TextValue;
-        worker.Analyse(Resolve(path), SelectedStrategies.Of(Plugin.Game.Catalog.Scenarios, Plugin.Config.ScenarioStrategies), name => name == me);
+        worker.Analyse(Resolve(path), name => name == me, SetupOf);
     }
+
+    private PartySetup SetupOf(Pull pull) => Settings.At(pull.Territory, pull.Start);
 
     public void CloseFile() => worker.CloseFile();
 
     public void Dispose()
     {
         disposed = true;
+        detector.Dispose();
         Plugin.ChatGui.RemoveChatLinkHandler();
         worker.Dispose();
     }
@@ -90,6 +104,13 @@ internal sealed class PostmortemService : IDisposable
                     .AddUiForeground("[Details]", LinkColor).Add(RawPayload.LinkTerminator);
             Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.Echo, Message = message.Build() });
         }
+    }
+
+    // Said even with the cause lines turned off: a setting changed without the player touching it.
+    private void SayChange(string text)
+    {
+        var message = new SeStringBuilder().AddText($"[FluffySim] {text} ").Add(settingsLink).AddUiForeground("[Change]", LinkColor).Add(RawPayload.LinkTerminator);
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.Echo, Message = message.Build() });
     }
 
     // From the pull's own time, so a line left in chat by an earlier load of the plugin can't open another pull.

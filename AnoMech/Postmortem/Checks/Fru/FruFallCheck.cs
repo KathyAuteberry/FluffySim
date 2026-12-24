@@ -30,10 +30,10 @@ public sealed class FruFallCheck : IMechanicCheck
             // Some deaths have no killer in the log although the player was nowhere near the edge.
             if (pull.TrackOf(fall.Victim, fall.T - 6, fall.T).TakeLast(3).ToList() is { Count: > 0 } last && last.All(p => p.At.Length() < NearEdge)) continue;
             var who = pull.Get(fall.Victim)!;
-            var marked = pull.Statuses.Any(s => s.Target == fall.Victim && s.Status == P1Log.DamageDown && s.Gained < fall.T && s.Gained > fall.T - Consequence);
+            var marked = pull.Statuses.Any(s => s.Target == fall.Victim && FruLog.Weakens(s) && s.Gained < fall.T && s.Gained > fall.T - Consequence);
             yield return new(t, "Fall", $"{who.Name} went over the edge of the arena")
             {
-                Detail = marked ? "They had just picked up Damage Down, so it may have been on purpose." : "No attack and no knockback had hit them just before.",
+                Detail = marked ? "They had just picked up Damage Down or Mark of Mortality, so it may have been on purpose." : "No attack and no knockback had hit them just before.",
                 AtFault = [who], Victims = [fall.Victim], Confidence = restarted ? Confidence.Possible : Confidence.Likely, Until = fall.T + 0.1,
             };
         }

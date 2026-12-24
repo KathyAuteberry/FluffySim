@@ -1,3 +1,7 @@
+using AnoMech.Core.Game.Party;
+using AnoMech.Postmortem;
+using AnoMech.Postmortem.Live;
+using AnoMech.Postmortem.Log;
 using AnoMech.Postmortem.Stats;
 using AnoMech.Tests.Postmortem.Live;
 
@@ -64,16 +68,16 @@ public class RecordStoreTests
         using var store = Open();
         using var import = new LogImport(store, "1", _ => { });
 
-        import.Start(log.Folder, new Dictionary<Type, string>());
+        import.Start(log.Folder);
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Added").EqualTo(0).And.Property("Finished").True);
         Assert.That(import.Progress!.Others, Is.EqualTo(new Dictionary<string, int> { [$"{LogWriter.Name(1)}@Atomos"] = 2 }));
 
         await store.Change(b => b.IAm(new(0, LogWriter.Name(1), "Atomos")));
-        import.Start(log.Folder, new Dictionary<Type, string>());
+        import.Start(log.Folder);
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Added").EqualTo(2));
-        import.Start(log.Folder, new Dictionary<Type, string>());
+        import.Start(log.Folder);
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Added").EqualTo(0).And.Property("Updated").EqualTo(2));
         Assert.That(await store.Ask(b => (b.Pulls.Count, b.Pulls[0].Party.Count, b.People.Count(p => p.Me))), Is.EqualTo((2, 8, 1)));
@@ -92,7 +96,7 @@ public class RecordStoreTests
         using var store = Open();
         using var import = new LogImport(store, "2", _ => { });
         await store.Change(b => b.IAm(new(0, LogWriter.Name(1), "Atomos")));
-        import.Start(log.Folder, new Dictionary<Type, string>());
+        import.Start(log.Folder);
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Added").EqualTo(1).And.Property("Removed").EqualTo(0));
 
@@ -107,9 +111,36 @@ public class RecordStoreTests
             b.Correct(simulated, real.Territory, [99]);
             return true;
         });
-        import.Start(log.Folder, new Dictionary<Type, string>());
+        import.Start(log.Folder);
         await import.Completion;
         Assert.That(import.Progress, Has.Property("Removed").EqualTo(1).And.Property("Updated").EqualTo(1));
         Assert.That(await store.Ask(b => (b.Pulls.Count, b.Pulls[0].Correction?.Sharers, b.Pulls[0].Party.Count, b.People.Count)), Is.EqualTo((1, (int?)0, 8, 8)));
+    }
+
+    [Test]
+    public async Task ReadingAgainJudgesALivePullByTheSetupItWasPlayedWith()
+    {
+        var played = new PartySetup("Mana", PartyRole.OffTank, TrineVersion.Old);
+        using var log = new LogWriter();
+        log.Zone(0, LogWriter.Duty, world: "Atomos");
+        log.Pull(10, victim: 3);
+        log.Pull(100, victim: 3);
+        var reports = new List<PullReport>();
+        var feed = new PullFeed(_ => played);
+        foreach (var line in new LogTail(Directory.GetFiles(log.Folder).Single()).Read())
+            if (feed.Feed(line) is { } report) reports.Add(report);
+
+        using (var store = Open())
+        {
+            await store.Change(b => b.IAm(new(9, LogWriter.Name(1), "Atomos")));
+            await store.Change(b => b.Take(PullFacts.Of(reports[0])!, "1", new Dictionary<uint, Identity>()));
+            using var import = new LogImport(store, "2", _ => { });
+            import.Start(log.Folder);
+            await import.Completion;
+            Assert.That(import.Progress, Has.Property("Added").EqualTo(1).And.Property("Updated").EqualTo(1));
+        }
+        using var next = Open();
+        var pulls = await next.Ask(b => b.Pulls.Select(p => (p.Setup, p.JudgedBy, Again: b.SetupOf(p.Start, p.Territory))).ToList());
+        Assert.That(pulls, Is.EqualTo(new[] { (played, "2", played), ((PartySetup?)null, "2", new PartySetup()) }));
     }
 }

@@ -21,6 +21,34 @@ public sealed class FruPhaseThreeTests
     }
 
     // The log only shows them falling off three seconds later.
+    // Nobody died to it, but the Marks of Mortality it left made the party jump off.
+    [Test]
+    public void A_restart_over_mark_of_mortality_goes_back_to_who_was_missing_from_the_stack()
+    {
+        var cause = FruFixtures.Cause("fru-water-short");
+        Assert.That(cause.Summary, Does.EndWith("was not in a stack"));
+        Assert.That(cause.Detail, Does.Contain("left Mark of Mortality on"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+        Assert.That(cause.Detail, Does.Not.Contain(cause.AtFault[0].Name));
+    }
+
+    [Test]
+    public void Somebody_already_dying_is_not_said_to_have_stood_elsewhere()
+    {
+        var cause = FruFixtures.Cause("fru-water-dying");
+        Assert.That(cause.Summary, Does.Contain("already dying from an earlier hit"));
+        Assert.That(cause.Detail, Does.Contain("had been hit by one of the lights"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Two_with_the_same_timer_in_one_stack_are_pointed_out_without_blaming_either()
+    {
+        var cause = FruFixtures.Cause("fru-water-pair");
+        Assert.That(cause.Summary, Does.EndWith("stood in the same one, and one of them belonged in the other"));
+        Assert.That(cause.AtFault, Is.Empty);
+    }
+
     [Test]
     public void Being_thrown_off_by_spirit_taker_names_both_who_stood_together()
     {
@@ -47,6 +75,10 @@ public sealed class FruPhaseThreeTests
         Assert.That(cause.Summary, Does.Contain(says));
         Assert.That(cause.Detail, Does.Contain(because));
     }
+
+    [Test]
+    public void Being_thrown_off_earlier_is_blamed_on_the_two_who_stood_too_close()
+        => Assert.That(FruFixtures.Cause("fru-apocalypse-doubled").AtFault, Has.Count.EqualTo(2));
 
     [Test]
     public void Running_out_of_time_blames_nobody()

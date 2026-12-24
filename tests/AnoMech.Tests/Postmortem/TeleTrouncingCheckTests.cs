@@ -75,14 +75,14 @@ public sealed class TeleTrouncingCheckTests
 
     private static Finding Cause(string fixture)
     {
-        var verdict = Analyzer.Run(Load(fixture));
+        var verdict = Analyzer.Run(Load(fixture), new("Mana"));
         Assert.That(verdict.Cause, Is.Not.Null);
         return verdict.Cause!;
     }
 
     private static List<Finding> Findings(string fixture)
     {
-        var verdict = Analyzer.Run(Load(fixture));
+        var verdict = Analyzer.Run(Load(fixture), new("Mana"));
         return verdict.Chain.Concat(verdict.Others).Concat(verdict.Suspect is { } s ? [s] : [])
             .Where(f => f.Mechanic is "Tele-trouncing" or "Double-trouble Trap" or "Last Mystery Magic" or "End of phase 1").OrderBy(f => f.T).ToList();
     }

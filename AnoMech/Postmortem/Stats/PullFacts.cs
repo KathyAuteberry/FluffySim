@@ -16,6 +16,7 @@ public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Leng
 {
     public PullDetail? Detail { get; init; }
     public bool First { get; init; }
+    public PartySetup? Setup { get; init; }
 
     public static PullFacts? Of(PullReport report) => report.Facts is { } facts ? facts with { Detail = PullDetail.Of(report) } : null;
 

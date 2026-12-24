@@ -26,12 +26,14 @@ public sealed class ForsakenCheck : IMechanicCheck
 
     public uint Territory => 1363;
 
-    public IEnumerable<SeatHint> SeatHints(Pull pull)
-    {
-        // The party stands in its columns as Forsaken lands.
-        foreach (var t in pull.HitsOf(ActionId.Forsaken).Select(h => h.T).Distinct())
-            yield return new SeatHint(t, role => DmuForsakenAi.LineupSpots[(int)role]);
+    // The party stands in its columns as Forsaken lands.
+    internal static IEnumerable<SeatHint> Lineups(Pull pull)
+        => pull.HitsOf(ActionId.Forsaken).Select(h => h.T).Distinct().Select(t => new SeatHint(t, role => DmuForsakenAi.LineupSpots[(int)role]));
 
+    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.Mana ? Lineups(ctx.Pull).Concat(Towers(ctx.Pull)) : [];
+
+    private static IEnumerable<SeatHint> Towers(Pull pull)
+    {
         // Columns also share their towers: the first melee with the physical ranged, the main tank with the regen healer.
         foreach (var wave in ForsakenWaves.Read(pull))
         {
@@ -66,9 +68,9 @@ public sealed class ForsakenCheck : IMechanicCheck
     {
         var pull = ctx.Pull;
         var explained = false;
-        foreach (var wave in ForsakenWaves.Read(pull))
+        foreach (var wave in ForsakenWaves.Read(pull, ctx.Mana))
         {
-            var scene = new Scene(pull, wave);
+            var scene = new Scene(pull, wave) { Mana = ctx.Mana };
             // One set explodes or overlaps once; what happens to the survivors in it follows from that.
             if ((CaughtByCleave(scene) ?? Exploded(scene) ?? Overlap(scene) ?? ShortStack(scene)) is not { } finding) continue;
             var consequence = finding.Key != "";
@@ -98,7 +100,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         var victims = s.DeathsBy(wave.T + 5).Select(d => d.Victim).ToList();
         if (victims.Count == 0) return null;
         var tower = bad[0];
-        var where = Compass(tower.At);
+        var where = wave.Side(tower.At);
         var got = tower.Soakers.Count == 0 ? "nobody" : $"only {Names(pull, tower.Soakers)}";
         var evidence = new List<Evidence> { new(wave.T, $"The {where} tower had {(tower.Soakers.Count > 2 ? $"{tower.Soakers.Count} players" : got)} in it.") };
 
@@ -113,14 +115,14 @@ public sealed class ForsakenCheck : IMechanicCheck
             var crowd = wave.Towers.FirstOrDefault(t => t.Soakers.Count > 2);
             var strays = crowd == null ? [] : crowd.Soakers.Where(id => wave.BySeat.TryGetValue(id, out var spot) && Vector2.Distance(spot, crowd.At) > ForsakenTower.Radius + 1).ToList();
             if (crowd != null && strays.Count == 1)
-                return new Finding(wave.T, Mechanic, $"{Set(wave)}: {Names(pull, strays)} went to the {Compass(crowd.At)} tower instead of the {where} one, so the {where} tower exploded")
+                return new Finding(wave.T, Mechanic, $"{Set(wave)}: {Names(pull, strays)} went to the {wave.Side(crowd.At)} tower instead of the {where} one, so the {where} tower exploded")
                 {
                     Detail = $"{Names(pull, strays)} had {ShapeName(wave.Shapes[strays[0]])}, and by seat the {where} tower was theirs.",
                     AtFault = [pull.Get(strays[0])!], Victims = victims, Confidence = Confidence.Likely, Impact = Impact.Wipes, Until = wave.T + 8,
-                    Evidence = [new(wave.T, $"{Names(pull, crowd.Soakers)} were all in the {Compass(crowd.At)} tower.")], LeadsTo = LaterSets(wave.Index),
+                    Evidence = [new(wave.T, $"{Names(pull, crowd.Soakers)} were all in the {wave.Side(crowd.At)} tower.")], LeadsTo = LaterSets(wave.Index),
                 };
             return new Finding(wave.T, Mechanic, crowd != null
-                ? $"{Set(wave)}: {Names(pull, crowd.Soakers)} all took the {Compass(crowd.At)} tower, so the other one exploded"
+                ? $"{Set(wave)}: {Names(pull, crowd.Soakers)} all took the {wave.Side(crowd.At)} tower, so the other one exploded"
                 : $"{Set(wave)}: the {where} tower had {got} in it and exploded")
             {
                 Detail = "Each tower needs exactly two players.",
@@ -190,7 +192,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         var clean = s.Gone.Count == 0;
         return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {(close is { } c ? $"{pull.NameOf(c.Owner)} and {pull.NameOf(c.Victim)} stood too close together, so {(victims.Count == 2 && victims.Contains(c.Owner) ? "both" : Names(pull, victims))} took two hits" : Explain(s, victims, victim, off))}")
         {
-            Detail = off.Count > 0 ? string.Join(" ", off.Select(id => Should(s, id))) : "Nobody was clearly off their spot.",
+            Detail = off.Count > 0 ? string.Join(" ", off.Where(wave.Jobs.ContainsKey).Select(id => Should(s, id))) : s.Mana ? "Nobody was clearly off their spot." : "An End or a spell makes the next one lethal, so everyone may take only one.",
             AtFault = off.Select(id => pull.Get(id)!).ToList(),
             Victims = victims,
             Confidence = clean && off.Count is 1 or 2 ? Confidence.Likely : Confidence.Possible,
@@ -204,12 +206,13 @@ public sealed class ForsakenCheck : IMechanicCheck
     private static string Explain(Scene s, List<uint> victims, uint victim, List<uint> off)
     {
         var (pull, wave) = (s.Pull, s.Wave);
+        if (!s.Mana) return $"{Names(pull, victims)} took two hits";
         string N(uint id) => pull.NameOf(id);
         if (off.Count > 0 && s.SwappedWith(off[0]) is { } other)
             return $"{N(off[0])} ({ShapeName(wave.Shapes[off[0]])}) and {N(other)} ({ShapeName(wave.Shapes[other])}) stood in each other's places, and {Names(pull, victims)} took two hits";
         if (off.Count > 0 && wave.Soaks(off[0]) && wave.Spots.TryGetValue(off[0], out var due)
             && wave.Towers.FirstOrDefault(t => t.Soakers.Contains(off[0])) is { } taken && Vector2.Distance(due, taken.At) > ForsakenTower.Radius + 1)
-            return $"{N(off[0])} took the {Compass(taken.At)} tower instead of the {Compass(wave.Towers.First(t => t != taken).At)} one, and {Names(pull, victims)} took two hits";
+            return $"{N(off[0])} took the {wave.Side(taken.At)} tower instead of the {wave.Side(wave.Towers.First(t => t != taken).At)} one, and {Names(pull, victims)} took two hits";
         var spots = s.Plain;
         var job = wave.Jobs.TryGetValue(victim, out var j) ? j : (ForsakenJob?)null;
         foreach (var attack in s.Attacks(spots).Where(a => a.Hits(spots.Spell[victim]) || a.IsEnd && a.Hits(spots.End[victim])))
@@ -244,7 +247,7 @@ public sealed class ForsakenCheck : IMechanicCheck
             var depth = hit.TargetAt is { } at ? Vector2.Dot(at - clone, cleaved) : (float?)null;
             return new Finding(hit.T, Mechanic, $"{victim.Name} was still {side} {(clone.Length() < 0.5f ? "Kefka" : "a clone")} when All Things Ending went off before {Set(wave)}")
             {
-                Detail = spotSafe ? $"The other side was safe.{(depth is < BarelyInside ? BarelyCaught(pull, cast, clone, victim, cleaved) : "")}" : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
+                Detail = spotSafe ? $"The other side was safe.{(s.Mana && depth is < BarelyInside ? BarelyCaught(pull, cast, clone, victim, cleaved) : "")}" : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
                 AtFault = spotSafe ? [victim] : [],
                 Victims = [victim.Id],
                 Confidence = spotSafe ? Confidence.Certain : Confidence.Possible,
@@ -327,11 +330,11 @@ public sealed class ForsakenCheck : IMechanicCheck
         var tower = s.Wave.Spots.TryGetValue(id, out var spot) ? s.Wave.Towers.MinBy(t => Vector2.Distance(t.At, spot))!.At : default;
         return s.Wave.Jobs[id] switch
         {
-            ForsakenJob.StackSoak => $"{name} had {shape} and belonged on the inner edge of the {Compass(tower)} tower.",
-            ForsakenJob.ConeSoak when s.Wave.Index % 2 == 0 => $"{name} had {shape} and belonged on the outer edge of the {Compass(tower)} tower.",
-            ForsakenJob.ConeSoak => $"{name} had {shape} and belonged on the inner edge of the {Compass(tower)} tower.",
-            ForsakenJob.CircleSoak => $"{name} had {shape} and belonged on the outer edge of the {Compass(tower)} tower, away from everyone.",
-            ForsakenJob.ConeBait => $"{name} should have stood outside the {Compass(tower)} tower, nearest to the cone holder in it.",
+            ForsakenJob.StackSoak => $"{name} had {shape} and belonged on the inner edge of the {s.Wave.Side(tower)} tower.",
+            ForsakenJob.ConeSoak when s.Wave.Index % 2 == 0 => $"{name} had {shape} and belonged on the outer edge of the {s.Wave.Side(tower)} tower.",
+            ForsakenJob.ConeSoak => $"{name} had {shape} and belonged on the inner edge of the {s.Wave.Side(tower)} tower.",
+            ForsakenJob.CircleSoak => $"{name} had {shape} and belonged on the outer edge of the {s.Wave.Side(tower)} tower, away from everyone.",
+            ForsakenJob.ConeBait => $"{name} should have stood outside the {s.Wave.Side(tower)} tower, nearest to the cone holder in it.",
             ForsakenJob.StackHelp => $"{name} should have stood by Kefka, inside the stack.",
             _ => $"{name} should have baited an End behind Kefka, away from the towers.",
         };
@@ -369,6 +372,7 @@ public sealed class ForsakenCheck : IMechanicCheck
     {
         public Pull Pull { get; }
         public ForsakenWave Wave { get; }
+        public bool Mana { get; init; }
         // Dead, or back up too recently to have been in place.
         public List<uint> Gone { get; }
         public Spots Plain { get; }

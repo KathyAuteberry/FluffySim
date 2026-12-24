@@ -17,7 +17,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
     public IEnumerable<Finding> Check(PullContext ctx)
     {
         var pull = ctx.Pull;
-        var fire = Spreads(pull) ?? Stacks(pull);
+        var fire = Spreads(ctx) ?? Stacks(ctx);
         if (fire != null) yield return fire;
         foreach (var (from, to, mechanic) in new[] { (34.0, 42.0, Mechanic), (50.0, 58.0, Mechanic + " 2"), (84.0, 91.0, "Blizzard III Blowout") })
             foreach (var found in StoodInIt(pull, from, to, mechanic))
@@ -52,8 +52,9 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         }
     }
 
-    private static Finding? Spreads(Pull pull)
+    private static Finding? Spreads(PullContext ctx)
     {
+        var pull = ctx.Pull;
         var hits = P1Log.Resolves(pull, ActionId.FlagrantFireSpread, 30, 45).Where(r => r.Count > 0).ToList();
         if (hits.Count == 0 || !P1Log.FullParty(pull, hits[0][0].T) || !P1Log.StillOpen(pull, hits[0][0].T)) return null;
         var killed = P1Log.KilledBy(pull, hits.SelectMany(r => r));
@@ -61,7 +62,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         if (overlap.Count == 0) return null;
         var t = hits[0][0].T;
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
-        var atFault = P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice
+        var atFault = ctx.Mana && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice
             ? P1Log.MostOff(involved.Select(m => (m, Off(pull, m, t, ice))))
             : involved;
         var others = involved.Except(atFault).ToList();
@@ -77,7 +78,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
             Evidence = evidence,
         };
 
-        string Belongs(Member m) => m.Role is { } role && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } i
+        string Belongs(Member m) => ctx.Mana && m.Role is { } role && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } i
             ? $"; their spread spot is at {P1Log.Place(DmuGravenImage1Ai.FinalSpot(role, i, stacks: false))}" : "";
     }
 
@@ -92,8 +93,9 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         return seats.Min(s => P1Log.OffSpot(at, DmuGravenImage1Ai.FinalSpot(s, ice, stacks: false)));
     }
 
-    private static Finding? Stacks(Pull pull)
+    private static Finding? Stacks(PullContext ctx)
     {
+        var pull = ctx.Pull;
         var hits = P1Log.Resolves(pull, ActionId.FlagrantFireStack, 30, 45).Where(r => r.Count > 0).ToList();
         if (hits.Count == 0 || !P1Log.FullParty(pull, hits[0][0].T) || !P1Log.StillOpen(pull, hits[0][0].T)) return null;
         // Surviving a thin stack leaves its players too low for the beams that follow.
@@ -101,12 +103,14 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         if (hits.FirstOrDefault(r => r.Count < 4 && r.Any(h => killed.Contains(h.Target))) is not { } thin) return null;
         var hit = hits.SelectMany(r => r).Select(h => h.Target).ToHashSet();
         var support = pull.Get(thin[0].Target)?.IsSupport;
-        var missing = pull.Party.Where(m => m.IsSupport == support && !hit.Contains(m.Id)).ToList();
+        // Without the groups, whoever is in neither stack is only missing from this one if the other is full.
+        if (!ctx.Mana && hits.Count(r => r.Count < 4) != 1) return null;
+        var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !hit.Contains(m.Id)).ToList();
         if (missing.Count == 0) return null;
         var t = thin[0].T;
         return new(t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)}n't in the fire stack, and {thin.Count} players weren't enough for it")
         {
-            Detail = $"This fire was a stack: tanks and healers share one, damage dealers the other. {missing[0].Name} was at {P1Log.Place(P1Log.At(pull, missing[0].Id, t)!.Value)}.",
+            Detail = $"This fire was a stack{(ctx.Mana ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {missing[0].Name} was at {P1Log.Place(P1Log.At(pull, missing[0].Id, t)!.Value)}.",
             AtFault = missing, Victims = killed, Confidence = Confidence.Certain, Until = t + 9,
         };
     }

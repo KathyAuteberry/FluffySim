@@ -9,15 +9,32 @@ public interface IMechanicCheck
 {
     uint Territory { get; }
 
+    // The strategy group a pull shows the party plays by, or null when it shows none. What the player said
+    // or picked comes before it.
+    string? Strategy(Pull pull) => null;
+
     // Moments where the strategy puts each role on its own spot; they settle which tank and which
     // melee is which. T must be a time the spots are held, not walked to.
-    IEnumerable<SeatHint> SeatHints(Pull pull) => [];
+    IEnumerable<SeatHint> SeatHints(PullContext ctx) => [];
 
     IEnumerable<Finding> Check(PullContext ctx);
 }
 
 public sealed record SeatHint(double T, Func<PartyRole, Vector2?> Spot);
 
-// Strategy answers "which strategy does the player use for this scenario?" with the name of an
-// IScenarioAi, or null when the player never picked one.
-public sealed record PullContext(Pull Pull, Func<Type, string?> Strategy);
+// Strategy is the group the party plays by, as IScenarioAi.Group names it, or null when nobody knows.
+// Without it nobody may be named, or given a seat, for being off a spot that only one strategy has.
+public sealed record PullContext(Pull Pull, string? Strategy = null, TrineVersion? Trine = null)
+{
+    public const string ManaGroup = "Mana", ElementalGroup = "Elemental";
+
+    public bool Mana => Strategy == ManaGroup;
+    public bool Elemental => Strategy == ElementalGroup;
+
+    // The strategy is only what was last picked in the simulator; neither the party nor the pull confirms it.
+    public bool StrategyIsGuess { get; init; }
+}
+
+// What a log can't say: the strategy group, and which seat the player who recorded it has.
+// LastPicked is the group last practised in the simulator, for when neither Strategy nor the pull tells.
+public sealed record PartySetup(string? Strategy = null, PartyRole? Seat = null, TrineVersion? Trine = null, string? LastPicked = null);

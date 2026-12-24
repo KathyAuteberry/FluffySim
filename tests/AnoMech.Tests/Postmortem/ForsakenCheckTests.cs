@@ -14,7 +14,7 @@ public sealed class ForsakenCheckTests
         var cause = Cause("forsaken-missed-tower");
 
         Assert.That(cause.AtFault.Select(m => m.Role), Is.EqualTo(new PartyRole?[] { PartyRole.RegenHealer }));
-        Assert.That(cause.Summary, Does.Contain("did not take the west tower"));
+        Assert.That(cause.Summary, Does.Contain("did not take the left tower"));
         Assert.That(cause.Confidence, Is.EqualTo(Confidence.Certain));
     }
 
@@ -30,7 +30,7 @@ public sealed class ForsakenCheckTests
     [Test]
     public void A_player_caught_by_the_clone_cleave_is_the_cause_and_later_sets_follow_from_it()
     {
-        var verdict = Analyzer.Run(Load("forsaken-clone-cleave"));
+        var verdict = Analyzer.Run(Load("forsaken-clone-cleave"), new("Mana"));
 
         Assert.That(verdict.Cause!.AtFault.Select(m => m.Job), Is.EqualTo(new[] { 39 }));
         Assert.That(verdict.Cause.Summary, Does.Contain("All Things Ending"));
@@ -38,6 +38,17 @@ public sealed class ForsakenCheckTests
         Assert.That(verdict.Cause.Detail, Does.Contain("stood nearest to the clone").And.Not.Contain($"{verdict.Cause.AtFault.Single().Name} stood nearest"));
         Assert.That(verdict.Chain.Skip(1), Is.Not.Empty);
         Assert.That(verdict.Chain.Skip(1).SelectMany(f => f.AtFault), Is.Empty);
+    }
+
+    [Test]
+    public void The_left_tower_is_the_one_that_takes_the_cone_in_odd_sets()
+    {
+        foreach (var wave in ForsakenWaves.Read(Load("forsaken-clean"), mana: true).Where(w => w.Index % 2 == 0))
+        {
+            var shapes = wave.Towers.ToDictionary(t => wave.Side(t.At), t => t.Soakers.Select(id => wave.Shapes[id]));
+            Assert.That(shapes["left"], Is.EquivalentTo(new[] { ForsakenShape.Stack, ForsakenShape.Cone }));
+            Assert.That(shapes["right"], Is.EquivalentTo(new[] { ForsakenShape.Stack, ForsakenShape.Circle }));
+        }
     }
 
     // One soaker stood over 6y from the usual spot and everyone lived.
@@ -49,7 +60,7 @@ public sealed class ForsakenCheckTests
 
     private static Finding Cause(string fixture)
     {
-        var verdict = Analyzer.Run(Load(fixture));
+        var verdict = Analyzer.Run(Load(fixture), new("Mana"));
         Assert.That(verdict.Cause, Is.Not.Null);
         return verdict.Cause!;
     }
@@ -57,9 +68,9 @@ public sealed class ForsakenCheckTests
     private static List<Finding> Findings(string fixture)
     {
         var pull = Load(fixture);
-        Analyzer.Run(pull);
-        Assert.That(ForsakenWaves.Read(pull).Count(w => w.Jobs.Count == 8), Is.EqualTo(8));
-        return new ForsakenCheck().Check(new PullContext(pull, _ => null)).ToList();
+        Analyzer.Run(pull, new("Mana"));
+        Assert.That(ForsakenWaves.Read(pull, mana: true).Count(w => w.Jobs.Count == 8), Is.EqualTo(8));
+        return new ForsakenCheck().Check(new PullContext(pull, "Mana")).ToList();
     }
 
     private static Pull Load(string fixture)

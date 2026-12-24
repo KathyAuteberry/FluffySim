@@ -27,19 +27,20 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
 
         var overlaps = beams.Where(b => b.Count > 1).ToList();
         foreach (var overlap in overlaps)
-            if (Overlap(pull, overlap, soaks) is { } found) yield return found;
+            if (Overlap(ctx, overlap, soaks) is { } found) yield return found;
 
         if (soaks.Count == 0 || !P1Log.StillOpen(pull, soaks[0].T)) yield break;
         if (overlaps.Count == 0)
             foreach (var found in Vulnerable(pull, beamed, soaks)) yield return found;
         if (P1Log.FullParty(pull, soaks[0].T))
-            foreach (var found in Empty(pull, beamed, soaks)) yield return found;
+            foreach (var found in Empty(ctx, beamed, soaks)) yield return found;
     }
 
     private sealed record Soak(double T, Vector2 At, List<Hit> Hits);
 
-    private static Finding? Overlap(Pull pull, List<Hit> beam, List<Soak> soaks)
+    private static Finding? Overlap(PullContext ctx, List<Hit> beam, List<Soak> soaks)
     {
+        var pull = ctx.Pull;
         var t = beam[0].T;
         var side = pull.Get(beam[0].Target)?.IsSupport;
         // Whoever was clipped can't soak, and a beamed player who stays to do it for them dies as well.
@@ -47,7 +48,7 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
         var killed = P1Log.KilledBy(pull, beam).Concat(towerDeaths).Distinct().ToList();
         if (killed.Count == 0) return null;
         var members = P1Log.Members(pull, beam.Select(h => h.Target));
-        var atFault = members.All(m => m.Role != null) ? P1Log.MostOff(members.Select(m => (m, Room(pull, m, members, t))), 1.5f) : members;
+        var atFault = ctx.Mana && members.All(m => m.Role != null) ? P1Log.MostOff(members.Select(m => (m, Room(pull, m, members, t))), 1.5f) : members;
         var others = members.Except(atFault).ToList();
         return new(t, Beams, others.Count == 0
             ? $"{P1Log.Names(atFault)} stood too close together, so one beam hit both"
@@ -103,8 +104,9 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
         }
     }
 
-    private static IEnumerable<Finding> Empty(Pull pull, HashSet<uint> beamed, List<Soak> soaks)
+    private static IEnumerable<Finding> Empty(PullContext ctx, HashSet<uint> beamed, List<Soak> soaks)
     {
+        var pull = ctx.Pull;
         var blast = pull.HitsOf(ActionId.UnmitigatedExplosion, 43, 52).FirstOrDefault(h => Pull.IsPlayer(h.Target));
         if (blast == null || !P1Log.WipedSoonAfter(pull, blast.T)) yield break;
         foreach (var empty in soaks.Where(s => s.Hits.Count == 0))
@@ -113,9 +115,11 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
             var towers = soaks.Where(s => s.At.X < 0 == support).OrderBy(s => s.At.X).ToList();
             var free = pull.Party.Where(m => m.IsSupport == support && !beamed.Contains(m.Id) && m.Role != null)
                 .OrderBy(m => Array.FindIndex(DmuGravenImage1Ai.Line, l => l.Role == m.Role)).ToList();
-            var missing = towers.Count == 2 && free.Count == 2 ? free[towers.IndexOf(empty)] : null;
+            var missing = ctx.Mana && towers.Count == 2 && free.Count == 2 ? free[towers.IndexOf(empty)] : null;
+            // Four free players for four towers: with one tower empty and one of them in none, no strategy is needed.
+            if (!ctx.Mana && soaks.Count(s => s.Hits.Count == 0) == 1 && pull.Party.Where(m => !beamed.Contains(m.Id) && !soaks.Any(s => s.Hits.Any(h => h.Target == m.Id))).ToList() is [var idle]) missing = idle;
             // Two free players may trade towers, so one who soaked the other tower alone is not the one missing.
-            if (missing != null && Soaked(missing) && !Soaked(free.First(m => m != missing))) missing = free.First(m => m != missing);
+            if (ctx.Mana && missing != null && Soaked(missing) && !Soaked(free.First(m => m != missing))) missing = free.First(m => m != missing);
             var where = missing != null && P1Log.At(pull, missing.Id, empty.T) is { } at ? $" {missing.Name} was {P1Log.Yalms(Vector2.Distance(at, empty.At))} away from it." : "";
             bool Soaked(Member m) => towers.Any(s => s.Hits.Any(h => h.Target == m.Id));
             yield return new(empty.T, Towers, missing != null ? $"{missing.Name} didn't take the tower at {P1Log.Place(empty.At)}" : $"Nobody took the tower at {P1Log.Place(empty.At)}")

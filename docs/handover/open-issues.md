@@ -252,6 +252,9 @@ presentation detail added since October still awaits an in-game check. The highe
     differ): the Evansith deck says supports west / DPS east and, for two supports or two DPS, "adjust like
     Apoc" (T1 > T2 > H1 > H2 adjusts east). The Kanabin PF page says CT follows the HTD priority
     `<-W: H1H2MTSTD1D2D3D4 :E->`. They disagree for MT+ST and H1+H2 red pairs; the bots follow Kanabin.
+  - Elemental P1 towers, order of the flexible players, unresolved: the Kanabin list and one logged party
+    fill D1, D3, D2; another logged Elemental party fills D1, D2, D3. The wipe analyzer names someone only
+    where both orders give the same player.
   - The same raider said a sim uses "D4 D3 D2 D1" in Light Rampant and Darklit where the PF pastebin uses
     D1 D2 D3 D4. FluffySim's Elemental lineups already stand D1 D2 D3 D4 west to east; ask which sim and
     which priority they meant before changing anything.
@@ -316,6 +319,12 @@ presentation detail added since October still awaits an in-game check. The highe
     north-west (SW when it points west, W when it points east), at the closest spot within 45° clear of
     the third wave and the busters, never clockwise of north-west; the bot waits beside Kefka until the
     second wave bursts.
+    - Old version (旧トライン, Yan's before 2026-11-19), wipe analyzer only, never in the simulator: tanks take
+      the northernmost triangle of the first wave, everyone else the southernmost. Kitten's text says the
+      same; its picture is a zigzag N, NW, NE, W, E, SW, SE, S by waymark. For the tanks the eastern triangle
+      comes before the western one, and for the others the western before the eastern: one party playing
+      the old version on 2026-12-23 stood that way in all five Trines. The main tank's spot (9 y out, on the
+      side of the centre triangle nearest the tanks') comes from those five Trines only.
     - UNVERIFIED: when the third wave covers that whole side (centre pointing west with S and W in wave
       3), the main tank takes the next direction counter-clockwise; the owner's rule names only the
       first direction, and no retail pull has shown this pattern.

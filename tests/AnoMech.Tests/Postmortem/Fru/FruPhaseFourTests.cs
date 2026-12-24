@@ -38,13 +38,22 @@ public sealed class FruPhaseFourTests
     }
 
     [TestCase("fru-morn-afah-health", "health was 5.3% apart")]
-    [TestCase("fru-akh-morn-both", "Both bosses were attacking")]
     [TestCase("fru-p4-enrage", "Absolute Zero went off")]
     public void What_the_log_ties_to_no_single_player_blames_nobody(string fixture, string says)
     {
         var cause = FruFixtures.Cause(fixture);
         Assert.That(cause.Summary, Does.Contain(says));
         Assert.That(cause.AtFault, Is.Empty);
+    }
+
+    [TestCase("fru-akh-morn-both", "The bosses had let go of them when they died")]
+    [TestCase("fru-akh-morn-died-earlier", "had taken Morn Afah alone")]
+    public void Both_bosses_on_one_tank_goes_back_to_how_the_other_lost_theirs(string fixture, string because)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain("Both bosses were attacking"));
+        Assert.That(cause.Detail, Does.Contain(because));
+        Assert.That(cause.Summary, Does.Not.Contain(cause.AtFault.Single().Name));
     }
 
     // Everyone lived through Darklit Dragonsong, and the player lost in Crystallize Time was raised.

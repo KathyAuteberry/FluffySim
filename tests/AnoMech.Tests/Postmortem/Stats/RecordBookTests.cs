@@ -1,3 +1,4 @@
+using AnoMech.Postmortem;
 using AnoMech.Postmortem.Stats;
 
 namespace AnoMech.Tests.Postmortem.Stats;
@@ -76,6 +77,18 @@ public class RecordBookTests
         book.Take(Pull(0, end: PullEnd.Clear) with { First = true }, "1");
         book.Take(Pull(0, end: PullEnd.Clear), "1");
         Assert.That(book.Pulls.Single().OnePullClear, Is.True);
+    }
+
+    [Test]
+    public void AVerdictReachedWithoutTheLiveSetupReplacesNothing()
+    {
+        var played = new PartySetup("Mana");
+        book.Take(Pull(0, [2]) with { Setup = played }, "1", Live());
+        Assert.That(book.Take(Pull(0, [3]) with { Setup = new() }, "2"), Is.EqualTo(Taken.LeftOut));
+        Assert.That(book.Take(Pull(0, counts: false), "2"), Is.EqualTo(Taken.LeftOut));
+        Assert.That(Stats("Alex Example").Total.BlamedFor, Is.EqualTo(1));
+        Assert.That(book.Take(Pull(0, [3]) with { Setup = new("Mana") }, "2"), Is.EqualTo(Taken.Updated));
+        Assert.That(Stats("Alex Example").Total.BlamedFor, Is.Zero);
     }
 
     [Test]

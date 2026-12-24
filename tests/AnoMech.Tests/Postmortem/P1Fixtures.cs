@@ -13,14 +13,15 @@ internal static class P1Fixtures
         return verdict.Cause!;
     }
 
-    public static Verdict Run(string fixture)
+    // A fixture is only a slice of a pull, too short to show the strategy by itself.
+    public static Verdict Run(string fixture, PartySetup? setup = null)
     {
         var path = Path.GetTempFileName();
         try
         {
             using (var packed = new GZipStream(File.OpenRead(Path.Combine(TestContext.CurrentContext.TestDirectory, "Postmortem", "Fixtures", fixture + ".log.gz")), CompressionMode.Decompress))
             using (var plain = File.Create(path)) packed.CopyTo(plain);
-            return Analyzer.Run(PullReader.ReadAll(path, _ => true).Single());
+            return Analyzer.Run(PullReader.ReadAll(path, _ => true).Single(), setup ?? new("Mana"));
         }
         finally { File.Delete(path); }
     }

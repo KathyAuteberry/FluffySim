@@ -364,9 +364,9 @@ internal sealed class RaidRecordWindow : Window
         ImGui.Separator();
         DrawImport();
         ImGui.Separator();
-        if (ImGui.Button("Hide this feature")) hide();
+        if (ImGui.Button("Hide this and the wipe review")) hide();
         ImGui.SameLine();
-        ImGui.TextWrapped("Nothing is recorded while it is hidden. What is on record stays on this computer, and the code brings it back.");
+        ImGui.TextWrapped("Nothing is read, recorded or said in chat while they are hidden. What is on record stays on this computer, and the code brings everything back.");
         ImGui.Separator();
         ImGui.TextUnformatted($"{RecordText.Count(view.AllPulls, "pull")} and {view.AllPeople} other people on record.");
         if (ImGui.Button("Forget everyone...")) ImGui.OpenPopup("##everyone");

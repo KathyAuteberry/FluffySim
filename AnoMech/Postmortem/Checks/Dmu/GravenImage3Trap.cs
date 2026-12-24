@@ -14,6 +14,24 @@ internal static class GravenImage3Trap
     private const int Needed = 3;
     private static Vector2 Spot(bool support, bool holds) => new((support ? -1f : 1f) * (holds ? 8f : 4.5f), 0f);
 
+    // Who shares with whom is the strategy's; without it, whoever is in no burst is only missing from the one that is short.
+    private static Finding? Short(GravenImage3Facts facts, double t, List<Hit> hits, List<uint> dead, List<Member> holders)
+    {
+        var bursts = facts.Pull.Resolves(ActionId.DoubleTroubleTrapBurst, t - 0.5, t + 1).ToList();
+        if (bursts.Count != 2 || bursts.Where(b => b.Count() < Needed).ToList() is not [var thin]) return null;
+        var victims = thin.Select(h => h.Target).Where(dead.Contains).ToList();
+        var missing = facts.Pull.Party.Where(m => !holders.Contains(m) && facts.Alive(m, t) && hits.All(h => h.Target != m.Id)).ToList();
+        if (victims.Count == 0 || missing.Count == 0) return null;
+        // Just out of reach, the holder may as well be the one in the wrong place.
+        var near = missing is [var one] && holders.Any(h => facts.At(h, t) is { } from && facts.At(one, t) is { } at && Vector2.Distance(from, at) < 8f);
+        return new(t, Mechanic, $"{TeleTrouncingCheck.Names(missing)} {(missing.Count == 1 ? "was" : "were")} in neither trap stack, and the short one killed {TeleTrouncingCheck.Names(victims.Select(facts.Pull.Get).OfType<Member>())}")
+        {
+            Detail = "Each burst needs three players besides the holder.", AtFault = near ? [] : missing, Victims = victims, Impact = Impact.Wipes, Until = t + 5,
+            Confidence = missing.All(m => facts.DiedWithin(m.Id, t - 1, 5) && facts.At(m, t) is { } p && p.Length() > 10f) ? Confidence.Possible : Confidence.Likely,
+            Evidence = [new(t, $"The burst hit {thin.Count()} player{(thin.Count() == 1 ? "" : "s")} besides the holder.")],
+        };
+    }
+
     public static IEnumerable<Finding> Check(GravenImage3Facts facts)
     {
         if (facts.TrapAt is not { } t) yield break;
@@ -22,6 +40,12 @@ internal static class GravenImage3Trap
         var dead = hits.Where(h => facts.DiedWithin(h.Target, h.T, 4)).Select(h => h.Target).Distinct().ToList();
         if (dead.Count == 0) yield break;
         var holders = pull.Party.Where(m => pull.StatusesOf(m.Id, StatusId.DoubleTroubleTrap).Any(s => s.ActiveAt(t - 0.8))).ToList();
+
+        if (!facts.Mana)
+        {
+            if (Short(facts, t, hits, dead, holders) is { } found) yield return found;
+            yield break;
+        }
 
         if (hits.GroupBy(h => h.Target).Any(g => g.Count() > 1) && holders.FirstOrDefault(m => facts.At(m, t) is { } at && at.X < 0 != m.IsSupport) is { } stray)
         {

@@ -25,7 +25,7 @@ public sealed class NormCheckTests
     [Test]
     public void A_mechanic_check_covering_the_moment_replaces_what_the_norms_say()
     {
-        var verdict = Analyzer.Run(Read("norms-sleep-overlap"));
+        var verdict = Analyzer.Run(Read("norms-sleep-overlap"), new("Mana"));
 
         Assert.That(verdict.Cause?.FromNorms, Is.False);
         Assert.That(verdict.Others.Append(verdict.Suspect).Where(f => f is { FromNorms: true }), Is.Empty);

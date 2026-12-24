@@ -13,12 +13,13 @@ internal static class ElementLosses
 {
     private const float OffSpot = 5f;
 
-    public static Cause Explain(Pull pull, List<Loss> losses, List<Loss> group)
+    public static Cause Explain(PullContext ctx, List<Loss> losses, List<Loss> group)
     {
+        var pull = ctx.Pull;
         var worst = group.MaxBy(l => l.Blow!.Damage)!.Blow!;
         // Tsunami is aimed at one player and hurts enough to kill them alone; the other three only kill people they shouldn't have reached.
         var alone = group.Where(l => l.Blow!.Action == ActionId.Tsunami && Blows(pull, l) == 1 && Shared(pull, l.Blow!) == 1).ToList();
-        return alone.Count == group.Count ? Unmitigated(pull, group) : Overlapped(pull, losses, group, worst);
+        return alone.Count == group.Count ? Unmitigated(pull, group) : Overlapped(ctx, losses, group, worst);
     }
 
     private static int Blows(Pull pull, Loss loss) => pull.HitsOf(loss.Blow!.Action, loss.Blow.T - 0.5, loss.Blow.T + 0.5).Count(h => h.Target == loss.Who.Id);
@@ -46,9 +47,10 @@ internal static class ElementLosses
         Evidence Damage(Loss l) => new(l.Blow!.T, $"{l.Who.Name} took {Facts.Thousands(l.Blow.Damage)} at {Facts.Thousands(l.Blow.HpBefore)} HP {Facts.MitigationText(pull, l.Who.Id, l.Blow.T)}.");
     }
 
-    private static Cause Overlapped(Pull pull, List<Loss> losses, List<Loss> group, Hit blow)
+    private static Cause Overlapped(PullContext ctx, List<Loss> losses, List<Loss> group, Hit blow)
     {
-        var gaps = Gaps(pull, blow.T);
+        var pull = ctx.Pull;
+        var gaps = ctx.Mana ? Gaps(pull, blow.T) : [];
         var firstSet = pull.HitsOf(ActionId.BowelsOfAgony, blow.T - 30, blow.T).Any();
         // Crystal shots aren't aimed at the carriers.
         var carriers = pull.Statuses.Where(s => blow.Action is ActionId.StrayFlames or ActionId.StraySpray && s.Status is StatusId.Entropy or StatusId.DynamicFluid && s.Lost is { } lost && Math.Abs(lost - blow.T) < 1.5).Select(s => pull.Get(s.Target)).OfType<Member>();
@@ -66,6 +68,7 @@ internal static class ElementLosses
         {
             Detail = blow.Action switch
             {
+                ActionId.Inferno when !ctx.Mana => "Inferno is a ring around each of its two targets. Stay right on a target or well away from both.",
                 ActionId.Inferno => "Inferno is a ring around each of its two targets. The melee stay close together far out by the wind crystal, so the rings miss the stack and each other.",
                 ActionId.StraySpray => "Stray Spray is a ring around each water carrier. Stay right on a carrier or well away from both.",
                 _ => "These circles must not overlap: two of them on one player kill.",

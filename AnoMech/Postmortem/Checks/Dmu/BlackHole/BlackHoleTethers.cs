@@ -10,7 +10,8 @@ namespace AnoMech.Postmortem.Checks.Dmu.BlackHole;
 // A place in the tether order: the three First in Line are Attack 1-3, Second Bind 1-3, Third Ignore 1-2.
 internal enum Slot { Attack1, Attack2, Attack3, Bind1, Bind2, Bind3, Ignore1, Ignore2 }
 
-// Who should hold which black hole at every Nothingness, and who did.
+// Who should hold which black hole at every Nothingness, and who did. The order is Mana's, so for any other party
+// nobody has a place in it.
 internal sealed class BlackHoleTethers
 {
     // Seconds from the Black Hole cast. A slot either opens a set with a hole of its own, keeps its hole from
@@ -50,11 +51,12 @@ internal sealed class BlackHoleTethers
     public double? Start { get; }
     public IReadOnlyList<Shot> Shots { get; }
 
-    public BlackHoleTethers(Pull pull)
+    public BlackHoleTethers(PullContext ctx)
     {
-        this.pull = pull;
+        pull = ctx.Pull;
         Start = pull.Casts.FirstOrDefault(c => c.Action == ActionId.BlackHole)?.T;
         Shots = Start is { } start ? ReadShots(start) : [];
+        if (!ctx.Mana) return;
         SeatSlots();
         AssignHoles();
     }

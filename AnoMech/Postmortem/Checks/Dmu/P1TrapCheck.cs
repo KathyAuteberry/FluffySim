@@ -17,11 +17,12 @@ public sealed class P1TrapCheck : IMechanicCheck
     public IEnumerable<Finding> Check(PullContext ctx)
     {
         foreach (var from in new[] { 47, 112 })
-            if (Burst(ctx.Pull, from, from + 8) is { } found) yield return found;
+            if (Burst(ctx, from, from + 8) is { } found) yield return found;
     }
 
-    private static Finding? Burst(Pull pull, double from, double to)
+    private static Finding? Burst(PullContext ctx, double from, double to)
     {
+        var pull = ctx.Pull;
         var bursts = P1Log.Resolves(pull, ActionId.DoubleTroubleTrapBurst, from, to).Where(r => r.Count > 0).ToList();
         if (bursts.Count == 0) return null;
         var t = bursts[0][0].T;
@@ -42,15 +43,19 @@ public sealed class P1TrapCheck : IMechanicCheck
         if (bursts.Count == 2 && P1Log.Members(pull, killed.Where(id => hit.Count(x => x == id) > 1)) is { Count: > 0 } twice)
             return new(t, Mechanic, $"{P1Log.Names(twice)} {P1Log.Were(twice)} hit by both groups' traps")
             {
-                Detail = "Tanks and healers share one trap and damage dealers the other, far enough apart that nobody takes both.",
+                Detail = ctx.Mana ? "Tanks and healers share one trap and damage dealers the other, far enough apart that nobody takes both."
+                    : "The two groups have to be far enough apart that nobody takes both.",
                 AtFault = twice, Victims = killed, Confidence = Confidence.Likely, Until = t + 4, Key = key,
             };
 
+        // Who shares with whom is the strategy's; without it, whoever is in no burst is only missing from the one that is short.
+        if (!ctx.Mana && (bursts.Count != 2 || bursts.Count(b => b.Count < Sharers) != 1)) return null;
         foreach (var thin in bursts.Where(b => b.Count < Sharers && b.Any(h => killed.Contains(h.Target))))
         {
             var support = pull.Get(thin[0].Target)?.IsSupport;
-            var holder = pull.Party.FirstOrDefault(m => m.IsSupport == support && pull.StatusesOf(m.Id, StatusId.DoubleTroubleTrap).Any(s => s.Gained < t && s.Lost is { } lost && lost > t - 1.5 && lost < t + 1));
-            var missing = pull.Party.Where(m => m.IsSupport == support && m != holder && !hit.Contains(m.Id)).ToList();
+            var holder = ctx.Mana ? pull.Party.FirstOrDefault(m => m.IsSupport == support && Holds(m))
+                : pull.Party.Where(Holds).MinBy(m => P1Log.At(pull, m.Id, t) is { } a && P1Log.At(pull, thin[0].Target, t) is { } b ? Vector2.Distance(a, b) : float.MaxValue);
+            var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !Holds(m) && !hit.Contains(m.Id)).ToList();
             if (missing.Count == 0) continue;
             var gap = holder != null && P1Log.At(pull, holder.Id, t) is { } a && P1Log.At(pull, missing[0].Id, t) is { } b ? Vector2.Distance(a, b) : (float?)null;
             return new(t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} too far away to share {(holder != null ? $"{holder.Name}'s" : "the")} trap")
@@ -60,5 +65,7 @@ public sealed class P1TrapCheck : IMechanicCheck
             };
         }
         return null;
+
+        bool Holds(Member m) => pull.StatusesOf(m.Id, StatusId.DoubleTroubleTrap).Any(s => s.Gained < t && s.Lost is { } lost && lost > t - 1.5 && lost < t + 1);
     }
 }

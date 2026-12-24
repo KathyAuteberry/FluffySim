@@ -34,16 +34,27 @@ public class Configuration : IPluginConfiguration
     public Dictionary<string, string> ScenarioStrategies { get; set; } = new();
     public bool AutoDisableAutoRestart { get; set; } = true;
 
-    // Wipe review. Null until the player decides: then it is on if a log folder exists.
-    public bool? PostmortemEnabled { get; set; }
+    // The wipe review and raid record (Windows/WipeReviewFeature.cs). The file says nothing about them
+    // unless something was changed from its default.
+    // The saved name is older than the review being locked too; changing it would lock people out.
+    [JsonProperty("RaidRecordUnlocked", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool WipeReviewUnlocked { get; set; }
+    // Null until the player decides: then it is on if a log folder exists.
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool? PostmortemEnabled { get; set; }
     // Empty finds IINACT's folder by itself.
-    public string PostmortemLogFolder { get; set; } = "";
-    public bool PostmortemEcho { get; set; } = true;
-    public bool PostmortemAutoOpen { get; set; }
-    public bool PostmortemHideNames { get; set; }
+    [DefaultValue(""), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public string PostmortemLogFolder { get; set; } = "";
+    [DefaultValue(true), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool PostmortemEcho { get; set; } = true;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool PostmortemAutoOpen { get; set; }
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool PostmortemHideNames { get; set; }
+    // The IScenarioAi.Group the party plays, by territory; one left out is told from the pull.
+    public Dictionary<uint, string> PostmortemStrategies { get; set; } = new();
+    public bool ShouldSerializePostmortemStrategies() => PostmortemStrategies.Count > 0;
+    // Null when it isn't known which one the party plays.
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public Postmortem.TrineVersion? PostmortemTrine { get; set; }
+    // Read from a party's description rather than chosen by hand, so it ends with that party.
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool PostmortemTrineDetected { get; set; }
+    // Null lets the log tell the role.
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public Core.Game.Party.PartyRole? PostmortemRole { get; set; }
     // The local record of who was in which pull, and showing it beside an opened Party Finder listing.
-    // Left out of the file unless changed from the default.
-    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordUnlocked { get; set; }
     [DefaultValue(true), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordEnabled { get; set; } = true;
     [DefaultValue(true), JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordInPartyFinder { get; set; } = true;
 

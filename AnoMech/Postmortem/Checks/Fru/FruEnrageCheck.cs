@@ -6,12 +6,11 @@ using AnoMech.Postmortem.Checks.Dmu;
 namespace AnoMech.Postmortem.Checks.Fru;
 
 // A phase that wasn't beaten in time. What the log can show is how much was left, and what deaths and
-// Damage Down had cost.
+// Damage Down or Mark of Mortality had cost.
 public sealed class FruEnrageCheck : IMechanicCheck
 {
     private const double DeathDelay = 8, Early = 9;
-    // Damage Down takes off nine tenths, so nine times what still got through was lost.
-    private const double MarkedShare = 9, Clear = 1.25;
+    private const double Clear = 1.25;
     private const int BossHealth = 1_000_000;
     // These phases are over once the boss is down to 20%.
     private static readonly uint[] EndsAtAFifth = [40224, 40300];
@@ -55,14 +54,15 @@ public sealed class FruEnrageCheck : IMechanicCheck
                 Detail = string.Join(" ", new[]
                 {
                     left is > 0 ? $"{(left < 50_000 ? "Less than 0.1M" : Millions(left.Value))} more damage was needed." : "",
-                    costs.Count == 0 ? "Nobody had died or picked up Damage Down in this phase, so it was damage alone."
-                        : left is > 0 && enough == null ? $"Deaths and Damage Down in this phase cost about {Millions(costs.Sum(c => c.Damage))}, so that alone doesn't explain it."
+                    costs.Count == 0 ? "Nobody had died or picked up Damage Down in this phase, so it was damage alone. Nobody is named, because the whole party's damage is behind that."
+                        : left is > 0 && enough == null ? $"Deaths{(costs.Any(c => c.Marked?.Status == FruLog.MarkOfMortality) ? ", Mark of Mortality" : "")} and Damage Down in this phase cost about {Millions(costs.Sum(c => c.Damage))}, so that alone doesn't explain it."
                         : left is not > 0 ? $"{P1Log.Names(costs.Select(c => c.Who).ToList())} had died or had Damage Down in this phase." : "",
+                    Shorted(pull, enough ?? []),
                 }.Where(x => x != "")),
-                AtFault = enough?.Where(c => c.Marked != null).Select(c => c.Who).ToList() ?? [],
+                AtFault = enough?.Where(c => c.Marked != null).SelectMany(c => FruLog.Earned(pull, c.Marked!)).Distinct().ToList() ?? [],
                 Victims = pull.Deaths.Where(d => d.T >= cast.T && d.T < landing + DeathDelay).Select(d => d.Victim).Distinct().ToList(),
                 Confidence = enough == null || enough.Sum(c => c.Damage) >= left * Clear ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = landing + DeathDelay,
-                Evidence = costs.Where(c => c.Damage >= 50_000).Take(4).Select(c => new Evidence(c.Marked?.Gained ?? pull.Deaths.First(d => d.Victim == c.Who.Id && d.T > from).T, $"{c.Who.Name} lost about {Millions(c.Damage)} damage to {(c.Down ? c.Marked != null ? "being down and Damage Down" : "being down" : "Damage Down")}.")).OrderBy(e => e.T).ToList(),
+                Evidence = costs.Where(c => c.Damage >= 50_000).Take(4).Select(c => new Evidence(c.Marked?.Gained ?? pull.Deaths.First(d => d.Victim == c.Who.Id && d.T > from).T, $"{c.Who.Name} lost about {Millions(c.Damage)} damage to {(c.Down ? c.Marked != null ? $"being down and {Mark([c])}" : "being down" : Mark([c]))}.")).OrderBy(e => e.T).ToList(),
             };
         }
     }
@@ -71,22 +71,34 @@ public sealed class FruEnrageCheck : IMechanicCheck
     {
         var died = losses.Where(c => c.Down).Select(c => c.Who).ToList();
         var marked = losses.Where(c => !c.Down).Select(c => c.Who).ToList();
-        return string.Join(" and ", new[] { died.Count > 0 ? $"{P1Log.Names(died)} died in this phase" : "", marked.Count > 0 ? $"{P1Log.Names(marked)} had Damage Down" : "" }.Where(x => x != ""));
+        return string.Join(" and ", new[] { died.Count > 0 ? $"{P1Log.Names(died)} died in this phase" : "", marked.Count > 0 ? $"{P1Log.Names(marked)} had {Mark(losses.Where(c => !c.Down))}" : "" }.Where(x => x != ""));
     }
+
+    // Mark of Mortality isn't the doing of the players who have it.
+    private static string Shorted(Pull pull, List<Loss> losses)
+    {
+        if (!losses.Any(c => c.Marked?.Status == FruLog.MarkOfMortality)) return "";
+        var caused = losses.Where(c => c.Marked?.Status == FruLog.MarkOfMortality).SelectMany(c => FruLog.Earned(pull, c.Marked!)).Distinct().ToList();
+        return $"Mark of Mortality comes from a stack that is a player short{(caused.Count > 0 ? $", caused here by {P1Log.Names(caused)}." : ". The log doesn't show whose mistake that was.")}";
+    }
+
+    private static string Mark(IEnumerable<Loss> losses)
+        => string.Join(" or ", losses.Select(c => c.Marked!.Status == FruLog.MarkOfMortality ? "Mark of Mortality" : "Damage Down").Distinct());
 
     private sealed record Loss(Member Who, bool Down, StatusSpan? Marked, double Damage);
 
-    // What being down cost at the rate the player managed while up, and what Damage Down took off their hits.
+    // What being down cost at the rate the player managed while up, and what Damage Down and Mark of Mortality took off their hits.
     // Weakness is left out.
     private static Loss Cost(Pull pull, Member who, double from, double to)
     {
         var down = pull.Deaths.Any(d => d.Victim == who.Id && d.T > from && d.T < to) ? Enumerable.Range(0, (int)(to - from)).Count(s => pull.IsDead(who.Id, from + s)) : 0;
-        var marks = pull.Statuses.Where(s => s.Status == P1Log.DamageDown && s.Target == who.Id && s.Gained > from && s.Gained < to).ToList();
+        var marks = pull.Statuses.Where(s => FruLog.Weakens(s) && s.Target == who.Id && s.Gained > from && s.Gained < to).ToList();
         var (clean, marked) = (0.0, 0.0);
-        foreach (var hit in pull.Hits.Where(h => h.Source == who.Id && pull.IsEnemy(h.Target) && h.T >= from && h.T < to))
-            if (marks.Any(s => s.ActiveAt(hit.T))) marked += hit.Damage; else clean += hit.Damage;
+        foreach (var hit in pull.Hits.Where(h => h.Source == who.Id && !FruLog.LimitBreaks.Contains(h.Action) && pull.IsEnemy(h.Target) && h.T >= from && h.T < to))
+            // Each mark leaves a tenth, so nine times what still got through was lost to one and 99 times to two.
+            if (marks.Where(s => s.ActiveAt(hit.T)).DistinctBy(s => s.Status).Count() is > 0 and var on) marked += hit.Damage * (Math.Pow(10, on) - 1); else clean += hit.Damage;
         var up = to - from - down - marks.Sum(s => Math.Min(s.Lost ?? to, to) - s.Gained);
-        return new(who, down > 0, marks.Count > 0 ? marks[0] : null, (up > 0 ? clean / up * down : 0) + marked * MarkedShare);
+        return new(who, down > 0, marks.Count > 0 ? marks[0] : null, (up > 0 ? clean / up * down : 0) + marked);
     }
 
     // How much more damage would have ended the phase when the cast did.

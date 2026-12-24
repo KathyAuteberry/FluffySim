@@ -23,7 +23,7 @@ public sealed class P1GravitasCheck : IMechanicCheck
         var pull = ctx.Pull;
         if (Exploded(pull) is { } exploded) yield return exploded;
         foreach (var set in new[] { 1, 2 })
-            if (Clipped(pull, set) is { } clipped) yield return clipped;
+            if (Clipped(ctx, set) is { } clipped) yield return clipped;
         foreach (var found in Cleaved(pull)) yield return found;
         if (LeftPuddle(pull) is { } left) yield return left;
     }
@@ -70,8 +70,9 @@ public sealed class P1GravitasCheck : IMechanicCheck
         };
     }
 
-    private static Finding? Clipped(Pull pull, int set)
+    private static Finding? Clipped(PullContext ctx, int set)
     {
+        var pull = ctx.Pull;
         var (from, to) = set == 1 ? (85, 97) : (103, 115);
         var hits = P1Log.Resolves(pull, ActionId.Vitrophyre, from, to).Where(r => r.Count > 0).ToList();
         if (hits.Count == 0 || !P1Log.FullParty(pull, hits[0][0].T) || !P1Log.StillOpen(pull, hits[0][0].T)) return null;
@@ -82,7 +83,7 @@ public sealed class P1GravitasCheck : IMechanicCheck
         var t = overlap[0][0].T;
         var tethered = pull.Tethers.Where(x => x.Id == TetherId.GravenImage && x.T > t - 14 && x.T < t && P1Log.At(pull, x.Source, x.T) is { X: > 15 }).Select(x => x.Target).ToHashSet();
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
-        var atFault = involved.All(m => m.Role != null)
+        var atFault = ctx.Mana && involved.All(m => m.Role != null)
             ? P1Log.MostOff(involved.Select(m => (m, P1Log.OffSpot(P1Log.At(pull, m.Id, t)!.Value, tethered.Contains(m.Id) ? DmuGravenImage2Ai.SpreadSlot(m.Role!.Value, set) : Vector2.Zero))))
             : involved;
         var others = involved.Except(atFault).ToList();
