@@ -44,7 +44,7 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>, ILearnT
     {
         state = stateParam;
         this.world = world;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         plan.Clear();
         grabPlans.Clear();
         orders.Clear();
@@ -76,7 +76,13 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>, ILearnT
                 .DefaultIfEmpty(TowerTimes[^1] + 1f).Min();
             var deadline = order.Due ?? (order.Role == player && next - order.At > 1f ? next - 0.1f : next + 0.05f);
             var (role, to) = (order.Role, order.To);
-            ai.Move(order.At, () => AiMove.Single(role, to()), jitter: 0f, arrivalTime: order.ArriveJustInTime ? deadline - 0.4f : null, deadline: deadline, order: order.Label);
+            ai.Move(order.At, () => AiMove.Single(role, to()), jitter: 0f, arrivalTime: order.ArriveJustInTime ? deadline - 0.4f : null, deadline: deadline, order: order.Label,
+                reaction: order.Label switch
+                {
+                    nameof(GrabTheTetherAndCarryItOut) => BotReaction.Quick,
+                    nameof(WaitForYourTurn) => BotReaction.Quick,
+                    _ => null,
+                });
         }
     }
 

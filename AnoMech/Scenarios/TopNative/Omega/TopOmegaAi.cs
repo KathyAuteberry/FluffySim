@@ -33,11 +33,18 @@ public sealed class TopOmegaAi : ILearnTexts, IScenarioAi<TopOmegaState>
         ["StepInAfterTethers"] = "Step in after the tethers: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "Dodge" => 0.8f,
+        "HelloWorld1Pos" or "GatherMiddle" or "HelloWorld2Pos" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public void Run(TopOmegaState s, SimWorld world)
     {
         state = s;
         helloWorld1 = solveHelloWorld1(world.Party);
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0f, InitialPositions, deadline: 19.9f);
         ai.Move(20f, Dodge(0), arrivalTime: 24f);
         ai.Move(24f, Dodge(1), arrivalTime: 28f);

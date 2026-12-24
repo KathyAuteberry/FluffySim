@@ -35,7 +35,7 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>, ILear
     {
         state = s;
         FormGroups();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(1f, () => LineUpByLightParty(), jitter: 0.3f, deadline: 10.9f);
         ai.Move(11f, () => DodgeTheCloneAttacks(), arrivalTime: 14.8f);
         ai.Move(16f, () => SpreadForTheGlitch(), arrivalTime: 21.5f, jitter: 0.2f);
@@ -50,6 +50,14 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>, ILear
         ["SpreadForTheGlitch"] = "Spread by symbol for your glitch: {where}",
         ["TakeYourKnockbackSpot"] = "Take your knockback spot: {where}",
         ["StackWithYourGroup"] = "Stack with your group: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "DodgeTheCloneAttacks" => 0.8f,
+        "StackWithYourGroup" => 0.6f,
+        "SpreadForTheGlitch" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private int Symbol(PartyRole role) => Array.IndexOf(state.Order.List, role) / 2;

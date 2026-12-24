@@ -33,7 +33,7 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
 
     public void Run(TopBlueScreenState state, SimWorld world)
     {
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         plan.Clear();
         orders.Clear();
         foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(0.5f, role, SpreadSpot(role), "TakeYourSpreadSpot");
@@ -63,6 +63,14 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
         ["GatherAtStacks"] = "Gather at your side's stack: {where}",
         ["GatherInsideTheRings"] = "Gather inside the rings: {where}",
         ["ReturnToSpreads"] = "Back to your spread spot: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "TakeYourSpreadSpot" or "ReturnToSpreads" => 1.25f,
+        "GatherInsideTheRings" => 1f,
+        "GatherAtStacks" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private static readonly float[] Resolves = LinesAt.Select(t => t + ProteansAfterLines).Concat(StacksAt)

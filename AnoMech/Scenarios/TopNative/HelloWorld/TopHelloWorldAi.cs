@@ -41,13 +41,13 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
     public void Run(TopHelloWorldState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         plan.Clear();
         orders.Clear();
         foreach (var role in Priority) plan[role] = Spawn;
         for (var i = 0; i < Priority.Length; i++) Go(0.5f, Priority[i], 22.5f + 45f * i, 10f, DebuffRing, "SpreadAroundTheMiddle");
         for (var loop = 0; loop < TopHelloWorldState.Loops; loop++) Loop(loop);
-        ScheduleOrdersDueByTheNextOne();
+        ScheduleOrdersDueByTheNextOne(world);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
@@ -66,9 +66,16 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
         ["LocalBreaksTheTetherInTheMiddle"] = "Walk in to break the tether: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "SynchronizationStacksInside" => 1.25f,
+        "OverflowGoesOut" => 0.8f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private readonly List<(float At, PartyRole Role, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
 
-    private void ScheduleOrdersDueByTheNextOne()
+    private void ScheduleOrdersDueByTheNextOne(SimWorld world)
     {
         foreach (var order in orders)
         {
@@ -78,10 +85,23 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
             var due = MathF.Min(next - 0.1f, resolve - 0.2f);
             var deadline = arrival + 0.3f <= due ? due : next + 0.05f;
             var role = order.Role;
-            foreach (var (time, point) in order.Path)
-                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label);
+            if (order.Path.Count == 1)
+            {
+                var spot = order.Path[0].Point;
+                ai.Move(order.At, () => AiMove.Single(role, spot), jitter: 0f, deadline: deadline, order: order.Label);
+            }
+            else ReactThenWalkTheArc(world, order.At, role, order.Path, deadline, MathF.Max(0f, deadline - arrival), order.Label);
         }
     }
+
+    private void ReactThenWalkTheArc(SimWorld world, float at, PartyRole role, List<(float Time, Vector2 Point)> path, float deadline, float slack, string label)
+        => world.Events.Add(at, () =>
+        {
+            if (world.Party.Get(role) is not { } member) return;
+            var wait = MathF.Min(slack, world.BotMovement.React(member, BotReaction.Read));
+            foreach (var (time, point) in path)
+                ai.Move(wait + time - at, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: label, reaction: BotReaction.None);
+        });
 
     private static Vector2 Polar(float bearing, float radius)
     {

@@ -41,7 +41,7 @@ public sealed class TopOversampledWaveCannonAi : IScenarioAi<TopOversampledWaveC
     public void Run(TopOversampledWaveCannonState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         DescribeTheSpotFor(world.Party.PlayerRole);
         ai.Move(0.5f, () => LineUpNorthToSouth(), jitter: 0f, deadline: MonitorsAt - 0.1f);
         ai.Automarker(MarkersAt, MarkMonitorsAndOthersNorthToSouth);

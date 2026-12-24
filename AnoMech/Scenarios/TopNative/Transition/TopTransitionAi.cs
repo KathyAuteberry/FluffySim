@@ -33,7 +33,7 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTex
     {
         state = stateParam;
         AssignHomes();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, () => LineUpHorizontally(), jitter: 0.2f, deadline: DebuffsAt);
         ai.Move(DebuffsAt + 0.3f, () => TakeYourSpotAtTheEdge(), jitter: 0f, deadline: FirstRingHit(0, 0) - 0.3f);
         ai.Move(FirstRingHit(0, 2) - 1.5f, () => DuckInsideTheLastRing(), jitter: 0f, deadline: FirstRingHit(0, 2) - 0.2f);
@@ -50,6 +50,15 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTex
         ["BackOutToTheEdge"] = "Back out to the edge: {where}",
         ["StandBesideTheSecondArms"] = "Stand beside the second set of arms: {where}",
         ["DuckInsideTheFirstArms"] = "Duck inside beside the first arms: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "DuckInsideTheLastRing" => 1.25f,
+        "BackOutToTheEdge" => 0.8f,
+        "TakeYourSpotAtTheEdge" => 0.6f,
+        "StandBesideTheSecondArms" or "DuckInsideTheFirstArms" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private static float FirstRingHit(int repeater, int ring) => WaveRepeaterCasts[repeater] + RingOffsets[ring];
