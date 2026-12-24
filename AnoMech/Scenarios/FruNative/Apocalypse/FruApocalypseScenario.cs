@@ -41,8 +41,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public int ResolvedWaves { get; private set; }
     public int ResolvedWaters { get; private set; }
     public PartyRole? DanceTarget { get; private set; }
-    public Vector3 BossPosition => boss?.Position ?? Vector3.Zero;
-    private const float UnverifiedDanceLandingOffset = 6.35f;
+    // Where she is, or will land while she is in the air for Darkest Dance.
+    public Vector3 BossPosition => danceLanding ?? boss?.Position ?? Vector3.Zero;
+    private Vector3? danceLanding;
     private SimWorld world = null!;
     private SimEnemy boss = null!;
     private FruApocalypseState state = null!;
@@ -102,7 +103,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public IReadOnlyList<string> SettingsConflicts => !Overrides.Advanced && Overrides.SwapPractice == ApocalypseSwapPractice.Swap && (Plugin.MainWindow?.SelectedRoleOverride ?? Plugin.Game.World.Party.PlayerRole) is PartyRole.ShieldHealer or PartyRole.CasterDps ? ["H2 and D4 are lowest priority and never swap."] : [];
     public void Run(SimWorld worldParam, int? selectedAi)
     {
-        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; actors.Clear(); resolutions.Clear(); CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
+        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; danceLanding = null; actors.Clear(); resolutions.Clear(); CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
         var paladin = world.Party.ActiveMembers().FirstOrDefault(m => m.Proxy?.ClassJob == 19);
         state = LastState = new(world.Rng, Overrides, world.Party.PlayerRole, paladin is ISimPartyMember pm ? pm.Role : PartyRole.OffTank);
         Lights = state.Lights;
@@ -148,6 +149,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.Events.Add(38.65f, () => boss.Cast(FruApocalypseActions.DanceCast));
         world.Events.Add(41.86f, () => ResolveWater(2));
         world.Events.Add(44.1f, ResolveDance);
+        world.Events.Add(45.18f, () => danceLanding = null);
         world.Events.Add(45.23f, () => world.Map.AddEffect(0x00080001, 0x29));
         world.Events.Add(45.78f, () => ShowStack(3));
         world.Events.Add(46.9f, () => { resolutions.Add((world.Events.Elapsed, 40183)); boss.Cast(FruApocalypseActions.Knockback); });
@@ -216,7 +218,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private void ResolveSpirit()
     {
         var target = world.Party.Get(state.SpiritTarget)!;
-        boss.SetPosition(target.Position); boss.Cast(FruApocalypseActions.Spirit, target);
+        boss.LeapAt(world, FruApocalypseActions.Spirit, target, FruOracleLeaps.SpiritTaker);
         resolutions.Add((world.Events.Elapsed, 40289));
     }
     private void ResolveSpreads()
@@ -237,8 +239,8 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         var position = target.Position;
         foreach (var hit in world.Party.Find.InsideCircle(position, 8))
             if (hit != target || !((ISimPartyMember)target).Role.IsTank() || !(target == world.Party.Player && world.PracticeInvulnerability.Active) && !new ushort[] { 82, 409, 810, 1836 }.Any(target.HasStatus)) hit.Die(40182, "Darkest Dance requires an isolated invulnerable tank");
-        var direction = Vector3.Normalize(position); boss.SetPosition(direction * MathF.Max(0, position.Length() - UnverifiedDanceLandingOffset)); boss.Face(target);
-        boss.Cast(FruApocalypseActions.Dance, target);
+        danceLanding = FruOracleLeaps.Dance.Landing(boss.Position, position);
+        boss.LeapAt(world, FruApocalypseActions.Dance, target, FruOracleLeaps.Dance);
         resolutions.Add((world.Events.Elapsed, 40182));
     }
     public void Tick(float delta, float elapsed)

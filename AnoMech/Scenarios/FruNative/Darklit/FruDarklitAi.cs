@@ -114,6 +114,6 @@ public class FruDarklitAi : IScenarioAi<FruDarklitState>
             if (member is SimPartyNpc npc) npc.PlayAction(action);
             member.AddStatus(status, 10);
         });
-        world.Events.Add(30.2f, () => world.BotMovement.Move(world.Party.Get(state.BaitTank), ((FruDarklitScenario)Plugin.Game.ActiveScenario!).OraclePosition, reaction: BotReaction.Read));
+        world.Events.Add(30.9f, () => world.BotMovement.Move(world.Party.Get(state.BaitTank), ((FruDarklitScenario)Plugin.Game.ActiveScenario!).OraclePosition, reaction: BotReaction.Read));
     }
 }

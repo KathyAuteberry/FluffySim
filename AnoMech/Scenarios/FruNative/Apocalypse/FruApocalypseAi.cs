@@ -86,6 +86,7 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
         world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
         ai.Order(44.65f, 46.8f, () => TuckBehindTheBossForTheKnockback());
+        world.Events.Add(45.2f, () => ai.Under(TuckOrder, () => BaitTankTucksInOnceTheBossHasLanded()));
         ai.Order(47.7f, 50.8f, () => SpreadBehindTheBossForTheThirdWater());
     }
 
@@ -142,6 +143,18 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
     }
 
     private Vector3 Boss => ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition;
-    private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f), 46.8f, BotReaction.Tight);
+    private static readonly GuidedOrder TuckOrder = new("TuckBehindTheBossForTheKnockback", 46.8f);
+
+    private void TuckBehindTheBossForTheKnockback()
+    {
+        foreach (var role in FruApocalypseState.Roles)
+            if (role != state.BaitTank) Tuck(role, 6f);
+    }
+
+    private void BaitTankTucksInOnceTheBossHasLanded() => Tuck(state.BaitTank, 7.8f);
+
+    private void Tuck(PartyRole role, float speed) =>
+        world.BotMovement.Move(world.Party.Get(role), assignments.BehindBoss(role, Boss, 4.65f), 46.8f, speed, reaction: BotReaction.Tight);
+
     private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 10.6f), reaction: BotReaction.Tight);
 }
