@@ -32,7 +32,7 @@ public sealed class UcobHeavensfallAi : IScenarioAi<UcobHeavensfallState>
     public void Run(UcobHeavensfallState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         TanksInTheNorthLinksPartyInTheSouthLink();
         FanOutBetweenTheFirstCones();
         RotateAwayFromSouthIfTheSecondConesDiffer();

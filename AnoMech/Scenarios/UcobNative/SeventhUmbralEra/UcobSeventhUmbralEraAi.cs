@@ -26,7 +26,7 @@ public sealed class UcobSeventhUmbralEraAi : IScenarioAi
     public void Run(SimWorld worldParam)
     {
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(1f, StackAtTheSouthNeurolink, jitter: 0.3f, deadline: HitAt);
         ai.Order(HitAt - 0.5f, BlazeAt - 1.5f, TankLimitBreakAtTheKnockback);
         world.Events.Add(HitAt + 0.3f, BotTankLimitBreak);

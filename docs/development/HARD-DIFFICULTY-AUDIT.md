@@ -47,8 +47,10 @@ Single orders that stay at `None`, in scenarios that otherwise differ:
 | TOP Wave Cannon 2, second split when the first ring is out | 2 s between the rings |
 | DMU Black Hole, tether holders returning to the middle | the next hit lands 2 s after the tether is taken over; they sprint |
 | DMU Black Hole, back to the middle before the first two tether sets (`Quick`, not `None`) | a bot still walking through the group loses its tether to it |
+| TEA Brute Justice and Cruise Chaser, while anyone holds a Nisi | every walk is timed so that no two different Nisis touch |
 | TEA Perfect Alexander, shuffles through Ordained Motion | the shuffle is timed to the check |
 | UWU Annihilation, Mesohigh holder and Eye of the Storm | the hits leave no time for the walk |
+| UWU Waking Garuda, off-tank and caster taking the Mesohighs | the tethers are 14 yalms away and hit 1.9 s after Eye of the Storm lets them leave |
 | UWU Suppression, leaving the second Eruption and the Light Pillar's last step | next leg of the same route |
 | UCoB Twintania, tank pulls and Liquid Hell legs | the Neurolink drops where the tank has pulled her, and the runner never stops |
 | UCoB Nael divebombs, bait to the Hypernova spot | next leg of the bait's route |

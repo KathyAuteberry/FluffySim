@@ -39,7 +39,7 @@ public sealed class UcobHeavensfallScenario : IScenario
     {
         world = worldParam;
         state = new UcobHeavensfallState(world.Rng, settings.Overrides);
-        hazards = new UcobHazards(world, 18);
+        hazards = new UcobHazards(world, 18, meteors: true);
         hazards.AddAllNeurolinks();
         twintania = UcobNativeSpawn.Twintania(world, new Placement(new Vector3(0.12f, 0f, 10.99f), 0f));
         twintania?.SetTargetable(false);
@@ -87,6 +87,6 @@ public sealed class UcobHeavensfallScenario : IScenario
     private void Meteors(float at, IReadOnlyList<PartyRole> targets) => world.Events.Add(at, () =>
     {
         foreach (var target in targets.Select(hazards.Living).OfType<SimCharacter>().ToList())
-            hazards.HelperAt(Vector3.Zero)?.Cast(Actions.MeteorStream, target);
+            hazards.MeteorStream(target);
     });
 }

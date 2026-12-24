@@ -51,6 +51,13 @@ public static class UcobNativeSpawn
             LayoutId: BNpcLayoutId.BahamutHelper, Engaged: false)))
         .ToArray();
 
+    // Meteor Stream's own casters. UNVERIFIED: its animation seems to hide whoever plays it, along with what they cast next.
+    public static SimEnemy?[] MeteorHelpers(SimWorld world, int count) => Enumerable.Range(0, count)
+        .Select(_ => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId.NaelGeminus, BNpcNameId.NaelGeminus, Level,
+            Targetable: false, EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper,
+            LayoutId: BNpcLayoutId.NaelGeminus, Engaged: false)))
+        .ToArray();
+
     public static SimEventObject? GroundObject(SimWorld world, uint eObjId, Vector3 position, uint arg = 0x520003,
         float lifetime = 0f, ushort state = 0) => world.SpawnEventObject(new EventObjectSpawnConfig
     {

@@ -64,7 +64,7 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>
     public void Run(UcobAddsState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         orders.Clear();
         PickUpTheBossesWhileD3WaitsToBaitLiquidHell();
         for (var r = 0; r < UcobAddsState.Rotations; r++)
@@ -89,7 +89,12 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(EndsAt).Min();
             var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label);
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            {
+                nameof(D3BaitsLiquidHellAlongTheSouthEdge) => BotReaction.Tight,
+                nameof(StepOffTheTwistersWhileTheSouthLinkTakesItsHatch) or nameof(GatherForMegaflareAndTheTankBusters) => BotReaction.Quick,
+                _ => null,
+            });
         }
     }
 

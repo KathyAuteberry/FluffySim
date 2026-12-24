@@ -31,7 +31,7 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
     public void Run(UcobNaelLinesState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         orders.Clear();
         OpenAroundNael();
         ThundersLeftAndRightInsideTheFirstDynamo();
@@ -55,7 +55,13 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(RavensbeakAt + 0.1f).Min();
             var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label);
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            {
+                nameof(ResolveTheFirstLine) or nameof(ResolveTheThirdLine) => BotReaction.Tight,
+                nameof(StackForTheFirstFireWhileDodgingWings) or nameof(DodgeThreeWingsAndCleanseTheSecondDooms)
+                    or nameof(DodgeThreeWingsAndCleanseTheThirdDooms) => BotReaction.Quick,
+                _ => null,
+            });
         }
     }
 

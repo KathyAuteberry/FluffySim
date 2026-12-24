@@ -31,7 +31,7 @@ public sealed class UcobGoldenBahamutAi : IScenarioAi<UcobGoldenBahamutState>
     {
         state = stateParam;
         world = worldParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         HuddleUnderTheBoss(0f, MornAfahAt[0] + MornAfahHitsAfter);
         TanksShareTheFirstAkhMornSouthOfTheBoss();
         foreach (var set in state.Exaflares) Huddle.DodgeTogether(world, ai, set);
