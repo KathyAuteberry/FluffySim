@@ -408,6 +408,7 @@ public sealed class Game : IDisposable
     // gate their own on-death logic on it.
     public void RecordMechanicMistake(uint actionId, string explanation)
     {
+        if (run?.IsOver == true) return;
         run?.RecordMistake();
         DiagnosticLog.Warn($"[Mechanic] action={actionId}: {explanation}");
         Plugin.ChatGui.Print($"[FluffySim] {explanation}");
@@ -417,6 +418,7 @@ public sealed class Game : IDisposable
     {
         if (target == null) return false;
         if (target.Dead) return false;
+        if (run?.IsOver == true) return false;
         if (GodMode)
         {
             var key = (target.Role, actionId, cause);
@@ -433,6 +435,7 @@ public sealed class Game : IDisposable
         if (GodMode)
         {
             // TODO: don't kill player but indicate damage was fatal
+            run?.OnDeathSpared(target.Role);
             return false;
         }
         var character = target as SimCharacter;

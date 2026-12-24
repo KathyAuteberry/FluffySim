@@ -39,6 +39,8 @@ public sealed class ScenarioSession
     // The dungeon's invisible helper, which casts both marks at each player.
     public const uint MarkHelperBNpcBase = 0x18D6;
     private const float FreezeDelaySeconds = 5f;
+    // Spared deaths this close together count as one wipe. Longer would add up unrelated mistakes.
+    private const float WipeWindowSeconds = 10f;
     private static readonly EnemySpawnConfig MarkHelper = new(BNpcBaseId: MarkHelperBNpcBase, Level: 1,
         EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper);
 
@@ -59,6 +61,9 @@ public sealed class ScenarioSession
     // nothing about either.
     private bool deathOccurred;
     private bool mechanicFailed;
+    // God Mode only: a real death freezes the run by itself.
+    private bool wiped;
+    private readonly Dictionary<PartyRole, float> sparedAt = [];
     private readonly List<RunIssue> issues = [];
     private SimEnemy? markHelper;
 
@@ -74,7 +79,11 @@ public sealed class ScenarioSession
     public IReadOnlyList<RunIssue> Issues => issues;
     public bool Ended { get; private set; }
 
-    private bool HasFailed => deathOccurred || mechanicFailed;
+    private bool HasFailed => deathOccurred || mechanicFailed || wiped;
+
+    // The verdict is in: nothing that happens to whoever still stands around changes it. A peer
+    // never reaches one of its own; the host decides.
+    public bool IsOver => Mode != SessionMode.Peer && (Paused || resultReported);
 
     public SessionStatus Status =>
         Paused ? SessionStatus.Frozen
@@ -268,7 +277,16 @@ public sealed class ScenarioSession
         }
         var clean = lastMistakeElapsed is null;
         if (clean) PlayMark(MechanicSuccessActionId);
+        AnnounceFinish(clean);
         Finished?.Invoke(clean);
+    }
+
+    private void AnnounceFinish(bool clean)
+    {
+        var text = clean ? "Finished: cleared." : "Finished: cleared with mistakes.";
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[FluffySim] {text}" });
+        // The mark only says "clean", and only when it's on.
+        if (!clean || markHelper is not { IsActive: true }) Plugin.ToastGui.ShowNormal(text);
     }
 
     // A death reported in this run, godmode or not: the first one's overlay, and the mistake mark.
@@ -292,6 +310,7 @@ public sealed class ScenarioSession
 
     private void OnMechanicFailed(string reason, bool freeze)
     {
+        if (IsOver) return;
         mechanicFailed = true;
         issues.Add(new RunIssue(elapsed, reason));
         DiagnosticLog.Warn($"[ScenarioSession] Mechanic failed at t={elapsed:F2}: {reason}");
@@ -318,8 +337,14 @@ public sealed class ScenarioSession
     private void PlayMark(uint actionId)
     {
         if (Plugin.Config.EnableMechanicResultMarks && markHelper is { IsActive: true } helper)
-            foreach (var player in world.Party.Players()) helper.Cast(actionId, player, animationLock: 0f);
+            foreach (var target in MarkTargets().ToList()) helper.Cast(actionId, target, animationLock: 0f);
     }
+
+    // A watched run seats no player, so its marks go on the member the camera follows.
+    private IEnumerable<SimCharacter> MarkTargets()
+        => run.WatchedRole is { } watched
+            ? world.Party.Get(watched) is { } member ? [member] : []
+            : world.Party.Players();
 
     // A death that took a member down; the first one freezes the run 5s later.
     public void OnKilled()
@@ -327,6 +352,24 @@ public sealed class ScenarioSession
         deathOccurred = true;
         Natives.Bgm.Reset();
         ScheduleFreeze();
+    }
+
+    // A death God Mode spared. One is survivable, and so is a run of them; the whole party going down
+    // together is not. Local only, as God Mode is. Alone, every mistake would be the whole party, so a solo run plays on.
+    public void OnDeathSpared(PartyRole role)
+    {
+        sparedAt[role] = elapsed;
+        if (wiped || Mode != SessionMode.Local) return;
+        var members = world.Party.AllMembers().OfType<ISimPartyMember>().ToList();
+        if (members.Count < 2 || !members.All(IsDown)) return;
+        wiped = true;
+        DiagnosticLog.Info($"[ScenarioSession] The whole party would be down at t={elapsed:F2}.");
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[FluffySim] The whole party wiped; stopping in {FreezeDelaySeconds:0} seconds." });
+        Natives.Bgm.Reset();
+        ScheduleFreeze();
+
+        bool IsDown(ISimPartyMember member)
+            => member.Dead || sparedAt.TryGetValue(member.Role, out var at) && elapsed - at <= WipeWindowSeconds;
     }
 
     private void ScheduleFreeze()
