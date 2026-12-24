@@ -16,16 +16,10 @@ public static class Analyzer
     {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
         var ctx = Context(pull, setup, failed);
-        var hints = new List<SeatHint>();
-        foreach (var check in checks)
-            try { hints.AddRange(check.SeatHints(ctx)); }
-            catch (Exception e) when (failed != null) { failed(check, e); }
-        SeatResolver.Resolve(pull, hints, pull.Get(me), setup?.Seat);
-        var findings = new List<Finding>();
-        foreach (var check in checks)
-            try { findings.AddRange(check.Check(ctx)); }
-            // One mechanic's bug must not cost the player the rest of the report.
-            catch (Exception e) when (failed != null) { failed(check, e); }
+        // Before the other pass, whose seats are the ones to stay.
+        var sure = ctx.StrategyIsGuess ? Findings(checks, new(pull, null, ctx.Trine), setup, me, (_, _) => { }) : null;
+        var findings = Findings(checks, ctx, setup, me, failed);
+        if (sure != null) findings = findings.ConvertAll(f => RestsOnGuess(f, sure) ? f with { Confidence = Confidence.Likely } : f);
         var norms = NormSet.For(pull.Territory);
         var odd = norms == null ? [] : NormCheck.Deviations(PullDigest.Of(pull), norms, ctx.Strategy).ToList();
         if (odd.Count > 0)
@@ -41,13 +35,33 @@ public static class Analyzer
         return verdict with { FirstDeathReason = reason };
     }
 
+    private static List<Finding> Findings(List<IMechanicCheck> checks, PullContext ctx, PartySetup? setup, uint me, Action<IMechanicCheck, Exception>? failed)
+    {
+        var hints = new List<SeatHint>();
+        foreach (var check in checks)
+            try { hints.AddRange(check.SeatHints(ctx)); }
+            catch (Exception e) when (failed != null) { failed(check, e); }
+        SeatResolver.Resolve(ctx.Pull, hints, ctx.Pull.Get(me), setup?.Seat);
+        var findings = new List<Finding>();
+        foreach (var check in checks)
+            try { findings.AddRange(check.Check(ctx)); }
+            // One mechanic's bug must not cost the player the rest of the report.
+            catch (Exception e) when (failed != null) { failed(check, e); }
+        return findings;
+    }
+
+    // Without the guess, the same people would not have been named with the same certainty.
+    private static bool RestsOnGuess(Finding finding, List<Finding> sure)
+        => finding is { Confidence: Confidence.Certain, AtFault.Count: > 0 } && !sure.Any(s => s.Confidence == Confidence.Certain && s.Mechanic == finding.Mechanic
+            && s.T == finding.T && s.AtFault.Select(m => m.Id).ToHashSet().SetEquals(finding.AtFault.Select(m => m.Id)));
+
     public static PullContext Context(Pull pull, PartySetup? setup = null, Action<IMechanicCheck, Exception>? failed = null)
     {
         if (setup?.Strategy is { } given) return new(pull, given, setup.Trine);
         foreach (var check in Checks.Where(c => c.Territory == pull.Territory))
             try { if (check.Strategy(pull) is { } shown) return new(pull, shown, setup?.Trine); }
             catch (Exception e) when (failed != null) { failed(check, e); }
-        return new(pull, null, setup?.Trine);
+        return new(pull, setup?.LastPicked, setup?.Trine) { StrategyIsGuess = setup?.LastPicked != null };
     }
 
     // Jumping off together only says that something had gone wrong before.

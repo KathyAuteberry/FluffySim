@@ -30,7 +30,11 @@ public sealed record PullContext(Pull Pull, string? Strategy = null, TrineVersio
 
     public bool Mana => Strategy == ManaGroup;
     public bool Elemental => Strategy == ElementalGroup;
+
+    // The strategy is only what was last picked in the simulator; neither the party nor the pull confirms it.
+    public bool StrategyIsGuess { get; init; }
 }
 
 // What a log can't say: the strategy group, and which seat the player who recorded it has.
-public sealed record PartySetup(string? Strategy = null, PartyRole? Seat = null, TrineVersion? Trine = null);
+// LastPicked is the group last practised in the simulator, for when neither Strategy nor the pull tells.
+public sealed record PartySetup(string? Strategy = null, PartyRole? Seat = null, TrineVersion? Trine = null, string? LastPicked = null);
