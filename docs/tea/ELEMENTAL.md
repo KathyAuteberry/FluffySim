@@ -86,7 +86,7 @@ Positions below are for Alexander Prime south in Inception; north, everything is
 | --- | --- |
 | Chastening Heat 1 and 2 | ST invulnerable for the first, MT for the second, in front of him to the north; the tanks swap after the spears |
 | Orbs | Holders cross to Alexander Prime's side, then two drop to the east and west dots and two stay a notch in from the south dots |
-| Crystals | Square of 10.6 y opposite him. The guide names no order, so Mana's priority picks the corner |
+| Crystals | Square of 10.6 y opposite him. No assigned order (the owner's memory; the guide names none): players improvise, the bots default to Mana's corners |
 | Flarethrowers | MT away from him, then ST in the middle, then the party by the wall between him and Brute Justice |
 | Debuffs | Facing the heart: tanks and Shared Sentence left, everyone else right |
 | Super Jump, Alpha Swords | ST far east, H1 north, H2 south, the blue-tether DPS west, everyone else east |
@@ -105,7 +105,7 @@ clear the ST took the first Flarethrower and was burnt again by the MT's.
 | Stacks | West H1, D3, D1, MT, east H2, D4, D2, ST. With both markers on one side, the lower priority of the two switches, 5–3 |
 | Fate Calibration α | Defamation in front of the safe clone; opposite it Shared Sentence and no debuff west, Aggravated Assault east |
 | Fate Calibration β | Light Beacon north-north-west, Dark Beacon east. Stacks: light just north of the middle, dark south |
-| β spread | The guide gives no places, so the bots use Mana's |
+| β spread | No assigned places (the owner's memory; the guide gives none): players improvise, the bots default to Mana's |
 | Ordained Capital Punishment | Both tanks share the first, then the ST alone, then the MT alone, with a swap each time |
 | Exatrines | South-west, south, south-east and east only: start in the third set beside the first set's tile, end on the first |
 | Temporal Prison | H2, H1, ST, MT, D3, D4, D2, D1 |

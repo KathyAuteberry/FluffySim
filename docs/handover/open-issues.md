@@ -283,8 +283,9 @@ presentation detail added since October still awaits an in-game check. The highe
     have Brute Justice west, as the scenario always does. Needs more pulls.
   - P2 Super Jump and Apocalyptic Ray are not in the 2026-12-20 data: that party killed Brute Justice first.
   - P4 jails are not in the 2026-12-20 clear either: it ends during Temporal Prison's cast.
-  - Elemental has two places its guide leaves open: who takes which Inception crystal (Mana's priority is used) and the
-    Fate Calibration β spread (Mana's spots are used).
+  - Elemental, answered by the owner on 2026-12-24 from memory ("pretty sure"): who takes which Inception crystal and
+    where each player stands for the Fate Calibration β spread have no assigned order; players improvise ("YOLO/body
+    language"). The bots keep Mana's corners and spots as a default, not as part of the strategy.
   - P4 Optical target distribution (one support / one DPS) is inferred; the 2026-12-20 clear marked H2 and D4, which fits.
   - P4 late jail cadence is uncertain.
   - The fixed barrier budget and level-80 defensive upgrades are practice choices.
