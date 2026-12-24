@@ -179,9 +179,20 @@ presentation detail added since October still awaits an in-game check. The highe
   - Light Rampant:
     - Tangled topology is unsupported.
     - Chain/Bleed cutoffs and the House cone edge are unverified.
-    - Hammer puddle grace (+0.83 s appear, +1.5 s hazard) is based on the owner's observation.
+    - Hammer puddle grace: appears +0.83 s, hurts from +2.5 s after the hit (was +1.5 s). In 64 retail
+      Light Rampants and 70 Diamond Dusts the earliest bleed that fits a fresh puddle came at +2.63 s (receive times); players
+      stood within 5 y unharmed up to +2.0 to +2.5 s. Diamond Dust uses the same +2.5 s
+      (was +2.4 s); the owner chose it for the hammer on 2026-12-24. Retail bleeds, the sim kills outright.
+    - Bot pace, from the same pulls (median after the cue): leave for the towers +2.2 s, leave the towers for
+      the stacks +0.95 s (10th to 90th percentile +0.75 to +1.95 s), arrive at the stacks 1.5 s before they
+      resolve. Before 2026-12-23 Hard only delayed the opening spots, the tower run and the final clocks.
+      The Mana player beside the fourth puddle cannot wait: the hammer itself hits 1.4 s after the towers, whatever the puddle grace.
     - Missed-tower damage-down is not simulated.
   - Ultimate Relativity: ice donut inner radius is provisional (3); the Return ground trace is unresolved.
+    - Laser bait: any aim 60–89° off outward, on the side the hourglass turns away from, misses everyone at 2 y.
+      The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
+      runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
+    - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
   - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.
@@ -200,7 +211,14 @@ presentation detail added since October still awaits an in-game check. The highe
         puddle side (puddles on D1 and D3: D4 takes the north tower, the D1 puddle goes west).
       - Darklit: with the macro's lineup, the bots' corners match the recorded pull (healer NW,
         D1 NE, tank SE, D2 SW).
-  - Diamond Dust: Thin Ice sliding for the human and the earliest puddle damage are inferred.
+  - Diamond Dust: Thin Ice sliding for the human is inferred.
+    - Heavenly Strike knockback, **the owner's impression and retail disagree** (2026-12-24): the bots slid at the
+      hit, the player about 0.8 s later, and the bots' timing felt more right. In 66 retail hits on the
+      recording player's own character the slide starts about 0.8 s after the hit and never before 0.7 s
+      (receive times), so the bots now wait 0.78 s as well. Arm's Length stops it (one retail case).
+    - Same comparison elsewhere, not changed: native Apocalypse's Darkest Dance pushes everyone at the hit, retail
+      about 0.75 s later (39 hits); native Death of the Heavens' Faith Unmoving slides bots about 0.24 s before
+      the player, going by upstream's delay (no retail sample).
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.

@@ -59,6 +59,25 @@ public class FruUltimateRelativityLearnTests
         Assert.That(facingRight, Is.True);
     }
 
+    [TestCase(0)] [TestCase(1)]
+    public void OnlyTheDebuffsPauseTheRun(int strat)
+    {
+        var pauses = new System.Collections.Generic.List<float>();
+        var run = ScenarioRun.Execute(typeof(FruUltimateRelativityScenario), strat, 4, new()
+        {
+            Learn = true,
+            PlayerRole = PartyRole.RegenHealer,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (p.Game.LearnAssist?.AutoPaused == true && !pauses.Contains(p.Time)) pauses.Add(p.Time);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(pauses, Has.Count.EqualTo(1), string.Join(", ", pauses));
+        Assert.That(pauses[0], Is.EqualTo(FruUltimateRelativityLearnSheet.DebuffsAt + LearnAssist.PauseDelay).Within(0.05f));
+    }
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {

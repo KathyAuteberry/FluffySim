@@ -27,10 +27,10 @@ public sealed class LalaAnalysisAi : IScenarioAi<LalaAnalysisState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, InTheMiddleRow, jitter: 0f);
         ai.Move(17.6f, IntoTheSafeQuarterOfTheBlight, jitter: 0f);
-        ai.Move(23.45f, InTheMiddleRow, jitter: 0f);
+        ai.Move(23.45f, InTheMiddleRow, jitter: 0f, sprint: true, reaction: BotReaction.Quick);
         foreach (var before in TurnsBeforeTheLight)
         {
             world.Events.Add(LalaAnalysisScenario.RadianceAt(state.Globes[0].Step) - before, () => FaceWithTheFirstUnseen(state.GlobeAt(0)));

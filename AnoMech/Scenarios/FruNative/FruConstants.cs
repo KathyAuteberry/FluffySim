@@ -103,6 +103,8 @@ public static class FruConstants
         public const ushort WeightOfLight = 4159;
         public const ushort Lightsteeped = 2257;
         public const ushort MarkOfMortality = 4372;
+        // Hidden from the status list; its VFX is the clock over each player's head.
+        public const ushort RelativityClock = 2459;
     }
 
     public const uint PuddleEObjId = 0x1EBC4F;

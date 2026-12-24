@@ -21,10 +21,13 @@ internal static class FruDiamondDustActions
     };
     public static readonly EnemyAction NeedleCircle = new(ActionId.FrigidNeedleCircle) { Cast = new() { AnimationLock = 1.1f }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0f } };
     public static readonly EnemyAction NeedleCross = NeedleCircle with { ActionId = ActionId.FrigidNeedleCross };
+    // The client slides its own player this long after the hit, with the boss's animation; bots have to wait as long.
+    private const float SlideStartsAfterHit = 0.78f;
+
     public static readonly EnemyAction Knockback = new(ActionId.HeavenlyStrike)
     {
         Cast = new() { TargetsPartyForPresentation = true, AnimationLock = 3.1f },
-        Effects = [Damage(), EnemyActionEffects.Knockback(156u)],
+        Effects = [Damage(), EnemyActionEffects.Knockback(156u, SlideStartsAfterHit, ignoresKbi: false)],
         Timing = new() { ImpactDelay = 0f },
     };
 }

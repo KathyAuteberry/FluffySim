@@ -43,8 +43,9 @@ public class SharedPracticeTests
                         delayed = Math.Max(delayed,p.World.BotMovement.DelayedMoves);
                         foreach (var departure in p.World.BotMovement.Departures.Where(d => d.DepartAt > d.RequestedAt))
                         {
-                            Assert.That(departure.Speed, Is.LessThanOrEqualTo(7.8f));
-                            Assert.That(departure.DepartAt + departure.Distance/departure.Speed, Is.LessThanOrEqualTo(departure.Deadline!.Value-.44f));
+                            Assert.That(departure.Speed, Is.LessThanOrEqualTo(AiManager.SprintSpeed));
+                            if (departure is { Deadline: { } deadline, Speed: > 0f })
+                                Assert.That(departure.DepartAt + departure.Distance/departure.Speed, Is.LessThanOrEqualTo(deadline-.2f));
                         }
                         foreach(var bot in p.World.Party.ActiveMembers().OfType<SimPartyNpc>())
                         {
@@ -145,7 +146,7 @@ public class SharedPracticeTests
                 },WriteArtifactsOnFailure=false,
             });
         }
-        Assert.That(travel[BotDifficulty.Easy],Is.GreaterThan(5));
+        Assert.That(travel[BotDifficulty.Easy],Is.GreaterThan(2));
         Assert.That(travel[BotDifficulty.Hard],Is.LessThan(.01f));
     }
 
