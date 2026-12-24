@@ -30,7 +30,7 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
         var ai = new AiManager(world);
         ai.Move(0.2f, NorthTankSouthParty, deadline: 9.3f);
         ai.Move(9.4f, WingsSafeHalfBesideKefka, arrivalTime: 11.5f, deadline: 12.7f);
-        ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22.3f, deadline: 22.7f, previewAt: 13f);
+        ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22f, deadline: 22.7f, previewAt: 13f);
         ai.Move(18.95f, MainTankWaitsBesideKefka, deadline: 20.85f, previewAt: 13f);
         ai.Move(20.95f, MainTankToBusterSpot, arrivalTime: 22.7f, deadline: 23.2f);
         ai.Move(24.0f, OffTankJoinsMainTankForEmbrace, arrivalTime: 26.8f, deadline: 28f);
