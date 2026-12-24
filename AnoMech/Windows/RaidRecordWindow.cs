@@ -38,11 +38,12 @@ internal sealed class RaidRecordWindow : Window
     private ((DateTimeOffset, uint) Pull, bool There)? log;
     private string search = "";
 
-    public RaidRecordWindow(RaidRecord record, Action hide) : base("Raid Record###FluffySimRaidRecord")
+    // The ID is the key the size is saved under: a new one gives everybody a changed default size.
+    public RaidRecordWindow(RaidRecord record, Action hide) : base("Raid Record###FluffySimRaidRecordWide")
     {
         this.record = record;
         this.hide = hide;
-        Size = new Vector2(760, 520);
+        Size = new Vector2(1000, 760);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(480, 280), MaximumSize = new Vector2(float.MaxValue, float.MaxValue) };
     }
