@@ -27,7 +27,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     public void Run(UwuWakingTitanState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         TankSouthPartyNorth();
         StackThenSplitForWeightsOfTheLand();
         RunOppositeTheJump();
@@ -52,12 +52,12 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         var stack = PerRole.All.Where(r => r != MainTank).ToArray();
         ai.Move(WeightOfTheLandAt[0] + 0.05f, () => AiMove.ByRole(
             stack.Select((r, i) => (r, NorthStack + new Vector2(i % 2 == 0 ? -7f : 7f, 0f))).Append((MainTank, new Vector2(6.5f, 6f))).ToArray()),
-            jitter: 0.2f);
+            jitter: 0.2f, reaction: BotReaction.Prepared);
         ai.Move(WeightOfTheLandAt[1] + 0.05f, () => AiMove.ByRole(
-            stack.Select(r => (r, NorthStack)).Append((MainTank, TankSpot)).ToArray()), jitter: 0.2f);
+            stack.Select(r => (r, NorthStack)).Append((MainTank, TankSpot)).ToArray()), jitter: 0.2f, reaction: BotReaction.Prepared);
     }
 
-    private void RunOppositeTheJump() => ai.Move(JumpAt - 0.4f, () => AiMove.All(Frame.World2(0f, 10f)), sprint: true);
+    private void RunOppositeTheJump() => ai.Move(JumpAt - 0.4f, () => AiMove.All(Frame.World2(0f, 10f)), sprint: true, reaction: BotReaction.Tight);
 
     private void StandBesideTitanForTheKnockback() => ai.Move(JumpLandsAt + 0.2f, () => AiMove.All(Frame.World2(0.57f, -9.33f)),
         jitter: 0.1f, arrivalTime: UpheavalHitAt - 1f);
@@ -71,8 +71,8 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
             NotGaoled.Select(r => (r, PartySpot))
                 .Append((MainTank, Frame.World2(-0.5f, 15f)))
                 .Concat(state.GaolTargets.Select((r, i) => (r, Frame.FromTitan(21.5f, GaolWaitDistance[i])))).ToArray()),
-            jitter: 0.1f, sprint: true);
-        ai.Move(LandslideAt[0] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-4.5f, 14.5f))), jitter: 0f);
+            jitter: 0.1f, sprint: true, reaction: BotReaction.Tight);
+        ai.Move(LandslideAt[0] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-4.5f, 14.5f))), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
     private void GaolsStepIntoTheirSlotsAfterTheFirstLandslide() => ai.Move(LandslideAt[0] + LandslideResolves + 0.07f, () => AiMove.ByRole(
@@ -81,7 +81,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private void MainTankAimsTheSecondLandslide()
     {
         ai.Move(LandslideAt[0] + LandslideResolves + 0.1f, () => AiMove.ByRole((MainTank, Frame.World2(-2f, 10f))), jitter: 0f);
-        ai.Move(LandslideAt[1] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-6f, 10.3f))), jitter: 0f);
+        ai.Move(LandslideAt[1] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-6f, 10.3f))), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
     private void RegroupAfterTheChain() => ai.Move(HoleBurstHitAt + 5f, () => AiMove.All(PartySpot));
@@ -90,8 +90,8 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     {
         foreach (var reaction in new[] { 0.5f, 1.2f })
         {
-            ai.Move(LandslideAt[0] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, PerRole.All.Where(r => r != MainTank))), jitter: 0f, sprint: true);
-            ai.Move(LandslideAt[1] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, NotGaoled)), jitter: 0f, sprint: true);
+            ai.Move(LandslideAt[0] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, PerRole.All.Where(r => r != MainTank))), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
+            ai.Move(LandslideAt[1] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, NotGaoled)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
         }
     }
 

@@ -25,22 +25,22 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.5f, () => Everyone(StackSouthWestOfUltima), jitter: 0.3f);
-        ai.Move(Scenario.WeightsAt[0] + 0.4f, () => Everyone(StackSouthEastOfUltima), jitter: 0.3f);
-        ai.Move(Scenario.WeightsAt[1] + 0.3f, () => Everyone(StackForFlamingCrush), jitter: 0.3f, arrivalTime: Scenario.FlamingCrushAt - 0.3f);
+        ai.Move(Scenario.WeightsAt[0] + 0.4f, () => Everyone(StackSouthEastOfUltima), jitter: 0.3f, reaction: BotReaction.Prepared);
+        ai.Move(Scenario.WeightsAt[1] + 0.3f, () => Everyone(StackForFlamingCrush), jitter: 0.3f, arrivalTime: Scenario.FlamingCrushAt - 0.3f, reaction: BotReaction.Prepared);
         ai.Move(Scenario.WeightsAt[2] + 0.1f, Split, jitter: 0.3f, sprint: true);
-        ai.Move(Scenario.WeightsAt[2] + 0.1f, () => Only(MesohighDps, SouthWithTheTether), jitter: 0f, sprint: true);
+        ai.Move(Scenario.WeightsAt[2] + 0.1f, () => Only(MesohighDps, SouthWithTheTether), jitter: 0f, sprint: true, reaction: BotReaction.None);
         HoldMesohigh(MesohighDps, Scenario.WeightsAt[2] + 1.0f, Scenario.MesohighAt[0], SouthWithTheTether);
-        ai.Move(Scenario.OrbsAt[0] + 1.7f, () => Tanks(ClearOfTheOrb), jitter: 0.2f);
-        ai.Move(Scenario.MesohighAt[0] + 1.2f, BeforeTheFirstFeatherRain, jitter: 0.3f);
-        ai.Move(Scenario.FeatherRainTargetAt[0] + 0.2f, AfterTheFirstFeatherRainTargets, jitter: 0.3f);
+        ai.Move(Scenario.OrbsAt[0] + 1.7f, () => Tanks(ClearOfTheOrb), jitter: 0.2f, reaction: BotReaction.Prepared);
+        ai.Move(Scenario.MesohighAt[0] + 1.2f, BeforeTheFirstFeatherRain, jitter: 0.3f, reaction: BotReaction.Prepared);
+        ai.Move(Scenario.FeatherRainTargetAt[0] + 0.2f, AfterTheFirstFeatherRainTargets, jitter: 0.3f, sprint: true, reaction: BotReaction.Quick);
         ai.Move(Scenario.OrbsAt[1] + 1.0f, () => Tanks(NorthBehindUltima), jitter: 0.3f, sprint: true);
-        ai.Move(Scenario.LandslideAt[0] + 2.3f, SecondLandslides, jitter: 0.3f, sprint: true);
-        ai.Move(Scenario.LandslideAt[1] + 2.1f, EyeOfTheStormAndOrbs, jitter: 0.3f, sprint: true);
-        HoldMesohigh(state.SearingWindHealer, Scenario.MesohighTetherAt[1] + 0.6f, Scenario.MesohighAt[1], new Vector2(0f, 11f));
-        ai.Move(Scenario.FeatherRainTargetAt[1] + 0.2f, AfterTheSecondFeatherRainTargets, jitter: 0.3f);
+        ai.Move(Scenario.LandslideAt[0] + 2.3f, SecondLandslides, jitter: 0.3f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(Scenario.LandslideAt[1] + 2.1f, EyeOfTheStormAndOrbs, jitter: 0.3f, sprint: true, reaction: BotReaction.None);
+        HoldMesohigh(state.SearingWindHealer, Scenario.MesohighTetherAt[1] + 0.6f, Scenario.MesohighAt[1], SouthOutOfTheTanksReach);
+        ai.Move(Scenario.FeatherRainTargetAt[1] + 0.2f, AfterTheSecondFeatherRainTargets, jitter: 0.3f, reaction: BotReaction.Prepared);
         ai.Move(Scenario.FeatherRainAt[1] + 1.5f, ForHomingLasers, jitter: 0.3f);
     }
 
@@ -58,6 +58,7 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
     private static readonly Vector2 SouthWithTheTether = new(-3f, 6f);
     private static readonly Vector2 InsideTheEye = new(-7.5f, -7.8f);
     private static readonly Vector2 ClearOfTheOrb = new(6f, -9.5f);
+    private static readonly Vector2 SouthOutOfTheTanksReach = new(-2f, 11f);
 
     private static IAiMove Everyone(Vector2 spot) => AiMove.All(spot);
 
@@ -114,7 +115,7 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
         var coords = new Vector2?[8];
         foreach (var role in PerRole.All) coords[(int)role] = InsideTheEye;
         coords[(int)MainTank] = OnTheOrb;
-        coords[(int)state.SearingWindHealer] = new Vector2(4f, 11f);
+        coords[(int)state.SearingWindHealer] = SouthOutOfTheTanksReach;
         return AiMove.Create(coords).NaturalOrder();
     }
 
@@ -123,7 +124,7 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
         var coords = new Vector2?[8];
         foreach (var role in PerRole.All) coords[(int)role] = new Vector2(-7f, -11.5f);
         coords[(int)MainTank] = new Vector2(6.5f, -8.5f);
-        coords[(int)state.SearingWindHealer] = new Vector2(4f, 9f);
+        coords[(int)state.SearingWindHealer] = new Vector2(3f, 11f);
         return AiMove.Create(coords).NaturalOrder();
     }
 
@@ -133,7 +134,7 @@ public sealed class UwuAnnihilationAi : IScenarioAi<UwuAnnihilationState>
         foreach (var role in PerRole.All) coords[(int)role] = new Vector2(-7f, -7f);
         coords[(int)MainTank] = new Vector2(0f, -9.5f);
         coords[(int)OffTank] = new Vector2(6f, -5f);
-        coords[(int)state.SearingWindHealer] = new Vector2(0f, 10f);
+        coords[(int)state.SearingWindHealer] = SouthOutOfTheTanksReach;
         return AiMove.Create(coords).NaturalOrder();
     }
 

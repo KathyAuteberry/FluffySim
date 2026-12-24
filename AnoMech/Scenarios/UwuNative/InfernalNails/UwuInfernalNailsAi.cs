@@ -32,7 +32,7 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
     {
         state = stateParam;
         state.NailKillOrder = ReverseZ;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         OffTankSouthPartyNorth();
         EveryoneNegatesVulcanBurst();
         MainTankProvokesIfritAfterTheThirdIncinerate(world);
@@ -87,10 +87,10 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
             var bait = k;
             ai.Move(EruptionAt + UwuIfritMechanics.EruptionSets[k - 1] + 0.06f, () => AiMove.ByRole(
                 (PhysRangedDps, Spot(state.NailRotation + BottomLeftBaits[bait], BaitRadius)),
-                (CasterDps, Spot(state.NailRotation + BottomRightBaits[bait], BaitRadius))), jitter: 0f);
+                (CasterDps, Spot(state.NailRotation + BottomRightBaits[bait], BaitRadius))), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
         }
         ai.Move(EruptionAt + UwuIfritMechanics.EruptionSets[2] + UwuIfritMechanics.EruptionResolves + 0.05f, () => AiMove.ByRole(
-            (PhysRangedDps, StackSpot), (CasterDps, StackSpot)), jitter: 0f);
+            (PhysRangedDps, StackSpot), (CasterDps, StackSpot)), jitter: 0f, reaction: BotReaction.Quick);
     }
 
     private void SearingWindHealerReturns() => ai.Move(InfernoHowlAt + UwuIfritMechanics.SearingWindLands + 18f + 0.2f,
@@ -120,10 +120,10 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
         {
             var bait = k;
             ai.Move(SecondEruptionAt + UwuIfritMechanics.EruptionSets[k - 1] + 0.06f, () => AiMove.ByRole(
-                (PhysRangedDps, FromCorner(CycloneRangedBaits[bait], 16f)), (CasterDps, FromCorner(CycloneRangedBaits[bait], 16f))), jitter: 0.2f);
+                (PhysRangedDps, FromCorner(CycloneRangedBaits[bait], 16f)), (CasterDps, FromCorner(CycloneRangedBaits[bait], 16f))), jitter: 0.2f, reaction: BotReaction.Tight);
         }
         ai.Move(SecondEruptionAt + UwuIfritMechanics.EruptionSets[3] + 0.06f, () => AiMove.ByRole(
-            (PhysRangedDps, CycloneStackSpot), (CasterDps, CycloneStackSpot)), jitter: 0.2f);
+            (PhysRangedDps, CycloneStackSpot), (CasterDps, CycloneStackSpot)), jitter: 0.2f, reaction: BotReaction.Tight);
     }
 
     private void FirstCycloneSearingWindHealerRotatesOppositeTheParty() => ai.Move(SecondEruptionAt + 3.0f, () => AiMove.ByRole(
@@ -139,5 +139,5 @@ public sealed class UwuInfernalNailsAi : IScenarioAi<UwuInfernalNailsState>
         jitter: 0.2f, arrivalTime: IfritsAppearAt);
 
     private void RunAntiClockwiseOppositeTheBlueIfritOnceItHasDashed() => ai.Move(DashAt[0] + DashResolves + 0.1f, () => AiMove.ByRole(
-        PerRole.All.Select(r => (r, Spot(PartyEnd + (r == state.LastSearingWindHealer ? 180f : 0f), DashWaitRadius))).ToArray()), jitter: 0.2f);
+        PerRole.All.Select(r => (r, Spot(PartyEnd + (r == state.LastSearingWindHealer ? 180f : 0f), DashWaitRadius))).ToArray()), jitter: 0.2f, reaction: BotReaction.Prepared);
 }

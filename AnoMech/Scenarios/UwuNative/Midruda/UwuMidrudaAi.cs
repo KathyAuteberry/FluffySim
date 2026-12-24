@@ -30,7 +30,7 @@ public sealed class UwuMidrudaAi : IScenarioAi<UwuMidrudaState>
     public void Run(UwuMidrudaState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         BaitTheFirstFeatherRainsSouth();
         DodgeIntoTheSouthEastStack();
         TanksInterceptTheirSisters();
@@ -42,14 +42,14 @@ public sealed class UwuMidrudaAi : IScenarioAi<UwuMidrudaState>
         NonTanks.Select(r => (r, SouthBait)).Append((OffTank, SouthBait)).Append((MainTank, MainTankOnGaruda)).ToArray()),
         arrivalTime: FirstScreechAt - 0.3f);
 
-    private void DodgeIntoTheSouthEastStack() => ai.Move(FirstFeatherRainAt + 0.04f, () => AiMove.ByRole(
+    private void DodgeIntoTheSouthEastStack() => ai.Move(FirstFeatherRainAt - 1.4f, () => AiMove.ByRole(
         NonTanks.Select(r => (r, SouthEastStack)).Append((OffTank, SouthEastStack)).Append((MainTank, MainTankBesideGaruda)).ToArray()),
-        jitter: 0.2f);
+        jitter: 0.2f, reaction: BotReaction.Prepared);
 
     private void TanksInterceptTheirSisters()
     {
         ai.Move(SistersLandAt + 0.1f, () => AiMove.ByRole((OffTank, BlockingSpot(FirstSister(OffTankOrder)))), jitter: 0f);
-        ai.Move(WickedWheelAt + 0.05f, () => AiMove.ByRole((MainTank, BlockingSpot(FirstSister(MainTankOrder)))), jitter: 0f, sprint: true);
+        ai.Move(WickedWheelAt + 0.05f, () => AiMove.ByRole((MainTank, BlockingSpot(FirstSister(MainTankOrder)))), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
     }
 
     private int FirstSister(int[] order) => order.First(b => b == state.Sisters.Chirada || b == state.Sisters.Suparna);
@@ -62,12 +62,12 @@ public sealed class UwuMidrudaAi : IScenarioAi<UwuMidrudaState>
 
     private void EveryoneToTheCentreAfterWickedWheel()
     {
-        ai.Move(WickedWheelHitAt + 0.1f, () => AiMove.ByRole(NonTanks.Select(r => (r, Vector2.Zero)).ToArray()), jitter: 0.2f);
-        ai.Move(WickedWheelHitAt + 1.4f, () => AiMove.ByRole((MainTank, Vector2.Zero), (OffTank, Vector2.Zero)), jitter: 0.2f);
+        ai.Move(WickedWheelHitAt + 0.1f, () => AiMove.ByRole(NonTanks.Select(r => (r, Vector2.Zero)).ToArray()), jitter: 0.2f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(WickedWheelHitAt + 1.4f, () => AiMove.ByRole((MainTank, Vector2.Zero), (OffTank, Vector2.Zero)), jitter: 0.2f, reaction: BotReaction.Quick);
     }
 
-    private void SpreadAwayFromTheTornadoesForTheSisterFeatherRains() => ai.Move(SecondFeatherRainAt + 0.04f, () => AiMove.ByRole(
-        PerRole.All.Zip(SpotsAwayFromTheTornadoes()).ToArray()), jitter: 0f);
+    private void SpreadAwayFromTheTornadoesForTheSisterFeatherRains() => ai.Move(SecondFeatherRainAt - 1.2f, () => AiMove.ByRole(
+        PerRole.All.Zip(SpotsAwayFromTheTornadoes()).ToArray()), jitter: 0f, reaction: BotReaction.Prepared);
 
     private Vector2[] SpotsAwayFromTheTornadoes()
     {
