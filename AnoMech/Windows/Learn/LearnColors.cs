@@ -24,7 +24,7 @@ internal static class LearnColors
     {
         StepGrade.OnTime => There,
         StepGrade.Late => Go,
-        StepGrade.WrongPlace or StepGrade.Failed => Urgent,
+        StepGrade.WrongPlace or StepGrade.WrongFacing or StepGrade.Failed => Urgent,
         _ => Muted,
     };
 
@@ -33,6 +33,7 @@ internal static class LearnColors
         StepGrade.OnTime => "On time",
         StepGrade.Late => "Late",
         StepGrade.WrongPlace => "Wrong place",
+        StepGrade.WrongFacing => "Wrong facing",
         StepGrade.Failed => "Failed",
         StepGrade.Skipped => "Skipped",
         _ => "...",

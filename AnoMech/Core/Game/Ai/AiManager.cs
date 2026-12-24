@@ -172,6 +172,23 @@ public sealed class AiManager
         world.Events.Add(showAt, () => world.Guidance?.Cue(new GuidanceCue(lookAway ? CueKind.LookAway : CueKind.LookAt, showAt, resolvesAt, sources)), file, line);
     }
 
+    // Learn Mode: the player's seat has to hold `spot` turned towards `direction` when the mechanic
+    // resolves. The arrow shows from `showAt`; the step is ordered at `time` and graded on
+    // `doesTheJob`, so any facing that works counts. Other seats and runs ignore it.
+    public void Face(float showAt, float time, float resolvesAt, PartyRole role, Vector3 spot, Vector3 direction, Func<Placement, bool> doesTheJob,
+        string label, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (world.Guidance is null || world.Party.PlayerRole != role) return;
+        var cue = new GuidanceCue(CueKind.Face, showAt, resolvesAt) { Direction = Vector3.Normalize(direction), DoesTheJob = doesTheJob };
+        world.Events.Add(showAt, () => world.Guidance?.Cue(cue), file, line);
+        world.Events.Add(time, () =>
+        {
+            if (world.Guidance is not { } guidance) return;
+            using var learn = guidance.Order(label, resolvesAt);
+            guidance.Faced(spot, cue);
+        }, file, line);
+    }
+
     // Learn Mode: the player's seat has to stand still (or keep moving) when the mechanic resolves.
     public void Stance(float showAt, float resolvesAt, bool keepMoving,
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)

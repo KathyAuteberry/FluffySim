@@ -114,6 +114,9 @@ public sealed class PlayerGuidance
 
     internal void Moved(Vector3 spot) => Record(GuidanceKind.Stand, step => { step.Spot = spot; step.Aim = Clear(spot); });
 
+    internal void Faced(Vector3 spot, GuidanceCue facing)
+        => Record(GuidanceKind.Stand, step => { step.Spot = spot; step.Aim = Clear(spot); step.Facing = facing; });
+
     internal void Followed(SimCharacter? target)
     {
         if (target is null) return;
@@ -212,8 +215,10 @@ public sealed class PlayerGuidance
         else if (step.Reached)
             Grade(step, step.MissedDeadline ? StepGrade.Late : StepGrade.OnTime, now);
         else
-            Grade(step, StepGrade.WrongPlace, now);
+            Grade(step, Missed(step), now);
     }
+
+    private static StepGrade Missed(GuidanceStep step) => step is { Facing: not null, InPlace: true } ? StepGrade.WrongFacing : StepGrade.WrongPlace;
 
     private static void Grade(GuidanceStep step, StepGrade grade, float now)
     {
@@ -236,6 +241,8 @@ public sealed class PlayerGuidance
             if (!step.MissedDeadline)
             {
                 if (step.Reached) Grade(step, StepGrade.OnTime, now);
+                // A facing is read once, when the mechanic goes off: turning after that is too late.
+                else if (step.Facing is not null) Grade(step, Missed(step), now);
                 else step.MissedDeadline = true;
             }
             else if (step.Reached) Grade(step, StepGrade.Late, now);
@@ -249,7 +256,8 @@ public sealed class PlayerGuidance
         {
             case GuidanceKind.Stand:
                 step.Aim = Clear(step.Spot);
-                return Planar(here, step.Aim) <= ReachFor(step);
+                step.InPlace = Planar(here, step.Aim) <= ReachFor(step);
+                return step.InPlace && (step.Facing is not { } facing || player() is { } self && facing.IsFacingRight(self.Placement()));
             case GuidanceKind.Follow:
                 if (step.Target is not { } target || !target.IsAlive()) return step.Reached;
                 step.Spot = step.Aim = target.Position;
@@ -257,7 +265,7 @@ public sealed class PlayerGuidance
             case GuidanceKind.Tether:
                 if (step.Tether is not { IsActive: true, A: { } source } tether) return step.Reached;
                 step.Spot = source.Position;
-                var held = player() is { } self && ReferenceEquals(tether.B, self);
+                var held = player() is { } holder && ReferenceEquals(tether.B, holder);
                 step.Aim = held ? here : GrabPoint(source.Position, tether.B?.Position, here);
                 return held;
             default:
