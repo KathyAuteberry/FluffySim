@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Native.Implementations;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Postmortem;
 using AnoMech.Postmortem.Stats;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
@@ -37,6 +38,8 @@ internal sealed class PartyFinderRecordWindow : Window
         if (!Plugin.Config.RaidRecordInPartyFinder || Natives.Zone.IsActive) return false;
         var addon = Plugin.GameGui.GetAddonByName(Listing);
         if (addon.IsNull || !addon.IsReady || !addon.IsVisible) return false;
+        // Nobody has a record in a duty the wipe review doesn't read.
+        if (OpenedListing.Territory() is not { } duty || !Analyzer.Follows(duty)) return false;
         var now = OpenedListing.Members();
         if (now.Count == 0) return false;
         if (record.Store.Revision != seen || !now.SequenceEqual(members))

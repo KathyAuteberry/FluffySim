@@ -346,7 +346,7 @@ internal sealed class RaidRecordWindow : Window
         }
         ImGui.TextWrapped("Kept in one file on this computer and never sent anywhere. It covers real pulls the wipe review reads, not simulated ones. The review can be wrong: change a verdict in the list of pulls, and your word stays.");
         var finder = config.RaidRecordInPartyFinder;
-        if (ImGui.Checkbox("Show it beside an open Party Finder listing", ref finder))
+        if (ImGui.Checkbox("Show it beside an open Party Finder listing for a duty the wipe review reads", ref finder))
         {
             config.RaidRecordInPartyFinder = finder;
             config.Save();
