@@ -40,7 +40,7 @@ public sealed class FruPowderMarkCheck : IMechanicCheck
     private static Finding TooHard(Pull pull, Member tank, Hit buster, List<Hit> early, string after)
         => new(buster.T, Mechanic, $"{tank.Name} died to the tankbuster: {P1Log.Thousands(buster.Damage)} damage on {P1Log.Thousands(buster.HpBefore)} health")
         {
-            Detail = $"It needed more mitigation or healing.{after}", Victims = [tank.Id, .. P1Log.KilledBy(pull, early)], Confidence = Confidence.Certain, Until = buster.T + 7,
+            Detail = $"It needed more mitigation or healing. Nobody is named, because the log doesn't show whose was missing.{after}", Victims = [tank.Id, .. P1Log.KilledBy(pull, early)], Confidence = Confidence.Certain, Until = buster.T + 7,
         };
 
     private static Finding NoSwap(Pull pull, Member tank, Hit buster, Hit auto, List<Hit> early, string after)

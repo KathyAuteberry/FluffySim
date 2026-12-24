@@ -13,7 +13,8 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruFallOfFaithCheck : IMechanicCheck
 {
     private const string Mechanic = "Fall of Faith";
-    private const uint LightningCone = 40143, FireCone = 40156, Prey = 1051;
+    internal const uint FireCone = 40156;
+    private const uint LightningCone = 40143, Prey = 1051;
     private const float FireHalfAngle = 45f, Between = 2f;
     private const double DiesNext = 8;
 
@@ -29,8 +30,7 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var pull = ctx.Pull;
         var cones = FruLog.Waves(pull, 1.2, 85, 130, LightningCone, FireCone);
         if (cones.Count == 0) yield break;
-        var holders = pull.Statuses.Where(s => s.Status == Prey && s.Gained > cones[0][0][0].T - 16 && s.Gained < cones[0][0][0].T).OrderBy(s => s.Gained)
-            .Select(s => pull.Get(s.Target)).OfType<Member>().Distinct().ToList();
+        var holders = Holders(pull, cones);
         if (holders.Count != 4) yield break;
         for (var i = 0; i < Math.Min(4, cones.Count); i++)
         {
@@ -73,7 +73,7 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var either = wrong.Count == 2 && !holders.Contains(wrong[0]);
         return FruLog.Report(pull, wave.T, Mechanic,
             either ? $"{P1Log.Names(wrong)} were on the same side, and one of them belonged on the other" : wrong.Count > 0 ? $"{P1Log.Names(wrong)} {P1Log.Were(wrong)} on the wrong side" : place,
-            wrong.Count > 0 ? $"{place}. {rule}" : "Every side needs four: two of the tethered players and two others.",
+            wrong.Count > 0 ? $"{place}. {rule}" : "Every side needs four: two of the tethered players and two others. Nobody is named, because more than one of them could have been the one to move.",
             hits, wrong, wrong.Count > 0 && wrong.All(holders.Contains) ? Confidence.Certain : Confidence.Likely, failed: true, alsoKilled: wave.Later);
     }
 
@@ -100,21 +100,44 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var closest = wave.Side.MinBy(s => Vector2.Distance(s.At, origin));
         if (cone.Any(h => wave.Across.Any(m => m.Id == h.Target)))
         {
-            var inward = Inward(closest.At, origin);
-            return FruLog.Report(pull, wave.T, Mechanic, inward
+            var beside = FruLog.Degrees(closest.At - origin, origin) > FireHalfAngle;
+            return FruLog.Report(pull, wave.T, Mechanic, beside
                     ? $"{closest.Who.Name} was closest to {wave.Holder.Name} and not behind them, so the fire cone went through the other group"
                     : $"The fire cone on tether {wave.Order + 1} went through the other group",
                 "The cone goes from the tethered player at whoever is closest. Everyone on that side stands behind them, away from the boss.",
-                cone, inward ? [closest.Who] : [], Confidence.Likely, failed: true, alsoKilled: wave.Later);
+                cone, beside ? [closest.Who] : [], Confidence.Likely, failed: true, alsoKilled: wave.Later);
         }
         var hit = cone.Select(h => h.Target).ToHashSet();
         var missed = wave.Side.Where(s => !hit.Contains(s.Who.Id)).ToList();
         if (missed.Count == 0) return null;
-        var off = missed.Append(closest).Where(s => FruLog.Degrees(s.At - origin, origin) > FireHalfAngle).Select(s => s.Who).Distinct().ToList();
+        var off = OffLine(wave, origin, missed);
         return FruLog.Report(pull, wave.T, Mechanic, $"The fire cone on tether {wave.Order + 1} missed {P1Log.Names(missed.Select(m => m.Who))}, so only {cone.Count} shared it",
             $"The cone goes from {wave.Holder.Name} at the closest player, who was {closest.Who.Name}. All three others stand in one line behind {wave.Holder.Name}, away from the boss.",
-            cone, off.Count > 0 ? off : missed.Select(m => m.Who).ToList(), Confidence.Likely, failed: true, alsoKilled: wave.Later);
+            cone, off, Confidence.Likely, failed: true, alsoKilled: wave.Later);
     }
+
+    private static List<Member> OffLine(Wave wave, Vector2 origin, List<(Member Who, Vector2 At)> missed)
+    {
+        var off = missed.Append(wave.Side.MinBy(s => Vector2.Distance(s.At, origin))).Where(s => FruLog.Degrees(s.At - origin, origin) > FireHalfAngle).Select(s => s.Who).Distinct().ToList();
+        return off.Count > 0 ? off : missed.Select(m => m.Who).ToList();
+    }
+
+    // Who made the fire cone at t a player short.
+    internal static List<Member> OffFire(Pull pull, double t)
+    {
+        var cones = FruLog.Waves(pull, 1.2, 85, 130, LightningCone, FireCone);
+        var holders = Holders(pull, cones);
+        var i = cones.FindIndex(c => Math.Abs(c[0][0].T - t) < 0.5);
+        if (holders.Count != 4 || i is < 0 or > 3 || Read(pull, i, cones[i][0][0].T, cones[i], holders[i]) is not { Fire: true } wave || P1Log.At(pull, wave.Holder.Id, t) is not { } origin) return [];
+        if (wave.Side.Count != 3) return Misplaced(pull, wave.Side.Select(s => s.Who).Append(wave.Holder).ToList(), wave.Across, i % 2, holders);
+        var hit = wave.Cones[0].Select(h => h.Target).ToHashSet();
+        var missed = wave.Side.Where(s => !hit.Contains(s.Who.Id)).ToList();
+        return missed.Count == 0 ? [] : OffLine(wave, origin, missed);
+    }
+
+    private static List<Member> Holders(Pull pull, List<List<List<Hit>>> cones)
+        => cones.Count == 0 ? [] : pull.Statuses.Where(s => s.Status == Prey && s.Gained > cones[0][0][0].T - 16 && s.Gained < cones[0][0][0].T).OrderBy(s => s.Gained)
+            .Select(s => pull.Get(s.Target)).OfType<Member>().Distinct().ToList();
 
     private static bool Inward(Vector2 at, Vector2 origin) => Vector2.Dot(at - origin, Vector2.Normalize(origin)) < -0.3f;
 
