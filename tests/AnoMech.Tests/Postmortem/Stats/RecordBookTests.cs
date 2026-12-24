@@ -163,13 +163,14 @@ public class RecordBookTests
     }
 
     [Test]
-    public void APercentageNeedsEnoughPullsAndComesWithMine()
+    public void TheTextTellsAProvisionalRatingFromASettledOneAndGivesNoPercentages()
     {
-        for (var i = 0; i < 19; i++) book.Take(Pull(i * 5, i < 4 ? [2] : [1]), "1");
-        Assert.That(string.Join('\n', RecordText.Lines(Stats("Alex Example"), _ => "Duty")), Does.Contain("19 pulls together").And.Contain("Too few pulls").And.Not.Contain("%"));
+        for (var i = 0; i < 29; i++) book.Take(Pull(i * 5, i < 4 ? [2] : null), "1");
+        string Text() => string.Join('\n', RecordText.Lines(Stats("Alex Example"), _ => "Duty"));
+        Assert.That(Text(), Does.Contain("29 pulls together").And.Contain("Blamed for 4 of the 29 wipes").And.Contain("provisional after 29 pulls").And.Not.Contain("%"));
 
         book.Take(Pull(500), "1");
-        Assert.That(string.Join('\n', RecordText.Lines(Stats("Alex Example"), _ => "Duty")), Does.Contain("20% of 20 pulls").And.Contain("You in the same pulls: 75%"));
+        Assert.That(Text(), Does.Contain($"Reliability {Stats("Alex Example").Rating.Value}.").And.Not.Contain("provisional"));
     }
 
     [Test]

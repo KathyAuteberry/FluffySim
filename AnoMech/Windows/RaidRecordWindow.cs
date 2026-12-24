@@ -151,7 +151,7 @@ internal sealed class RaidRecordWindow : Window
         if (!ImGui.BeginTable("##people", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInnerV)) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
-        foreach (var column in new[] { "Pulls", "Blamed for", "Share", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
+        foreach (var column in new[] { "Pulls", "Reliability", "Blamed for", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
         ImGui.TableHeadersRow();
         foreach (var row in view.People)
         {
@@ -162,10 +162,9 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{row.Pulls}");
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{row.BlamedFor}");
+            DrawRating(row.Rating);
             ImGui.TableNextColumn();
-            if (row.Pulls >= PersonStats.EnoughPulls) ImGui.TextUnformatted(RecordText.Percent((double)row.BlamedFor / row.Pulls));
-            else ImGui.TextDisabled("few pulls");
+            ImGui.TextUnformatted($"{row.BlamedFor}");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(RecordText.Day(row.Last));
         }
@@ -208,6 +207,7 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TextWrapped(first ? line.Replace(person.Name, Shown(person.Name, person.Me), StringComparison.Ordinal) : line);
             first = false;
         }
+        ImGui.TextDisabled(RecordText.Behind(person));
         ImGui.Separator();
         DrawPulls();
     }
@@ -352,6 +352,8 @@ internal sealed class RaidRecordWindow : Window
             config.Save();
         }
 
+        ImGui.TextWrapped($"Reliability compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+
         ImGui.Separator();
         DrawImport();
         ImGui.Separator();
@@ -399,6 +401,13 @@ internal sealed class RaidRecordWindow : Window
             ImGui.SameLine();
             ImGui.TextUnformatted($"{Shown(character, false)}: {RecordText.Count(pulls, "pull")}");
         }
+    }
+
+    // Faded with a question mark while it rests on too few pulls.
+    public static void DrawRating(Rating rating)
+    {
+        if (rating.Settled) ImGui.TextUnformatted(RecordText.Number(rating));
+        else ImGui.TextDisabled(rating.Pulls == 0 ? "-" : RecordText.Number(rating));
     }
 
     private static void Wrapped(Vector4 color, string text)
