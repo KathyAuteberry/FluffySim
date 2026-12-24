@@ -21,6 +21,7 @@ if (args.Length < 2)
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
 
         --strategy Mana|Elemental says what the party plays by; without it the pull itself has to show it.
+        --trine new|old says which version of the Dancing Mad Trine they play.
         """);
     return 1;
 }
@@ -31,7 +32,7 @@ var only = Option("--pull") is { } p ? int.Parse(p) : (int?)null;
 var zone = Option("--zone") is { } z ? uint.Parse(z) : (uint?)null;
 var from = double.Parse(Option("--from") ?? "0");
 var to = double.Parse(Option("--to") ?? "1e9");
-var setup = new PartySetup(Option("--strategy"));
+var setup = new PartySetup(Option("--strategy"), Trine: Option("--trine") is { } trine ? Enum.Parse<TrineVersion>(trine, true) : null);
 bool Follows(uint territory) => zone is { } id ? territory == id : territory == 1363 || Analyzer.Follows(territory);
 var logs = args.Skip(1).TakeWhile(a => !a.StartsWith('-')).ToList();
 var pulls = PullReader.ReadAll(log, Follows).Where(x => x.InInstance).Where(x => only == null || x.Index == only);

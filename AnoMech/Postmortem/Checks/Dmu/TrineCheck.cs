@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Party;
-using AnoMech.Scenarios.DmuNative.Trine;
 using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
 namespace AnoMech.Postmortem.Checks.Dmu;
@@ -14,9 +13,6 @@ public sealed class TrineCheck : IMechanicCheck
 {
     private const string EmbraceKey = "embrace-after-trine", EnrageKey = "p2-enrage";
     private const double DeathLag = 4.5;
-    // How far from the middle of the party's triangle, or from a tank's spot, still counts as being there.
-    private const float PartySpread = 5f;
-    private const float TankSpread = 4f;
 
     private const uint Reprisal = 1193;
 
@@ -74,9 +70,9 @@ public sealed class TrineCheck : IMechanicCheck
             yield break;
         }
 
-        var spots = ctx.Mana ? Spots(trine) : null;
+        var spots = TrineSpots.Of(ctx, trine, t);
         float Excess(uint id) => pull.Get(id) is { Role: { } role } && spots != null && pull.At(id, t) is { } at
-            ? Vector2.Distance(at.At, spots(role)) - (role is PartyRole.MainTank or PartyRole.OffTank ? TankSpread : PartySpread) : 0;
+            ? Vector2.Distance(at.At, spots(role)) - TrineSpots.Spread(role) : 0;
         var involved = new HashSet<uint>(others);
         foreach (var buster in busters.Where(g => g.Any(h => others.Contains(h.Target))))
         {
@@ -93,7 +89,9 @@ public sealed class TrineCheck : IMechanicCheck
         var off = involved.Except(gone).Where(id => Excess(id) > 0).OrderByDescending(Excess).ToList();
         off = off.Where(id => Excess(id) * 3 >= Excess(off[0])).ToList();
         var fault = gone.Count == 0 && off.Count is 1 or 2 ? off.Select(id => pull.Get(id)!).ToList() : [];
-        if (fault.Count == 0 && spots != null && busters.Select(g => Lured(pull, g.OrderBy(h => h.TargetIndex).ToList(), spots, t)).FirstOrDefault(f => f != null) is { } lured)
+        // A tank only just off their spot whom no buster picked isn't why somebody else drew it.
+        var passed = fault.Count > 0 && fault.All(m => m.IsTank && Excess(m.Id) < 1 && busters.All(g => g.MinBy(h => h.TargetIndex)!.Target != m.Id));
+        if ((fault.Count == 0 || passed) && spots != null && busters.Select(g => Lured(pull, g.OrderBy(h => h.TargetIndex).ToList(), spots, t)).FirstOrDefault(f => f != null) is { } lured)
         {
             yield return lured with { Victims = victims, Until = t + 6, LeadsTo = [EmbraceKey] };
             yield break;
@@ -126,18 +124,6 @@ public sealed class TrineCheck : IMechanicCheck
             Detail = FormattableString.Invariant($"This buster goes to whoever is {most} {(far ? "from" : "to")} Kefka, which has to be {due.Name}. {target.Name} was {stood.At.Length():F0}y out and {due.Name} {tank.At.Length():F0}y")
                      + (atFault.Contains(due) ? FormattableString.Invariant($" instead of about {spots(dueRole).Length():F0}y.") : "."),
             AtFault = atFault, Confidence = sign * (stood.At.Length() - tank.At.Length()) > 0 ? Confidence.Certain : Confidence.Likely,
-        };
-    }
-
-    private static Func<PartyRole, Vector2>? Spots(TrineWaves trine)
-    {
-        if (trine.Waves is not [{ Triangles.Count: 3 }, _, { Triangles.Count: 3 }] waves || !waves[2].Triangles.Any(t => t.Centre == Vector2.Zero)) return null;
-        var (first, third) = (waves[0].Triangles, waves[2].Triangles);
-        return role => role switch
-        {
-            PartyRole.MainTank => DmuTrineAi.MainTankBusterSpot(first, third),
-            PartyRole.OffTank => DmuTrineAi.OffTankSpot(first),
-            _ => DmuTrineAi.PartyTriangle(first).Centre,
         };
     }
 
