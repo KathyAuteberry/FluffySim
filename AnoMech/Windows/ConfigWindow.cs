@@ -129,8 +129,11 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Button("Open logs folder"))
             Plugin.LogManager.OpenLogsFolder();
 
-        ImGui.Separator();
-        DrawWipeReview();
+        if (plugin.WipeReview?.Service is { } review)
+        {
+            ImGui.Separator();
+            DrawWipeReview(review);
+        }
 
         ImGui.Separator();
         DrawMultiplayerServer();
@@ -213,9 +216,8 @@ public class ConfigWindow : Window, IDisposable
         _ => "Automatic",
     };
 
-    private void DrawWipeReview()
+    private void DrawWipeReview(PostmortemService review)
     {
-        var review = plugin.Postmortem;
         var enabled = review.Enabled;
         if (ImGui.Checkbox("Explain wipes in supported duties", ref enabled))
         {
@@ -226,7 +228,7 @@ public class ConfigWindow : Window, IDisposable
             ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake caused a wipe in a real pull.\n"
                 + "Only reads the log file. Supported: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).");
         ImGui.SameLine();
-        if (ImGui.Button("Open")) plugin.PostmortemWindow.IsOpen = true;
+        if (ImGui.Button("Open")) plugin.WipeReview?.OpenReview();
 
         if (enabled)
         {
@@ -276,7 +278,7 @@ public class ConfigWindow : Window, IDisposable
     private void SaveWipeReview()
     {
         configuration.Save();
-        plugin.Postmortem.Refresh(Plugin.ClientState.TerritoryType);
+        plugin.WipeReview?.Service?.Refresh(Plugin.ClientState.TerritoryType);
     }
 
     private void DrawMultiplayerServer()
