@@ -8,8 +8,8 @@ using AnoMech.Postmortem.Log;
 namespace AnoMech.Postmortem.Live;
 
 // What the worker needs from the game, copied on the framework thread. Enabled is null until the
-// player decides; then having a log folder is what turns it on.
-public sealed record FollowRequest(bool? Enabled, string ConfiguredFolder, bool InFollowedDuty, IReadOnlyDictionary<Type, string> Strategies);
+// player decides; then having a log folder is what turns it on. Setup is called on the worker's thread.
+public sealed record FollowRequest(bool? Enabled, string ConfiguredFolder, bool InFollowedDuty, Func<Pull, PartySetup>? Setup = null);
 
 public sealed record FileAnalysis(string Path, IReadOnlyList<PullReport> Pulls, float Progress, bool Done, string? Error);
 
@@ -58,7 +58,7 @@ public sealed class PostmortemWorker : IDisposable
         wake.Release();
     }
 
-    public void Analyse(string path, IReadOnlyDictionary<Type, string> strategies, Func<string, bool> isMe)
+    public void Analyse(string path, Func<string, bool> isMe, Func<Pull, PartySetup>? setup = null)
     {
         if (stop.IsCancellationRequested) return;
         fileStop?.Cancel();
@@ -66,7 +66,7 @@ public sealed class PostmortemWorker : IDisposable
         var ct = fileStop.Token;
         file = new(path, [], 0, false, null);
         // One file at a time: the cancelled one stops at its next line.
-        fileTask = fileTask.ContinueWith(_ => ReadFile(path, strategies, isMe, ct), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        fileTask = fileTask.ContinueWith(_ => ReadFile(path, isMe, setup, ct), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
     public void CloseFile()
@@ -144,9 +144,9 @@ public sealed class PostmortemWorker : IDisposable
             : follower.File == null ? LogState.NoLog : LogState.Silent, path);
     }
 
-    private LogFollower Follow(FollowRequest now, string path) => new(path, new PullFeed(now.Strategies.GetValueOrDefault, warn: warn), warn);
+    private LogFollower Follow(FollowRequest now, string path) => new(path, new PullFeed(now.Setup, warn: warn), warn);
 
-    private void ReadFile(string path, IReadOnlyDictionary<Type, string> strategies, Func<string, bool> isMe, CancellationToken ct)
+    private void ReadFile(string path, Func<string, bool> isMe, Func<Pull, PartySetup>? setup, CancellationToken ct)
     {
         var pulls = new List<PullReport>();
         void Show(float progress, bool done, string? error = null)
@@ -155,7 +155,7 @@ public sealed class PostmortemWorker : IDisposable
         }
         try
         {
-            var feed = new PullFeed(strategies.GetValueOrDefault, isMe, warn);
+            var feed = new PullFeed(setup, isMe, warn);
             var tail = new LogTail(path);
             var size = Math.Max(1, new FileInfo(path).Length);
             var shown = 0L;

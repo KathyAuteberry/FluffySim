@@ -11,15 +11,16 @@ public static class Analyzer
 
     public static bool Follows(uint territory) => NormSet.Covers(territory) || Checks.Any(c => c.Territory == territory);
 
-    public static Verdict Run(Pull pull, Func<Type, string?>? strategy = null, Action<IMechanicCheck, Exception>? failed = null)
+    // `me` is the player whose seat the setup gives.
+    public static Verdict Run(Pull pull, PartySetup? setup = null, uint me = 0, Action<IMechanicCheck, Exception>? failed = null)
     {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
         var hints = new List<SeatHint>();
         foreach (var check in checks)
             try { hints.AddRange(check.SeatHints(pull)); }
             catch (Exception e) when (failed != null) { failed(check, e); }
-        SeatResolver.Resolve(pull, hints);
-        var ctx = new PullContext(pull, strategy ?? (_ => null));
+        SeatResolver.Resolve(pull, hints, pull.Get(me), setup?.Seat);
+        var ctx = new PullContext(pull, setup?.Strategy);
         var findings = new List<Finding>();
         foreach (var check in checks)
             try { findings.AddRange(check.Check(ctx)); }

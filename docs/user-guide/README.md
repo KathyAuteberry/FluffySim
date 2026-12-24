@@ -82,7 +82,7 @@ It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, s
 - **Mitigation at each death** lists, for everyone who died on the way to the wipe, the hit, their HP, how much damage was too much, and the mitigation and shields that were up or had just run out.
 - **Settings → Explain wipes in supported duties** turns it on or off. You can also turn off the chat lines, open the window after every wipe, or show roles (MT, H1, D3, …) instead of names.
 
-The review knows only what the log contains and the strategy last selected for each scenario in FluffySim. Treat it as a hint, not as a judgement of anyone.
+The review knows only what the log contains. Treat it as a hint, not as a judgement of anyone.
 
 ## Title-screen offline practice
 

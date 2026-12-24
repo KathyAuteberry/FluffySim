@@ -4,8 +4,9 @@ using AnoMech.Postmortem.Stats;
 
 namespace AnoMech.Postmortem.Live;
 
-// Log lines in, a finished report out whenever a pull ends.
-public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? isMe = null, Action<string>? warn = null, Action<Pull>? simulated = null)
+// Log lines in, a finished report out whenever a pull ends. `setup` is asked once per pull, on the
+// thread that reads the log.
+public sealed class PullFeed(Func<Pull, PartySetup>? setup = null, Func<string, bool>? isMe = null, Action<string>? warn = null, Action<Pull>? simulated = null)
 {
     private readonly PullReader reader = new(Analyzer.Follows);
     private uint owner;
@@ -34,7 +35,7 @@ public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? i
         var me = pull.Get(owner) is { } member && (isMe == null || isMe(member.Name)) ? owner : 0;
         try
         {
-            var verdict = Analyzer.Run(pull, strategy, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}"));
+            var verdict = Analyzer.Run(pull, setup?.Invoke(pull), me, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}"));
             var report = PullReport.From(verdict, me);
             report.Facts = PullFacts.Of(verdict, me);
             return report;

@@ -20,7 +20,7 @@ internal static class FruFixtures
         var pull = Load(fixture);
         Analyzer.Run(pull);
         return typeof(FruResetCheck).Assembly.GetTypes().Where(t => t.Namespace == typeof(FruResetCheck).Namespace && !t.IsAbstract && typeof(IMechanicCheck).IsAssignableFrom(t))
-            .SelectMany(t => ((IMechanicCheck)Activator.CreateInstance(t)!).Check(new PullContext(pull, _ => null))).ToList();
+            .SelectMany(t => ((IMechanicCheck)Activator.CreateInstance(t)!).Check(new PullContext(pull))).ToList();
     }
 
     public static Pull Load(string fixture)

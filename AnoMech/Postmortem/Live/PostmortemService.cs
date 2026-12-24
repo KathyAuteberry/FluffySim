@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using AnoMech.Core;
-using AnoMech.Scenarios;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -46,13 +44,13 @@ internal sealed class PostmortemService : IDisposable
     public void Refresh(uint territory)
     {
         var config = Plugin.Config;
-        worker.Update(new(config.PostmortemEnabled, config.PostmortemLogFolder, Analyzer.Follows(territory), SelectedStrategies.Of(Plugin.Game.Catalog.Scenarios, config.ScenarioStrategies)));
+        worker.Update(new(config.PostmortemEnabled, config.PostmortemLogFolder, Analyzer.Follows(territory)));
     }
 
     public void Analyse(string path)
     {
         var me = Plugin.ObjectTable.LocalPlayer?.Name.TextValue;
-        worker.Analyse(Resolve(path), SelectedStrategies.Of(Plugin.Game.Catalog.Scenarios, Plugin.Config.ScenarioStrategies), name => name == me);
+        worker.Analyse(Resolve(path), name => name == me);
     }
 
     public void CloseFile() => worker.CloseFile();

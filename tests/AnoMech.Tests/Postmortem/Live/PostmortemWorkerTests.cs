@@ -5,7 +5,6 @@ namespace AnoMech.Tests.Postmortem.Live;
 
 public class PostmortemWorkerTests
 {
-    private static readonly Dictionary<Type, string> NoStrategies = [];
 
     private LogWriter log = null!;
     private ConcurrentQueue<PullReport> reports = null!;
@@ -26,7 +25,7 @@ public class PostmortemWorkerTests
         log.Dispose();
     }
 
-    private void Update(bool inDuty, bool? enabled = null, string? folder = null) => worker.Update(new(enabled, folder ?? log.Folder, inDuty, NoStrategies));
+    private void Update(bool inDuty, bool? enabled = null, string? folder = null) => worker.Update(new(enabled, folder ?? log.Folder, inDuty));
 
     private static void Eventually(Func<bool> condition) => Assert.That(SpinWait.SpinUntil(condition, 5000), Is.True);
 
@@ -86,12 +85,12 @@ public class PostmortemWorkerTests
         log.Pull(10, victim: 2);
         log.Pull(100, victim: 3);
         var path = Directory.GetFiles(log.Folder).Single();
-        worker.Analyse(path, NoStrategies, name => name == "Somebody Else");
+        worker.Analyse(path, name => name == "Somebody Else");
         Eventually(() => worker.File is { Done: true });
         Assert.That(worker.File!.Pulls, Has.Count.EqualTo(2));
         Assert.That(worker.File.Pulls[0].Names.Plain("Player 1", false), Is.EqualTo("Player 1 (PLD)"), "another player's log");
         Assert.That(reports, Is.Empty);
-        worker.Analyse(path + "x", NoStrategies, _ => true);
+        worker.Analyse(path + "x", _ => true);
         Eventually(() => worker.File is { Done: true, Error: "File not found." });
     }
 

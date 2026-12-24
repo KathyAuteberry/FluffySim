@@ -33,6 +33,9 @@ public sealed record ForsakenWave(int Index, double T, double SpellT, Vector2 No
 
     // The strategy's coordinates have the gap between the two towers at north.
     public Vector2 ToArena(Vector2 local) => local.X * new Vector2(-North.Y, North.X) - local.Y * North;
+
+    // Seen from outside the arena, looking past the towers at its centre.
+    public string Side(Vector2 tower) => Vector2.Dot(tower, new(-North.Y, North.X)) > 0 ? "left" : "right";
 }
 
 public static class ForsakenWaves

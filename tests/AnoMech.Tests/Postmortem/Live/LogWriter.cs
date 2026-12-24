@@ -75,7 +75,7 @@ internal sealed class LogWriter : IDisposable
     public static string Name(int player) => $"Player {player}";
 
     public LogFollower Follower(List<string>? warnings = null)
-        => new(Folder, new PullFeed(_ => null, warn: m => warnings?.Add(m)), m => warnings?.Add(m));
+        => new(Folder, new PullFeed(warn: m => warnings?.Add(m)), m => warnings?.Add(m));
 
     public static List<PullReport> ReadFixture(string name)
     {
