@@ -47,6 +47,19 @@ public sealed class GivingUpTests
         if (named) Assert.That(cause!.Summary, Does.StartWith("Player 4 pulled 5.0 s before the countdown ended"));
     }
 
+    [TestCase(20, Confidence.Certain)]
+    [TestCase(45, Confidence.Likely)]
+    [TestCase(70, null)]
+    public void AnOlderDamageDownIsOnlyTheLikelyReasonForARestart(double before, Confidence? expected)
+    {
+        const uint player = 0x10000001;
+        var pull = new Pull { Index = 1, Territory = 1363, Start = DateTimeOffset.UnixEpoch, Outcome = Outcome.Wipe, WipeAt = 110, Length = 110 };
+        pull.Party.Add(new() { Id = player, Name = "Player 1", Job = 19 });
+        pull.Statuses.Add(new(0xB5F, "Damage Down", player, 0x40000001, "Boss", 100 - before, 180, 0));
+
+        Assert.That(GivingUp.Explain(pull, 100, 110)?.Confidence, Is.EqualTo(expected));
+    }
+
     [TestCase(900_000, true)]
     [TestCase(1_100_000, false)]
     public void DamageDownIsOnlyBlamedForAnEnrageItDecided(int missing, bool blamed)
