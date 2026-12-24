@@ -15,7 +15,7 @@ internal sealed class MusicPlayer : IDisposable
     private readonly long loopStart;
     private readonly long loopEnd;
     private const float FadeInSeconds = 1f;
-    private readonly long fadeInFrames;
+    private long fadeInFrames;
     private long framesPlayed;
     private long fadeOutStart = -1;
     private long fadeOutFrames;
@@ -50,7 +50,6 @@ internal sealed class MusicPlayer : IDisposable
         loops = hasStart && hasEnd && start >= 0 && end > start;
         loopStart = loops ? start : 0;
         loopEnd = loops ? Math.Min(end, reader.TotalSamples) : reader.TotalSamples;
-        fadeInFrames = (long)(FadeInSeconds * reader.SampleRate);
         Volume = initialVolume;
         output = new WaveOutEvent { DesiredLatency = 200 };
         latencyFrames = (long)output.DesiredLatency * reader.SampleRate / 1000;
@@ -75,6 +74,15 @@ internal sealed class MusicPlayer : IDisposable
                 player.Dispose();
                 return null;
             }
+            // From its top a layered track is better left to the game, which mixes the layers.
+            if (target == 0 && reader.Channels > 2)
+            {
+                error = "a layered track";
+                player.Dispose();
+                return null;
+            }
+            // Only a cut into the middle needs smoothing.
+            if (target > 0) player.fadeInFrames = (long)(FadeInSeconds * reader.SampleRate);
             reader.SamplePosition = target;
             player.output.Play();
             return player;

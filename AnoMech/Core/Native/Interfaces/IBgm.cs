@@ -5,7 +5,7 @@ namespace AnoMech.Core.Native.Interfaces;
 // Scenario music in the Content BGM scene.
 public interface IBgm : IDisposable
 {
-    // Idempotent for the track already playing.
+    // Starts the track at `secondsIn`, also when it is already playing.
     void Play(ushort bgmId, float secondsIn = 0f);
     void Sync(float secondsIn);
 
