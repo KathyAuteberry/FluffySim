@@ -19,6 +19,8 @@ if (args.Length < 2)
         postmortem norms   LOG... -o FILE --zone ID         learn what clean passages of a duty look like
         postmortem measure LOG... --norms FILE --zone ID [--list]   how often those norms object, and when
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
+
+        --strategy Mana|Elemental says what the party plays by; without it the strategy counts as unknown.
         """);
     return 1;
 }
@@ -29,6 +31,7 @@ var only = Option("--pull") is { } p ? int.Parse(p) : (int?)null;
 var zone = Option("--zone") is { } z ? uint.Parse(z) : (uint?)null;
 var from = double.Parse(Option("--from") ?? "0");
 var to = double.Parse(Option("--to") ?? "1e9");
+var setup = new PartySetup(Option("--strategy"));
 bool Follows(uint territory) => zone is { } id ? territory == id : territory == 1363 || Analyzer.Follows(territory);
 var logs = args.Skip(1).TakeWhile(a => !a.StartsWith('-')).ToList();
 var pulls = PullReader.ReadAll(log, Follows).Where(x => x.InInstance).Where(x => only == null || x.Index == only);
@@ -38,7 +41,7 @@ switch (args[0])
     case "report":
         foreach (var pull in pulls)
         {
-            foreach (var line in ReportText.Lines(Analyzer.Run(pull, failed: (check, e) => Console.Error.WriteLine($"{check.GetType().Name}: {e}")))) Console.WriteLine(line);
+            foreach (var line in ReportText.Lines(Analyzer.Run(pull, setup, failed: (check, e) => Console.Error.WriteLine($"{check.GetType().Name}: {e}")))) Console.WriteLine(line);
             Console.WriteLine("  seats: " + string.Join(", ", pull.Party.Select(m => $"{m.Name}={m.Role?.ToString() ?? "?"}")));
             Console.WriteLine();
         }
@@ -47,7 +50,7 @@ switch (args[0])
         var reports = new List<AnoMech.Postmortem.Live.PullReport>();
         foreach (var pull in pulls)
         {
-            var report = AnoMech.Postmortem.Live.PullReport.From(Analyzer.Run(pull), 0);
+            var report = AnoMech.Postmortem.Live.PullReport.From(Analyzer.Run(pull, setup), 0);
             Console.WriteLine(report.Title);
             foreach (var line in report.Chat) Console.WriteLine($"  {report.Names.Plain(line, args.Contains("--roles"))}");
             if (args.Contains("--deaths"))
@@ -77,7 +80,7 @@ switch (args[0])
 
 void Events(Pull pull)
 {
-    Analyzer.Run(pull);
+    Analyzer.Run(pull, setup);
     var npcToo = args.Contains("--npc");
     var all = args.Contains("--all");
     string Where(uint id, double t) => pull.At(id, t) is { } s ? $"({s.At.X:F1},{s.At.Y:F1}{(s.Age > 1 ? $" ±{s.Age:F1}s" : "")})" : "(?)";

@@ -28,7 +28,7 @@ public sealed class TrineCheckTests
         var near = pull.HitsOf(0xBACF).First(h => pull.Get(h.Target)!.IsTank).Target;
         foreach (var member in pull.Party)
             member.Role = member.IsTank ? member.Id == near ? PartyRole.MainTank : PartyRole.OffTank : member.IsMelee ? member == melee[0] ? PartyRole.MeleeDpsA : PartyRole.MeleeDpsB : member.Role;
-        var finding = new TrineCheck().Check(new PullContext(pull, _ => null)).Single(f => f.Mechanic == "Wings of Destruction");
+        var finding = new TrineCheck().Check(new PullContext(pull)).Single(f => f.Mechanic == "Wings of Destruction");
 
         Assert.That(finding.AtFault, Has.Count.EqualTo(2));
         Assert.That(finding.AtFault.Count(m => m.IsMelee), Is.EqualTo(1));
@@ -58,7 +58,7 @@ public sealed class TrineCheckTests
         var pull = Load(fixture);
         Analyzer.Run(pull);
         Assert.That(TrineWaves.Read(pull)!.Waves.Select(w => w.Triangles.Count), Is.EqualTo(new[] { 3, 1, 3 }));
-        return new TrineCheck().Check(new PullContext(pull, _ => null)).ToList();
+        return new TrineCheck().Check(new PullContext(pull)).ToList();
     }
 
     private static Pull Load(string fixture)

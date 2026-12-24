@@ -23,7 +23,17 @@ public sealed class FruUtopianSkyCheck : IMechanicCheck
             yield break;
         }
         if (!FruLog.Counts(pull, first.T + 0.7)) yield break;
-        if (FruLog.Overlap(pull, FruLog.Resolves(pull, first.T, first.T + 3, Spread), Mechanic, "With lightning everyone takes their own circle, four on each side of the safe lane.") is { } spread) yield return spread;
+        var circles = FruLog.Resolves(pull, first.T, first.T + 3, Spread);
+        // Four on one spot is what the stacks of fire need, so that whole side read it wrong.
+        if (circles.SelectMany(c => c).GroupBy(h => h.Target).Where(g => g.Count() >= 4).Select(g => g.Key).ToList() is { Count: 4 } stacked
+            && P1Log.Members(pull, stacked) is var side
+            && FruLog.Report(pull, first.T + 0.7, Mechanic, $"{P1Log.Names(side)} stood together although it was lightning", "They stacked as for fire. With lightning everyone takes their own circle, four on each side of the safe lane.",
+                circles.SelectMany(c => c), side, Confidence.Certain) is { } misread)
+        {
+            yield return misread;
+            yield break;
+        }
+        if (FruLog.Overlap(pull, circles, Mechanic, "With lightning everyone takes their own circle, four on each side of the safe lane.") is { } spread) yield return spread;
         if (FruLog.Uneven(pull, FruLog.Resolves(pull, first.T, first.T + 3, Stack).Where(s => s.Count > 0).ToList(), 4, Mechanic, "With fire there are two stacks of four, one at each end of the safe lane.") is { } uneven) yield return uneven;
     }
 }

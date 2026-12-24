@@ -103,6 +103,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             if (Config.EnableUserActions) Natives.UserActions.Enable();
             Postmortem = new Postmortem.Live.PostmortemService();
             PostmortemWindow = new PostmortemWindow(Postmortem, OpenSettings);
+            Postmortem.SettingsClicked += OpenSettings;
             ConfigWindow = new ConfigWindow(this);
             MainWindow = new MainWindow(this);
 

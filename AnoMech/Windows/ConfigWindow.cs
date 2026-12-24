@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Party;
 using AnoMech.Multiplayer;
+using AnoMech.Postmortem;
+using AnoMech.Postmortem.Live;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
@@ -155,6 +158,61 @@ public class ConfigWindow : Window, IDisposable
 #endif
     }
 
+    private static void DrawPartySetup(ReviewSettings setup)
+    {
+        foreach (var duty in ReviewDuties.All)
+        {
+            var saved = setup.Saved(duty.Territory);
+            var automatic = $"Automatic ({ReviewDuties.Strategy(duty.Territory, setup.LastPicked(duty.Territory))?.Label ?? "unknown"})";
+            ImGui.TextUnformatted($"Strategy in {duty.Name}");
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.BeginCombo($"##strategy{duty.Territory}", ReviewDuties.Strategy(duty.Territory, saved)?.Label ?? automatic))
+            {
+                if (ImGui.Selectable(automatic, saved == null)) setup.SetStrategy(duty.Territory, null);
+                foreach (var strategy in duty.Strategies)
+                    if (ImGui.Selectable(strategy.Label, saved == strategy.Group)) setup.SetStrategy(duty.Territory, strategy.Group);
+                ImGui.EndCombo();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("What the review measures the party against. Joining a party through Party Finder sets it when\n"
+                    + "the description names a strategy. Automatic is the strategy you last picked in the simulator.");
+        }
+        if (setup.Strategy(ReviewDuties.DancingMad) is null or "Mana")
+        {
+            ImGui.TextUnformatted("Trine in Dancing Mad (Ultimate)");
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.BeginCombo("##trine", TrineLabel(setup.Trine)))
+            {
+                foreach (var version in new TrineVersion?[] { null, TrineVersion.New, TrineVersion.Old })
+                    if (ImGui.Selectable(TrineLabel(version), setup.Trine == version)) setup.PickTrine(version);
+                ImGui.EndCombo();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("New: first safe spot clockwise or counterclockwise. Old: tanks north-northwest, the rest south-southeast.\n"
+                    + "A Party Finder description with 旧 or 旧トライン sets the old one until you leave that party.");
+        }
+        ImGui.TextUnformatted("Your role");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.BeginCombo("##role", setup.Role is { } role ? RoleCall.Label(role) + (setup.PartyRole != null ? " (from party chat)" : "") : "Automatic"))
+        {
+            if (ImGui.Selectable("Automatic", setup.Role == null)) setup.PickRole(null);
+            foreach (var each in Enum.GetValues<PartyRole>())
+                if (ImGui.Selectable(RoleCall.Label(each), setup.Role == each)) setup.PickRole(each);
+            ImGui.EndCombo();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Automatic tells it from the log. In a party you joined through Party Finder, writing only your role\n"
+                + "in party chat, such as D1, sets it until you leave. Ignored while it doesn't fit your job.\n"
+                + "Changes count from the next pull. Descriptions and chat are never stored or sent anywhere.");
+    }
+
+    private static string TrineLabel(TrineVersion? version) => version switch
+    {
+        TrineVersion.New => "Yan's new version",
+        TrineVersion.Old => "Yan's old version (旧トライン)",
+        _ => "Automatic",
+    };
+
     private void DrawWipeReview()
     {
         var review = plugin.Postmortem;
@@ -166,7 +224,7 @@ public class ConfigWindow : Window, IDisposable
         }
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake caused a wipe in a real pull.\n"
-                + "Only reads the log file. Supported: Dancing Mad (Ultimate).");
+                + "Only reads the log file. Supported: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).");
         ImGui.SameLine();
         if (ImGui.Button("Open")) plugin.PostmortemWindow.IsOpen = true;
 
@@ -195,6 +253,8 @@ public class ConfigWindow : Window, IDisposable
                 configuration.Save();
             }
             if (ImGui.IsItemHovered()) ImGui.SetTooltip("MT, ST, H1, H2, D1-D4, or the job where the log can't tell the role.");
+
+            DrawPartySetup(review.Settings);
 
             ImGui.SetNextItemWidth(-1);
             ImGui.InputTextWithHint("##wipeLogFolder", review.Status.Folder ?? "Folder with Network_*.log files", ref wipeLogFolder, 512);

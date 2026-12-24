@@ -31,12 +31,34 @@ public sealed class FruTowersCheck : IMechanicCheck
         var blast = pull.Hits.Where(h => h.Action is Failed or FailedToo && h.T > when - 1 && h.T < when + 5).ToList();
         var shortOf = string.Join(" and ", towers.Where(t => t.In.Count < t.Needed).Select(t => $"the tower for {t.Needed} had {(t.In.Count == 0 ? "nobody" : $"only {t.In.Count}")}"));
         var outside = pull.Party.Where(m => !m.IsTank && towers.All(t => !t.In.Contains(m))).ToList();
+        var misplaced = outside.Count == 0 ? Misplaced(pull, towers.Select(t => (t.At, t.Needed, t.In)).OrderBy(t => t.At.Y).ToList()) : null;
         var crowded = towers.Where(t => t.In.Count > t.Needed).ToList();
         var summary = outside.Count > 0
             ? $"{P1Log.Names(outside)} {P1Log.Were(outside)} not in a tower"
+            : misplaced is { } wrong ? $"{wrong.Who.Name} was in the {wrong.Was} tower and belonged in the {wrong.Belonged} one"
             : crowded.Count > 0 ? $"{P1Log.Names(crowded[0].In)} were {crowded[0].In.Count} in a tower for {crowded[0].Needed}" : "A tower was left short";
         var distance = outside.Count == 1 && P1Log.At(pull, outside[0].Id, when) is { } at ? $" {outside[0].Name} was {P1Log.Yalms(Vector2.Distance(at, towers.MinBy(t => Vector2.Distance(t.At, at)).At))} from the middle of the closest one." : "";
-        if (FruLog.Report(pull, when, Mechanic, summary, $"{char.ToUpperInvariant(shortOf[0])}{shortOf[1..]}, so it blew up on everyone.{distance}", blast, outside, Confidence.Certain, failed: true) is { } found)
+        var why = outside.Count > 0 ? "" : misplaced != null ? " Three players always take the same tower, and the other three fill up from the north to the number each needs."
+            : " Nobody is named, because the party's spots don't show who belonged elsewhere.";
+        if (FruLog.Report(pull, when, Mechanic, summary, $"{char.ToUpperInvariant(shortOf[0])}{shortOf[1..]}, so it blew up on everyone.{distance}{why}", blast, misplaced is { } m ? [m.Who] : outside, misplaced == null ? Confidence.Certain : Confidence.Likely, failed: true) is { } found)
             yield return found with { Until = when + 8 };
+    }
+
+    // West, and the two next to the tanks' spots in the east and south, keep one tower each; south-west,
+    // south-east and north-west fill the rest from the north.
+    private static (Member Who, string Was, string Belonged)? Misplaced(Pull pull, List<(Vector2 At, int Needed, List<Member> In)> towers)
+    {
+        if (FruLog.Spots(pull) is not { } spots || spots.Values.Count(m => m.IsTank) != 2 || !spots[0].IsTank || !(spots[2].IsTank || spots[4].IsTank)) return null;
+        int[] own = spots[4].IsTank ? [6, 2, 1] : [6, 1, 4];
+        var flex = new Queue<int>([5, 3, 7]);
+        var belongs = new Dictionary<Member, int>();
+        for (var i = 0; i < 3; i++)
+        {
+            belongs[spots[own[i]]] = i;
+            for (var n = 1; n < towers[i].Needed && flex.Count > 0; n++) belongs[spots[flex.Dequeue()]] = i;
+        }
+        string[] names = ["northern", "middle", "southern"];
+        var wrong = belongs.Where(b => !towers[b.Value].In.Contains(b.Key)).ToList();
+        return belongs.Count == 6 && wrong is [var one] && towers.FindIndex(t => t.In.Contains(one.Key)) is >= 0 and var was ? (one.Key, names[was], names[one.Value]) : null;
     }
 }

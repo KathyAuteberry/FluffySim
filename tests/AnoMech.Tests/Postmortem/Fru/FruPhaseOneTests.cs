@@ -5,6 +5,15 @@ namespace AnoMech.Tests.Postmortem.Fru;
 public sealed class FruPhaseOneTests
 {
     [Test]
+    public void An_enrage_over_mark_of_mortality_blames_who_left_the_stack_short_and_not_who_has_it()
+    {
+        var cause = FruFixtures.Cause("fru-p1-enrage-mark");
+        Assert.That(cause.Summary, Does.Contain("had Mark of Mortality, and the damage that cost let the Fatebreaker reach Burnished Glory"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+        Assert.That(cause.Summary, Does.Not.Contain(cause.AtFault[0].Name));
+    }
+
+    [Test]
     public void Two_players_in_each_others_circle_are_both_named()
     {
         var cause = FruFixtures.Cause("fru-circles-overlap");
@@ -84,6 +93,27 @@ public sealed class FruPhaseOneTests
         Assert.That(cause.AtFault[0].IsTank, Is.False);
     }
 
+    [Test]
+    public void Whoever_was_in_the_wrong_tower_is_named_and_not_the_ones_who_belonged_there()
+    {
+        var cause = FruFixtures.Cause("fru-towers-wrong-tower");
+        Assert.That(cause.Mechanic, Is.EqualTo("P1 towers"));
+        Assert.That(cause.Summary, Does.EndWith("was in the northern tower and belonged in the southern one"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [TestCase("fru-pairs-strayed", "stood too close to the next pair", 1)]
+    [TestCase("fru-utopian-stacked", "stood together although it was lightning", 4)]
+    [TestCase("fru-bound-wrong-stack", "was in the wrong stack", 1)]
+    [TestCase("fru-bound-between", "had a tether and stood too close to the other stack", 1)]
+    [TestCase("fru-fire-beside", "and not behind them", 1)]
+    public void Whoever_stood_in_the_wrong_place_is_named(string fixture, string says, int named)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain(says));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(named));
+    }
+
     [TestCase("fru-bleed", "the bleed after Burnished Glory")]
     [TestCase("fru-p1-enrage", "ran out of time")]
     [TestCase("fru-p1-restart", "to restart")]
@@ -92,6 +122,7 @@ public sealed class FruPhaseOneTests
         var cause = FruFixtures.Cause(fixture);
         Assert.That(cause.Summary, Does.Contain(summary));
         Assert.That(cause.AtFault, Is.Empty);
+        Assert.That(cause.Detail, Is.Not.Empty);
     }
 
     // The sloppy one split the Utopian Sky stacks five and three.

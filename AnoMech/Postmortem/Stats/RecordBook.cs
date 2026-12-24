@@ -54,6 +54,9 @@ public sealed class SavedPull
     // Null for pulls recorded before details were kept.
     public PullDetail? Detail { get; set; }
 
+    // What the live review knew that no log says. Null for a pull only ever read from a log.
+    public PartySetup? Setup { get; set; }
+
     [JsonIgnore] public Blamed Fault => Correction ?? Verdict;
 }
 
@@ -62,8 +65,8 @@ public enum Taken { Added, Updated, LeftOut, NotMine }
 // Everything remembered about the people the player raided with. Not thread-safe; RecordStore guards it.
 public sealed class RecordBook
 {
-    // 2 added the details of a pull. An older FluffySim would drop them on saving, so it has to refuse the file.
-    public const int CurrentVersion = 2;
+    // 2 added the details of a pull, 3 its setup. An older FluffySim would drop them on saving, so it has to refuse the file.
+    public const int CurrentVersion = 3;
     // Two programs logging the same pull disagree by well under this, and no two pulls start this close together.
     private static readonly TimeSpan SamePull = TimeSpan.FromSeconds(5);
 
@@ -79,6 +82,8 @@ public sealed class RecordBook
         if (live == null && Resolve(mine, facts.Start, null, add: false) is not { Me: true }) return Taken.NotMine;
 
         var saved = Saved(facts.Start, facts.Territory);
+        // A verdict reached knowing less than the live one must not replace it.
+        if (live == null && saved?.Setup is { } played && facts.Setup != played) return Taken.LeftOut;
         if (!facts.Counts)
         {
             if (saved is { Correction: null }) Pulls.Remove(saved);
@@ -100,6 +105,7 @@ public sealed class RecordBook
         saved.Mechanic = facts.Mechanic;
         saved.Certain = facts.Certain;
         saved.JudgedBy = judgedBy;
+        if (live != null) saved.Setup = facts.Setup;
         saved.Detail = facts.Detail?.WithoutNames(facts.Party, seat => seats.GetValueOrDefault(seat.EntityId)) ?? saved.Detail;
         saved.Verdict = new(facts.AtFault.Where(seats.ContainsKey).Select(id => seats[id]).Distinct().ToList(), facts.AtFault.Count);
         return added ? Taken.Added : Taken.Updated;
@@ -114,6 +120,9 @@ public sealed class RecordBook
         People.RemoveAll(p => !p.Me && pull.Party.Contains(p.Id) && !Pulls.Any(other => other.Party.Contains(p.Id)));
         return true;
     }
+
+    // Reading the log again has to judge a pull by what was known when it was played.
+    public PartySetup SetupOf(DateTimeOffset start, uint territory) => Saved(start, territory)?.Setup ?? new();
 
     private SavedPull? Saved(DateTimeOffset start, uint territory)
         => Pulls.FirstOrDefault(p => p.Territory == territory && (p.Start - start).Duration() <= SamePull);

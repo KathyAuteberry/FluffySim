@@ -53,7 +53,7 @@ internal sealed class RaidRecord : IDisposable
     {
         if (review.Status.Folder is not { } folder || Me() is not { } me) return;
         Store.Change(b => { b.IAm(me); });
-        Import.Start(folder, SelectedStrategies.Of(Plugin.Game.Catalog.Scenarios, Plugin.Config.ScenarioStrategies));
+        Import.Start(folder);
     }
 
     public bool CanReadOlderLogs => review.Status.Folder != null && Me() != null && !Import.Running;

@@ -185,7 +185,7 @@ public class LogFollowerTests
         log.Pull(410, 3);
         log.Line(1, 500, "84|Zone");
 
-        var feed = new PullFeed(_ => null);
+        var feed = new PullFeed();
         var reports = new List<PullReport>();
         foreach (var line in new LogTail(Directory.GetFiles(log.Folder).Single()).Read())
             if (feed.Feed(line) is { } report) reports.Add(report);

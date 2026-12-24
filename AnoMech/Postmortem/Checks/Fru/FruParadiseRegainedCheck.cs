@@ -11,7 +11,9 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruParadiseRegainedCheck : IMechanicCheck
 {
     private const string Mechanic = "Wings Dark and Light";
-    private const uint LightCleave = 40314, DarkCleave = 40315, LightBuster = 39879, DarkBuster = 39880, Tower = 40320, NearTether = 1, FarTether = 2;
+    private const uint LightCleave = 40314, DarkCleave = 40315, LightBuster = 39879, DarkBuster = 39880, Tower = 40320, NearTether = 1, FarTether = 2, Provoke = 7533;
+    private const double LostAttention = 90, Casting = 7.2;
+    private const uint Weakness = 43, BrinkOfDeath = 44;
     private const float FirstOff = 25, SecondOff = 15, Near = 5, Far = 12;
 
     private static readonly Vector2[] Towers = [new(0, 7), new(-6.06f, -3.5f), new(6.06f, -3.5f)];
@@ -52,10 +54,38 @@ public sealed class FruParadiseRegainedCheck : IMechanicCheck
             ? "For the second cleave the other tank has to have Pandora's attention and stand between the first tower and the next one, on the side away from the party."
             : "The first tank has to have Pandora's attention and stand opposite the first tower.";
         if (inPlace.Count == 1 && struck.FirstOrDefault(m => m != inPlace[0]) is { } facing)
-            return FruLog.Report(pull, t, Mechanic, $"Pandora was facing {facing.Name} and not {inPlace[0].Name}, so her {(second ? "second" : "first")} cleave hit {whom}", rule, hits, [], Confidence.Likely);
+        {
+            var (blamed, why) = Unattended(pull, inPlace[0], first, second);
+            why += Handicap(pull, inPlace[0], first);
+            return FruLog.Report(pull, t, Mechanic, $"Pandora was facing {facing.Name} and not {inPlace[0].Name}, so her {(second ? "second" : "first")} cleave hit {whom}", $"{why} {rule}", hits, blamed, Confidence.Likely);
+        }
         if (inPlace.Count == 0 && struck is [var tank])
             return FruLog.Report(pull, t, Mechanic, $"{tank.Name} was not in the right spot for Pandora's {(second ? "second" : "first")} cleave, so it hit {whom}", rule, hits, [tank], Confidence.Likely);
         return FruLog.Report(pull, t, Mechanic, $"{whom} stood in Pandora's {(second ? "second" : "first")} cleave", "Each one leaves only a third of the arena safe, to one side of the tank it is aimed at.", hits, others.Count <= 2 ? others : [], Confidence.Likely);
+    }
+
+    // The first cleave goes at whoever has Pandora when the cast starts, the second at whoever has her after that.
+    private static (List<Member> Blamed, string Why) Unattended(Pull pull, Member tank, double first, bool second)
+    {
+        if (pull.Deaths.LastOrDefault(d => d.Victim == tank.Id && d.T < first && d.T > first - LostAttention) is { } death)
+            return (FruLog.Blamed(pull, death), $"She had let go of {tank.Name} when they died. {FruLog.Because(pull, death)}");
+        var provoked = pull.HitsOf(Provoke, first - 15, first + 5).Where(h => h.Source == tank.Id).Select(h => (double?)h.T).FirstOrDefault();
+        if (!second && provoked > first - Casting) return ([tank], $"{tank.Name} only provoked her after the cast had begun, which is too late for the first cleave.");
+        if (second && provoked is null) return ([tank], $"{tank.Name} didn't provoke her.");
+        if (second && provoked > first) return ([tank], $"{tank.Name} only provoked her after the first cleave.");
+        return ([], "Nobody is named, because the log doesn't show why she had turned.");
+    }
+
+    // What else makes it hard for a tank to keep a boss. A missing tank stance would too, but a pull only
+    // knows statuses that were gained or lost during it.
+    private static string Handicap(Pull pull, Member tank, double t)
+    {
+        bool Has(uint status) => pull.Statuses.Any(s => s.Target == tank.Id && s.Status == status && s.Gained < t && s.Gained + s.Duration > t && (s.Lost ?? t) >= t);
+        var had = new[]
+        {
+            Has(P1Log.DamageDown) ? "Damage Down" : "", Has(FruLog.MarkOfMortality) ? "Mark of Mortality" : "", Has(Weakness) || Has(BrinkOfDeath) ? "Weakness" : "",
+        }.Where(x => x != "").ToList();
+        return had.Count == 0 ? "" : $" {tank.Name} had {string.Join(" and ", had)} too, which makes it harder to keep her.";
     }
 
     private static Finding? Buster(Pull pull, List<Hit> hits)
