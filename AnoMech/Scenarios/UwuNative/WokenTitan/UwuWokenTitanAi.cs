@@ -28,7 +28,7 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
     {
         state = stateParam;
         world = worldParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         StackNorthWestOfTitan();
         CrossToTitansEastSideForTheSecondWeights();
         DropDownTheEastSideAfterTheSecondWeights();
@@ -58,7 +58,7 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
         => Place(at, Spot(TankBearing + partyOffset, AroundTheCentre), Spot(TankBearing + tankOffset, AroundTheCentre), arrival, except);
 
     private void Stack(float at, Vector2 spot, float? arrival = null)
-        => ai.Move(at, () => AiMove.All(spot), jitter: 0.2f, arrivalTime: arrival);
+        => ai.Move(at, () => AiMove.All(spot), jitter: 0.2f, arrivalTime: arrival, reaction: BotReaction.Prepared);
 
     private void StackNorthWestOfTitan()
         => Stack(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), WeightOfTheLandAt[0] - 0.3f);
@@ -71,7 +71,7 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
 
     private void GatherBesideTitan() => ai.Move(17.0f, () => AiMove.All(Spot(Frame.Cardinal + 90f, 8f)), arrivalTime: JumpAt);
 
-    private void RunOppositeTheJump() => ai.Move(JumpAt + 0.05f, () => AiMove.All(Spot(TankBearing, 10.5f)), jitter: 0.2f, sprint: true);
+    private void RunOppositeTheJump() => ai.Move(JumpAt + 0.05f, () => AiMove.All(Spot(TankBearing, 10.5f)), jitter: 0.2f, sprint: true, reaction: BotReaction.Tight);
 
     private void PartyBehindTheGaolOffTankInFront() => PlaceAroundTheCentre(JumpLandsAt + 0.3f, 22.5f, 0f, arrival: GaolAt - 0.5f, except: state.GaolHealer);
 
@@ -83,9 +83,9 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
         var first = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
         var second = UwuConstants.Geometry.TitanLandslideAwakenOffsets.ToArray();
         foreach (var reaction in new[] { 0.1f, 0.5f, 1.2f })
-            ai.Move(castAt + reaction, () => AiMove.ByRole(StepOutOf(first, arenaRadius)), jitter: 0f, sprint: true);
+            ai.Move(castAt + reaction, () => AiMove.ByRole(StepOutOf(first, arenaRadius)), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
         foreach (var reaction in new[] { 0.06f, 0.6f })
-            ai.Move(castAt + UwuTitanLandslides.FirstResolves + reaction, () => AiMove.ByRole(StepOutOf(second, arenaRadius)), jitter: 0f, sprint: true);
+            ai.Move(castAt + UwuTitanLandslides.FirstResolves + reaction, () => AiMove.ByRole(StepOutOf(second, arenaRadius)), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
     }
 
     private (PartyRole Role, Vector2 Spot)[] StepOutOf(float[] offsets, float arenaRadius)

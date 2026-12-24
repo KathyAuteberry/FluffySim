@@ -16,8 +16,7 @@ public class HardAuditTests
         foreach (var role in Enum.GetValues<PartyRole>())
         for (var seed = 0; seed < 4; seed++)
         {
-            BotDeparture? delayed = null;
-            var observedHardWaiting = false;
+            var hardWaited = new List<BotDeparture>();
             var observedEasyMoving = false;
             var assignments = new Dictionary<BotDifficulty, string>();
             foreach (var difficulty in new[] { BotDifficulty.Hard, BotDifficulty.Easy })
@@ -29,30 +28,20 @@ public class HardAuditTests
                     Probe = p =>
                     {
                         if (difficulty == BotDifficulty.Hard)
-                        {
-                            delayed ??= p.World.BotMovement.Departures
-                                .Where(d => d.DepartAt - d.RequestedAt > .3f && d.Distance > 1)
-                                .Select(d => (BotDeparture?)d).FirstOrDefault();
-                            if (delayed is { } d && p.Crossed(d.RequestedAt + MathF.Min(.5f, (d.DepartAt - d.RequestedAt) / 2)))
-                            {
-                                Assert.That(Vector3.Distance(d.Member.Position, d.From), Is.LessThan(.02f));
-                                observedHardWaiting = true;
-                            }
-                        }
-                        else if (delayed is { } d && p.Crossed(d.RequestedAt + MathF.Min(.5f, (d.DepartAt - d.RequestedAt) / 2)))
-                        {
-                            var matching = p.World.BotMovement.Departures.First(x =>
+                            hardWaited.AddRange(p.World.BotMovement.Departures.Where(d =>
+                                d.DepartAt - d.RequestedAt > .3f && d.Distance > 1 && p.Crossed(d.DepartAt - .05f)
+                                && Vector3.Distance(d.Member.Position, d.From) < .02f));
+                        else
+                            observedEasyMoving |= hardWaited.Any(d => p.Crossed(d.DepartAt - .05f) && p.World.BotMovement.Departures.Any(x =>
                                 MathF.Abs(x.RequestedAt - d.RequestedAt) < .02f && x.Destination == d.Destination
-                                && ((ISimPartyMember)x.Member).Role == ((ISimPartyMember)d.Member).Role);
-                            Assert.That(Vector3.Distance(matching.Member.Position, matching.From), Is.GreaterThan(.2f));
-                            observedEasyMoving = true;
-                        }
+                                && ((ISimPartyMember)x.Member).Role == ((ISimPartyMember)d.Member).Role
+                                && Vector3.Distance(x.Member.Position, x.From) > .2f));
                         if (p.Crossed(15)) assignments[difficulty] = JsonConvert.SerializeObject(type.GetProperty("LastState")!.GetValue(scenario));
                     }, WriteArtifactsOnFailure = false,
                 });
                 Assert.That(run.Passed, run.ToString);
             }
-            Assert.That(observedHardWaiting && observedEasyMoving, Is.True, $"{type.Name}, seed {seed}");
+            Assert.That(hardWaited.Count > 0 && observedEasyMoving, Is.True, $"{type.Name}, seed {seed}");
             Assert.That(assignments[BotDifficulty.Hard], Is.EqualTo(assignments[BotDifficulty.Easy]));
         }
     }

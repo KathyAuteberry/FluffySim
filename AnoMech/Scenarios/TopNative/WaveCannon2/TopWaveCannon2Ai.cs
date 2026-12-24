@@ -26,22 +26,22 @@ public sealed class TopWaveCannon2Ai : IScenarioAi<TopWaveCannon2State>
     public void Run(TopWaveCannon2State s, SimWorld world)
     {
         state = s;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(2f, Corners(6, 9));
-        ai.Move(10.5f, Corners(4, 11));
+        ai.Move(10.5f, Corners(4, 11), reaction: BotReaction.Tight);
 
         if (state.InFirst)
         {
-            ai.Move(14.5f, Split(11, -5, -11));
-            ai.Move(18.5f, Support(1, -10));
-            ai.Move(20.5f, Split(9, 1, -8));
+            ai.Move(14.5f, Split(11, -5, -11), reaction: BotReaction.Quick);
+            ai.Move(18.5f, Support(1, -10), reaction: BotReaction.Quick);
+            ai.Move(20.5f, Split(9, 1, -8), reaction: BotReaction.Tight);
         }
         else
         {
-            ai.Move(14.5f, Corners(9, 9));
-            ai.Move(16.5f, Split(11, 1, -10));
-            ai.Move(18.5f, Split(9, 1, -8));
+            ai.Move(14.5f, Corners(9, 9), reaction: BotReaction.Quick);
+            ai.Move(16.5f, Split(11, 1, -10), reaction: BotReaction.None);
+            ai.Move(18.5f, Split(9, 1, -8), reaction: BotReaction.Tight);
         }
         ai.Move(21.5f, WildChargeStack, jitter: .9f, arrivalTime: 27f);
     }

@@ -1,6 +1,7 @@
 using System.Numerics;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Core.UserActions;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.FruNative;
 using AnoMech.Scenarios.FruNative.DiamondDust;
@@ -86,7 +87,7 @@ public class FruDiamondDustTests
                     foreach (var role in Enum.GetValues<PartyRole>()) beforeKnockback[role] = p.Member(role)!.Position;
                     checks++;
                 }
-                if (p.Crossed(29.4f))
+                if (p.Crossed(30.05f))
                 {
                     var state = ((FruDiamondDustScenario)p.Game.ActiveScenario!).LastState!;
                     foreach (var role in Enum.GetValues<PartyRole>())
@@ -103,6 +104,41 @@ public class FruDiamondDustTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(checks, Is.EqualTo(4));
+    }
+
+    [TestCase(0)] [TestCase(1)]
+    public void KnockbackSlidesBotsWhenTheClientSlidesThePlayerAndSparesTheImmune(int strat)
+    {
+        const PartyRole immune = PartyRole.RegenHealer;
+        var before = new Dictionary<PartyRole, Vector3>();
+        var checks = 0;
+        ScenarioRun.Execute(typeof(FruDiamondDustScenario), strat, 3, new()
+        {
+            ScenarioFactory = () => new FruDiamondDustScenario(), WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                var bots = Enum.GetValues<PartyRole>().Where(r => r != p.World.Party.PlayerRole).ToArray();
+                float Moved(PartyRole role) => Vector3.Distance(p.Member(role)!.Position, before[role]);
+                if (p.Crossed(28.5f))
+                {
+                    p.Member(immune)!.AddStatus(KnockbackImmunity.Surecast, 6f);
+                    foreach (var role in bots) before[role] = p.Member(role)!.Position;
+                    checks++;
+                }
+                if (p.Crossed(29.35f))
+                {
+                    Assert.That(bots.Select(Moved), Is.All.LessThan(.05f));
+                    checks++;
+                }
+                if (p.Crossed(29.6f))
+                {
+                    Assert.That(bots.Where(r => r != immune).Select(Moved), Is.All.GreaterThan(3f));
+                    Assert.That(Moved(immune), Is.LessThan(.05f));
+                    checks++;
+                }
+            },
+        });
+        Assert.That(checks, Is.EqualTo(3));
     }
 
     [Test]

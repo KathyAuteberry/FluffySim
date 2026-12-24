@@ -49,7 +49,7 @@ public sealed class DsrDoubleDragonsAi : IScenarioAi<DsrDoubleDragonsState>
         state = stateParam;
         world = worldParam;
         markers = new DsrWrothMarkers(state.Spreads, state.Stacks);
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         Move(ai, 0.3f, () => AiMove.Create(PrePositionForTethers()).NaturalOrder());
         Move(ai, DsrDoubleDragonsScenario.TethersOut + 0.4f, () => AiMove.Create(PairUpWithOppositeTethers()).NaturalOrder(), jitter: 0f, sprint: true);
@@ -63,11 +63,11 @@ public sealed class DsrDoubleDragonsAi : IScenarioAi<DsrDoubleDragonsState>
         if (state.StartTime == 0) world.Events.Add(DsrDoubleDragonsScenario.HraesvelgrCauterizeCast, () => DiagnosticLog.Info($"[Wroth] L-route start={AkhMornPath()[0]}, safe side={(StartCorner().X > 0 ? "East" : "West")}, corner={StartCorner()}"));
         if (state.StartTime == 0)
             world.Events.Add(DsrDoubleDragonsScenario.AkhMornHits[2] + .05f, () => DiagnosticLog.Info("[Wroth] Third hit dropped; turn toward the interior"));
-        Move(ai, DsrDoubleDragonsScenario.HraesvelgrCauterizeCast + 0.25f, () => AiMove.Create(Cluster(AkhMornPath()[0], Enum.GetValues<PartyRole>())).NaturalOrder(), jitter: 0f, sprint: true);
+        Move(ai, DsrDoubleDragonsScenario.HraesvelgrCauterizeCast + 0.25f, () => AiMove.Create(Cluster(AkhMornPath()[0], Enum.GetValues<PartyRole>())).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Prepared);
         for (var i = 0; i < DsrDoubleDragonsScenario.AkhMornHits.Length; i++)
         {
             var next = i + 1;
-            Move(ai, DsrDoubleDragonsScenario.AkhMornHits[i] + 0.05f, () => AiMove.Create(Cluster(AkhMornPath()[next], Enum.GetValues<PartyRole>())).NaturalOrder(), jitter: 0f, sprint: true);
+            Move(ai, DsrDoubleDragonsScenario.AkhMornHits[i] + 0.05f, () => AiMove.Create(Cluster(AkhMornPath()[next], Enum.GetValues<PartyRole>())).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
         }
         Move(ai, DsrDoubleDragonsScenario.FlameBlastCasts[2] + DsrDoubleDragonsScenario.FlameBlastDelay + 0.07f, () => AiMove.Create(LineUpForWrothFlames()).NaturalOrder(), jitter: 0f, sprint: true);
         Move(ai, DsrDoubleDragonsScenario.FlamesResolve + 0.15f, () => AiMove.Create(VowHolderMeetsTank(MainTank, OffTank, Vector2.Zero, new Vector2(0f, -StartCorner().Z * 9f))).NaturalOrder(), jitter: 0f, sprint: true);
@@ -87,10 +87,10 @@ public sealed class DsrDoubleDragonsAi : IScenarioAi<DsrDoubleDragonsState>
         Move(ai, DsrDoubleDragonsScenario.VowPasses[3] + 0.4f, () => AiMove.Create(Cluster(new Vector2(0f, -19f), Enum.GetValues<PartyRole>())).NaturalOrder(), jitter: 0f);
     }
 
-    private void Move(AiManager ai, float time, Func<IAiMove> positions, float jitter = .3f, bool sprint = false)
+    private void Move(AiManager ai, float time, Func<IAiMove> positions, float jitter = .3f, bool sprint = false, BotReaction? reaction = null)
     {
         if (time < state.StartTime || time > state.EndTime) return;
-        ai.Move(time - state.StartTime, positions, jitter: jitter, sprint: sprint);
+        ai.Move(time - state.StartTime, positions, jitter: jitter, sprint: sprint, reaction: reaction);
     }
 
     private PartyRole ThirdVowHolder => state.VowTarget == MeleeDpsA ? MeleeDpsB : MeleeDpsA;

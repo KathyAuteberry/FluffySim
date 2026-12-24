@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.UcobNative.HeavensfallTrio.UcobHeavensfallTrioScenario;
@@ -18,7 +19,7 @@ public sealed class UcobHeavensfallTrioAi : UcobTrioAi<UcobHeavensfallTrioState>
         StackInTheMiddle();
         SpreadAroundTheDives();
         MoveOffTheTwisters();
-        LineUpForTheKnockback();
+        LeaveThePuddlesForTheKnockback();
         StepIntoTheTower();
         FollowTheCones();
         GatherForTheFireball();
@@ -41,19 +42,19 @@ public sealed class UcobHeavensfallTrioAi : UcobTrioAi<UcobHeavensfallTrioState>
     private static float Side(PartyRole role) => role is MainTank or MeleeDpsA or ShieldHealer or CasterDps ? -1f : 1f;
 
     private void SpreadAroundTheDives()
-        => Place(DivesAt + 0.2f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 6f * Side(r), 19f));
+        => Place(DivesAt + 0.2f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 6f * Side(r), 19f), reaction: BotReaction.Quick);
 
     private void MoveOffTheTwisters()
         => Place(DivesHitAt + UcobTrio.TwisterAfterDive + UcobHazards.TwisterSnapshotAfterHit + 0.1f,
-            r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 18.5f));
+            r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 18.5f), reaction: BotReaction.Quick);
 
     private float TowerOf(PartyRole role)
         => State.Towers.OrderBy(t => (t - State.NaelBearing + 360f) % 360f).ElementAt(Array.IndexOf(TowersClockwiseFromNael, role));
 
-    private void LineUpForTheKnockback()
+    private void LeaveThePuddlesForTheKnockback()
     {
-        Place(UcobHeavensfallTrioScenario.TowersAt + 0.6f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 11f));
-        Place(UcobHeavensfallTrioScenario.TowersAt + 2.2f, r => UcobNativeSpawn.Polar2(TowerOf(r), 10.5f), jitter: 0f);
+        Place(PuddlesAt + 0.15f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 11f), reaction: BotReaction.Quick);
+        Place(PuddlesAt + 1.35f, r => UcobNativeSpawn.Polar2(TowerOf(r), 10.5f), jitter: 0f, reaction: BotReaction.Quick);
     }
 
     private void StepIntoTheTower() => Place(HeavensfallHitsAt + 0.7f, r => UcobNativeSpawn.Polar2(TowerOf(r), 20.5f), jitter: 0f);
@@ -71,9 +72,9 @@ public sealed class UcobHeavensfallTrioAi : UcobTrioAi<UcobHeavensfallTrioState>
     private void FollowTheCones()
     {
         Place(UcobHeavensfallTrioScenario.TowersAt + UcobTrio.TowerCastSeconds + 0.1f, r => UcobNativeSpawn.Polar2(StartBesideTheFirstCones(r), 17f), jitter: 0.4f);
-        Place(FirstBurstAt + BurstCastSeconds + 0.1f, r => OnTheAxis(r, 0f, 9f));
-        Place(HypernovasAt[2] + 0.9f, r => OnTheAxis(r, 45f, 9f));
+        Place(FirstBurstAt + BurstCastSeconds + 0.1f, r => OnTheAxis(r, 0f, 9f), reaction: BotReaction.Quick);
+        Place(HypernovasAt[2] + 0.9f, r => OnTheAxis(r, 45f, 9f), reaction: BotReaction.Tight);
     }
 
-    private void GatherForTheFireball() => Place(UcobTrio.CastAt + 32.4f, r => r == MainTank ? new(0f, -1f) : Vector2.Zero);
+    private void GatherForTheFireball() => Place(UcobTrio.CastAt + 32.4f, r => r == MainTank ? new(0f, -1f) : Vector2.Zero, reaction: BotReaction.Prepared);
 }

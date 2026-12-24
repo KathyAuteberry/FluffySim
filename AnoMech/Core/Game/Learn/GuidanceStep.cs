@@ -17,6 +17,8 @@ public enum StepGrade
     OnTime,
     Late,
     WrongPlace,
+    // On the spot, but turned the wrong way when it counted.
+    WrongFacing,
     Failed,
     // Replaced by the strat's next order before its deadline: nothing to grade.
     Skipped,
@@ -48,6 +50,9 @@ public sealed class GuidanceStep
     public SimCharacter? Target { get; internal set; }
     public SimTether? Tether { get; internal set; }
     public uint ActionId { get; internal set; }
+    // Set when the step is only done facing the right way too.
+    public GuidanceCue? Facing { get; internal set; }
+    public bool InPlace { get; internal set; }
     public bool Sprint { get; internal set; }
 
     public bool Reached { get; internal set; }

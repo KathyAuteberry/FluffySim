@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.UcobNative.Blackfire.UcobBlackfireScenario;
@@ -28,12 +29,12 @@ public sealed class UcobBlackfireAi : UcobTrioAi<UcobBlackfireState>
         Place(UcobTrio.VanishAt + 0.1f, _ => Vector2.Zero);
     }
 
-    private void RunTowardNaelAheadOfLiquidHell() => Place(LiquidHellsAt[0] + 0.15f, _ => North(new(0f, -19.5f)));
+    private void RunTowardNaelAheadOfLiquidHell() => Place(LiquidHellsAt[0] + 0.15f, _ => North(new(0f, -19.5f)), reaction: BotReaction.Quick);
 
     private void TanksAndHealersLeftDpsRight()
     {
-        Place(LiquidHellsAt[3] + 0.1f, r => North(new(GoesLeft(r) ? -12f : 12f, -16f)));
-        Place(LiquidHellsAt[4] + 0.15f, r => North(new(GoesLeft(r) ? -18.5f : 18.5f, -5f)));
+        Place(LiquidHellsAt[3] + 0.1f, r => North(new(GoesLeft(r) ? -12f : 12f, -16f)), reaction: BotReaction.Quick);
+        Place(LiquidHellsAt[4] + 0.15f, r => North(new(GoesLeft(r) ? -18.5f : 18.5f, -5f)), reaction: BotReaction.Quick);
     }
 
     private int TowerOf(PartyRole role)
@@ -53,17 +54,17 @@ public sealed class UcobBlackfireAi : UcobTrioAi<UcobBlackfireState>
 
     private void MarkedStackOppositeNaelOthersBesideTheirTowers()
     {
-        Place(StackIconsAt + 0.4f, r => TowerOf(r) is var t && t >= 0 ? North(Beside(t)) : North(new(GoesLeft(r) ? -8f : 8f, 12f)));
-        Place(StackIconsAt + 1.5f, r => State.Marked.Contains(r) ? North(new(0f, 9f)) : null);
-        Place(HypernovasAt[0] + 0.2f, r => State.Marked.Contains(r) ? North(new(0f, 17f)) : null);
+        Place(StackIconsAt + 0.4f, r => TowerOf(r) is var t && t >= 0 ? North(Beside(t)) : North(new(GoesLeft(r) ? -8f : 8f, 12f)), reaction: BotReaction.Tight);
+        Place(StackIconsAt + 1.5f, r => State.Marked.Contains(r) ? North(new(0f, 9f)) : null, reaction: BotReaction.Prepared);
+        Place(HypernovasAt[0] + 0.2f, r => State.Marked.Contains(r) ? North(new(0f, 17f)) : null, reaction: BotReaction.Tight);
     }
 
     private void EnterTowersOnTheSecondHypernova()
-        => Place(HypernovasAt[1] + 0.2f, r => TowerOf(r) is var t && t >= 0 ? North(Tower(t)) : null);
+        => Place(HypernovasAt[1] + 0.2f, r => TowerOf(r) is var t && t >= 0 ? North(Tower(t)) : null, reaction: BotReaction.Quick);
 
     private void GatherInTheMiddle()
     {
-        Place(StackHitsAt + 0.3f, r => State.Marked.Contains(r) ? North(new(6.5f, 16.5f)) : null);
-        Place(TowersAt + UcobTrio.TowerCastSeconds + 0.1f, r => TowerOf(r) is var t && t >= 0 ? North(Tower(t) * 0.1f) : North(new(0.5f, 1f)));
+        Place(StackHitsAt + 0.3f, r => State.Marked.Contains(r) ? North(new(6.5f, 16.5f)) : null, reaction: BotReaction.Tight);
+        Place(TowersAt + UcobTrio.TowerCastSeconds + 0.1f, r => TowerOf(r) is var t && t >= 0 ? North(Tower(t) * 0.1f) : North(new(0.5f, 1f)), reaction: BotReaction.None);
     }
 }

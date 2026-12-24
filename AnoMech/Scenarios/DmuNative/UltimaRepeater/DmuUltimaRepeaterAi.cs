@@ -13,7 +13,7 @@ public sealed class DmuUltimaRepeaterAi : IScenarioAi<DmuUltimaRepeaterState>
 
     public void Run(DmuUltimaRepeaterState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, GatherSouthOfKefka);
         ai.Move(DmuUltimaRepeaterScenario.CastAt + 6f, RoleStacks,
             arrivalTime: DmuUltimaRepeaterScenario.CastAt + DmuUltimaRepeaterScenario.FirstTellAfterCast);

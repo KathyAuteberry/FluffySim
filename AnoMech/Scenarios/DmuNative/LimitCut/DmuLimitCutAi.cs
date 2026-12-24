@@ -24,9 +24,9 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         state = stateParam;
         world = worldParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
 
-        ai.Move(0.5f, StackAtBosses, deadline: 4.4f);
+        ai.Move(0.3f, StackAtBosses, deadline: 4.4f, reaction: BotReaction.Quick);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f);
         ai.Order(11.0f, 14.94f, LimitBreakForTheCyclones);

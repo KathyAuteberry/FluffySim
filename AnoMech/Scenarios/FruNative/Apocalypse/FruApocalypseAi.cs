@@ -38,6 +38,8 @@ public class ApocalypseManaAssignments
         Vector3[] positions = [new(-.22f, 0, -7.34f), new(-5.04f, 0, -5.34f), new(-2.29f, 0, -12.42f), new(-7.17f, 0, -10.40f)];
         return Planar.Rotate(positions[slot], HomeRotation) * (group == 0 ? 1 : -1);
     }
+    private const float SpiritTakerSpread = 1.2f;
+    public Vector3 SpiritTakerSpot(PartyRole role) => Vector3.Lerp(FirstStack(role), Box(role), SpiritTakerSpread);
     public Vector3 FirstStack(PartyRole role) => Planar.Rotate(new Vector3(-3.5f, 0, -8), HomeRotation) * (Group(role) == 0 ? 1 : -1);
     public Vector3 Corridor(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * (Position(role) < 2 ? 4.2f : 14f);
     public Vector3 SecondStack(PartyRole role)
@@ -80,7 +82,7 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ai.Order(22.96f, 24.9f, () => BackToYourBoxForSpiritTaker());
         ai.Order(26f, 31f, () => SpreadInTheSafeLane());
         ai.Order(36.12f, 41.8f, () => ThroughTheBurntCorridorToTheSecondWaterStack());
-        world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack)));
+        world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack, reaction: BotReaction.None)));
         ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
         world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
         ai.Order(44.65f, 46.8f, () => TuckBehindTheBossForTheKnockback());
@@ -100,24 +102,33 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ["SpreadBehindTheBossForTheThirdWater"] = "Ride the knockback, then stack with your group for the third Water ({where})",
     };
 
-    private void Move(Func<PartyRole, Vector3> position, float? deadline = null)
+    public float ReachFor(string label) => label switch
     {
-        foreach (var role in FruApocalypseState.Roles) world.BotMovement.Move(world.Party.Get(role), position(role), deadline);
+        "StackForTheFirstWater" or "SpreadBehindTheBossForTheThirdWater" => 1.5f,
+        "TuckBehindTheBossForTheKnockback" => 1f,
+        "BackToYourBoxForSpiritTaker" => 0.6f,
+        "SpreadInTheSafeLane" or "ThroughTheBurntCorridorToTheSecondWaterStack" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
+    private void Move(Func<PartyRole, Vector3> position, float? deadline = null, BotReaction? reaction = null, float speed = 6f)
+    {
+        foreach (var role in FruApocalypseState.Roles) world.BotMovement.Move(world.Party.Get(role), position(role), deadline, speed, reaction: reaction ?? BotReaction.Read);
     }
 
     private void StandInYourStartingBox() => Move(r => assignments.Box(r, true), 12f);
     private void SwapIntoYourWaterGroupBox() => Move(r => assignments.Box(r), 19f);
     private void StackForTheFirstWater() => Move(assignments.FirstStack);
-    private void BackToYourBoxForSpiritTaker() => Move(r => assignments.Box(r));
+    private void BackToYourBoxForSpiritTaker() => Move(assignments.SpiritTakerSpot, 24.8f, BotReaction.Prepared);
     private void SpreadInTheSafeLane() => Move(assignments.Spread, 30.1f);
     private static readonly GuidedOrder SecondStackOrder = new("ThroughTheBurntCorridorToTheSecondWaterStack", 41.8f);
-    private void ThroughTheBurntCorridorToTheSecondWaterStack() => Move(assignments.Corridor);
+    private void ThroughTheBurntCorridorToTheSecondWaterStack() => Move(assignments.Corridor, reaction: BotReaction.Quick, speed: AiManager.SprintSpeed);
 
     private void TankBaitsDarkestDance()
     {
         var member = world.Party.Get(state.BaitTank)!;
         ((ISimPartyMember)member).UseSprint(10);
-        member.MoveTo(assignments.DanceBait(), 7.8f);
+        world.BotMovement.Move(member, assignments.DanceBait(), speed: 7.8f, reaction: BotReaction.None);
     }
 
     private void BaitTankGoesInvulnerable()
@@ -131,6 +142,6 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
     }
 
     private Vector3 Boss => ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition;
-    private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f));
-    private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 7.8f));
+    private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f), 46.8f, BotReaction.Tight);
+    private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 10.6f), reaction: BotReaction.Tight);
 }

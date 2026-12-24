@@ -25,13 +25,24 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         ["BaitersToNorthStack"] = "Back to the north stack: {where}",
         ["EvenDiversToNorthStack"] = "Leave your tower and join the north stack: {where}",
         ["OddDiveSpots"] = "Third dives on their spots: {where}. Arrows face east",
-        ["MainTankNorthWestPartyNorth"] = "Main tank north-west, party north: {where}",
+        ["MainTankNorthWest"] = "Main tank north-west: {where}",
+        ["PartyNorthBehindMainTank"] = "Once the tank has been hit, party north: {where}",
         ["PrepareDrachenlance"] = "Line up for Drachenlance: {where}",
         ["DodgeDrachenlance"] = "Dodge Drachenlance: {where}",
         ["SoakFourTowers"] = "Soak your tower: {where}",
         ["BaitFourTowerGeirskoguls"] = "Bait Geirskogul from your tower: {where}",
         ["CollapseEastOrWestAndTanksIntercept"] = "Collapse east or west, tanks take the soul tethers: {where}",
         ["NorthStackForDrachenlance"] = "Stack north for the last Drachenlance: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "BaitGeirskoguls" or "BaitersToNorthStack" or "EvenDiveSpots" or "EvenDiversToNorthStack" => 1.25f,
+        "WaitOnTowerBearingsForFirstWheel" or "PartyNorthBehindMainTank" => 1f,
+        "MainTankNorthWest" => 0.8f,
+        "BaitFourTowerGeirskoguls" => 0.6f,
+        "SoakDiveTowers" or "DiveSpotsAndNorthStack" or "OddDiveSpots" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     public string Name => "Elemental – Easthogg";
@@ -69,7 +80,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.3f, () => AiMove.Create(MainTankNorthPartySouth()).NaturalOrder(), deadline: 14f);
 
@@ -78,29 +89,30 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         world.Events.Add(36.7f, () => FaceArrowsEast(1));
         ai.Move(37.5f, () => AiMove.Create(WaitOnTowerBearingsForFirstWheel(0, 1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 40.85f);
         ai.Move(41.4f, () => AiMove.Create(SoakDiveTowers(1, 0)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 43.85f);
-        ai.Move(44.2f, () => AiMove.Create(BaitGeirskoguls(1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 46.45f);
-        ai.Move(44.2f, () => AiMove.Create(EvenDiveSpots()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 47.2f, previewAt: 38f);
+        ai.Move(44.2f, () => AiMove.Create(BaitGeirskoguls(1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 46.45f, reaction: BotReaction.Prepared);
+        ai.Move(44.2f, () => AiMove.Create(EvenDiveSpots()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 47.2f, previewAt: 38f, reaction: BotReaction.Prepared);
         world.Events.Add(46.7f, () => FaceArrowsEast(2));
-        ai.Move(47.45f, () => AiMove.Create(BaitersToNorthStack(1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 50.9f);
+        ai.Move(47.45f, () => AiMove.Create(BaitersToNorthStack(1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 50.9f, reaction: BotReaction.Tight);
 
-        ai.Move(47.5f, () => AiMove.Create(EvenDiversToNorthStack()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 50.9f);
-        ai.Move(47.5f, () => AiMove.Create(SoakDiveTowers(2, null)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 53.85f);
-        ai.Move(53.95f, () => AiMove.Create(BaitGeirskoguls(2)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 56.45f);
-        ai.Move(53.95f, () => AiMove.Create(OddDiveSpots(3)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 58.2f, previewAt: 48f);
+        ai.Move(47.5f, () => AiMove.Create(EvenDiversToNorthStack()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 50.9f, reaction: BotReaction.Tight);
+        ai.Move(47.5f, () => AiMove.Create(SoakDiveTowers(2, null)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 53.85f, reaction: BotReaction.Tight);
+        ai.Move(53.95f, () => AiMove.Create(BaitGeirskoguls(2)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 56.45f, reaction: BotReaction.Prepared);
+        ai.Move(53.95f, () => AiMove.Create(OddDiveSpots(3)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 58.2f, previewAt: 48f, reaction: BotReaction.Prepared);
         world.Events.Add(57.7f, () => FaceArrowsEast(3));
-        ai.Move(56.6f, () => AiMove.Create(BaitersToNorthStack(2)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 58.95f);
+        ai.Move(56.6f, () => AiMove.Create(BaitersToNorthStack(2)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 58.95f, reaction: BotReaction.Tight);
 
         ai.Move(59.1f, () => AiMove.Create(WaitOnTowerBearingsForFirstWheel(1, 3)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 62.35f);
         ai.Move(62.5f, () => AiMove.Create(SoakDiveTowers(3, 1)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 64.85f);
         ai.Move(65.6f, () => AiMove.Create(BaitGeirskoguls(3)).NaturalOrder(), jitter: 0f, sprint: true, deadline: 67.45f);
-        ai.Move(67.6f, () => AiMove.Create(MainTankNorthWestPartyNorth()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 72f);
+        ai.Move(67.6f, () => AiMove.Create(MainTankNorthWest()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 72f, reaction: BotReaction.None);
+        ai.Move(69.75f, () => AiMove.Create(PartyNorthBehindMainTank()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 72f, reaction: BotReaction.Prepared);
         ai.Move(72.9f, () => AiMove.Create(PrepareDrachenlance()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 74f);
 
         ai.Move(74.3f, () => AiMove.Create(DodgeDrachenlance()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 76.9f);
         ai.Move(77.8f, () => AiMove.Create(SoakFourTowers()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 84f, previewAt: 74.3f);
         ai.Move(84.2f, () => AiMove.Create(BaitFourTowerGeirskoguls()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 86.65f, previewAt: 78f);
-        foreach (var at in new[] { 86.8f, 87.6f, 88.6f, 89.6f, 90.2f })
-            ai.Move(at, () => AiMove.Create(CollapseEastOrWestAndTanksIntercept()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 91f);
+        foreach (var at in new[] { 86.8f, 87.6f, 88.6f, 89.3f, 89.6f, 90.2f })
+            ai.Move(at, () => AiMove.Create(CollapseEastOrWestAndTanksIntercept()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 91f, reaction: at < 87f ? BotReaction.Prepared : BotReaction.None);
         ai.Move(91.3f, () => AiMove.Create(MainTankNorthPartySouth()).NaturalOrder(), sprint: true, deadline: 96f);
         ai.Move(110.5f, () => AiMove.Create(NorthStackForDrachenlance()).NaturalOrder(), sprint: true, deadline: 115.3f);
     }
@@ -236,10 +248,12 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         return spots;
     }
 
+    private static readonly Vector2 InsideWheelClearOfTheNorthWestCleave = Vector2.Normalize(new Vector2(1f, -2f)) * InsideWheelRadius;
+
     private Vector2?[] SoakDiveTowers(int line, int? wheel)
     {
         var secondWheelInside = wheel is { } w && !state.LashFirst[w];
-        var others = wheel is null ? NorthStack : new Vector2(0f, secondWheelInside ? -InsideWheelRadius : -OutsideWheelRadius);
+        var others = wheel is null ? NorthStack : secondWheelInside ? InsideWheelClearOfTheNorthWestCleave : new Vector2(0f, -OutsideWheelRadius);
         var spots = wheel is null ? new Vector2?[8] : Stacked(others);
         foreach (var (role, tower) in TowerSoakers(line))
         {
@@ -278,10 +292,17 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         return spots;
     }
 
-    private Vector2?[] MainTankNorthWestPartyNorth()
+    private static Vector2?[] MainTankNorthWest()
+    {
+        var spots = new Vector2?[8];
+        spots[(int)PartyRole.MainTank] = NorthWestHold;
+        return spots;
+    }
+
+    private static Vector2?[] PartyNorthBehindMainTank()
     {
         var spots = Stacked(new Vector2(0, -5f));
-        spots[(int)PartyRole.MainTank] = NorthWestHold;
+        spots[(int)PartyRole.MainTank] = null;
         return spots;
     }
 

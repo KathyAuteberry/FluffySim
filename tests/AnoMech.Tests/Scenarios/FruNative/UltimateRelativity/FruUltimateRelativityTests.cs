@@ -302,7 +302,7 @@ public class FruUltimateRelativityTests
                 var settings = (FruUltimateRelativityStateOverrides)o;
                 settings.RelativeNorth = 0; settings.PracticeRole = role; settings.PracticeAssignment = RelativityAssignment.ShortDps1;
             },
-            Takeovers = [new(53.82f, null, Facing: MathF.PI / 4f, Bot: bot ? role : null)],
+            Takeovers = [new(55.6f, null, Facing: MathF.PI / 4f, Bot: bot ? role : null)],
             WriteArtifactsOnFailure = false,
         });
         Assert.That(run.Passed, Is.False);

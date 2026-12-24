@@ -34,7 +34,7 @@ public sealed class StaticePresentBoxAi : IScenarioAi<StaticePresentBoxState>
     public void Run(StaticePresentBoxState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole([.. AroundTheCentre.Select(p => (p.Key, p.Value))]), jitter: 0.3f);
         var react = StaticePresentBoxScenario.TethersAppear + ReactAfterTethers;
         ai.Move(react, () => AiMove.ByRole([.. state.MissilePlayers.Select(r => (r, Vector2.Zero))]), jitter: 0f);
@@ -45,7 +45,8 @@ public sealed class StaticePresentBoxAi : IScenarioAi<StaticePresentBoxState>
 
     private void FollowTheRoute(PartyRole role, IReadOnlyList<(float At, Vector2 To)> route)
     {
-        foreach (var (at, to) in route) ai.Move(at, () => AiMove.ByRole((role, to)), jitter: 0f);
+        foreach (var (at, to) in route)
+            ai.Move(at, () => AiMove.ByRole((role, to)), jitter: 0f, reaction: at == route[0].At ? BotReaction.Prepared : BotReaction.None);
     }
 
     private IReadOnlyList<(float At, Vector2 To)> LureTheClawAwayThenCircleBack(Vector2 from, Vector2 claw, float start)

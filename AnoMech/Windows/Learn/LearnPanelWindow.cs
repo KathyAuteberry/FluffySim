@@ -112,7 +112,9 @@ internal sealed class LearnPanelWindow : Window
                 ImGui.TextColored(step.Reached ? LearnColors.There : LearnColors.Go, Describe(guidance, step));
             if (left is { } seconds)
                 ImGui.TextColored(seconds <= 1.5f && !step.Reached ? LearnColors.Urgent : LearnColors.Muted,
-                    step.Reached ? $"In place. Hold it for {Seconds(seconds)}." : $"{Seconds(seconds)} to get there");
+                    step.Reached ? $"In place. Hold it for {Seconds(seconds)}."
+                        : step is { Facing: not null, InPlace: true } ? $"Turn along the arrow: {Seconds(seconds)} left"
+                        : $"{Seconds(seconds)} to get there");
             if (step.Sprint && !step.Reached)
             {
                 ImGui.SameLine();
@@ -171,7 +173,7 @@ internal sealed class LearnPanelWindow : Window
             else ImGui.TextColored(LearnColors.Muted, "Run over.");
         }
 
-        foreach (var grade in new[] { StepGrade.OnTime, StepGrade.Late, StepGrade.WrongPlace, StepGrade.Failed })
+        foreach (var grade in new[] { StepGrade.OnTime, StepGrade.Late, StepGrade.WrongPlace, StepGrade.WrongFacing, StepGrade.Failed })
         {
             ImGui.TextColored(LearnColors.ForGrade(grade), $"{LearnColors.Label(grade)}: {graded.Count(s => s.Grade == grade)}");
             ImGui.SameLine(0f, 18f * ImGuiHelpers.GlobalScale);

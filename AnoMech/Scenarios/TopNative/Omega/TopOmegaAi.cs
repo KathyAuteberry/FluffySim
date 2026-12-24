@@ -44,7 +44,7 @@ public sealed class TopOmegaAi : ILearnTexts, IScenarioAi<TopOmegaState>
     {
         state = s;
         helloWorld1 = solveHelloWorld1(world.Party);
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0f, InitialPositions, deadline: 19.9f);
         ai.Move(20f, Dodge(0), arrivalTime: 24f);
         ai.Move(24f, Dodge(1), arrivalTime: 28f);

@@ -29,6 +29,8 @@ internal static class LearnCircles
             {
                 if (p.World.Guidance is not { CurrentMove: { Kind: GuidanceKind.Stand } step } guidance || p.World.Party.Player is not { } player) return;
                 if (edged is { } done && ReferenceEquals(done.Step, step) && done.Aim == step.Aim) return;
+                // A student still reacting would be moved to the edge and then walk off it again.
+                if (p.World.BotMovement.Departures.Any(d => ReferenceEquals(d.Member, player) && d.DepartAt > p.World.Events.Elapsed)) return;
                 var arrived = Vector3.Distance(player.Position, step.Aim) <= 0.1f && player.Position == lastPosition;
                 lastPosition = player.Position;
                 if (!arrived) return;

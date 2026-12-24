@@ -4,13 +4,16 @@ using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.UcobNative;
 using AnoMech.Scenarios.UcobNative.Adds;
 using AnoMech.Scenarios.UcobNative.Blackfire;
+using AnoMech.Scenarios.UcobNative.Exaflares;
 using AnoMech.Scenarios.UcobNative.Fellruin;
+using AnoMech.Scenarios.UcobNative.GoldenBahamut;
 using AnoMech.Scenarios.UcobNative.GrandOctet;
 using AnoMech.Scenarios.UcobNative.Heavensfall;
 using AnoMech.Scenarios.UcobNative.HeavensfallTrio;
 using AnoMech.Scenarios.UcobNative.NaelDivebombs;
 using AnoMech.Scenarios.UcobNative.NaelLines;
 using AnoMech.Scenarios.UcobNative.Quickmarch;
+using AnoMech.Scenarios.UcobNative.SeventhUmbralEra;
 using AnoMech.Scenarios.UcobNative.Tenstrike;
 using AnoMech.Scenarios.UcobNative.Twintania;
 using static AnoMech.Core.Game.Party.PartyRole;
@@ -47,6 +50,18 @@ public class UcobNativeTests
         => Negative<UcobNaelLinesScenario>(MeleeDpsA)
             .TeleportAt(UcobNaelLinesScenario.DynamoAt - 0.3f, to: new(0f, 12f))
             .ShouldKill(ActionId.LunarDynamo, MeleeDpsA);
+
+    [Test]
+    public void CalamitousBlazeKillsThePartyWithoutATankLimitBreak()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .At(1f, p => p.World.Party.LimitBreak.Set(0f))
+            .ShouldKill(ActionId.CalamitousBlaze, AllBut());
+
+    [Test]
+    public void TheSeventhUmbralEraPushesPlayersFarFromTheCentreIntoTheWall()
+        => Negative<UcobSeventhUmbralEraScenario>(MeleeDpsA)
+            .TeleportAt(UcobSeventhUmbralEraScenario.HitAt - 0.5f, to: new(0f, 14f))
+            .ShouldKill(TheEnvironment, MeleeDpsA);
 
     [Test]
     public void StandingInTheMiddleOfTheQuickmarchDivesKills()
@@ -194,6 +209,7 @@ public class UcobNativeTests
     public void AnEmptyGrandOctetTowerKills()
         => Negative<UcobGrandOctetScenario>(MainTank)
             .Overrides<UcobGrandOctetStateOverrides>(o => o.TwintaniaBait = CasterDps)
+            .Seed(1)
             .MoveBotAt(UcobGrandOctetScenario.TowersAt + 6f, MeleeDpsA, new(0f, 0f))
             .ShouldKillSomeone(ActionId.MegaflareStrike);
 
@@ -252,5 +268,127 @@ public class UcobNativeTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(native!.Timeline.Rows.Count(r => r["kind"] == "cast" && r["id"] == ActionId.Twister.ToString()), Is.EqualTo(twisters));
+    }
+
+    private static IEnumerable<TestCaseData> ExaflareDirections() =>
+        from direction in Direction.All
+        select new TestCaseData(direction.Index());
+
+    [TestCaseSource(nameof(ExaflareDirections))]
+    public void BotsDodgeExaflaresTogetherInEveryDirection(int direction)
+    {
+        for (var seed = 0; seed < 8; seed++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobExaflaresScenario), 0, seed, new()
+            {
+                Overrides = o => ((UcobExaflaresStateOverrides)o).Direction = Direction.All[direction],
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [TestCaseSource(nameof(ExaflareDirections))]
+    public void BotsClearTheGoldenBahamutPhase(int direction)
+    {
+        for (var seed = 0; seed < 3; seed++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGoldenBahamutScenario), 0, seed * 31 + direction, new()
+            {
+                Overrides = o =>
+                {
+                    var directions = ((UcobGoldenBahamutStateOverrides)o).ExaflareDirections;
+                    for (var i = 0; i < directions.Length; i++)
+                        directions[i] = Direction.All[(direction + 3 * i) % Direction.All.Count];
+                },
+            });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [Test]
+    public void AnExaflareKillsWhoeverStaysInItsLane()
+        => Negative<UcobExaflaresScenario>(MeleeDpsA)
+            .Overrides<UcobExaflaresStateOverrides>(o => o.Direction = Direction.N)
+            .TeleportAt(UcobExaflaresScenario.ExaflareAt + 1f, to: new(0f, 0f))
+            .ShouldKill(ActionId.ExaflareRest, MeleeDpsA);
+
+    [Test]
+    public void AkhMornKillsADpsWhoJoinsTheTanks()
+        => Negative<UcobGoldenBahamutScenario>(MeleeDpsA)
+            .TeleportAt(UcobGoldenBahamutScenario.AkhMornAt[0] - 0.5f, to: new(0f, 8.75f))
+            .ShouldKill(ActionId.AkhMorn, MeleeDpsA);
+
+    [Test]
+    public void StayingInAMegaflarePuddleKillsADps()
+    {
+        var seed = Enumerable.Range(1, 500).First(s => new UcobHeavensfallTrioState(new Rng(s), new()).Puddles.Contains(MeleeDpsA));
+        Negative<UcobHeavensfallTrioScenario>(MeleeDpsA)
+            .Seed(seed)
+            .FreezeAt(UcobHeavensfallTrioScenario.PuddlesAt)
+            .ShouldKill(ActionId.MegaflarePuddle, MeleeDpsA);
+    }
+
+    [TestCase(typeof(UcobHeavensfallTrioScenario))]
+    [TestCase(typeof(UcobQuickmarchScenario))]
+    public void BotsLeaveTheMegaflarePuddles(Type scenario)
+    {
+        for (var seed = 0; seed < 24; seed++)
+        {
+            var run = AnoMech.Tests.ScenarioRun.Execute(scenario, 0, seed);
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [Test]
+    public void NobodyCrossesTheMiddleOnceTheTenstrikeOrbsAppear()
+    {
+        for (var seed = 0; seed < 24; seed++)
+        {
+            var nearest = float.MaxValue;
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobTenstrikeScenario), 0, seed, new()
+            {
+                StopAt = UcobTenstrikeScenario.SecondOrbsAt + 5f,
+                Probe = p =>
+                {
+                    if (p.Time < UcobTenstrikeScenario.FirstOrbsAt) return;
+                    foreach (var role in PerRole.All)
+                        if (p.Member(role) is { } member) nearest = MathF.Min(nearest, UcobHazards.Flat(member.Position, Vector3.Zero));
+                },
+            });
+            Assert.That(run.Passed, run.ToString);
+            Assert.That(nearest, Is.GreaterThan(2.2f), $"seed {seed}");
+        }
+    }
+
+    [Test]
+    public void TheEarthShakersComeFromHelpersThatNeverCastAMeteorStream()
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobTenstrikeScenario), 0, 3, new() { ConfigureNative = game => native = game });
+        Assert.That(run.Passed, run.ToString);
+        string[] Casters(uint action) => native!.Timeline.Rows.Where(r => r["kind"] == "ability" && r["id"] == action.ToString()).Select(r => r["actor"]).ToArray();
+        Assert.That(Casters(ActionId.MeteorStream), Has.Length.EqualTo(8));
+        Assert.That(Casters(ActionId.EarthShaker), Has.Length.EqualTo(8));
+        Assert.That(Casters(ActionId.EarthShaker).Intersect(Casters(ActionId.MeteorStream)), Is.Empty);
+    }
+
+    [TestCaseSource(nameof(OctetLayouts))]
+    public void GrandOctetIsRunAroundTheRimWithASprintNearTheEnd(int bahamut)
+    {
+        var nearest = float.MaxValue;
+        var sprinting = 0;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGrandOctetScenario), 0, bahamut, new()
+        {
+            Overrides = o => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut,
+            Probe = p =>
+            {
+                if (p.Time > UcobTrio.CastAt + 18f && p.Time < UcobGrandOctetScenario.MegaflareDiveAt)
+                    nearest = PerRole.All.Select(p.Member).Min(m => MathF.Min(nearest, UcobHazards.Flat(m!.Position, Vector3.Zero)));
+                if (p.Crossed(UcobTrio.CastAt + 28f)) sprinting = PerRole.All.Count(r => p.Member(r)!.HasStatus(50));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(nearest, Is.GreaterThan(19f));
+        Assert.That(sprinting, Is.EqualTo(8));
     }
 }

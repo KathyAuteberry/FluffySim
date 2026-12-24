@@ -37,7 +37,7 @@ public sealed class UcobTenstrikeScenario : IScenario
     public void Run(SimWorld world, int? selectedAi)
     {
         var state = new UcobTenstrikeState(world.Rng, settings.Overrides);
-        var run = trio = new UcobTrio(world, ActionId.TenstrikeTrio, bahamut, 10);
+        var run = trio = new UcobTrio(world, ActionId.TenstrikeTrio, bahamut, 10, meteors: true);
         if (selectedAi is { } idx && idx < AiStrats.Count) ((IScenarioAi<UcobTenstrikeState>)AiStrats[idx]).Run(state, world);
 
         var orbs = hatches = new UcobHatches(world, run.Hazards);

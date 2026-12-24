@@ -50,7 +50,7 @@ public class UwuMidrudaTests
         {
             Probe = p =>
             {
-                if (!p.Crossed(UwuMidrudaScenario.FirstFeatherRainAt - 0.05f)) return;
+                if (!p.Crossed(UwuMidrudaScenario.FirstFeatherRainAt - 1.45f)) return;
                 var garuda = p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>().First(e => e.BNpcBaseId == BNpcBaseId.Garuda);
                 farthest = new[] { RegenHealer, ShieldHealer, MeleeDpsA, MeleeDpsB, PhysRangedDps, CasterDps }
                     .Max(r => System.Numerics.Vector3.Distance(p.Member(r)!.Position, garuda.Position) - garuda.HitboxRadius);

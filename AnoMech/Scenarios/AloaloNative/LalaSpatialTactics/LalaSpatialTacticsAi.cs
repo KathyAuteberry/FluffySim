@@ -19,7 +19,7 @@ public sealed class LalaSpatialTacticsAi : IScenarioAi<LalaSpatialTacticsState>
     public void Run(LalaSpatialTacticsState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => InTheMiddleRow(FirstColumn), jitter: 0f);
         ai.Move(LalaSpatialTacticsScenario.FireAt(3) + 0.3f, () => InTheMiddleRow(SecondColumn), jitter: 0f);
         ai.Move(LalaSpatialTacticsScenario.FireAt(6) + 0.3f, () => InTheMiddleRow(ThirdColumn), jitter: 0f);

@@ -61,6 +61,14 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         ["KeepMovingThroughFakeBomb"] = "Keep moving: your Acceleration Bomb is a lie",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "StackInMysterySafeSpot" or "StepInToLookAt" or "StepOutToLookAway" => 0.8f,
+        "SupportsNorthAroundBoss" or "SupportsNorthAlongThunderEdge" or "BaitStraySprayInTheMiddle" => 0.5f,
+        "ResolveElementsUnderBlizzard" or "StraySprayAndMystery" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public enum GazeLayout { CentreLane, SupportsNorthDpsSouth }
 
     public string Name => gazeLayout switch
@@ -72,7 +80,7 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
 
     public void Run(DmuKefkaSaysState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         // Gather near centre before the first Mystery Magic resolves (~16s).
         ai.Move(2f, () => GatherInTheMiddle(), jitter: 2f, arrivalTime: 9f);
@@ -137,16 +145,16 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         {
             ai.Move(72, () => SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], 0f), jitter: 0, arrivalTime: 76f, previewAt: 63f);
             if (state.Wave1True)
-                ai.Move(78.5f, () => StepOutToLookAway(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], FacingStep)), jitter: 0, deadline: FirstShriek);
+                ai.Move(78.5f, () => StepOutToLookAway(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], FacingStep)), jitter: 0, deadline: FirstShriek, reaction: BotReaction.Prepared);
             else
-                ai.Move(78.5f, () => StepInToLookAt(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], -FacingStep)), jitter: 0, deadline: FirstShriek);
+                ai.Move(78.5f, () => StepInToLookAt(SupportsNorthAlongThunderEdge(state.Wave1, state.Mystery[3], -FacingStep)), jitter: 0, deadline: FirstShriek, reaction: BotReaction.Prepared);
             return;
         }
         ai.Move(72, () => ResolveGaze(state.Wave1, state.Mystery[3]), jitter: 0, arrivalTime: 76f, previewAt: 63f);
         if (state.Wave1True)
-            ai.Move(78.5f, () => StepOutToLookAway(ResolveGazeLook(world, state.Mystery[3], true)), jitter: 0, deadline: FirstShriek);
+            ai.Move(78.5f, () => StepOutToLookAway(ResolveGazeLook(world, state.Mystery[3], true)), jitter: 0, deadline: FirstShriek, reaction: BotReaction.Prepared);
         else
-            ai.Move(78.5f, () => StepInToLookAt(ResolveGazeLook(world, state.Mystery[3], false)), jitter: 0, deadline: FirstShriek);
+            ai.Move(78.5f, () => StepInToLookAt(ResolveGazeLook(world, state.Mystery[3], false)), jitter: 0, deadline: FirstShriek, reaction: BotReaction.Prepared);
     }
 
     private void ScheduleWave2Gaze(AiManager ai, DmuKefkaSaysState state, SimWorld world)
@@ -155,16 +163,16 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         {
             ai.Move(98f, () => SupportsNorthAroundBoss(state.Wave2, 0f), jitter: 0, arrivalTime: 101.5f, previewAt: 92.5f);
             if (state.Wave2True)
-                ai.Move(102.5f, () => StepOutToLookAway(SupportsNorthAroundBoss(state.Wave2, FacingStep)), jitter: 0, deadline: SecondShriek);
+                ai.Move(102.5f, () => StepOutToLookAway(SupportsNorthAroundBoss(state.Wave2, FacingStep)), jitter: 0, deadline: SecondShriek, reaction: BotReaction.Prepared);
             else
-                ai.Move(102.5f, () => StepInToLookAt(SupportsNorthAroundBoss(state.Wave2, -FacingStep)), jitter: 0, deadline: SecondShriek);
+                ai.Move(102.5f, () => StepInToLookAt(SupportsNorthAroundBoss(state.Wave2, -FacingStep)), jitter: 0, deadline: SecondShriek, reaction: BotReaction.Prepared);
             return;
         }
         ai.Move(98f, () => ResolveGazeCentre(state.Wave2), jitter: 0, arrivalTime: 101.5f, previewAt: 92.5f);
         if (state.Wave2True)
-            ai.Move(102.5f, () => StepOutToLookAway(ResolveGazeCentreLook(world, true)), jitter: 0, deadline: SecondShriek);
+            ai.Move(102.5f, () => StepOutToLookAway(ResolveGazeCentreLook(world, true)), jitter: 0, deadline: SecondShriek, reaction: BotReaction.Prepared);
         else
-            ai.Move(102.5f, () => StepInToLookAt(ResolveGazeCentreLook(world, false)), jitter: 0, deadline: SecondShriek);
+            ai.Move(102.5f, () => StepInToLookAt(ResolveGazeCentreLook(world, false)), jitter: 0, deadline: SecondShriek, reaction: BotReaction.Prepared);
     }
 
     private const float FirstShriek = 80.4f;

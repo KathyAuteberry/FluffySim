@@ -10,6 +10,7 @@ namespace AnoMech.Scenarios.DmuNative.Forsaken;
 public static class DmuForsakenActions
 {
     public const float AllThingsEndingHalfCone = MathF.PI / 2;
+    public const float SpellwaveHalfCone = MathF.PI / 4;
 
     internal static readonly VulnSpec MagicallyVulnerable = VulnerableTo(StatusId.MagicVulnerabilityUp);
     internal static readonly IEnemyActionEffect LongMagicVulnerability = ApplyStatus(StatusId.MagicVulnerabilityUp, 1.96f);
@@ -59,7 +60,7 @@ public static class DmuForsakenActions
     public static readonly EnemyAction Spellwave = new(ActionId.Spellwave)
     {
         Cast = new() { AnimationLock = 1.1f },
-        Area = new() { Size = MathF.PI / 4, AdjustTargets = Targets.ExceptOnCasterSpot },
+        Area = new() { Size = SpellwaveHalfCone, AdjustTargets = Targets.ExceptOnCasterSpot },
         Effects = [Damage(MagicallyVulnerable), LongMagicVulnerability],
         Timing = new() { ImpactDelay = 0.62f },
     };

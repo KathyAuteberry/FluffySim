@@ -292,7 +292,7 @@ public sealed class UwuPredationScenario : IScenario
         {
             var targets = (state.ViscousAetheroplasmUltima?.Hits ?? []).Select(h => h.Who).Where(w => w.IsAlive());
             foreach (var (who, dummy) in targets.Zip(dummies.Reverse()))
-                dummy?.Cast(Actions.ViscousAetheroplasm, who);
+                dummy?.Cast(Actions.ViscousAetheroplasmNative, who);
         });
 
         world.Events.Add(77.34f, () =>

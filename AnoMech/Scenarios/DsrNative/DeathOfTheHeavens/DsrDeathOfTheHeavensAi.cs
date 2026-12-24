@@ -37,16 +37,16 @@ public sealed class DsrDeathOfTheHeavensAi : IScenarioAi<DsrDeathOfTheHeavensSta
         state = stateParam;
         world = worldParam;
         CongaLine = CongaLineWithThePlayerAt(state.PlayerCongaSlot, world.Party.PlayerRole);
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.3f, () => AiMove.Create(MainTankSouthPartyNorth()).NaturalOrder());
         ai.Move(D + 9.0f, () => AiMove.Create(LineUpFacingTheWarrior()).NaturalOrder(), jitter: 0f);
         ai.Move(D + 11.9f, () => AiMove.Create(DoomsStepTowardTheWarrior()).NaturalOrder(), jitter: 0f);
         ai.Move(D + 13.5f, () => AiMove.Create(SpreadToDiveSafeSpots()).NaturalOrder(), jitter: 0f, sprint: true);
-        ai.Move(DsrDeathOfTheHeavensScenario.LightningLands + 0.08f, () => AiMove.Create(StepOffTwistersAfterLightning()).NaturalOrder(), jitter: 0f, sprint: true);
-        ai.Move(DsrDeathOfTheHeavensScenario.Earthquakes[2] + 0.1f, () => AiMove.Create(WallNonDoomsInBehindTheThirdQuake()).NaturalOrder(), jitter: 0f, sprint: true);
-        ai.Move(DsrDeathOfTheHeavensScenario.Earthquakes[3] + 0.07f, () => AiMove.Create(IntercardNonDoomsInBehindTheFourthQuake()).NaturalOrder(), jitter: 0f, sprint: true);
-        ai.Move(D + 27.0f, () => AiMove.Create(AnchorForKnockback()).NaturalOrder(), jitter: 0f, sprint: true);
+        ai.Move(DsrDeathOfTheHeavensScenario.LightningLands + 0.08f, () => AiMove.Create(StepOffTwistersAfterLightning()).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
+        ai.Move(DsrDeathOfTheHeavensScenario.Earthquakes[2] + 0.1f, () => AiMove.Create(WallNonDoomsInBehindTheThirdQuake()).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
+        ai.Move(DsrDeathOfTheHeavensScenario.Earthquakes[3] + 0.07f, () => AiMove.Create(IntercardNonDoomsInBehindTheFourthQuake()).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Prepared);
+        ai.Move(D + 27.0f, () => AiMove.Create(AnchorForKnockback()).NaturalOrder(), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
         ai.Move(DsrDeathOfTheHeavensScenario.SymbolsMarked + 0.2f, () => AiMove.Create(TakeSymbolSpots()).NaturalOrder(), jitter: 0f, sprint: true);
         world.Events.Add(DsrDeathOfTheHeavensScenario.Knockback - 0.15f, FaceAwayFromBothGazes);
         ai.Move(DsrDeathOfTheHeavensScenario.Knockback + 0.9f, () => AiMove.Create(DoomsIntoPuddles()).NaturalOrder(), jitter: 0f, sprint: true);

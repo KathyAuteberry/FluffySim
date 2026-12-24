@@ -97,8 +97,7 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
     private readonly P3Practice? fixedPractice;
     public IPhase Phase => TeaZone.P3;
     public bool SupportsMultiplayer => true;
-    private readonly IScenarioAi strategy;
-    public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; }
     public bool SupportsLearnMode => settingsWindow.Overrides.Practice == P3Practice.Wormhole;
     public LearnSheet? LearnSheet { get; private set; }
 
@@ -125,9 +124,9 @@ public sealed class TeaAlexanderPrimeScenario : IMultiplayerReplayable
         new(177.06f, "Mega Holy"),
     ];
 
-    public TeaAlexanderPrimeScenario() : this(new TeaAlexanderPrimeAi()) { }
+    public TeaAlexanderPrimeScenario() : this(new TeaAlexanderPrimeAi(), new TeaAlexanderPrimeElementalAi()) { }
 
-    internal TeaAlexanderPrimeScenario(IScenarioAi<TeaAlexanderPrimeState> strategy) => this.strategy = strategy;
+    internal TeaAlexanderPrimeScenario(params IScenarioAi<TeaAlexanderPrimeState>[] strategies) => AiStrats = strategies;
 
     // Listed in the menu as that one mechanic.
     public TeaAlexanderPrimeScenario(P3Practice practice) : this()

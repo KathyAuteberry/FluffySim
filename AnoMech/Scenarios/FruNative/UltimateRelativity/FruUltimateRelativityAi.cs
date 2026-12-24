@@ -22,7 +22,7 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
         world = worldParam;
         var ai = new AiManager(world);
         if (MarksThePartyLocally) world.Events.Add(13.83f, MarkEveryAssignment);
-        ai.Order(0.2f, 20.6f, () => StandOnYourClock());
+        ai.Order(0.2f, 20.6f, () => StandOnYourClock(BotReaction.Read));
         ai.Order(20.7f, 24.6f, () => RunYourFireOut(1));
         ai.Order(20.7f, 24.6f, () => WaitInTheMiddleForFire(1));
         ai.Order(24.99f, 29.7f, () => BaitYourHourglassLaser(1));
@@ -38,8 +38,8 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
         ai.Order(40.2f, 44.6f, () => WaitInTheMiddleForFire(3));
         ai.Order(45.0f, 50.8f, () => BaitYourHourglassLaser(3));
         ai.Order(45.0f, 50.8f, () => WaitInTheMiddleForLasers(3));
-        ai.Order(51.2f, 53.7f, () => StandOnYourClock());
-        world.Events.Add(53f, FaceOut);
+        ai.Order(51.2f, 53.7f, () => StandOnYourClock(BotReaction.Tight));
+        world.Events.Add(55.5f, FaceOut);
         ai.Gaze(49f, ShadoweyeAt, ShadoweyeSources, lookAway: true);
         ai.Order(57.95f, 61f, () => GatherForShellCrusher());
     }
@@ -94,25 +94,27 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
     public static Vector3 RecordPosition(FruUltimateRelativityState state, PartyRole role) => RecordPosition(state, role, state.Clock(role));
     private static Vector3 RecordPosition(FruUltimateRelativityState state, PartyRole role, int clock) =>
         state.Direction(clock) * (state.FinalStatus(role) switch { 2460 => state.Assignment(role) == RelativityAssignment.MidSupport ? 8.7f : 9f, 2456 => 2f, _ => 1f });
-    private void StandOnYourClock()
+    private void StandOnYourClock(BotReaction reaction)
     {
-        foreach (var role in state.Roles) Move(role, state.Direction(Clock(role)));
+        foreach (var role in state.Roles) Move(role, state.Direction(Clock(role)), reaction: reaction);
     }
-    private void GatherForShellCrusher() => StandOnYourClock();
+    private void GatherForShellCrusher() => StandOnYourClock(BotReaction.Read);
 
     private void RunYourFireOut(int order, bool intermediate = false)
     {
         foreach (var role in state.Roles.Where(r => state.FireOrder(r) == order))
-            Move(role, state.Direction(Clock(role)) * (intermediate ? 9f : 14.5f), FireDeadline(order, intermediate));
+            Move(role, state.Direction(Clock(role)) * (intermediate ? 9f : 14.5f), FireDeadline(order, intermediate), FireReaction(order, intermediate));
     }
 
     private void WaitInTheMiddleForFire(int order, bool intermediate = false)
     {
         foreach (var role in state.Roles.Where(r => state.FireOrder(r) != order))
-            Move(role, state.Direction(Clock(role)), FireDeadline(order, intermediate));
+            Move(role, state.Direction(Clock(role)), FireDeadline(order, intermediate), FireReaction(order, intermediate));
     }
 
     private static float? FireDeadline(int order, bool intermediate) => intermediate || order == 3 ? null : order == 1 ? 24.6f : 34.6f;
+
+    private static BotReaction FireReaction(int order, bool intermediate) => intermediate || order == 3 ? BotReaction.Prepared : BotReaction.Read;
 
     private void BaitYourHourglassLaser(int wave)
     {
@@ -142,5 +144,5 @@ public class FruUltimateRelativityAi : IScenarioAi<FruUltimateRelativityState>, 
             member?.SetRotation(MathF.Atan2(d.X, d.Z));
         }
     }
-    private void Move(PartyRole role, Vector3 position, float? deadline=null) => world.BotMovement.Move(world.Party.Get(role),position,deadline);
+    private void Move(PartyRole role, Vector3 position, float? deadline = null, BotReaction? reaction = null) => world.BotMovement.Move(world.Party.Get(role), position, deadline, reaction: reaction ?? BotReaction.Read);
 }

@@ -37,7 +37,8 @@ public sealed class TopDeltaAi : ILearnTexts, IScenarioAi<TopDeltaState>
 
     public float ReachFor(string label) => label switch
     {
-        "FistResolveSlots" or "TetherResolveStep" => 1f,
+        "FistResolveSlots" => 1f,
+        "TetherResolveStep" => 0.8f,
         "MonitorAdjustment" => 0.8f,
         "HyperPulseBaitArms" => 0.6f,
         "HyperPulseDodge" or "HelloWorldSpots" => 0.5f,
@@ -48,13 +49,13 @@ public sealed class TopDeltaAi : ILearnTexts, IScenarioAi<TopDeltaState>
     {
         state = s;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, InitialPositions, deadline: 12.9f);
         ai.Move(13f, TetherPrePosition, deadline: 20.9f);
         ai.Move(21f, FistResolveSlots, deadline: 28.7f);
-        ai.Move(28.8f, TetherResolveStep, deadline: 31.1f);
-        ai.Move(31.2f, HyperPulseBaitArms, jitter: 0f, deadline: 35.5f);
-        ai.Move(36.2f, HyperPulseDodge, 0, deadline: 39.7f);
+        ai.Move(28.8f, TetherResolveStep, deadline: 30.05f, reaction: BotReaction.Tight);
+        ai.Move(31.2f, HyperPulseBaitArms, jitter: 0f, deadline: 35.5f, reaction: BotReaction.Quick);
+        ai.Move(36.2f, HyperPulseDodge, 0, deadline: 39.7f, reaction: BotReaction.Tight);
         ai.Move(38.4f, MonitorPositions, deadline: 39.9f);
         ai.Move(40, MonitorAdjustment, 0, deadline: 40.45f, facing: PlayerMonitorRotation());
         ai.Move(46f, HelloWorldSpots, deadline: 53.9f);

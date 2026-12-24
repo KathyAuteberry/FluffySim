@@ -25,26 +25,26 @@ public sealed class UwuPredationAi : IScenarioAi<UwuPredationState>
     public void Run(UwuPredationState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         var cardinal = CardinalOppositeGarudaAwayFromTitan();
         var firstSet = DodgeIfritsDashAndTitansFirstLandslides(cardinal);
         var secondSet = SecondSetSpot();
 
-        ai.Move(15f, () => AiMove.All(cardinal.Position2), jitter: 0.25f);
-        ai.Move(19f, () => AiMove.All(firstSet.Position2), jitter: 0.125f);
-        ai.Move(21f, () => AiMove.All(secondSet.Position2), jitter: 0);
-        ai.Move(26f, MeleeAndSupportsNorthD3D4South, jitter: 0.25f);
+        ai.Move(15f, () => AiMove.All(cardinal.Position2), jitter: 0.25f, sprint: true, reaction: BotReaction.Tight);
+        ai.Move(18.8f, () => AiMove.All(firstSet.Position2), jitter: 0.05f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(21f, () => AiMove.All(secondSet.Position2), jitter: 0, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(25.4f, MeleeAndSupportsNorthD3D4South, jitter: 0.25f, reaction: BotReaction.Prepared);
         ai.Move(37.5f, () => EruptionBaits(new(-4, 15), new(4, 15)), jitter: 0.25f);
-        ai.Move(39.25f, () => EruptionBaits(new(-10.5f, 8.5f), new(10.5f, 8.5f)), jitter: 0.25f);
-        ai.Move(41.45f, () => EruptionBaits(new(-15, -1), new(15, -1)), jitter: 0.25f);
-        ai.Move(43.25f, () => EruptionBaits(new(-13, -8.5f), new(13, -8.5f)), jitter: 0.25f);
-        ai.Move(45.35f, () => AiMove.All(new(0, -8.9f)), jitter: 0.25f);
-        ai.Move(54f, () => AiMove.All(new(0, -18)), jitter: 0.25f);
-        ai.Move(55.75f, StepAsideFromUltimasLandslideTowardsTitan, jitter: 0.125f);
+        ai.Move(39.25f, () => EruptionBaits(new(-10.5f, 8.5f), new(10.5f, 8.5f)), jitter: 0.25f, reaction: BotReaction.Tight);
+        ai.Move(41.45f, () => EruptionBaits(new(-15, -1), new(15, -1)), jitter: 0.25f, reaction: BotReaction.Tight);
+        ai.Move(43.25f, () => EruptionBaits(new(-13, -8.5f), new(13, -8.5f)), jitter: 0.25f, reaction: BotReaction.Tight);
+        ai.Move(45.35f, () => AiMove.All(new(0, -8.9f)), jitter: 0.25f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(54f, () => AiMove.All(new(0, -18)), jitter: 0.25f, reaction: BotReaction.Tight);
+        ai.Move(55.75f, StepAsideFromUltimasLandslideTowardsTitan, jitter: 0.05f, reaction: BotReaction.Quick);
         ai.Move(58f, () => AiMove.All(new(0, -18)), jitter: 0.25f);
         ai.Move(60f, () => MainTankClockwiseOfTheParty(-12f, -14f), jitter: 0.25f);
-        ai.Move(73.5f, () => MainTankClockwiseOfTheParty(-7.5f, -7.5f), jitter: 0.5f);
-        ai.Move(77f, () => MainTankClockwiseOfTheParty(-12f, -14f), jitter: 0.25f);
+        ai.Move(72.6f, () => MainTankClockwiseOfTheParty(-7.5f, -7.5f), jitter: 0.5f, reaction: BotReaction.Prepared);
+        ai.Move(76.2f, () => MainTankClockwiseOfTheParty(-12f, -14f), jitter: 0.25f, reaction: BotReaction.Prepared);
     }
 
     internal Placement SecondSetSpot(UwuPredationState stateParam)

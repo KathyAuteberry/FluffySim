@@ -21,10 +21,10 @@ public sealed class KetudukeAngrySeasAi : IScenarioAi<KetudukeAngrySeasState>
 
     public void Run(KetudukeAngrySeasState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(-2f, -7f)), (PhysRangedDps, new(2f, -9f)), (RegenHealer, new(-2f, 9f)), (MeleeDpsA, new(2f, 7f))), jitter: 0.3f);
         ai.Move(12.3f, () => EachOnTheirCorner(BesideTheLine), jitter: 0f);
-        ai.Move(17.7f, () => EachOnTheirCorner(BesideTheLine + KetudukeAngrySeasState.Push), jitter: 0f);
+        ai.Move(17.7f, () => EachOnTheirCorner(BesideTheLine + KetudukeAngrySeasState.Push), jitter: 0f, reaction: BotReaction.None);
         ai.Move(18.55f, EachHalfStacksOnItsSide, jitter: 0f);
     }
 

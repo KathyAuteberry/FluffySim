@@ -22,7 +22,7 @@ public sealed class TeaLivingLiquidAi : IScenarioAi<TeaLivingLiquidState>
     {
         this.state = state;
         this.world = world;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         ai.Move(0f, () => Positions(false,
             (MainTank, 0f, 6f), (OffTank, -3f, 4f), (RegenHealer, -2f, 5f), (ShieldHealer, 2f, 5f),
             (MeleeDpsA, -1f, 3f), (MeleeDpsB, 1f, 3f), (PhysRangedDps, -4f, 5f), (CasterDps, 4f, 5f)));
@@ -44,10 +44,10 @@ public sealed class TeaLivingLiquidAi : IScenarioAi<TeaLivingLiquidState>
         ai.Move(46.4f, () => Positions(true,
             (MainTank, -6f, 18f), (OffTank, -6f, 17f), (RegenHealer, -2f, 18f), (ShieldHealer, 0f, 18f),
             (MeleeDpsA, -1f, 18f), (MeleeDpsB, 1f, 18f), (PhysRangedDps, 2f, 18f), (CasterDps, 3f, 18f)), jitter: 0f);
-        ai.Move(48f, () => Positions(true, (MainTank, -12f, 14f), (OffTank, -10f, 15f)), jitter: 0f);
+        ai.Move(48f, () => Positions(true, (MainTank, -12f, 14f), (OffTank, -10f, 15f)), jitter: 0f, reaction: BotReaction.Quick);
         ai.Move(49.5f, () => Positions(true,
             (MainTank, -17f, 8f), (OffTank, -15f, 12f), (RegenHealer, -9f, 16f), (ShieldHealer, -8f, 16f),
-            (MeleeDpsA, -10f, 15f), (MeleeDpsB, -9f, 15f), (PhysRangedDps, -7f, 17f), (CasterDps, -6f, 17f)), jitter: 0f);
+            (MeleeDpsA, -10f, 15f), (MeleeDpsB, -9f, 15f), (PhysRangedDps, -7f, 17f), (CasterDps, -6f, 17f)), jitter: 0f, reaction: BotReaction.Quick);
         ai.UseAction(50f, OffTank, Enmity.ProvokeActionId, () => state.Objects.LiquidHand);
         ai.Move(52f, () => Positions(true,
             (OffTank, -10f, 7f), (RegenHealer, -14f, 13f), (ShieldHealer, -13.8f, 13.5f),

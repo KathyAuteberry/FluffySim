@@ -52,6 +52,15 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["StompSwapEast"] = "Swap stack and towers, {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "DodgeSlap" => 1.5f,
+        "DodgeEdictAndLookUpon" or "StompStackAndTowers" => 1f,
+        "StompBlizzardCorners" => 0.8f,
+        "DodgeImplosion" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private int TetherSeat(int seat) => state.MarkerSeat(seat);
 
     private void PressSelfmarks()
@@ -73,7 +82,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         setHoles.Clear();
         implosionChaos = null;
         implosionSpots = null;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
 
         // Kept here so a peer's debug-bot replay gets it from the same Run.
         world.Events.Add(25.17f, () => state.ScenarioObjects.TetherSortFrom = state.KefkaPosition[0]);
@@ -88,7 +97,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         // to the last one wiped the party on the first rows.
         ai.Move(18f, () => DodgeSlap(slapIndex: 0, kefkaIndex: 0), deadline: 22.14f);
         // A full second before GrabTether, or StackCentre's deferred MoveTo cancels the Intercept.
-        ai.Move(25f, StackCentre, deadline: 32.27f);
+        ai.Move(24.8f, StackCentre, deadline: 32.27f, reaction: BotReaction.Quick);
         ai.Order(26.2f, 28.2f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
         ScheduleTetherRegrab(26.6f, 28.2f, tetherIndex: 0, playerIndex: 4);
         ai.Order(28.2f, 32.27f, () => PullTether(playerIndex: 4, clockwise: false));
@@ -102,7 +111,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Order(37.6f, 42.63f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet1));
         ai.Order(41.9f, 42.63f, () => InvulnIfThePlanSaysSo(state.ThunderSet1));
         MitigateSharedThunder(ai, state.ThunderSet1, firstHit: 42.63f);
-        ai.Move(43.19f, SwapFirstThunderTanks, deadline: 45.63f);
+        ai.Move(43.19f, SwapFirstThunderTanks, deadline: 45.63f, reaction: BotReaction.Quick);
         {
             var (set1First, set1Second) = ThunderIIIPlanning.Roles(state.ThunderSet1);
             ScheduleThunderClearance(39.5f, 43.19f, 43.5f, 46.2f, 42.63f, 45.63f, set1First, set1Second);
@@ -111,7 +120,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         // Sprint: DodgeEdict's spot can be ~20y from the slap target, more than RunSpeed covers
         // in the ~1.7s available.
         ai.Move(50.6f, () => DodgeSlap(slapIndex: 1, kefkaIndex: 1), sprint: true, deadline: 52.59f, previewAt: 46.5f);
-        ai.Move(56f, StackCentre, deadline: 62.83f);
+        ai.Move(56f, StackCentre, deadline: 62.83f, reaction: BotReaction.Quick);
         ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 0, playerIndex: 4));
         ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 1, playerIndex: 0));
         ai.Order(58.1f, 60.1f, () => GrabNewTether(tetherIndex: 2, playerIndex: 3));
@@ -123,12 +132,12 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Order(69f, 73.03f, () => GrabTether(tetherIndex: 1, playerIndex: 1, intercept: 1f));
         ai.Order(71f, 74f, () => ReturnToMiddle(playerIndex: 0));
         ai.Move(73.1f, DodgeEdictAndLookUpon, deadline: 77.87f);
-        ai.Move(80f, StackCentre, deadline: 83.94f);
+        ai.Move(80f, StackCentre, deadline: 83.94f, reaction: BotReaction.Quick);
         ai.Order(82f, 83.94f, ResolveSecondThunder);
         ai.Order(78.9f, 83.94f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderSet2));
         ai.Order(83.2f, 83.94f, () => InvulnIfThePlanSaysSo(state.ThunderSet2));
         MitigateSharedThunder(ai, state.ThunderSet2, firstHit: 83.94f);
-        ai.Move(84.5f, SwapSecondThunderTanks, deadline: 86.94f);
+        ai.Move(84.5f, SwapSecondThunderTanks, deadline: 86.94f, reaction: BotReaction.Quick);
         {
             var (set2First, set2Second) = ThunderIIIPlanning.Roles(state.ThunderSet2);
             ScheduleThunderClearance(80.5f, 84.5f, 84.9f, 87.5f, 83.94f, 86.94f, set2First, set2Second);
@@ -156,7 +165,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Move(117f, () => DodgeImplosion(shockwaveIndex: 0, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 119.09f);
         ai.Move(119.2f, () => DodgeImplosion(shockwaveIndex: 1, slapIndex: 2, slapKefkaIndex: 3), jitter: 0f, arrivalTime: 121.11f, previewAt: 117f);
         ai.Move(121.3f, () => DodgeSlap(slapIndex: 2, kefkaIndex: 3), sprint: true, deadline: 123.19f, previewAt: 117f);
-        ai.Move(124f, StackCentre, deadline: 130.6f);
+        ai.Move(124f, StackCentre, deadline: 130.6f, reaction: BotReaction.Prepared);
         ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 0, playerIndex: 6));
         ai.Order(125.9f, 127.9f, () => GrabNewTether(tetherIndex: 1, playerIndex: 2));
         ai.Order(127.9f, 130.6f, () => PullTether(playerIndex: 6));
@@ -304,8 +313,10 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
             var offset = secondPos - firstPos;
             if (offset.LengthSquared() < ThunderClearDistance * ThunderClearDistance)
             {
-                var away = firstPos.LengthSquared() > 1e-4f ? Vector2.Normalize(-firstPos) : new Vector2(0f, -1f);
-                var seat = firstPos + RotateVec(away, MathF.PI / 2f) * ThunderClearDistance;
+                var outward = firstPos.LengthSquared() > 1f ? RotateVec(Vector2.Normalize(-firstPos), MathF.PI / 2f)
+                    : offset.LengthSquared() > 1e-4f ? Vector2.Normalize(offset)
+                    : new Vector2(1f, 0f);
+                var seat = firstPos + outward * ThunderClearDistance;
                 // The seat can land past the wall when first is near the edge.
                 var seatClearRadius = ArenaRadius - 1f;
                 if (seat.LengthSquared() > seatClearRadius * seatClearRadius)
@@ -564,8 +575,12 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         mt.MoveTo(spot);
     }
 
-    private void ReturnToMiddle(int playerIndex) =>
-        state.Roles.Get(TetherSeat(playerIndex))?.MoveTo(new Vector3(0f, 0f, 0f));
+    private void ReturnToMiddle(int playerIndex)
+    {
+        if (state.Roles.Get(TetherSeat(playerIndex)) is not { } player) return;
+        (player as ISimPartyMember)?.UseSprint(player.Position.Length() / AiManager.SprintSpeed + 1f);
+        world.BotMovement.Move(player, Vector3.Zero, speed: AiManager.SprintSpeed, reaction: BotReaction.None);
+    }
 
     private int NewTetherNearest(int playerIndex)
     {
@@ -651,6 +666,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
 
     private const float NewSetPollSeconds = 0.05f;
     private const float NewSetMaxWaitSeconds = 3f;
+    private const float PullAfterGrabSeconds = 2f;
 
     // A new set's tether, grabbed once this client shows the set: a tether at tetherIndex, and none
     // of a hole an earlier set's grab took.
@@ -673,18 +689,21 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
             AnoMech.Core.DiagnosticLog.Info($"[DmuBlackHoleAi] GrabTether: the new set showed {waited:F2}s after the grab was due{(shown ? "" : " -- gave up waiting")}.");
         if (GrabTether(tetherIndex, playerIndex)?.A is not { } hole) return;
         setHoles.TryAdd(hole, dueAt);
-        world.Events.Add(TetherRegrabInterval, () => HoldOnTo(hole, playerIndex, dueAt + NewSetMaxWaitSeconds));
+        world.Events.Add(TetherRegrabInterval, () => HoldOnTo(hole, playerIndex, dueAt));
     }
 
     // Back into the hole's tether line, as a player keeps stepping in, until this client shows the
-    // tether on them: over a slow link the walk can end beside a line that has since moved.
-    private void HoldOnTo(SimCharacter hole, int playerIndex, float until)
+    // tether on them: over a slow link the walk can end beside a line that has since moved, and a
+    // teammate still walking back to the middle can take it over.
+    private void HoldOnTo(SimCharacter hole, int playerIndex, float dueAt)
     {
         var player = state.Roles.Get(TetherSeat(playerIndex));
         var tether = state.ScenarioObjects.Tethers.FirstOrDefault(t => ReferenceEquals(t.A, hole));
-        if (player is null || tether is null || ReferenceEquals(tether.B, player) || world.Events.Elapsed >= until) return;
-        if (!player.IsIntercepting) player.Intercept(tether, 3f);
-        world.Events.Add(TetherRegrabInterval, () => HoldOnTo(hole, playerIndex, until));
+        if (player is null || tether is null) return;
+        var held = ReferenceEquals(tether.B, player);
+        if (world.Events.Elapsed >= dueAt + (held ? PullAfterGrabSeconds : NewSetMaxWaitSeconds)) return;
+        if (!held && !player.IsIntercepting) player.Intercept(tether, 3f);
+        world.Events.Add(TetherRegrabInterval, () => HoldOnTo(hole, playerIndex, dueAt));
     }
 
     private SimTether? GrabTether(int tetherIndex, int playerIndex, float intercept = 3f)

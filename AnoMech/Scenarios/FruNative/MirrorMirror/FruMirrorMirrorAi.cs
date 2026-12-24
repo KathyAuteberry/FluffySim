@@ -79,15 +79,15 @@ public class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
     public void Run(FruMirrorMirrorState state, SimWorld world) => Run(state, world, () => null);
     internal void Run(FruMirrorMirrorState state, SimWorld world, Func<SimEnemy?> boss)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         IAiMove ByRole(Func<PartyRole, Vector3> spot) => AiMove.Create(Enum.GetValues<PartyRole>().Select(r => { var p = spot(r); return (Vector2?)new Vector2(p.X, p.Z); }).ToArray()).NaturalOrder();
         var meleeRed = MeleeRed(state);
         ai.Move(6.05f, () => ByRole(r => r == PartyRole.MainTank ? FruMirrorMirrorState.Point(state.Blue + 4, 19f)
-            : FirstPocket(state, FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0);
-        ai.Move(12.06f, () => ByRole(r => FirstPocket(state, boss()?.Position ?? FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 17.3f : 17.9f);
+            : FirstPocket(state, FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, reaction: BotReaction.Tight);
+        ai.Move(12.06f, () => ByRole(r => FirstPocket(state, boss()?.Position ?? FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, arrivalTime: 17.9f);
         ai.Move(19f, () => ByRole(r => r == PartyRole.MainTank ? FruMirrorMirrorState.Point(meleeRed, 19f)
             : RedPocket(state, r)), jitter: 0);
-        ai.Move(26.1f, () => ByRole(r => RedPocket(state, r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 28f : 28.5f);
-        ai.Move(29f, () => ByRole(r => BanishPosition(state, r)), jitter: 0, arrivalTime: world.BotDifficulty == BotDifficulty.Easy ? 33.6f : 34f);
+        ai.Move(26.1f, () => ByRole(r => RedPocket(state, r)), jitter: 0, arrivalTime: 28.5f);
+        ai.Move(29f, () => ByRole(r => BanishPosition(state, r)), jitter: 0, arrivalTime: 34f);
     }
 }
