@@ -1,3 +1,4 @@
+using AnoMech.Postmortem.Log;
 using AnoMech.Postmortem.Live;
 
 namespace AnoMech.Tests.Postmortem.Live;
@@ -164,5 +165,33 @@ public class LogFollowerTests
         log.Zone(0, LogWriter.Duty);
         Poll(follower);
         Assert.That(follower.File, Does.EndWith("20260103.log"));
+    }
+
+    [Test]
+    public void SimulatedPullsAreLeftOutAndEachVisitIsItsOwnInstance()
+    {
+        using var log = new LogWriter();
+        log.Zone(0, LogWriter.Duty);
+        log.Open(5);
+        log.Hit(8, 1);
+        log.Death(9, 1);
+        log.CombatEnds(30);
+        log.Zone(60, LogWriter.Elsewhere);
+        log.Zone(100, LogWriter.Duty);
+        log.Pull(110, 1);
+        log.Pull(200, 2);
+        log.Zone(300, LogWriter.Elsewhere);
+        log.Zone(400, LogWriter.Duty);
+        log.Pull(410, 3);
+        log.Line(1, 500, "84|Zone");
+
+        var feed = new PullFeed(_ => null);
+        var reports = new List<PullReport>();
+        foreach (var line in new LogTail(Directory.GetFiles(log.Folder).Single()).Read())
+            if (feed.Feed(line) is { } report) reports.Add(report);
+
+        Assert.That(reports.Select(r => r.Number), Is.EqualTo(new[] { 1, 2, 3 }));
+        Assert.That(reports[0].Entered, Is.EqualTo(reports[1].Entered).And.LessThan(reports[2].Entered));
+        Assert.That(reports.Select(r => r.Duty), Is.All.EqualTo("Zone"));
     }
 }

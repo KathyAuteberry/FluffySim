@@ -75,7 +75,7 @@ public sealed record LogStart(string File, long Position, IReadOnlyList<LogLine>
     }
 
     private static bool IsContext(ReadOnlySpan<byte> line)
-        => line.StartsWith("01|"u8) || line.StartsWith("02|"u8) || line.StartsWith("03|"u8) || line.StartsWith("11|"u8) || line.StartsWith("260|"u8);
+        => line.StartsWith("01|"u8) || line.StartsWith("02|"u8) || line.StartsWith("03|"u8) || line.StartsWith("11|"u8) || line.StartsWith("33|"u8) || line.StartsWith("260|"u8);
 
     // Offset of the last line before `before` that starts with the prefix, or -1. Searches backwards.
     private static long LastLine(string path, ReadOnlySpan<byte> prefix, long before)

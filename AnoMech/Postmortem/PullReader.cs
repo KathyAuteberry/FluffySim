@@ -16,11 +16,14 @@ public sealed class PullReader(Func<uint, bool> follows)
     private const double LastDeathsAfterWipe = 1.25;
     private const int EventObjectType = 7;
 
-    private readonly Dictionary<uint, (string Name, uint Job)> players = [];
+    private readonly Dictionary<uint, (string Name, uint Job, string World)> players = [];
     private readonly Dictionary<uint, Npc> npcs = [];
     private readonly HashSet<uint> partyIds = [];
     private readonly Dictionary<uint, uint> signs = [];
     private uint territory;
+    private string duty = "";
+    private DateTimeOffset entered;
+    private bool inInstance;
     private int count;
     private bool inCombat, awaitCombatEnd;
     private Pull? pull;
@@ -43,6 +46,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     public Pull? Feed(in LogLine l)
     {
         // Combat ends about three seconds after the wipe, too long to keep the players waiting for.
+        if (l.Type == 33) inInstance = true;
         var ended = pull?.WipeAt is { } wipe && T(l) > wipe + LastDeathsAfterWipe ? Close(l.Time) : null;
         if (ended != null) awaitCombatEnd = inCombat;
         switch (l.Type)
@@ -50,11 +54,11 @@ public sealed class PullReader(Func<uint, bool> follows)
             case 1:
                 var closed = ended ?? Close(l.Time);
                 inCombat = awaitCombatEnd = false;
-                territory = l.Hex(2);
+                (territory, duty, entered, inInstance) = (l.Hex(2), l[3], l.Time, false);
                 npcs.Clear();
                 return closed;
             case 3:
-                Combatant(l.Hex(2), l[3], l.Hex(4), l.Int(10), l.Int(9), l.Hex(6), l.Time);
+                Combatant(l.Hex(2), l[3], l.Hex(4), l[8], l.Int(10), l.Int(9), l.Hex(6), l.Time);
                 break;
             case 11:
                 partyIds.Clear();
@@ -100,16 +104,16 @@ public sealed class PullReader(Func<uint, bool> follows)
         return ended;
     }
 
-    private void Combatant(uint id, string name, uint job, int baseId, int nameId, uint owner, DateTimeOffset time)
+    private void Combatant(uint id, string name, uint job, string world, int baseId, int nameId, uint owner, DateTimeOffset time)
     {
-        if (Pull.IsPlayer(id)) players[id] = (name, job);
+        if (Pull.IsPlayer(id)) players[id] = (name, job, world);
         else npcs[id] = new(id, name, (uint)baseId, (uint)nameId, pull == null ? 0 : (time - pull.Start).TotalSeconds, owner);
         if (pull != null && npcs.TryGetValue(id, out var npc)) pull.Npcs[id] = npc;
     }
 
     private void Open(DateTimeOffset time)
     {
-        pull = new() { Index = ++count, Territory = territory, Start = time };
+        pull = new() { Index = ++count, Territory = territory, Start = time, Duty = duty, Entered = entered };
         if (countdownEnd is { } end && end > time) (pull.CountdownLeft, pull.Puller) = ((end - time).TotalSeconds, puller);
         countdownEnd = null;
         foreach (var ((target, status, source), s) in prepared)
@@ -123,6 +127,9 @@ public sealed class PullReader(Func<uint, bool> follows)
     {
         if (pull is not { } done) return null;
         pull = null;
+        done.InInstance = inInstance;
+        // Simulated pulls take no number, so the real ones keep counting from 1.
+        if (!inInstance) count--;
         if (time is { } end) done.Length = (end - done.Start).TotalSeconds;
         foreach (var track in done.Tracks.Values) track.Sort((a, b) => a.T.CompareTo(b.T));
         return done;
@@ -221,7 +228,7 @@ public sealed class PullReader(Func<uint, bool> follows)
     {
         if (!Pull.IsPlayer(id) || pull!.Party.Count >= 8 || pull.Get(id) != null || !players.TryGetValue(id, out var player)) return;
         if (partyIds.Count > 0 && !partyIds.Contains(id)) return;
-        pull.Party.Add(new() { Id = id, Name = player.Name, Job = player.Job });
+        pull.Party.Add(new() { Id = id, Name = player.Name, World = player.World, Job = player.Job });
     }
 
     private static (HitKind, int) Effect(in LogLine l)
@@ -269,7 +276,7 @@ public sealed class PullReader(Func<uint, bool> follows)
         if (l[2] == "Add" && type == EventObjectType && baseId is { } placed && x is { } ox && y is { } oy)
             pull!.Objects.Add(new(t, id, placed, new Vector2(ox, oy) - ArenaCentre, heading ?? 0));
         else if (state is { } s && Placed(id) is { } changed) changed.States.Add((t, s));
-        if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j);
+        if (name != null && Pull.IsPlayer(id) && job is { } j) players[id] = (name, j, players.TryGetValue(id, out var known) && known.Name == name ? known.World : "");
         if (name != null && !Pull.IsPlayer(id)) pull!.Npcs.TryAdd(id, new(id, name, baseId ?? 0, 0, t, owner ?? 0));
         if (x == null && y == null && heading == null) return;
         // A change line lists only what changed.

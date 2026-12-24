@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Native.Implementations;
 using AnoMech.Postmortem;
@@ -8,6 +9,7 @@ using AnoMech.Postmortem.Live;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
+using Dalamud.Interface.ImGuiFileDialog;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 
@@ -23,6 +25,8 @@ internal sealed class PostmortemWindow : Window, IDisposable
     // Null follows the newest pull.
     private PullReport? picked;
     private Grouping grouping;
+    private bool wholeDuty;
+    private readonly FileDialogManager dialogs = new();
 
     public PostmortemWindow(PostmortemService service, Action openSettings) : base("Wipe Review###FluffySimPostmortem")
     {
@@ -83,17 +87,26 @@ internal sealed class PostmortemWindow : Window, IDisposable
             DrawPicker(pulls, shown);
             ImGui.Separator();
             DrawReport(shown);
-            DrawTally(pulls);
+            DrawTally(pulls, shown);
         }
         ImGui.Separator();
+        if (ImGui.Button("Open a log...")) PickFile();
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Review the pulls in any log. Starts in the folder your logs are read from.");
+        ImGui.SameLine();
         if (ImGui.Button("Settings")) openSettings();
+        dialogs.Draw();
     }
+
+    private void PickFile() => dialogs.OpenFileDialog("Open a log", "Logs{.log},.*", (chosen, paths) =>
+    {
+        if (chosen && paths.Count > 0) OpenFile(paths[0]);
+    }, 1, service.Status.Folder);
 
     private void DrawFile(FileAnalysis file)
     {
         ImGui.TextDisabled(Path.GetFileName(file.Path));
         ImGui.SameLine();
-        if (ImGui.SmallButton("Back to this session"))
+        if (ImGui.SmallButton("Back to current session"))
         {
             service.CloseFile();
             picked = null;
@@ -111,13 +124,15 @@ internal sealed class PostmortemWindow : Window, IDisposable
         if (StepButton("##next", FontAwesomeIcon.ChevronRight, "Next pull", at < pulls.Count - 1)) Pick(pulls, at + 1);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);
-        if (!ImGui.BeginCombo("##pull", shown.Title)) return;
+        if (!ImGui.BeginCombo("##pull", shown.Title)) { ImGui.TextDisabled(shown.Instance); return; }
         for (var i = pulls.Count - 1; i >= 0; i--)
         {
+            if (i == pulls.Count - 1 || pulls[i].Entered != pulls[i + 1].Entered) ImGui.TextDisabled(pulls[i].Instance);
             if (ImGui.Selectable($"{pulls[i].Title}{(pulls[i].CauseOf == "" ? "" : $" · {pulls[i].CauseOf}")}##{i}", pulls[i] == shown)) Pick(pulls, i);
             if (ImGui.IsItemHovered()) ImGui.SetTooltip(pulls[i].Names.Plain(pulls[i].Headline, Plugin.Config.PostmortemHideNames));
         }
         ImGui.EndCombo();
+        ImGui.TextDisabled(shown.Instance);
     }
 
     private void Pick(IReadOnlyList<PullReport> pulls, int i) => picked = i == pulls.Count - 1 ? null : pulls[i];
@@ -131,16 +146,25 @@ internal sealed class PostmortemWindow : Window, IDisposable
         return clicked;
     }
 
-    private void DrawTally(IReadOnlyList<PullReport> pulls)
+    private void DrawTally(IReadOnlyList<PullReport> all, PullReport shown)
     {
-        if (pulls.Count < 2 || PullReport.Tally(pulls).Count == 0 || !ImGui.CollapsingHeader("What ended the pulls###tally")) return;
+        var duty = all.Where(p => p.Duty == shown.Duty).ToList();
+        var instance = duty.Where(p => p.Entered == shown.Entered).ToList();
+        var pulls = wholeDuty ? duty : instance;
+        if (duty.Count < 2 || PullReport.Tally(duty).Count == 0 || !ImGui.CollapsingHeader("What ended the pulls###tally")) return;
+        if (duty.Count > instance.Count)
+        {
+            if (ImGui.RadioButton("This instance", !wholeDuty)) wholeDuty = false;
+            ImGui.SameLine();
+            if (ImGui.RadioButton("All instances of this duty", wholeDuty)) wholeDuty = true;
+        }
         GroupingButton("By mechanic", Grouping.Mechanic);
         ImGui.SameLine();
         GroupingButton("By phase", Grouping.Phase);
         ImGui.SameLine();
         GroupingButton("By player", Grouping.Player);
         var tally = PullReport.Tally(pulls, grouping);
-        if (tally.Count == 0) TextWrappedColored(MultiplayerUi.MutedColor, "The phases of this duty aren't known yet.");
+        if (tally.Count == 0) TextWrappedColored(MultiplayerUi.MutedColor, grouping == Grouping.Phase ? "The phases of this duty aren't known yet." : "No causes found in these pulls.");
         foreach (var (name, ended) in tally)
         {
             ImGui.TextUnformatted($"{ended.Count}x {ended[^1].Names.Plain(name, Plugin.Config.PostmortemHideNames)}:");
@@ -148,7 +172,7 @@ internal sealed class PostmortemWindow : Window, IDisposable
             {
                 ImGui.SameLine();
                 if (ImGui.GetContentRegionAvail().X < ImGui.CalcTextSize("0000").X) ImGui.NewLine();
-                if (ImGui.SmallButton($"{pull.Number}##{pull.Start.UtcTicks}")) picked = pull == pulls[^1] ? null : pull;
+                if (ImGui.SmallButton($"{pull.Number}##{pull.Start.UtcTicks}")) picked = pull == all[^1] ? null : pull;
                 if (ImGui.IsItemHovered()) ImGui.SetTooltip(pull.Names.Plain(pull.Headline, Plugin.Config.PostmortemHideNames));
             }
         }
@@ -163,7 +187,7 @@ internal sealed class PostmortemWindow : Window, IDisposable
     {
         if (report.Mechanic != "") ImGui.TextDisabled(report.Mechanic);
         DrawLine(report, "headline", report.Headline, report.Summary);
-        if (report.AtFault != "") DrawLine(report, "fault", $"Made by: {report.AtFault}");
+        if (report.AtFault != "") DrawLine(report, "fault", $"Blamed on: {report.AtFault}");
         if (report.Expected != "")
         {
             ImGui.Spacing();

@@ -71,18 +71,31 @@ does not send automated movement or actions to the game server.
 
 ## Wipe review
 
-In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake decided it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party unless you press the party chat button yourself. Supported so far: Dancing Mad (Ultimate).
+In a real pull of a supported duty, FluffySim tells you right after a wipe which mistake caused it. The answer appears in your Echo chat, two or three seconds after the wipe. Only you see it; nothing is sent to your party unless you press the party chat button yourself. Supported so far: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).
 
 It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, so one of them must be running with log writing turned on. IINACT's folder is found automatically; for ACT, enter the folder in the settings. If no log is being written, the window and the settings say so.
 
 - Usually you get one to three lines: who did what, what should have happened, and how that led to the wipe. Mistakes that did no harm are not mentioned.
 - When the log doesn't show a clear cause, it says "Not sure" and gives the first death and what killed them.
-- Click **[Details]** at the end of the first chat line, or type `/fluffysim wipe`, to open a window with the full explanation and the earlier pulls of the session. `/fluffysim wipe <path to a log file>` reviews the pulls in an older log.
-- In the window, the arrows go to the previous and next pull. Each line has two icons: one copies the line, the other sends it to party chat when you click it while holding Shift. That button works only outside FluffySim's simulated arenas. **What ended the pulls** counts the causes so far, by mechanic, by phase or by player.
+- Click **[Details]** at the end of the first chat line, or type `/fluffysim wipe`, to open a window with the full explanation and the earlier pulls of the session. **Open a log...** in that window, or `/fluffysim wipe <path to a log file>`, reviews the pulls in an older log.
+- In the window, the arrows go to the previous and next pull, and the list between them groups the pulls by instance: every time you entered a duty. Simulated runs and played-back recordings are left out. Each line has two icons: one copies the line, the other sends it to party chat when you click it while holding Shift. That button works only outside FluffySim's simulated arenas. **What ended the pulls** counts the causes in the instance you are looking at, or in all instances of that duty, by mechanic, by phase or by player.
 - **Mitigation at each death** lists, for everyone who died on the way to the wipe, the hit, their HP, how much damage was too much, and the mitigation and shields that were up or had just run out.
 - **Settings → Explain wipes in supported duties** turns it on or off. You can also turn off the chat lines, open the window after every wipe, or show roles (MT, H1, D3, …) instead of names.
 
 The review knows only what the log contains and the strategy last selected for each scenario in FluffySim. Treat it as a hint, not as a judgement of anyone.
+
+### Raid record
+
+FluffySim can remember who was in your real pulls and which wipes the review put down to them. Everyone causes wipes, so read the numbers next to your own.
+
+- `/fluffysim stats Firstname Lastname@World` answers in Echo chat, which only you see: pulls together, wipes, clears, the wipes that person decided alone or shared, how sure the review was, and the mechanics. The world can be left out if only one person on record has that name.
+- Percentages appear only from 20 pulls on. Next to them are your own share of the same pulls and the average of everyone else on record.
+- `/fluffysim stats` opens a window with everyone on record and every pull. The review can be wrong: **Not their fault** takes the blame off someone, **Change...** sets who decided a wipe. Your word stays, even when the log is read again.
+- Only wipes with a certain or likely cause count against anyone. Restarts nobody is to blame for, simulated runs and played-back recordings are left out.
+- **Options → Read older logs** adds the pulls in the wipe review's log folder. Pulls already on record are not counted twice, but get the newest verdict.
+- When you open a Party Finder listing, a small window beside it shows the members you have been in a pull with. It uses what the game has already loaded for that listing and asks the server for nothing. People known only from older logs are not recognised there, because logs don't contain the character's permanent ID.
+
+The record is one file on your computer, `raid-record.json` in FluffySim's configuration folder. It is never uploaded or shared. It holds names, home worlds and the game's character ID, only for people you were in a pull with. A character who changes name or world keeps their record, as long as you meet them again with recording on; the former name is no longer shown. In the window you can forget one person or everyone, turn recording off, or turn off the Party Finder window. Reading older logs after forgetting everyone brings the people in them back.
 
 ## Title-screen offline practice
 

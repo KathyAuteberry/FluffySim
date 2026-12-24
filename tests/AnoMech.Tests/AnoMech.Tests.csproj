@@ -19,7 +19,6 @@
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP3Layers.json" />
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP5Layers.json" />
     <EmbeddedResource Include="Core/Native/Fixtures/DsrP7Layers.json" />
-    <None Update="Postmortem/Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../AnoMech/AnoMech.csproj" />
   </ItemGroup>
 

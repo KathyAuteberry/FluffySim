@@ -31,7 +31,7 @@ var from = double.Parse(Option("--from") ?? "0");
 var to = double.Parse(Option("--to") ?? "1e9");
 bool Follows(uint territory) => zone is { } id ? territory == id : territory == 1363 || Analyzer.Follows(territory);
 var logs = args.Skip(1).TakeWhile(a => !a.StartsWith('-')).ToList();
-var pulls = PullReader.ReadAll(log, Follows).Where(x => only == null || x.Index == only);
+var pulls = PullReader.ReadAll(log, Follows).Where(x => x.InInstance).Where(x => only == null || x.Index == only);
 
 switch (args[0])
 {

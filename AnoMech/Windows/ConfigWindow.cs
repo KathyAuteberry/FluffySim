@@ -165,7 +165,7 @@ public class ConfigWindow : Window, IDisposable
             SaveWipeReview();
         }
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake decided a real pull.\n"
+            ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake caused a wipe in a real pull.\n"
                 + "Only reads the log file. Supported: Dancing Mad (Ultimate).");
         ImGui.SameLine();
         if (ImGui.Button("Open")) plugin.PostmortemWindow.IsOpen = true;

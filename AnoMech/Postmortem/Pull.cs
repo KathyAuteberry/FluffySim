@@ -49,6 +49,8 @@ public sealed class Member
 {
     public required uint Id { get; init; }
     public required string Name { get; init; }
+    // The home world; empty when the log didn't say.
+    public string World { get; init; } = "";
     public uint Job { get; internal set; }
     // Null until a seat resolver can tell; the two tanks and the two melees need the fight to show who is who.
     public PartyRole? Role { get; set; }
@@ -68,6 +70,12 @@ public sealed class Pull
     public required int Index { get; init; }
     public required uint Territory { get; init; }
     public required DateTimeOffset Start { get; init; }
+    // The duty as the log names it, and when the player went in; every visit is an instance of its own.
+    public string Duty { get; init; } = "";
+    public DateTimeOffset Entered { get; init; }
+    // The server ran this duty. A simulated arena and a played-back recording log the same zone, but
+    // none of the messages an instance sends.
+    public bool InInstance { get; internal set; }
     public double Length { get; internal set; }
     public Outcome Outcome { get; internal set; } = Outcome.Left;
     public double? WipeAt { get; internal set; }

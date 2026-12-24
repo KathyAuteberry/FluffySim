@@ -22,6 +22,8 @@ public sealed class PullReport
     public required DateTimeOffset Start { get; init; }
     public required int Number { get; init; }
     public required string Title { get; init; }
+    public string Duty { get; init; } = "";
+    public DateTimeOffset Entered { get; init; }
     public required string Headline { get; init; }
     public bool Wiped { get; init; }
     public string Mechanic { get; init; } = "";
@@ -40,9 +42,12 @@ public sealed class PullReport
     public IReadOnlyList<ReportStep> Evidence { get; init; } = [];
     // What is said right after the wipe, one entry per chat line.
     public IReadOnlyList<string> Chat { get; init; } = [];
+    public Stats.PullFacts? Facts { get; internal set; }
 
     // The headline as one self-contained sentence, for the clipboard and party chat.
     public string Summary => Mechanic == "" ? Headline : $"{Mechanic}: {Headline}";
+
+    public string Instance => $"{Duty} · entered at {Entered.LocalDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)}";
 
     // What ended the pulls so far, the most frequent first. A pull two people lost together counts for both.
     public static IReadOnlyList<(string Name, IReadOnlyList<PullReport> Pulls)> Tally(IEnumerable<PullReport> pulls, Grouping by = Grouping.Mechanic)
@@ -66,7 +71,7 @@ public sealed class PullReport
         if (pull.Outcome == Outcome.Clear || (pull.WipeAt == null && first == null))
             return new()
             {
-                Names = names, Start = pull.Start, Number = pull.Index, Title = TitleOf(pull), Others = others,
+                Names = names, Start = pull.Start, Number = pull.Index, Title = TitleOf(pull), Duty = pull.Duty, Entered = pull.Entered, Others = others,
                 Headline = pull.Outcome == Outcome.Clear ? "Cleared. Nothing to explain." : "This pull ended without a wipe.",
             };
 
@@ -80,7 +85,7 @@ public sealed class PullReport
         {
             Names = names,
             Start = pull.Start,
-            Number = pull.Index, Title = TitleOf(pull),
+            Number = pull.Index, Title = TitleOf(pull), Duty = pull.Duty, Entered = pull.Entered,
             Wiped = true,
             Headline = headline,
             Mechanic = v.Cause is { } c ? $"{c.Mechanic} at {ReportText.Clock(c.T)}" : "",
@@ -102,7 +107,7 @@ public sealed class PullReport
     {
         Names = new(pull.Party, me),
         Start = pull.Start,
-        Number = pull.Index, Title = TitleOf(pull),
+        Number = pull.Index, Title = TitleOf(pull), Duty = pull.Duty, Entered = pull.Entered,
         Headline = "This pull could not be analysed. The Dalamud log has the error.",
     };
 

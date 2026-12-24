@@ -14,6 +14,8 @@ public static class Phases
             ("Phase 2", [0xC24C]),
             ("Phase 3", [Scenarios.DmuNative.DmuConstants.ActionId.BowelsOfAgony]),
         ],
+        // Quadruple Slap, Hell's Judgment, Materialization and Fulgent Blade.
+        [1238] = [("Phase 2", [40191]), ("Phase 3", [40265]), ("Phase 4", [40246]), ("Phase 5", [40306])],
     };
 
     public static string At(Pull pull, double t)

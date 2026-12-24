@@ -1,0 +1,183 @@
+using AnoMech.Postmortem.Stats;
+
+namespace AnoMech.Tests.Postmortem.Stats;
+
+public class RecordBookTests
+{
+    private const uint Duty = 1363;
+    private static readonly DateTimeOffset Day = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private RecordBook book = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        book = new();
+        book.IAm(new(1, "My Self", "Atomos"));
+    }
+
+    private static Seat Me => new(1, "My Self", "Atomos");
+    private static Seat Alex => new(2, "Alex Example", "Tonberry");
+    private static Seat Blair => new(3, "Blair Sample", "Tonberry");
+
+    private static PullFacts Pull(int minute, uint[]? fault = null, Seat[]? party = null, bool certain = true, PullEnd end = PullEnd.Wipe, bool counts = true, uint recorder = 1, string mechanic = "Towers")
+        => new(Day.AddMinutes(minute), Duty, 60, end, counts, fault == null ? "" : mechanic, certain, party ?? [Me, Alex, Blair], fault ?? [], recorder);
+
+    private static Dictionary<uint, Identity> Live(params (uint Entity, ulong Content, string Name, string World)[] who)
+        => who.ToDictionary(w => w.Entity, w => new Identity(w.Content, w.Name, w.World));
+
+    private PersonStats Stats(string name) => PersonStats.Of(book, book.Find(name).Single());
+
+    [Test]
+    public void AWipeCountsAgainstWhoCausedItAndIsSharedWhenSeveralDid()
+    {
+        book.Take(Pull(0, [2]), "1");
+        book.Take(Pull(5, [2, 3], certain: false), "1");
+        book.Take(Pull(10), "1");
+        book.Take(Pull(15, end: PullEnd.Clear), "1");
+
+        var total = Stats("Alex Example").Total;
+        Assert.That((total.Pulls, total.Wipes, total.Clears, total.Alone, total.Shared, total.Certain, total.Likely), Is.EqualTo((4, 3, 1, 1, 1, 1, 1)));
+        Assert.That(total.Mechanics.Single(), Is.EqualTo(new MechanicCount("Towers", 2, Day.AddMinutes(5))));
+        Assert.That(Stats("Blair Sample").Total.Shared, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void ReadingAPullAgainUpdatesItInsteadOfCountingItTwice()
+    {
+        Assert.That(book.Take(Pull(0, [2]), "1"), Is.EqualTo(Taken.Added));
+        var again = Pull(0, [3]);
+        Assert.That(book.Take(again with { Start = again.Start.AddSeconds(1) }, "2"), Is.EqualTo(Taken.Updated));
+
+        Assert.That(book.Pulls, Has.Count.EqualTo(1));
+        Assert.That(book.Pulls[0].JudgedBy, Is.EqualTo("2"));
+        Assert.That(Stats("Alex Example").Total.Decided, Is.Zero);
+        Assert.That(Stats("Blair Sample").Total.Decided, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void ACorrectionOutlivesANewVerdict()
+    {
+        book.Take(Pull(0, [2]), "1");
+        var alex = book.Find("Alex Example").Single().Id;
+        book.Correct(Day, Duty, []);
+        book.Take(Pull(0, [2]), "2");
+        Assert.That(Stats("Alex Example").Total.Decided, Is.Zero);
+
+        book.Correct(Day, Duty, [alex]);
+        Assert.That(Stats("Alex Example").Total.Corrected, Is.EqualTo(1));
+        book.Correct(Day, Duty, null);
+        Assert.That(Stats("Alex Example").Total.Certain, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void ARestartIsLeftOutAndDropsAnEarlierVerdictUnlessCorrected()
+    {
+        Assert.That(book.Take(Pull(0, counts: false), "1"), Is.EqualTo(Taken.LeftOut));
+        Assert.That(book.Pulls, Is.Empty);
+
+        book.Take(Pull(0, [2]), "1");
+        book.Take(Pull(5, [2]), "1");
+        book.Correct(Day.AddMinutes(5), Duty, []);
+        book.Take(Pull(0, counts: false), "2");
+        book.Take(Pull(5, counts: false), "2");
+        Assert.That(book.Pulls.Single().Start, Is.EqualTo(Day.AddMinutes(5)));
+    }
+
+    [Test]
+    public void ALogRecordedBySomeoneElseIsNotMine()
+    {
+        Assert.That(book.Take(Pull(0, recorder: 2), "1"), Is.EqualTo(Taken.NotMine));
+        Assert.That(book.Take(Pull(0, recorder: 0), "1"), Is.EqualTo(Taken.NotMine));
+        Assert.That(book.Find("Blair Sample"), Is.Empty);
+    }
+
+    [Test]
+    public void ARenamedCharacterKeepsTheRecordWithoutTheOldName()
+    {
+        book.Take(Pull(0, [2]), "1", Live((2, 20, "Alex Example", "Tonberry")));
+        book.Take(Pull(60, [], [Me, new(9, "Casey Changed", "Ramuh")]), "1", Live((9, 20, "Casey Changed", "Ramuh")));
+
+        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(2).And.Property("Decided").EqualTo(1));
+        Assert.That(book.Find("Alex Example"), Is.Empty);
+        Assert.That(Newtonsoft.Json.JsonConvert.SerializeObject(book), Does.Not.Contain("Alex"));
+
+        // An older log still finds them; a later one means whoever took the name.
+        book.Take(Pull(30), "1");
+        Assert.That(Stats("Casey Changed").Total.Pulls, Is.EqualTo(3));
+        book.Take(Pull(90), "1");
+        Assert.That(Stats("Casey Changed").Total.Pulls, Is.EqualTo(3));
+        Assert.That(Stats("Alex Example").Total.Pulls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AnotherCharacterTakingANameGetsARecordOfTheirOwn()
+    {
+        book.Take(Pull(0, [2]), "1", Live((2, 20, "Alex Example", "Tonberry")));
+        book.Take(Pull(60), "1", Live((2, 21, "Alex Example", "Tonberry")));
+
+        Assert.That(Stats("Alex Example").Total, Has.Property("Pulls").EqualTo(1).And.Property("Decided").EqualTo(0));
+        Assert.That(PersonStats.Of(book, book.Get(20ul)!).Total.Decided, Is.EqualTo(1));
+        Assert.That(book.Get(20ul)!.FullName, Does.Not.Contain("Alex"));
+    }
+
+    [Test]
+    public void SomeoneKnownFromOldLogsIsRecognisedOnceTheClientNamesThem()
+    {
+        book.Take(Pull(0, [2]), "1");
+        book.Take(Pull(60), "1", Live((2, 20, "Alex Example", "Tonberry")));
+        Assert.That(PersonStats.Of(book, book.Get(20ul)!).Total.Pulls, Is.EqualTo(2));
+
+        // Renamed, with the new name already on record from a log.
+        book.Take(Pull(120, [2], [Me, new(2, "Casey Changed", "Ramuh")]), "1");
+        book.Take(Pull(180, [], [Me, new(2, "Casey Changed", "Ramuh")]), "1", Live((2, 20, "Casey Changed", "Ramuh")));
+        Assert.That(Stats("Casey Changed").Total, Has.Property("Pulls").EqualTo(4).And.Property("Decided").EqualTo(2));
+    }
+
+    [Test]
+    public void AReusedEntityIdDoesNotLendItsOldOwnersCharacter()
+    {
+        book.Take(Pull(0), "1", Live((2, 77, "Someone Else", "Ramuh")));
+        Assert.That(book.Get(77ul), Is.Null);
+        Assert.That(Stats("Alex Example").Total.Pulls, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AForgottenPersonStaysGoneWhenTheSamePullIsReadAgain()
+    {
+        book.Take(Pull(0, [2, 3]), "1");
+        book.Forget(book.Find("Alex Example").Single().Id);
+        book.Take(Pull(0, [2, 3]), "2");
+
+        Assert.That(book.Find("Alex Example"), Is.Empty);
+        Assert.That(Stats("Blair Sample").Total.Shared, Is.EqualTo(1));
+        book.Forget(book.Find("Blair Sample").Single().Id);
+        Assert.That(book.Pulls, Is.Empty);
+    }
+
+    [Test]
+    public void SeatsWithoutAHomeWorldAreNotKept()
+    {
+        book.Take(Pull(0, null, [Me, Blair, new(2, "Alex Example", "")]), "1");
+        Assert.That(book.Find("Alex Example"), Is.Empty);
+    }
+
+    [Test]
+    public void APercentageNeedsEnoughPullsAndComesWithMine()
+    {
+        for (var i = 0; i < 19; i++) book.Take(Pull(i * 5, i < 4 ? [2] : [1]), "1");
+        Assert.That(string.Join('\n', RecordText.Lines(Stats("Alex Example"), _ => "Duty")), Does.Contain("19 pulls together").And.Contain("Too few pulls").And.Not.Contain("%"));
+
+        book.Take(Pull(500), "1");
+        Assert.That(string.Join('\n', RecordText.Lines(Stats("Alex Example"), _ => "Duty")), Does.Contain("20% of 20 pulls").And.Contain("You in the same pulls: 75%"));
+    }
+
+    [Test]
+    public void LookupIgnoresCaseAndAsksForTheWorldWhenTwoShareAName()
+    {
+        book.Take(Pull(0, null, [Me, Alex, new(4, "Alex Example", "Ramuh")]), "1");
+        Assert.That(RaidRecord.Answer(book, "alex example", _ => "").Single(), Does.Contain("Alex Example@Ramuh, Alex Example@Tonberry"));
+        Assert.That(RaidRecord.Answer(book, " ALEX example@ramuh ", _ => "")[0], Does.StartWith("Alex Example@Ramuh: 1 pull together"));
+        Assert.That(RaidRecord.Answer(book, "Nobody Here", _ => "").Single(), Does.StartWith("No record of Nobody Here."));
+    }
+}

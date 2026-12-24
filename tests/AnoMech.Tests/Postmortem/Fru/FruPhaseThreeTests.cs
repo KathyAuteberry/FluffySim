@@ -1,0 +1,64 @@
+using AnoMech.Postmortem;
+
+namespace AnoMech.Tests.Postmortem.Fru;
+
+public sealed class FruPhaseThreeTests
+{
+    [TestCase("fru-relativity-fire-inside", "Ultimate Relativity", "had Dark Fire III and was still in the middle", 1)]
+    [TestCase("fru-relativity-same-hourglass", "Ultimate Relativity", "went to the same hourglass, so nobody took the south one", 2)]
+    [TestCase("fru-relativity-turning-laser", "Ultimate Relativity", "stood in a laser as it turned", 1)]
+    [TestCase("fru-relativity-laser-through-middle", "Ultimate Relativity", "on the inside of their hourglass", 1)]
+    [TestCase("fru-relativity-rewind-near", "Ultimate Relativity", "set their rewind only", 1)]
+    [TestCase("fru-apocalypse-light", "Apocalypse", "stood in one of the lights", 1)]
+    [TestCase("fru-apocalypse-dance", "Darkest Dance", "out for it, so it also hit", 1)]
+    [TestCase("fru-apocalypse-no-invulnerability", "Darkest Dance", "without an invulnerability", 1)]
+    public void The_mistake_and_who_made_it_are_named(string fixture, string mechanic, string says, int named)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Mechanic, Is.EqualTo(mechanic));
+        Assert.That(cause.Summary, Does.Contain(says));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(named));
+    }
+
+    // The log only shows them falling off three seconds later.
+    [Test]
+    public void Being_thrown_off_by_spirit_taker_names_both_who_stood_together()
+    {
+        var cause = FruFixtures.Cause("fru-apocalypse-thrown");
+        Assert.That(cause.Mechanic, Is.EqualTo("Spirit Taker"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(2));
+        Assert.That(cause.Victims, Has.Count.EqualTo(1));
+    }
+
+    // The healer was raised a moment before somebody else died, so their own death isn't what the pull ended on.
+    [Test]
+    public void Looking_at_a_shadoweye_is_named_for_the_death_it_led_to()
+    {
+        var cause = FruFixtures.Cause("fru-relativity-doom");
+        Assert.That(cause.Summary, Does.EndWith("looked at a Shadoweye and got Doom"));
+        Assert.That(cause.Detail, Does.Contain("then died to an attack that needed the whole party"));
+    }
+
+    [TestCase("fru-relativity-rewind-lost", "had died earlier and lost their rewind", "Sinbound Meltdown")]
+    [TestCase("fru-apocalypse-doubled", "was missing after an earlier death", "thrown off the arena by Spirit Taker")]
+    public void A_death_that_follows_from_an_earlier_one_says_how_that_one_came_about(string fixture, string says, string because)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain(says));
+        Assert.That(cause.Detail, Does.Contain(because));
+    }
+
+    [Test]
+    public void Running_out_of_time_blames_nobody()
+    {
+        var cause = FruFixtures.Cause("fru-p3-enrage");
+        Assert.That(cause.Summary, Does.Contain("Memory's End went off"));
+        Assert.That(cause.AtFault, Is.Empty);
+    }
+
+    // Somebody looked at a Shadoweye, or stood in a light, and was raised before anything came of it.
+    [TestCase("fru-relativity-sloppy-but-fine", "Ultimate Relativity")]
+    [TestCase("fru-apocalypse-sloppy-but-fine", "Apocalypse")]
+    public void What_the_party_recovered_from_is_not_blamed_for_a_later_wipe(string fixture, string mechanic)
+        => Assert.That(FruFixtures.Findings(fixture).Where(f => f.Confidence >= Confidence.Likely).Select(f => f.Mechanic), Has.None.EqualTo(mechanic));
+}

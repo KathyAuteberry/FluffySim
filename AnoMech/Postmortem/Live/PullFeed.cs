@@ -1,5 +1,6 @@
 using System;
 using AnoMech.Postmortem.Log;
+using AnoMech.Postmortem.Stats;
 
 namespace AnoMech.Postmortem.Live;
 
@@ -12,9 +13,9 @@ public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? i
     // Takes in who and where without reporting pulls that are over; their contents were skipped.
     public void Prime(in LogLine line) => Take(line);
 
-    public PullReport? Feed(in LogLine line) => Take(line) is { } pull ? Report(pull) : null;
+    public PullReport? Feed(in LogLine line) => Take(line) is { InInstance: true } pull ? Report(pull) : null;
 
-    public PullReport? Finish() => reader.Finish() is { } pull ? Report(pull) : null;
+    public PullReport? Finish() => reader.Finish() is { InInstance: true } pull ? Report(pull) : null;
 
     private Pull? Take(in LogLine line)
     {
@@ -28,7 +29,10 @@ public sealed class PullFeed(Func<Type, string?> strategy, Func<string, bool>? i
         var me = pull.Get(owner) is { } member && (isMe == null || isMe(member.Name)) ? owner : 0;
         try
         {
-            return PullReport.From(Analyzer.Run(pull, strategy, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}")), me);
+            var verdict = Analyzer.Run(pull, strategy, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}"));
+            var report = PullReport.From(verdict, me);
+            report.Facts = PullFacts.Of(verdict, me);
+            return report;
         }
         catch (Exception e)
         {

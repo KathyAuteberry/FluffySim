@@ -39,6 +39,9 @@ public class Configuration : IPluginConfiguration
     public bool PostmortemEcho { get; set; } = true;
     public bool PostmortemAutoOpen { get; set; }
     public bool PostmortemHideNames { get; set; }
+    // The local record of who was in which pull, and showing it beside an opened Party Finder listing.
+    public bool RaidRecordEnabled { get; set; } = true;
+    public bool RaidRecordInPartyFinder { get; set; } = true;
 
     public string LastSelectedScenario { get; set; } = "";
 
