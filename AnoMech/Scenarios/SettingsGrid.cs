@@ -110,7 +110,7 @@ internal static class SettingsGrid
         => ChoiceRow(PerRole.SeatsActive ? label : $"Your {label}", id, setting.Effective(seat), v => setting.Set(seat, v), choices);
 
     // Named for what it does: a bare "Auto" above the rows reads as a setting that lost its label.
-    public static bool ResetButton() => ImGui.Button("Reset all to Auto");
+    public static bool ResetButton() => ImGui.Button("Reset to defaults");
 
     public static void End() => ImGui.EndTable();
 
