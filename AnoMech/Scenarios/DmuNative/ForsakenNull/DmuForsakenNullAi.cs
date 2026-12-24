@@ -18,7 +18,7 @@ public sealed class DmuForsakenNullAi : IScenarioAi<DmuForsakenNullState>
 
     public void Run(State state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, () => StackInTheGap(NorthEast));
         MoveOnMarker(ai, 0, East, SouthEast);
         MoveOnMarker(ai, 1, South, SouthWest);
@@ -30,7 +30,7 @@ public sealed class DmuForsakenNullAi : IScenarioAi<DmuForsakenNullState>
     private static void MoveOnMarker(AiManager ai, int round, int past, int gap)
     {
         var seen = Scenario.RoundStarts[round] + SeesMarkerAfter;
-        ai.Move(seen, () => AiMove.All(Vector2.Normalize(State.Position(past)) * OutsideTheCentreHole), sprint: true);
+        ai.Move(seen, () => AiMove.All(Vector2.Normalize(State.Position(past)) * OutsideTheCentreHole), sprint: true, reaction: BotReaction.Tight);
         ai.Move(seen + RoundTheCentreSeconds, () => StackInTheGap(gap), sprint: true);
     }
 

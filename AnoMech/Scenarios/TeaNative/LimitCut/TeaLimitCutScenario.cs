@@ -27,14 +27,13 @@ public class TeaLimitCutScenario : IMultiplayerReplayable
     // teleport on his own spot first; real turns land up to 0.14s before the hit.
     private const float TurnLead = 0.13f;
 
-    private readonly IScenarioAi<TeaLimitCutState> strategy;
-    public TeaLimitCutScenario() : this(new TeaLimitCutAi()) { }
-    protected TeaLimitCutScenario(IScenarioAi<TeaLimitCutState> strategy) => this.strategy = strategy;
+    public TeaLimitCutScenario() : this(new TeaLimitCutAi(), new TeaLimitCutElementalAi()) { }
+    protected TeaLimitCutScenario(params IScenarioAi[] strategies) => AiStrats = strategies;
 
     public string Name => "Limit Cut";
     public IPhase Phase => TeaZone.I1;
     public bool SupportsMultiplayer => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; }
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();

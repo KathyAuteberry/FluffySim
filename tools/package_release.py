@@ -58,6 +58,7 @@ DOCUMENTATION = (
     'docs/safety/OFFLINE-DSR-REPAIR.md',
     'docs/safety/PACKET-FILTER-AUDIT.md',
     'docs/safety/PAUSE-INVESTIGATION.md',
+    'docs/tea/ELEMENTAL.md',
     'docs/tea/EVIDENCE.md',
     'docs/tea/IMPLEMENTATION.md',
     'docs/tea/LIMIT-CUT.md',

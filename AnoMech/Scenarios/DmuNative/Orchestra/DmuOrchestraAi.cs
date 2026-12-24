@@ -14,7 +14,7 @@ public sealed class DmuOrchestraAi : IScenarioAi<DmuOrchestraState>
 
     public void Run(DmuOrchestraState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, SpreadOnTheRing, arrivalTime: DmuOrchestraScenario.FirstWave - 0.5f);
         world.Events.Add(DmuOrchestraScenario.SecondWave + 0.5f, () => BotActions.UseInvulnerability(world, state.InvulnTank));
         ai.Move(DmuOrchestraScenario.FirstWave + 0.4f, TanksShareChaoticFlare, arrivalTime: DmuOrchestraScenario.SecondWave - 0.5f);

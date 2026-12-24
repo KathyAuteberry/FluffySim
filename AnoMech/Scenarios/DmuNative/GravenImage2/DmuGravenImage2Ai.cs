@@ -29,7 +29,7 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, StartPositions, deadline: 9.4f);
         ai.Move(9.5f, SouthStack, arrivalTime: 14.0f, deadline: 13.95f);
         ai.Move(14.7f, () => SetSpots(1), arrivalTime: 18.1f, deadline: 18.3f);
@@ -55,6 +55,14 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
         ["IntoPuddles"] = "Step into the puddles for Gravity: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "NorthStack" => 1.25f,
+        "SetSpots" => 0.8f,
+        "SouthStack" or "SafeHalf" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static IAiMove StartPositions() => AiMove.ByRole(
         (OffTank, new(0f, -7f)), (MainTank, new(-4f, 1f)),
         (RegenHealer, new(-3f, 5f)), (ShieldHealer, new(3f, 5f)),
@@ -71,7 +79,7 @@ public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILear
     private IAiMove SetSpots(int set) => AiMove.ByRole(PerRole.All.Select(role =>
         (role, state.SpreadsInSet(role, set) ? SpreadSlot(role, set) : Vector2.Zero)).ToArray());
 
-    private static Vector2 SpreadSlot(PartyRole role, int set)
+    internal static Vector2 SpreadSlot(PartyRole role, int set)
     {
         var mirror = set == 1 ? 1f : -1f;
         return role switch
