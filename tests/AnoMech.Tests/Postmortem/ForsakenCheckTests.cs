@@ -14,7 +14,7 @@ public sealed class ForsakenCheckTests
         var cause = Cause("forsaken-missed-tower");
 
         Assert.That(cause.AtFault.Select(m => m.Role), Is.EqualTo(new PartyRole?[] { PartyRole.RegenHealer }));
-        Assert.That(cause.Summary, Does.Contain("did not take the west tower"));
+        Assert.That(cause.Summary, Does.Contain("did not take the left tower"));
         Assert.That(cause.Confidence, Is.EqualTo(Confidence.Certain));
     }
 
@@ -38,6 +38,17 @@ public sealed class ForsakenCheckTests
         Assert.That(verdict.Cause.Detail, Does.Contain("stood nearest to the clone").And.Not.Contain($"{verdict.Cause.AtFault.Single().Name} stood nearest"));
         Assert.That(verdict.Chain.Skip(1), Is.Not.Empty);
         Assert.That(verdict.Chain.Skip(1).SelectMany(f => f.AtFault), Is.Empty);
+    }
+
+    [Test]
+    public void The_left_tower_is_the_one_that_takes_the_cone_in_odd_sets()
+    {
+        foreach (var wave in ForsakenWaves.Read(Load("forsaken-clean")).Where(w => w.Index % 2 == 0))
+        {
+            var shapes = wave.Towers.ToDictionary(t => wave.Side(t.At), t => t.Soakers.Select(id => wave.Shapes[id]));
+            Assert.That(shapes["left"], Is.EquivalentTo(new[] { ForsakenShape.Stack, ForsakenShape.Cone }));
+            Assert.That(shapes["right"], Is.EquivalentTo(new[] { ForsakenShape.Stack, ForsakenShape.Circle }));
+        }
     }
 
     // One soaker stood over 6y from the usual spot and everyone lived.
