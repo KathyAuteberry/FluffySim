@@ -23,23 +23,26 @@ public sealed class TrineCheckTests
     public void Whoever_draws_the_far_buster_into_the_party_is_named_with_the_tank_who_was_late()
     {
         var pull = Load("trine-far-buster-lured");
-        Analyzer.Run(pull);
+        Analyzer.Run(pull, new("Mana"));
         var melee = pull.Party.Where(m => m.IsMelee).ToList();
         var near = pull.HitsOf(0xBACF).First(h => pull.Get(h.Target)!.IsTank).Target;
         foreach (var member in pull.Party)
             member.Role = member.IsTank ? member.Id == near ? PartyRole.MainTank : PartyRole.OffTank : member.IsMelee ? member == melee[0] ? PartyRole.MeleeDpsA : PartyRole.MeleeDpsB : member.Role;
-        var finding = new TrineCheck().Check(new PullContext(pull)).Single(f => f.Mechanic == "Wings of Destruction");
+        var finding = new TrineCheck().Check(new PullContext(pull, "Mana")).Single(f => f.Mechanic == "Wings of Destruction");
 
         Assert.That(finding.AtFault, Has.Count.EqualTo(2));
         Assert.That(finding.AtFault.Count(m => m.IsMelee), Is.EqualTo(1));
         Assert.That(finding.AtFault.Count(m => m.Role == PartyRole.OffTank), Is.EqualTo(1));
         Assert.That(finding.Confidence, Is.EqualTo(Confidence.Certain));
+
+        // Which tank belongs where, and where the party waits, is Mana's own.
+        Assert.That(new TrineCheck().Check(new PullContext(pull, "Elemental")).Single(f => f.Mechanic == "Wings of Destruction").AtFault, Is.Empty);
     }
 
     [Test]
     public void An_enrage_that_no_death_explains_is_the_cause_and_blames_nobody()
     {
-        var verdict = Analyzer.Run(Load("trine-enrage"));
+        var verdict = Analyzer.Run(Load("trine-enrage"), new("Mana"));
 
         Assert.That(verdict.Cause!.Mechanic, Is.EqualTo("Enrage"));
         Assert.That(verdict.Cause.AtFault, Is.Empty);
@@ -56,9 +59,9 @@ public sealed class TrineCheckTests
     private static List<Finding> Findings(string fixture)
     {
         var pull = Load(fixture);
-        Analyzer.Run(pull);
+        Analyzer.Run(pull, new("Mana"));
         Assert.That(TrineWaves.Read(pull)!.Waves.Select(w => w.Triangles.Count), Is.EqualTo(new[] { 3, 1, 3 }));
-        return new TrineCheck().Check(new PullContext(pull)).ToList();
+        return new TrineCheck().Check(new PullContext(pull, "Mana")).ToList();
     }
 
     private static Pull Load(string fixture)

@@ -32,17 +32,18 @@ public sealed class FruBoundOfFaithCheck : IMechanicCheck
             && FruLog.KnockedOff(pull, push, Mechanic, "Blastburn pushes everyone 15y away from the line. Stand right next to it, on the side that is safe afterwards.") is { } off) yield return off;
         var stacks = FruLog.Resolves(pull, start.T, start.T + 20, Stack).Where(s => s.Count > 0).ToList();
         if (stacks.Count == 2 && FruLog.Counts(pull, stacks[0][0].T)
-            && Swapped(pull, stacks) is { } wrong) yield return wrong;
+            && Swapped(ctx, stacks) is { } wrong) yield return wrong;
         else if (stacks.Count == 2 && FruLog.Counts(pull, stacks[0][0].T)
             && FruLog.Uneven(pull, stacks, 4, "Bound of Faith", "Four players share each tethered player's hit. If both tethers are in one group, someone has to swap.") is { } uneven)
             yield return uneven.AtFault.Count > 0 ? uneven : uneven with { Detail = $"{uneven.Detail} Nobody is named, because the party's spots don't show who belonged elsewhere." };
     }
 
     // Tanks' and healers' spots are one group and the four between them the other.
-    private static Finding? Swapped(Pull pull, List<List<Hit>> stacks)
+    private static Finding? Swapped(PullContext ctx, List<List<Hit>> stacks)
     {
+        var pull = ctx.Pull;
         var t = stacks[0][0].T;
-        if (stacks.All(s => s.Count == 4) && !stacks[0].Any(h => stacks[1].Any(o => o.Target == h.Target)) || FruLog.Spots(pull) is not { } spots) return null;
+        if (stacks.All(s => s.Count == 4) && !stacks[0].Any(h => stacks[1].Any(o => o.Target == h.Target)) || FruLog.KnownSpots(ctx) is not { } spots) return null;
         var tethered = pull.HitsOf(Tethered, t - 4, t).Select(h => spots.FirstOrDefault(s => s.Value.Id == h.Target, new(-1, null!)).Key).Distinct().ToList();
         if (tethered.Count != 2 || tethered.Contains(-1)) return null;
         int[] cardinals = [0, 2, 4, 6];
@@ -53,7 +54,8 @@ public sealed class FruBoundOfFaithCheck : IMechanicCheck
         (int Goes, int Comes)? swap = null;
         if (tethered.All(s => s % 2 == 0))
         {
-            var goes = new[] { 0, 4, 2 }.First(tethered.Contains);
+            // The tanks go before the healers, and Mana's second tank is in the south.
+            var goes = (ctx.Mana ? new[] { 0, 4, 2 } : [0, 2, 6]).First(tethered.Contains);
             (swap, group, other) = ((goes, 5), Swap(goes, 5), Swap(tethered.First(s => s != goes), 5));
         }
         else if (tethered.All(s => s % 2 == 1))

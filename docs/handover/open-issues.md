@@ -252,6 +252,9 @@ presentation detail added since October still awaits an in-game check. The highe
     differ): the Evansith deck says supports west / DPS east and, for two supports or two DPS, "adjust like
     Apoc" (T1 > T2 > H1 > H2 adjusts east). The Kanabin PF page says CT follows the HTD priority
     `<-W: H1H2MTSTD1D2D3D4 :E->`. They disagree for MT+ST and H1+H2 red pairs; the bots follow Kanabin.
+  - Elemental P1 towers, order of the flexible players, unresolved: the Kanabin list and one logged party
+    fill D1, D3, D2; another logged Elemental party fills D1, D2, D3. The wipe analyzer names someone only
+    where both orders give the same player.
   - The same raider said a sim uses "D4 D3 D2 D1" in Light Rampant and Darklit where the PF pastebin uses
     D1 D2 D3 D4. FluffySim's Elemental lineups already stand D1 D2 D3 D4 west to east; ask which sim and
     which priority they meant before changing anything.

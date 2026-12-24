@@ -69,7 +69,7 @@ internal static class LastMysteryMagic
                 if (dead.Count == 0 || facts.At(a, other.T) is not { } pa || facts.At(b, other.T) is not { } pb) continue;
                 IReadOnlyList<Member> atFault = [];
                 var detail = "";
-                if (thunder != null && a.Role is { } ra && b.Role is { } rb)
+                if (facts.Mana && thunder != null && a.Role is { } ra && b.Role is { } rb)
                 {
                     var (sa, sb) = (DmuGravenImage3Ai.FinalSpot(ra, thunder, false), DmuGravenImage3Ai.FinalSpot(rb, thunder, false));
                     atFault = Blame.Culprits(Blame.Split([(a, pa, sa), (b, pb, sb)], p => MathF.Max(0f, SpreadReach + 1f - Vector2.Distance(p[0], p[1]))), least: 0.2f);
@@ -89,17 +89,19 @@ internal static class LastMysteryMagic
         var stacks = pull.Resolves(ActionId.FlagrantFireStack, t - 1, t + 3).ToList();
         foreach (var stack in stacks.Where(g => g.Count() < StackSize))
         {
+            // Without the groups, whoever is in neither stack is only missing from this one if the other is full.
+            if (!facts.Mana && (stacks.Count != 2 || stacks.Count(g => g.Count() < StackSize) != 1)) continue;
             var dead = stack.Where(h => DiedOf(facts, h) && !alreadyDead.Contains(h.Target)).Select(h => h.Target).ToList();
             var inside = stack.Select(h => pull.Get(h.Target)).OfType<Member>().ToList();
             if (dead.Count == 0 || inside.Count == 0) continue;
             var support = inside.Count(m => m.IsSupport) * 2 > inside.Count;
             // With someone dead the stack is short whatever the others do.
-            var missing = pull.Party.Where(m => m.IsSupport == support && !inside.Contains(m) && !alreadyDead.Contains(m.Id) && facts.Alive(m, stack.First().T)
+            var missing = pull.Party.Where(m => (facts.Mana ? m.IsSupport == support : stacks.All(g => g.All(h => h.Target != m.Id))) && !inside.Contains(m) && !alreadyDead.Contains(m.Id) && facts.Alive(m, stack.First().T)
                 && !pull.Deaths.Any(d => d.Victim == m.Id && d.T > t && d.T < t + 4 && facts.WalkedOut(d))).ToList();
             if (missing.Count == 0) continue;
-            yield return new(stack.First().T, Mechanic, $"{TeleTrouncingCheck.Names(missing)} {(missing.Count == 1 ? "was" : "were")} missing from the {(support ? "tank and healer" : "DPS")} fire stack, which killed {TeleTrouncingCheck.Names(dead.Select(pull.Get).OfType<Member>())}")
+            yield return new(stack.First().T, Mechanic, $"{TeleTrouncingCheck.Names(missing)} {(missing.Count == 1 ? "was" : "were")} missing from the {(!facts.Mana ? "" : support ? "tank and healer " : "DPS ")}fire stack, which killed {TeleTrouncingCheck.Names(dead.Select(pull.Get).OfType<Member>())}")
             {
-                Detail = $"The fire was two stacks{Shown(pull, t)}: DPS north-west, tanks and healers south-east.",
+                Detail = $"The fire was two stacks{Shown(pull, t)}{(facts.Mana ? ": DPS north-west, tanks and healers south-east" : " of four")}.",
                 AtFault = missing, Victims = dead, Confidence = Confidence.Likely, Until = t + 5,
                 Evidence = [new(stack.First().T, $"Only {inside.Count} shared the stack.")],
             };

@@ -31,7 +31,7 @@ public sealed class FruTowersCheck : IMechanicCheck
         var blast = pull.Hits.Where(h => h.Action is Failed or FailedToo && h.T > when - 1 && h.T < when + 5).ToList();
         var shortOf = string.Join(" and ", towers.Where(t => t.In.Count < t.Needed).Select(t => $"the tower for {t.Needed} had {(t.In.Count == 0 ? "nobody" : $"only {t.In.Count}")}"));
         var outside = pull.Party.Where(m => !m.IsTank && towers.All(t => !t.In.Contains(m))).ToList();
-        var misplaced = outside.Count == 0 ? Misplaced(pull, towers.Select(t => (t.At, t.Needed, t.In)).OrderBy(t => t.At.Y).ToList()) : null;
+        var misplaced = outside.Count == 0 ? Misplaced(ctx, towers.Select(t => (t.At, t.Needed, t.In)).OrderBy(t => t.At.Y).ToList()) : null;
         var crowded = towers.Where(t => t.In.Count > t.Needed).ToList();
         var summary = outside.Count > 0
             ? $"{P1Log.Names(outside)} {P1Log.Were(outside)} not in a tower"
@@ -44,13 +44,19 @@ public sealed class FruTowersCheck : IMechanicCheck
             yield return found with { Until = when + 8 };
     }
 
-    // West, and the two next to the tanks' spots in the east and south, keep one tower each; south-west,
-    // south-east and north-west fill the rest from the north.
-    private static (Member Who, string Was, string Belonged)? Misplaced(Pull pull, List<(Vector2 At, int Needed, List<Member> In)> towers)
+    // Three keep one tower each, and south-west, south-east and north-west fill the rest from the north. Elemental
+    // parties differ on which of the last two comes first, so there both orders have to say the same.
+    private static (Member Who, string Was, string Belonged)? Misplaced(PullContext ctx, List<(Vector2 At, int Needed, List<Member> In)> towers)
     {
-        if (FruLog.Spots(pull) is not { } spots || spots.Values.Count(m => m.IsTank) != 2 || !spots[0].IsTank || !(spots[2].IsTank || spots[4].IsTank)) return null;
-        int[] own = spots[4].IsTank ? [6, 2, 1] : [6, 1, 4];
-        var flex = new Queue<int>([5, 3, 7]);
+        if (FruLog.KnownSpots(ctx) is not { } spots) return null;
+        if (ctx.Mana) return Misplaced(spots, towers, [6, 2, 1], [5, 3, 7]);
+        var one = Misplaced(spots, towers, [6, 1, 4], [5, 3, 7]);
+        return one == Misplaced(spots, towers, [6, 1, 4], [5, 7, 3]) ? one : null;
+    }
+
+    private static (Member Who, string Was, string Belonged)? Misplaced(Dictionary<int, Member> spots, List<(Vector2 At, int Needed, List<Member> In)> towers, int[] own, int[] order)
+    {
+        var flex = new Queue<int>(order);
         var belongs = new Dictionary<Member, int>();
         for (var i = 0; i < 3; i++)
         {

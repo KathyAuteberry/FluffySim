@@ -26,7 +26,7 @@ public sealed class TrineCheck : IMechanicCheck
     {
         var pull = ctx.Pull;
         var enrage = Enrage(pull);
-        var trine = TrineWaves.Read(pull) is { } waves ? TrineDeaths(pull, waves).ToList() : [];
+        var trine = TrineWaves.Read(pull) is { } waves ? TrineDeaths(ctx, waves).ToList() : [];
         foreach (var finding in Embraces(pull, trine).Concat(trine))
             yield return enrage != null && finding.T > enrage.T - 60 && !Decided(pull, finding, enrage.T) ? finding with { Impact = Impact.Hurts } : finding;
         if (enrage == null) yield break;
@@ -37,8 +37,9 @@ public sealed class TrineCheck : IMechanicCheck
 
     // ---- Trine and the wing busters ----
 
-    private static IEnumerable<Finding> TrineDeaths(Pull pull, TrineWaves trine)
+    private static IEnumerable<Finding> TrineDeaths(PullContext ctx, TrineWaves trine)
     {
+        var pull = ctx.Pull;
         List<Hit> Fatal(Death d) => pull.Hits.Where(h => h.Target == d.Victim && h.T > d.T - 3.6 && h.T < d.T && h.Damage > 0
             && h.Action is ActionId.TrineBurst or ActionId.WingsOfDestructionLeft or ActionId.WingsOfDestructionRight or ActionId.WingsOfDestructionBuster).ToList();
         foreach (var death in pull.Deaths.Where(d => d.T > trine.Start && d.T < trine.Start + 28 && pull.Get(d.Victim) != null))
@@ -73,7 +74,7 @@ public sealed class TrineCheck : IMechanicCheck
             yield break;
         }
 
-        var spots = Spots(trine);
+        var spots = ctx.Mana ? Spots(trine) : null;
         float Excess(uint id) => pull.Get(id) is { Role: { } role } && spots != null && pull.At(id, t) is { } at
             ? Vector2.Distance(at.At, spots(role)) - (role is PartyRole.MainTank or PartyRole.OffTank ? TankSpread : PartySpread) : 0;
         var involved = new HashSet<uint>(others);

@@ -51,7 +51,7 @@ public sealed class PhaseThreeOpeningCheckTests
     private static List<Finding> Findings(string name, out Pull pull)
     {
         pull = Load(name);
-        return new PhaseThreeOpeningCheck().Check(new PullContext(pull)).ToList();
+        return new PhaseThreeOpeningCheck().Check(new PullContext(pull, "Mana")).ToList();
     }
 
     private static Pull Load(string name)

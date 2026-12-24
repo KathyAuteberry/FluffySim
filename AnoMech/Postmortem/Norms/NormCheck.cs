@@ -15,12 +15,18 @@ public static class NormCheck
     private const int WellKnown = 20;
     private const double Together = 2.5;
 
-    public static IEnumerable<Deviation> Deviations(PullDigest digest, NormSet norms)
+    // The norms come from Mana parties. How many share the second Akh Morn is a party's own choice, and with it
+    // who gets the statuses it leaves.
+    private static readonly HashSet<(uint Territory, uint Id, bool IsStatus)> OnlyInMana =
+        [(1238, 40248, false), (1238, 40303, false), (1238, 0x1040, true), (1238, 0x1041, true)];
+
+    public static IEnumerable<Deviation> Deviations(PullDigest digest, NormSet norms, string? strategy = null)
     {
         // A boss that casts something is following its script, however rarely a pull lasts long enough to see it.
         var cast = digest.Casts.Select(c => c.Action).ToHashSet();
         foreach (var (volley, key) in NormSet.Align(digest, norms.Anchors.Keys))
         {
+            if (strategy != PullContext.ManaGroup && OnlyInMana.Contains((norms.Territory, volley.Id, volley.IsStatus))) continue;
             // With somebody down, targets shift and stacks come up short on their own.
             if (!volley.AllUp || Judged(volley, key, norms) is not { } found) continue;
             if (found.Kind == Oddity.NeverSeen && !volley.IsStatus && cast.Contains(volley.Id)) continue;

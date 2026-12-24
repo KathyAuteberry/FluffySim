@@ -12,7 +12,7 @@ public sealed class BlackHoleTetherCheck : IMechanicCheck
     public IEnumerable<Finding> Check(PullContext ctx)
     {
         var pull = ctx.Pull;
-        var tethers = new BlackHoleTethers(pull);
+        var tethers = new BlackHoleTethers(ctx);
         var blamed = new Dictionary<(string, string), (BlackHoleTethers.Blame Blame, List<(Death Death, Hit Hit)> Deaths)>();
         foreach (var shot in tethers.Shots)
         foreach (var hit in shot.Beams.SelectMany(b => b.Hits))

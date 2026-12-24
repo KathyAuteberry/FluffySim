@@ -18,7 +18,9 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
 
     public uint Territory => 1363;
 
-    public IEnumerable<SeatHint> SeatHints(Pull pull)
+    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.Mana ? Hints(ctx.Pull) : [];
+
+    internal static IEnumerable<SeatHint> Hints(Pull pull)
     {
         if (GravenImage3Facts.Read(pull) is not { WillsAt: { } wills } || pull.Party.Any(m => pull.IsDead(m.Id, wills))) yield break;
         yield return new(wills, role => DmuGravenImage3Ai.SpreadSpot(role));
@@ -26,7 +28,7 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
 
     public IEnumerable<Finding> Check(PullContext ctx)
     {
-        if (GravenImage3Facts.Read(ctx.Pull) is not { } facts) yield break;
+        if (GravenImage3Facts.Read(ctx.Pull, ctx.Mana) is not { } facts) yield break;
         var trap = facts.TrapAt ?? facts.Start + 21;
         var walks = Walks(facts).ToList();
         // In the order they happen. Once one of them has lost the pull, whatever goes wrong next
@@ -48,7 +50,7 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
 
     private static IEnumerable<Finding> Walks(GravenImage3Facts facts)
     {
-        var walks = Unhealed(facts).Concat(Sleep(facts)).Concat(GravenImage3Facts.Corners.Select(c => UnfinishedCorner(facts, c)).OfType<Finding>()).ToList();
+        var walks = Unhealed(facts).Concat(Sleep(facts)).Concat((facts.Mana ? GravenImage3Facts.Corners : []).Select(c => UnfinishedCorner(facts, c)).OfType<Finding>()).ToList();
         // A party can live with unridden arrows, so they only explain a wipe when nothing worse happened.
         var worse = walks.Any(f => f.Key != LeftoverKey);
         foreach (var finding in walks.Where(f => !worse || f.Key != LeftoverKey)) yield return finding;
@@ -101,13 +103,13 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
             if (Cost(facts, second.T, killed) is not { } cost) continue;
 
             var own = first.Who == second.Who;
-            var atFault = own ? [first.Who] : Blame.Culprits(Blame.Split([(first.Who, first.At, first.Spot), (second.Who, second.At, second.Spot)], at => -Vector2.Distance(at[0], at[1])));
+            var atFault = own ? [first.Who] : !facts.Mana ? [] : Blame.Culprits(Blame.Split([(first.Who, first.At, first.Spot), (second.Who, second.At, second.Spot)], at => -Vector2.Distance(at[0], at[1])));
             var summary = own ? $"{first.Who.Name} dropped both arrows too close together, so they cancelled each other"
                 : atFault.Count == 1 ? $"{atFault[0].Name} dropped an arrow next to {(atFault[0] == first.Who ? second : first).Who.Name}'s, so both arrows vanished"
                 : $"{first.Who.Name} and {second.Who.Name} dropped their arrows too close together, so both arrows vanished";
             yield return new(second.T, Mechanic, summary)
             {
-                Detail = string.Join(" ", new[] { first, second }.Where(a => own ? a.Off == MathF.Max(first.Off, second.Off) : atFault.Contains(a.Who)).Select(Misplaced)),
+                Detail = !facts.Mana ? "" : string.Join(" ", new[] { first, second }.Where(a => own ? a.Off == MathF.Max(first.Off, second.Off) : atFault.Contains(a.Who)).Select(Misplaced)),
                 AtFault = atFault,
                 Victims = cost.Victims,
                 Confidence = atFault.Count == 0 ? Confidence.Possible : Confidence.Certain,
@@ -135,7 +137,7 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
                 var stood = new[] { victim, sleeper }.Select(m => (Who: m, At: facts.At(m, also.T))).ToList();
                 IReadOnlyList<Member> atFault = [victim, sleeper];
                 var detail = "";
-                if (stood is [{ At: { } a, Who.Role: { } ra }, { At: { } b, Who.Role: { } rb }])
+                if (facts.Mana && stood is [{ At: { } a, Who.Role: { } ra }, { At: { } b, Who.Role: { } rb }])
                 {
                     var (sa, sb) = (DmuGravenImage3Ai.SpreadSpot(ra), DmuGravenImage3Ai.SpreadSpot(rb));
                     var named = Blame.Culprits(Blame.Split([(victim, a, sa), (sleeper, b, sb)], at => -Vector2.Distance(at[0], at[1])));

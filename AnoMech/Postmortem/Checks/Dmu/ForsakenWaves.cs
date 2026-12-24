@@ -10,7 +10,7 @@ namespace AnoMech.Postmortem.Checks.Dmu;
 
 public enum ForsakenShape { None, Stack, Circle, Cone }
 
-// What the strategy asks of a player in one set of towers.
+// What Mana asks of a player in one set of towers.
 public enum ForsakenJob { StackSoak, ConeSoak, CircleSoak, ConeBait, StackHelp, EndBait }
 
 public sealed record ForsakenTower(Vector2 At, IReadOnlyList<uint> Soakers)
@@ -18,8 +18,8 @@ public sealed record ForsakenTower(Vector2 At, IReadOnlyList<uint> Soakers)
     public const float Radius = 4f;
 }
 
-// One set of towers with everything that lands around it. Expected and Job are empty when the
-// party's seats are unknown.
+// One set of towers with everything that lands around it. Jobs and the spots are empty when the
+// party's seats are unknown or it doesn't play Mana.
 public sealed record ForsakenWave(int Index, double T, double SpellT, Vector2 North, IReadOnlyList<ForsakenTower> Towers,
     IReadOnlyDictionary<uint, ForsakenShape> Shapes)
 {
@@ -50,7 +50,7 @@ public static class ForsakenWaves
             : pull.Has(member, StatusId.ForsakenChariotShape, t) ? ForsakenShape.Circle
             : pull.Has(member, StatusId.ForsakenConeShape, t) ? ForsakenShape.Cone : ForsakenShape.None;
 
-    public static List<ForsakenWave> Read(Pull pull)
+    public static List<ForsakenWave> Read(Pull pull, bool mana = false)
     {
         var waves = new List<ForsakenWave>();
         foreach (var cast in pull.Casts.Where(c => c.Action == ActionId.Forsaken))
@@ -70,7 +70,7 @@ public static class ForsakenWaves
                     pull.Party.ToDictionary(m => m.Id, m => ShapeAt(pull, m.Id, t)));
                 waves.Add(wave);
             }
-            Assign(pull, waves);
+            if (mana) Assign(pull, waves);
         }
         return waves;
     }

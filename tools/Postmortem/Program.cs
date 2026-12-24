@@ -20,7 +20,7 @@ if (args.Length < 2)
         postmortem measure LOG... --norms FILE --zone ID [--list]   how often those norms object, and when
         postmortem fixture LOG --pull N --from S --to S OUT  the same window as a sanitised log for a test
 
-        --strategy Mana|Elemental says what the party plays by; without it the strategy counts as unknown.
+        --strategy Mana|Elemental says what the party plays by; without it the pull itself has to show it.
         """);
     return 1;
 }
@@ -42,6 +42,7 @@ switch (args[0])
         foreach (var pull in pulls)
         {
             foreach (var line in ReportText.Lines(Analyzer.Run(pull, setup, failed: (check, e) => Console.Error.WriteLine($"{check.GetType().Name}: {e}")))) Console.WriteLine(line);
+            Console.WriteLine($"  strategy: {Analyzer.Context(pull, setup).Strategy ?? "?"}");
             Console.WriteLine("  seats: " + string.Join(", ", pull.Party.Select(m => $"{m.Name}={m.Role?.ToString() ?? "?"}")));
             Console.WriteLine();
         }
@@ -117,7 +118,7 @@ int Measure(NormSet norms, bool list)
     {
         count++;
         var digest = PullDigest.Of(pull);
-        var odd = NormCheck.Deviations(digest, norms).ToList();
+        var odd = NormCheck.Deviations(digest, norms, Analyzer.Context(pull, setup).Strategy).ToList();
         foreach (var v in digest.Volleys.Where(v => v.AllUp))
         {
             moments++;

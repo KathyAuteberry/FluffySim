@@ -5,8 +5,8 @@ using AnoMech.Postmortem.Checks.Dmu;
 
 namespace AnoMech.Postmortem.Checks.Fru;
 
-// Akh Morn: each boss hits whoever it is attacking, so one tank takes one alone while the other shares the
-// second with the rest. Morn Afah: all eight together, with both bosses at about the same health.
+// Akh Morn: each boss hits whoever it is attacking and everyone near them. The party shares them four and four,
+// or one tank takes one alone and the other seven the second. Morn Afah: all eight together, with both bosses at about the same health.
 public sealed class FruAkhMornCheck : IMechanicCheck
 {
     private const uint Akh = 40303, AkhToo = 40248, Morn = FruLog.MornAfah;

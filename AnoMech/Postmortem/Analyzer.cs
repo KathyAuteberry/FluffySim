@@ -15,19 +15,19 @@ public static class Analyzer
     public static Verdict Run(Pull pull, PartySetup? setup = null, uint me = 0, Action<IMechanicCheck, Exception>? failed = null)
     {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
+        var ctx = Context(pull, setup, failed);
         var hints = new List<SeatHint>();
         foreach (var check in checks)
-            try { hints.AddRange(check.SeatHints(pull)); }
+            try { hints.AddRange(check.SeatHints(ctx)); }
             catch (Exception e) when (failed != null) { failed(check, e); }
         SeatResolver.Resolve(pull, hints, pull.Get(me), setup?.Seat);
-        var ctx = new PullContext(pull, setup?.Strategy, setup?.Trine);
         var findings = new List<Finding>();
         foreach (var check in checks)
             try { findings.AddRange(check.Check(ctx)); }
             // One mechanic's bug must not cost the player the rest of the report.
             catch (Exception e) when (failed != null) { failed(check, e); }
         var norms = NormSet.For(pull.Territory);
-        var odd = norms == null ? [] : NormCheck.Deviations(PullDigest.Of(pull), norms).ToList();
+        var odd = norms == null ? [] : NormCheck.Deviations(PullDigest.Of(pull), norms, ctx.Strategy).ToList();
         if (odd.Count > 0)
         {
             var known = findings.ToList();
@@ -39,6 +39,15 @@ public static class Analyzer
         if (reason is { Kind: DeathKind.Enrage } && verdict.Cause?.Key == Judge.ResetKey) verdict = verdict with { Cause = null, Chain = [] };
         else verdict = Restarted(pull, verdict, reason);
         return verdict with { FirstDeathReason = reason };
+    }
+
+    public static PullContext Context(Pull pull, PartySetup? setup = null, Action<IMechanicCheck, Exception>? failed = null)
+    {
+        if (setup?.Strategy is { } given) return new(pull, given, setup.Trine);
+        foreach (var check in Checks.Where(c => c.Territory == pull.Territory))
+            try { if (check.Strategy(pull) is { } shown) return new(pull, shown, setup?.Trine); }
+            catch (Exception e) when (failed != null) { failed(check, e); }
+        return new(pull, null, setup?.Trine);
     }
 
     // Jumping off together only says that something had gone wrong before.

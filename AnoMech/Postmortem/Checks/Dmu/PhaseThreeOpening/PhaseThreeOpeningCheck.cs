@@ -28,7 +28,7 @@ public sealed class PhaseThreeOpeningCheck : IMechanicCheck
         {
             var before = group[0].T - SameBlow;
             if (losses.Where(l => l.T < before && pull.IsDead(l.Who.Id, group[0].T)).Select(l => l.Who.Id).Distinct().Count() >= Lost) break;
-            if (Explain(pull, losses, group) is { } cause) causes.Add(cause);
+            if (Explain(ctx, losses, group) is { } cause) causes.Add(cause);
         }
         return Link(causes);
     }
@@ -48,19 +48,23 @@ public sealed class PhaseThreeOpeningCheck : IMechanicCheck
         return groups.OrderBy(g => g[0].T);
     }
 
-    private static Cause? Explain(Pull pull, List<Loss> losses, List<Loss> group) => group[0].Kind switch
+    private static Cause? Explain(PullContext ctx, List<Loss> losses, List<Loss> group)
     {
-        LossKind.Element => ElementLosses.Explain(pull, losses, group),
-        LossKind.Shockwave => ElementLosses.Shockwave(group),
-        LossKind.Cyclone => ElementLosses.Cyclone(pull, losses, group),
-        LossKind.Umbra => LimitCutLosses.Umbra(pull, group),
-        LossKind.Gusts => LimitCutLosses.Gusts(pull, group),
-        LossKind.Fall => LimitCutLosses.Fall(pull, losses, group),
-        LossKind.Charge => LimitCutLosses.Charge(pull, losses, group),
-        LossKind.Buster => TankLosses.Buster(pull, group),
-        LossKind.Auto or LossKind.Bowels => TankLosses.Worn(pull, group),
-        _ => null,
-    };
+        var pull = ctx.Pull;
+        return group[0].Kind switch
+        {
+            LossKind.Element => ElementLosses.Explain(ctx, losses, group),
+            LossKind.Shockwave => ElementLosses.Shockwave(group),
+            LossKind.Cyclone => ElementLosses.Cyclone(pull, losses, group),
+            LossKind.Umbra => LimitCutLosses.Umbra(pull, group),
+            LossKind.Gusts => LimitCutLosses.Gusts(pull, group),
+            LossKind.Fall => LimitCutLosses.Fall(ctx, losses, group),
+            LossKind.Charge => LimitCutLosses.Charge(pull, losses, group),
+            LossKind.Buster => TankLosses.Buster(pull, group),
+            LossKind.Auto or LossKind.Bowels => TankLosses.Worn(pull, group),
+            _ => null,
+        };
+    }
 
     // A death explained by an earlier one points back at it, so the first mistake gets the blame.
     private static List<Finding> Link(List<Cause> causes)

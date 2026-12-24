@@ -26,12 +26,14 @@ public sealed class ForsakenCheck : IMechanicCheck
 
     public uint Territory => 1363;
 
-    public IEnumerable<SeatHint> SeatHints(Pull pull)
-    {
-        // The party stands in its columns as Forsaken lands.
-        foreach (var t in pull.HitsOf(ActionId.Forsaken).Select(h => h.T).Distinct())
-            yield return new SeatHint(t, role => DmuForsakenAi.LineupSpots[(int)role]);
+    // The party stands in its columns as Forsaken lands.
+    internal static IEnumerable<SeatHint> Lineups(Pull pull)
+        => pull.HitsOf(ActionId.Forsaken).Select(h => h.T).Distinct().Select(t => new SeatHint(t, role => DmuForsakenAi.LineupSpots[(int)role]));
 
+    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.Mana ? Lineups(ctx.Pull).Concat(Towers(ctx.Pull)) : [];
+
+    private static IEnumerable<SeatHint> Towers(Pull pull)
+    {
         // Columns also share their towers: the first melee with the physical ranged, the main tank with the regen healer.
         foreach (var wave in ForsakenWaves.Read(pull))
         {
@@ -66,9 +68,9 @@ public sealed class ForsakenCheck : IMechanicCheck
     {
         var pull = ctx.Pull;
         var explained = false;
-        foreach (var wave in ForsakenWaves.Read(pull))
+        foreach (var wave in ForsakenWaves.Read(pull, ctx.Mana))
         {
-            var scene = new Scene(pull, wave);
+            var scene = new Scene(pull, wave) { Mana = ctx.Mana };
             // One set explodes or overlaps once; what happens to the survivors in it follows from that.
             if ((CaughtByCleave(scene) ?? Exploded(scene) ?? Overlap(scene) ?? ShortStack(scene)) is not { } finding) continue;
             var consequence = finding.Key != "";
@@ -190,7 +192,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         var clean = s.Gone.Count == 0;
         return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {(close is { } c ? $"{pull.NameOf(c.Owner)} and {pull.NameOf(c.Victim)} stood too close together, so {(victims.Count == 2 && victims.Contains(c.Owner) ? "both" : Names(pull, victims))} took two hits" : Explain(s, victims, victim, off))}")
         {
-            Detail = off.Count > 0 ? string.Join(" ", off.Select(id => Should(s, id))) : "Nobody was clearly off their spot.",
+            Detail = off.Count > 0 ? string.Join(" ", off.Where(wave.Jobs.ContainsKey).Select(id => Should(s, id))) : s.Mana ? "Nobody was clearly off their spot." : "An End or a spell makes the next one lethal, so everyone may take only one.",
             AtFault = off.Select(id => pull.Get(id)!).ToList(),
             Victims = victims,
             Confidence = clean && off.Count is 1 or 2 ? Confidence.Likely : Confidence.Possible,
@@ -204,6 +206,7 @@ public sealed class ForsakenCheck : IMechanicCheck
     private static string Explain(Scene s, List<uint> victims, uint victim, List<uint> off)
     {
         var (pull, wave) = (s.Pull, s.Wave);
+        if (!s.Mana) return $"{Names(pull, victims)} took two hits";
         string N(uint id) => pull.NameOf(id);
         if (off.Count > 0 && s.SwappedWith(off[0]) is { } other)
             return $"{N(off[0])} ({ShapeName(wave.Shapes[off[0]])}) and {N(other)} ({ShapeName(wave.Shapes[other])}) stood in each other's places, and {Names(pull, victims)} took two hits";
@@ -244,7 +247,7 @@ public sealed class ForsakenCheck : IMechanicCheck
             var depth = hit.TargetAt is { } at ? Vector2.Dot(at - clone, cleaved) : (float?)null;
             return new Finding(hit.T, Mechanic, $"{victim.Name} was still {side} {(clone.Length() < 0.5f ? "Kefka" : "a clone")} when All Things Ending went off before {Set(wave)}")
             {
-                Detail = spotSafe ? $"The other side was safe.{(depth is < BarelyInside ? BarelyCaught(pull, cast, clone, victim, cleaved) : "")}" : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
+                Detail = spotSafe ? $"The other side was safe.{(s.Mana && depth is < BarelyInside ? BarelyCaught(pull, cast, clone, victim, cleaved) : "")}" : "The usual tower spot was inside this one as well, so an off-target bait may have turned the clone.",
                 AtFault = spotSafe ? [victim] : [],
                 Victims = [victim.Id],
                 Confidence = spotSafe ? Confidence.Certain : Confidence.Possible,
@@ -369,6 +372,7 @@ public sealed class ForsakenCheck : IMechanicCheck
     {
         public Pull Pull { get; }
         public ForsakenWave Wave { get; }
+        public bool Mana { get; init; }
         // Dead, or back up too recently to have been in place.
         public List<uint> Gone { get; }
         public Spots Plain { get; }

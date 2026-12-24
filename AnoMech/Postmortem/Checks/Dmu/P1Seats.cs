@@ -15,7 +15,36 @@ public sealed class P1Seats : IMechanicCheck
 
     public IEnumerable<Finding> Check(PullContext ctx) => [];
 
-    public IEnumerable<SeatHint> SeatHints(Pull pull)
+    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.Mana ? Hints(ctx.Pull) : [];
+
+    private const float Clear = 6f, PerHint = 1.5f;
+
+    // The healers' and the ranged players' jobs tell their seats, so they show whether a party stands where Mana does.
+    public string? Strategy(Pull pull)
+    {
+        var healers = Pair(m => m.IsHealer, m => m.Job is 6 or 24 or 33);
+        var ranged = Pair(m => !m.IsSupport && !m.IsMelee, m => m.IsPhysRanged);
+        var leads = new List<float>();
+        foreach (var hint in Hints(pull).Concat(TeleTrouncingCheck.Hints(pull)).Concat(ForsakenCheck.Lineups(pull)))
+        {
+            Lead(hint, healers, PartyRole.RegenHealer, PartyRole.ShieldHealer);
+            Lead(hint, ranged, PartyRole.PhysRangedDps, PartyRole.CasterDps);
+        }
+        return leads.Count > 0 && leads.Average() >= PerHint ? PullContext.ManaGroup : null;
+
+        (Member, Member)? Pair(System.Func<Member, bool> kind, System.Func<Member, bool> first)
+            => pull.Party.Where(kind).OrderByDescending(first).ToList() is [var a, var b] && first(a) && !first(b) ? (a, b) : null;
+
+        // How much better the two fit their own spots than each other's.
+        void Lead(SeatHint hint, (Member First, Member Second)? pair, PartyRole one, PartyRole two)
+        {
+            if (pair is not { } p || hint.Spot(one) is not { } a || hint.Spot(two) is not { } b) return;
+            if (P1Log.At(pull, p.First.Id, hint.T) is not { } first || P1Log.At(pull, p.Second.Id, hint.T) is not { } second) return;
+            leads.Add(System.Math.Clamp(Vector2.Distance(first, b) + Vector2.Distance(second, a) - Vector2.Distance(first, a) - Vector2.Distance(second, b), -Clear, Clear));
+        }
+    }
+
+    private static IEnumerable<SeatHint> Hints(Pull pull)
     {
         if (pull.HitsOf(ActionId.FlagrantFireSpread, 30, 45).FirstOrDefault() is { } fire && P1Log.FullParty(pull, fire.T)
             && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice)

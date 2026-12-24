@@ -110,8 +110,8 @@ public class BlackHoleChecksTests
             if (keep?.Invoke(raw) == false || !LogLine.TryParse(raw, out var line)) continue;
             if (cast == null && raw.StartsWith("20|") && raw.Contains(BlackHoleCast)) cast = line.Time;
             if (cast is { } start && (line.Time - start).TotalSeconds > secondsAfterCast) break;
-            if (pullReader.Feed(line) is { } done) return Analyzer.Run(done);
+            if (pullReader.Feed(line) is { } done) return Analyzer.Run(done, new("Mana"));
         }
-        return Analyzer.Run(pullReader.Finish()!);
+        return Analyzer.Run(pullReader.Finish()!, new("Mana"));
     }
 }

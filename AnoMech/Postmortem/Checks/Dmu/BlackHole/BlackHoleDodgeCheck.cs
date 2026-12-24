@@ -19,7 +19,7 @@ public sealed class BlackHoleDodgeCheck : IMechanicCheck
     {
         var pull = ctx.Pull;
         if (pull.Casts.FirstOrDefault(c => c.Action == ActionId.BlackHole)?.T is not { } start) return [];
-        return Killed(pull, start).Concat(Towers(pull, start));
+        return Killed(pull, start).Concat(Towers(ctx, start));
     }
 
     private static IEnumerable<Finding> Killed(Pull pull, double start)
@@ -46,8 +46,9 @@ public sealed class BlackHoleDodgeCheck : IMechanicCheck
     }
 
     // Each of the four towers takes two; one that gets fewer kills its soaker, one that gets nobody kills everyone.
-    private static IEnumerable<Finding> Towers(Pull pull, double start)
+    private static IEnumerable<Finding> Towers(PullContext ctx, double start)
     {
+        var pull = ctx.Pull;
         var order = 0;
         foreach (var stomp in pull.Casts.Where(c => c.Action == ActionId.StompAMole && c.T > start).OrderBy(c => c.T).ToList())
         {
@@ -59,7 +60,7 @@ public sealed class BlackHoleDodgeCheck : IMechanicCheck
             var missed = pull.HitsOf(ActionId.UnmitigatedImpact, stomp.T, stomp.T + 3).Where(h => h.Source == stomp.Source).ToList();
             var victims = pull.Deaths.Where(d => d.T >= t - 0.3 && d.T < t + 5 && (missed.Any(h => h.Target == d.Victim) || soakers.Contains(d.Victim))).Select(d => d.Victim).ToList();
             if (victims.Count == 0) continue;
-            var absent = Due(pull, wave).Where(m => !soakers.Contains(m.Id) && (pull.At(m.Id, t) is not { } at || stomp.At is not { } tower || Vector2.Distance(at.At, tower) > TowerRadius)).ToList();
+            var absent = (ctx.Mana ? Due(pull, wave) : []).Where(m => !soakers.Contains(m.Id) && (pull.At(m.Id, t) is not { } at || stomp.At is not { } tower || Vector2.Distance(at.At, tower) > TowerRadius)).ToList();
             yield return new(t, "Stomp-a-Mole", absent.Count > 0 ? $"{string.Join(" and ", absent.Select(m => m.Name))} missed the {BlackHoleTethers.Side(stomp.At)}tower" : $"The {BlackHoleTethers.Side(stomp.At)}tower had {soakers.Count} of 2 players")
             {
                 Detail = "Every Stomp-a-Mole tower needs two players.",

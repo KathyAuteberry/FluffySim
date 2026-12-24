@@ -31,7 +31,7 @@ public sealed class PrimordialCrustCheck : IMechanicCheck
     public IEnumerable<Finding> Check(PullContext ctx)
     {
         var pull = ctx.Pull;
-        var tethers = new BlackHoleTethers(pull);
+        var tethers = new BlackHoleTethers(ctx);
         var losses = Losses(pull, tethers);
         if (losses.Count == 0) yield break;
         var quakes = pull.Resolves(ActionId.Earthquake_Cleanse).Select(g => (g.First().T, Hits: g.ToList())).OrderBy(q => q.T).ToList();

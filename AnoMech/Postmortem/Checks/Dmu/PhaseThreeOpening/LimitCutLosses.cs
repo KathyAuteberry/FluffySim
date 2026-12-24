@@ -64,10 +64,11 @@ internal static class LimitCutLosses
 
     private static Evidence Turned(Facing f, double t) => new(t, FormattableString.Invariant($"{f.Who.Name} was turned {f.Degrees:F0}° away from Exdeath."));
 
-    public static Cause? Fall(Pull pull, List<Loss> losses, List<Loss> group)
+    public static Cause? Fall(PullContext ctx, List<Loss> losses, List<Loss> group)
     {
+        var pull = ctx.Pull;
         var t = group[0].T;
-        if (WaveBefore(pull, t) is not { } wave) return Knocked(pull, group);
+        if (WaveBefore(pull, t) is not { } wave) return Knocked(ctx, group);
         var facings = group.Select(l => FacingOf(pull, l.Who, wave)).OfType<Facing>().Where(f => f.Wrong).ToList();
         // Half the party can't all have turned the wrong way: Exdeath wasn't where they expected him.
         if (group.Count >= 4)
@@ -92,14 +93,15 @@ internal static class LimitCutLosses
         }, group, []);
     }
 
-    private static Cause? Knocked(Pull pull, List<Loss> group)
+    private static Cause? Knocked(PullContext ctx, List<Loss> group)
     {
+        var pull = ctx.Pull;
         var t = group[0].T;
         var ring = pull.Hits.LastOrDefault(h => h.Target == group[0].Who.Id && h.T < t && h.T > t - 3 && h.Action is ActionId.Inferno or ActionId.StraySpray);
         if (ring == null) return null;
         return new(new(ring.T, "Inferno", $"{group[0].Who.Name} was caught by a ring in the elements and fell off the platform")
         {
-            Detail = "The two ring targets stay close together far out by the wind crystal, so neither ring reaches the other.",
+            Detail = !ctx.Mana ? "Stay right on a ring's target or well away from it." : "The two ring targets stay close together far out by the wind crystal, so neither ring reaches the other.",
             Evidence = [new(ring.T, $"{group[0].Who.Name} took {Facts.Thousands(ring.Damage)} from it.")],
         }, group, []);
     }

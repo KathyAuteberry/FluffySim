@@ -200,6 +200,16 @@ internal static class FruLog
         return spots;
     }
 
+    // Tanks north and south with the healers between them is how Mana opens. Any other opening only says that it
+    // isn't Mana, as more than one strategy puts the second tank in the east.
+    public static bool OpensAsMana(Dictionary<int, Member> spots) => spots[0].IsTank && spots[4].IsTank && spots[2].IsHealer && spots[6].IsHealer;
+
+    private static bool OpensAsElemental(Dictionary<int, Member> spots) => spots[0].IsTank && spots[2].IsTank && spots[4].IsHealer && spots[6].IsHealer;
+
+    // The same spots, but only when they are the ones the party's strategy gives out.
+    public static Dictionary<int, Member>? KnownSpots(PullContext ctx)
+        => Spots(ctx.Pull) is { } spots && (ctx.Mana && OpensAsMana(spots) || ctx.Elemental && OpensAsElemental(spots)) ? spots : null;
+
     public static int Octant(Vector2 at) => ((int)MathF.Round(MathF.Atan2(at.X, -at.Y) / (MathF.PI / 4)) + 8) % 8;
 
     // Whose mistake an earlier death was, where the log shows it. Whoever died isn't at fault just for dying.

@@ -31,14 +31,17 @@ internal sealed class GravenImage3Facts
     private const double PhaseSeconds = 75;
 
     public Pull Pull { get; }
+    // The spots, corners and groups below are Mana's; without it only what the log shows by itself counts.
+    public bool Mana { get; }
     public double Start { get; }
     public IReadOnlyList<ArrowDrop> Arrows { get; }
     public double? TrapAt { get; }
     public double? WillsAt { get; }
     public bool WipedHere { get; }
 
-    private GravenImage3Facts(Pull pull, double start)
+    private GravenImage3Facts(Pull pull, double start, bool mana)
     {
+        Mana = mana;
         Pull = pull;
         Start = start;
         WipedHere = pull.Outcome == Outcome.Wipe && pull.WipeAt is { } wipe && wipe < start + PhaseSeconds;
@@ -47,8 +50,8 @@ internal sealed class GravenImage3Facts
         Arrows = ReadArrows();
     }
 
-    public static GravenImage3Facts? Read(Pull pull)
-        => pull.Casts.FirstOrDefault(c => c.Action == ActionId.TeleTrouncing) is { } cast ? new(pull, cast.T) : null;
+    public static GravenImage3Facts? Read(Pull pull, bool mana = false)
+        => pull.Casts.FirstOrDefault(c => c.Action == ActionId.TeleTrouncing) is { } cast ? new(pull, cast.T, mana) : null;
 
     public bool Confused(Member member) => WillsAt is { } t && Pull.StatusesOf(member.Id, StatusId.Confused).Any(s => s.Gained > t && s.Gained < t + 2);
     public Vector2? At(Member member, double t) => Pull.At(member.Id, t) is { Age: < 1.5 } s ? s.At : null;
