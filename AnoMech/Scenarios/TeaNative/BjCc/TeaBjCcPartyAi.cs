@@ -307,6 +307,9 @@ public abstract class TeaBjCcPartyAi : IScenarioAi<TeaBjCcState>
         => Member(role) is { } m && Enumerable.Range(0, SettlingTornadoes.Length).Any(k => world.Events.Elapsed >= SettlingTornadoes[k].From - 0.5f
             && world.Events.Elapsed <= SettlingTornadoes[k].Until && Vector2.Distance(Flat(m.Position), TornadoSpot(k)) < TornadoClearance);
 
+    private BotReaction ReactsWhileNisisAreOut()
+        => PerRole.All.Any(r => NisiOf(r) is not null) ? BotReaction.None : BotReaction.Prepared;
+
     protected void GoAvoiding(PartyRole role, Vector2[] stops, PartyRole? partner, float maxWait, Action<float>? walking)
     {
         if (Member(role) is not { } member || stops.Length == 0) return;
@@ -316,12 +319,13 @@ public abstract class TeaBjCcPartyAi : IScenarioAi<TeaBjCcState>
         var puddles = Puddles();
         stops = stops.Select(s => OutOf(puddles, s)).ToArray();
         var path = Route(from, stops, StandingSpots(role, partner, now), puddles);
-        for (var wait = 0f; wait <= maxWait; wait += 0.25f)
+        var reacts = world.BotMovement.React(member, ReactsWhileNisisAreOut());
+        for (var wait = reacts; wait <= reacts + maxWait; wait += 0.25f)
         {
             if (CrossesWalkers(role, partner, from, path, now + wait)) continue;
-            if (wait <= 0f)
+            if (wait <= reacts)
             {
-                var seconds = WalkPath(role, path);
+                var seconds = WalkPath(role, path, reacts);
                 walking?.Invoke(seconds);
             }
             else
@@ -336,7 +340,7 @@ public abstract class TeaBjCcPartyAi : IScenarioAi<TeaBjCcState>
             }
             return;
         }
-        var anyway = WalkPath(role, path);
+        var anyway = WalkPath(role, path, reacts);
         walking?.Invoke(anyway);
     }
 
@@ -383,21 +387,21 @@ public abstract class TeaBjCcPartyAi : IScenarioAi<TeaBjCcState>
         return timed;
     }
 
-    private float WalkPath(PartyRole role, IReadOnlyList<Vector2> points)
+    private float WalkPath(PartyRole role, IReadOnlyList<Vector2> points, float leave = 0f)
     {
         if (Member(role) is not { } member) return 0f;
         var walk = walks[role] = walks.GetValueOrDefault(role) + 1;
         var now = world.Events.Elapsed;
         var from = Flat(member.Position);
-        var timed = Timed(from, points, now);
-        plans[role] = new Plan(from, now, timed);
+        var timed = Timed(from, points, now + leave);
+        plans[role] = new Plan(from, now + leave, timed);
         for (var k = 0; k < timed.Count; k++)
         {
             var to = new Vector3(timed[k].At.X, 0f, timed[k].At.Y);
-            var legStart = k == 0 ? 0f : timed[k - 1].Eta - now;
+            var legStart = k == 0 ? leave : timed[k - 1].Eta - now;
             if (legStart <= 0f) member.MoveTo(to, speed: AiManager.RunSpeed);
             else
-                world.Events.Add(legStart, () =>
+                world.BotMovement.Later(legStart, () =>
                 {
                     if (member.IsAlive() && walks.GetValueOrDefault(role) == walk) member.MoveTo(to, speed: AiManager.RunSpeed);
                 });

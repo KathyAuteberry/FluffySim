@@ -30,7 +30,7 @@ public abstract class TeaTemporalStasisFixedSidesAi : IScenarioAi<TeaTemporalSta
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, GatherSouthOfCentre);
         ai.Move(8.4f, TakeStasisSpots);
         ai.Move(10.5f, TakeStasisSpots);
