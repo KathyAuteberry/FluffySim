@@ -151,7 +151,7 @@ internal sealed class RaidRecordWindow : Window
         if (!ImGui.BeginTable("##people", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInnerV)) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
-        foreach (var column in new[] { "Pulls", "Reliability", "Blamed for", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
+        foreach (var column in new[] { "Pulls", "Fluffiness", "Blamed for", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
         ImGui.TableHeadersRow();
         foreach (var row in view.People)
         {
@@ -204,7 +204,9 @@ internal sealed class RaidRecordWindow : Window
         var first = true;
         foreach (var line in RecordText.Lines(person, RaidRecord.Duty))
         {
-            ImGui.TextWrapped(first ? line.Replace(person.Name, Shown(person.Name, person.Me), StringComparison.Ordinal) : line);
+            var text = first ? line.Replace(person.Name, Shown(person.Name, person.Me), StringComparison.Ordinal) : line;
+            if (line == RecordText.Fluffiness(person.Rating) && FluffinessColors.Of(person.Rating) is { } color) Wrapped(color, text);
+            else ImGui.TextWrapped(text);
             first = false;
         }
         ImGui.TextDisabled(RecordText.Behind(person));
@@ -352,7 +354,12 @@ internal sealed class RaidRecordWindow : Window
             config.Save();
         }
 
-        ImGui.TextWrapped($"Reliability compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+        ImGui.TextWrapped($"Fluffiness says how reliably somebody gets through mechanics. It compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+        foreach (var (from, color) in FluffinessColors.Scale)
+        {
+            if (from > 0) ImGui.SameLine();
+            ImGui.TextColored(color, from == 0 ? $"under {FluffinessColors.Scale[1].From}" : $"{from}+");
+        }
 
         ImGui.Separator();
         DrawImport();
@@ -403,11 +410,12 @@ internal sealed class RaidRecordWindow : Window
         }
     }
 
-    // Faded with a question mark while it rests on too few pulls.
+    // A question mark and no colour while it rests on too few pulls.
     public static void DrawRating(Rating rating)
     {
-        if (rating.Settled) ImGui.TextUnformatted(RecordText.Number(rating));
-        else ImGui.TextDisabled(rating.Pulls == 0 ? "-" : RecordText.Number(rating));
+        if (rating.Pulls == 0) ImGui.TextDisabled("-");
+        else if (FluffinessColors.Of(rating) is { } color) ImGui.TextColored(color, RecordText.Number(rating));
+        else ImGui.TextUnformatted(RecordText.Number(rating));
     }
 
     private static void Wrapped(Vector4 color, string text)

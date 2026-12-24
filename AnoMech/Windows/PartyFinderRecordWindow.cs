@@ -64,7 +64,7 @@ internal sealed class PartyFinderRecordWindow : Window
         if (known.Count == 0) ImGui.TextDisabled("Nobody here has been in a pull with you while recording was on.");
         else if (ImGui.BeginTable("##known", 5, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.BordersInnerV))
         {
-            foreach (var column in new[] { "Player", "Reliability here", "Overall", "Pulls", "Blamed for" }) ImGui.TableSetupColumn(column);
+            foreach (var column in new[] { "Player", "Fluffiness here", "Overall", "Pulls", "Blamed for" }) ImGui.TableSetupColumn(column);
             ImGui.TableHeadersRow();
             foreach (var s in known) DrawRow(s);
             ImGui.EndTable();

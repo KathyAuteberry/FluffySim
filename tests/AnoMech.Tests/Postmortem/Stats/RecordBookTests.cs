@@ -170,7 +170,7 @@ public class RecordBookTests
         Assert.That(Text(), Does.Contain("29 pulls together").And.Contain("Blamed for 4 of the 29 wipes").And.Contain("provisional after 29 pulls").And.Not.Contain("%"));
 
         book.Take(Pull(500), "1");
-        Assert.That(Text(), Does.Contain($"Reliability {Stats("Alex Example").Rating.Value}.").And.Not.Contain("provisional"));
+        Assert.That(Text(), Does.Contain($"Fluffiness {Stats("Alex Example").Rating.Value}.").And.Not.Contain("provisional"));
     }
 
     [Test]

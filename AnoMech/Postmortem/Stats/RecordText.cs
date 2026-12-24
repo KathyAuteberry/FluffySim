@@ -20,10 +20,10 @@ public static class RecordText
         }
         yield return $"{s.Name}: {Summary(t, s.Me ? "" : " together")}, {Day(t.First)}{(Day(t.First) == Day(t.Last) ? "" : $" to {Day(t.Last)}")}.";
         yield return Blame(s);
-        yield return Reliability(s.Rating);
+        yield return Fluffiness(s.Rating);
         if (t.Mechanics.Count > 0) yield return $"Mechanics: {string.Join(", ", t.Mechanics.Take(4).Select(m => $"{m.Mechanic} {m.Times}x (last {Day(m.Last)})"))}{(t.Mechanics.Count > 4 ? ", ..." : "")}.";
         if (s.Duties.Count > 1)
-            foreach (var d in s.Duties) yield return $"{duty(d.Territory)}: reliability {Number(d.Rating)}, {Summary(d.Tally, "")}, {d.Tally.BlamedFor} blamed on {(s.Me ? "you" : "them")}.";
+            foreach (var d in s.Duties) yield return $"{duty(d.Territory)}: Fluffiness {Number(d.Rating)}, {Summary(d.Tally, "")}, {d.Tally.BlamedFor} blamed on {(s.Me ? "you" : "them")}.";
     }
 
     public static string Summary(Tally t, string together) => $"{Count(t.Pulls, "pull")}{together} ({Count(t.Wipes, "wipe")}, {Count(t.Clears, "clear")})";
@@ -39,8 +39,8 @@ public static class RecordText
 
     public static string Number(Rating r) => r.Settled ? $"{r.Value}" : $"{r.Value}?";
 
-    public static string Reliability(Rating r)
-        => $"Reliability {Number(r)}{(r.Settled ? "" : $", provisional after {Count(r.Pulls, "pull")}")}. {Rating.Average} is the average of everyone on record; higher is more reliable.";
+    public static string Fluffiness(Rating r)
+        => $"Fluffiness {Number(r)}{(r.Settled ? "" : $", provisional after {Count(r.Pulls, "pull")}")}. It says how reliably somebody gets through mechanics: {Rating.Average} is the average of everyone on record, and higher is better.";
 
     // The two numbers a rating is made of.
     public static string Behind(PersonStats s) => string.Create(CultureInfo.InvariantCulture,

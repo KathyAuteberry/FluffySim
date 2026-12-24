@@ -19,7 +19,7 @@ public readonly record struct Rating(double Blame, double Expected, int Pulls)
     public int Value => (int)Math.Round(Math.Max(0, Average - PerHalving * Math.Log2((Blame + HeadStart) / (Expected + HeadStart))));
 }
 
-// Everyone's reliability, worked out from the pulls alone, so a changed verdict or formula needs no conversion.
+// Everyone's Fluffiness, as the player sees it called: how reliably they get through mechanics, worked out from the pulls alone, so a changed verdict or formula needs no conversion.
 // At each moment a wipe was blamed on somebody, that blame is what everyone who got at least that far in the
 // duty was up against. It is spread evenly over them, so a mechanic many fail expects more of everybody, and
 // getting past it is worth more. A pull stops counting once it is lost: what comes after proves nothing.
