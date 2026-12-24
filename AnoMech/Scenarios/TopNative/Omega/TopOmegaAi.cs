@@ -33,6 +33,13 @@ public sealed class TopOmegaAi : ILearnTexts, IScenarioAi<TopOmegaState>
         ["StepInAfterTethers"] = "Step in after the tethers: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "Dodge" => 0.8f,
+        "HelloWorld1Pos" or "GatherMiddle" or "HelloWorld2Pos" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public void Run(TopOmegaState s, SimWorld world)
     {
         state = s;

@@ -61,6 +61,14 @@ public sealed class DmuKefkaSaysAi(DmuKefkaSaysAi.GazeLayout gazeLayout) : IScen
         ["KeepMovingThroughFakeBomb"] = "Keep moving: your Acceleration Bomb is a lie",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "StackInMysterySafeSpot" or "StepInToLookAt" or "StepOutToLookAway" => 0.8f,
+        "SupportsNorthAroundBoss" or "SupportsNorthAlongThunderEdge" or "BaitStraySprayInTheMiddle" => 0.5f,
+        "ResolveElementsUnderBlizzard" or "StraySprayAndMystery" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public enum GazeLayout { CentreLane, SupportsNorthDpsSouth }
 
     public string Name => gazeLayout switch

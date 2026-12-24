@@ -65,6 +65,14 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
         ["ReturnToSpreads"] = "Back to your spread spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "TakeYourSpreadSpot" or "ReturnToSpreads" => 1.25f,
+        "GatherInsideTheRings" => 1f,
+        "GatherAtStacks" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static readonly float[] Resolves = LinesAt.Select(t => t + ProteansAfterLines).Concat(StacksAt)
         .Concat(WaveRepeaterCasts.SelectMany(cast => RingOffsets.Select(offset => cast + offset))).Order().ToArray();
 

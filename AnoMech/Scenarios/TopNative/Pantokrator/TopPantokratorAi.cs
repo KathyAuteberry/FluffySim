@@ -100,6 +100,14 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
         ["TakeYourWaveCannonSpot"] = "Take your Wave Cannon spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "TakeTheFirstStack" => 1.25f,
+        "MoveOnAfterYourMissile" or "KeepAheadOfTheFlames" => 0.8f,
+        "RotateWithTheStack" or "RejoinTheStack" or "OnesWaitNearCenter" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private readonly List<(float At, PartyRole Role, Vector2 To, string Label)> orders = [];
 
     private void ScheduleOrdersDueByTheNextOne(PartyRole player)

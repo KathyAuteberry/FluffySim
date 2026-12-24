@@ -66,6 +66,13 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
         ["LocalBreaksTheTetherInTheMiddle"] = "Walk in to break the tether: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "SynchronizationStacksInside" => 1.25f,
+        "OverflowGoesOut" => 0.8f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private readonly List<(float At, PartyRole Role, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
 
     private void ScheduleOrdersDueByTheNextOne()

@@ -42,6 +42,14 @@ public sealed class TopSigmaAi : ILearnTexts, IScenarioAi<TopSigmaState>
         ["HelloWorldPositions"] = "Take your Hello World spot: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "RearLasersPrePosition" => 1f,
+        "KnockbackInFrontOfTower" or "AdjustForLegs" => 0.8f,
+        "WaveCannonSpread" or "StandInTower" or "HelloWorldPositions" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public void Run(TopSigmaState s, SimWorld world)
     {
         state = s;

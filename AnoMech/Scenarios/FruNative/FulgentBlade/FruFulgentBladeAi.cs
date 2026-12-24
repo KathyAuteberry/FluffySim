@@ -44,6 +44,12 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
         ["StackWithYourLightParty"] = "Stack with your light party for Akh Morn: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "StepIntoTheFirstGap" or "StepIntoTheNextGap" => 0.8f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     private static float DodgeAt(int dodge) => 19.6f + dodge * 2.05f;
 
     private IAiMove MainTankTakesPandoraNorth() => ByRole(role => role == PartyRole.MainTank ? MainTankNorthOfBoss : null);

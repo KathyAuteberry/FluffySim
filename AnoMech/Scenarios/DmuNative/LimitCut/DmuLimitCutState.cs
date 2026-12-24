@@ -50,7 +50,8 @@ public sealed class DmuLimitCutState
     // Opposite its clone's charge spot (the charge falls off with distance; straight across is
     // 38y), half a step along the charge walk so as not to stand where the clone four numbers
     // later charges from (every clean pull: -23 deg CW, +22 deg CCW).
-    public float SafeHeading(int k) => SpotHeading(ChargeSpot(k)) + MathF.PI - PlacementStep * (MathF.PI / 8f);
+    public float SafeHeading(int k) => SafeHeading(ChargeSpot(k), PlacementStep);
+    internal static float SafeHeading(int chargeSpot, int placementStep) => SpotHeading(chargeSpot) + MathF.PI - placementStep * (MathF.PI / 8f);
 
     // The cardinals and intercardinals at 20y. Spot 0..7 -> heading 0 = S, 2 = E, 4 = N, 6 = W.
     public static float SpotHeading(int spot) => spot * (MathF.PI / 4f);
