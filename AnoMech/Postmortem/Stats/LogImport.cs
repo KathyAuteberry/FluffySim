@@ -23,14 +23,14 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
     public ImportProgress? Progress => progress;
     public bool Running => !task.IsCompleted;
 
-    public void Start(string folder, Func<Pull, PartySetup>? setup = null)
+    public void Start(string folder)
     {
         if (Running) return;
         stop?.Dispose();
         stop = new();
         var ct = stop.Token;
         progress = new("", 0, false, 0, 0, 0, new Dictionary<string, int>());
-        task = Task.Factory.StartNew(() => Run(folder, setup, ct), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        task = Task.Factory.StartNew(() => Run(folder, ct), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     public void Cancel() => stop?.Cancel();
@@ -45,7 +45,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
         stop?.Dispose();
     }
 
-    private void Run(string folder, Func<Pull, PartySetup>? setup, CancellationToken ct)
+    private void Run(string folder, CancellationToken ct)
     {
         // The game is running next to this.
         Thread.CurrentThread.Priority = ThreadPriority.Lowest;
@@ -53,6 +53,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
         var others = new Dictionary<string, int>();
         var name = "";
         void Show(float done, bool finished, string? error = null) => progress = new(name, done, finished, added, updated, removed, new Dictionary<string, int>(others), error);
+        PartySetup Setup(Pull pull) => store.Ask(b => b.SetupOf(pull.Start, pull.Territory)).GetAwaiter().GetResult();
         void Drop(Pull pull)
         {
             if (store.Change(b => b.Remove(pull.Start, pull.Territory)).GetAwaiter().GetResult()) removed++;
@@ -76,7 +77,7 @@ public sealed class LogImport(RecordStore store, string judgedBy, Action<string>
                 name = Path.GetFileName(log.Path);
                 try
                 {
-                    var feed = new PullFeed(setup, warn: warn, simulated: Drop);
+                    var feed = new PullFeed(Setup, warn: warn, simulated: Drop);
                     var tail = new LogTail(log.Path);
                     var shown = -1L;
                     foreach (var line in tail.Read())

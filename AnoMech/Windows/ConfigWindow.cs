@@ -129,8 +129,11 @@ public class ConfigWindow : Window, IDisposable
         if (ImGui.Button("Open logs folder"))
             Plugin.LogManager.OpenLogsFolder();
 
-        ImGui.Separator();
-        DrawWipeReview();
+        if (plugin.WipeReview?.Service is { } review)
+        {
+            ImGui.Separator();
+            DrawWipeReview(review);
+        }
 
         ImGui.Separator();
         DrawMultiplayerServer();
@@ -163,7 +166,7 @@ public class ConfigWindow : Window, IDisposable
         foreach (var duty in ReviewDuties.All)
         {
             var saved = setup.Saved(duty.Territory);
-            var automatic = $"Automatic ({ReviewDuties.Strategy(duty.Territory, setup.LastPicked(duty.Territory))?.Label ?? "unknown"})";
+            var automatic = ReviewDuties.Strategy(duty.Territory, setup.LastPicked(duty.Territory)) is { } picked ? $"Automatic (else {picked.Label})" : "Automatic";
             ImGui.TextUnformatted($"Strategy in {duty.Name}");
             ImGui.SetNextItemWidth(-1);
             if (ImGui.BeginCombo($"##strategy{duty.Territory}", ReviewDuties.Strategy(duty.Territory, saved)?.Label ?? automatic))
@@ -175,9 +178,9 @@ public class ConfigWindow : Window, IDisposable
             }
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("What the review measures the party against. Joining a party through Party Finder sets it when\n"
-                    + "the description names a strategy. Automatic is the strategy you last picked in the simulator.");
+                    + "the description names a strategy. Automatic goes by what the party does in the pull, and only then\nby the strategy you last picked in the simulator.");
         }
-        if (setup.Strategy(ReviewDuties.DancingMad) is null or "Mana")
+        if (setup.Saved(ReviewDuties.DancingMad) is null or "Mana")
         {
             ImGui.TextUnformatted("Trine in Dancing Mad (Ultimate)");
             ImGui.SetNextItemWidth(-1);
@@ -213,9 +216,8 @@ public class ConfigWindow : Window, IDisposable
         _ => "Automatic",
     };
 
-    private void DrawWipeReview()
+    private void DrawWipeReview(PostmortemService review)
     {
-        var review = plugin.Postmortem;
         var enabled = review.Enabled;
         if (ImGui.Checkbox("Explain wipes in supported duties", ref enabled))
         {
@@ -226,7 +228,7 @@ public class ConfigWindow : Window, IDisposable
             ImGui.SetTooltip("Reads the network log that IINACT or ACT writes and says which mistake caused a wipe in a real pull.\n"
                 + "Only reads the log file. Supported: Dancing Mad (Ultimate) and Futures Rewritten (Ultimate).");
         ImGui.SameLine();
-        if (ImGui.Button("Open")) plugin.PostmortemWindow.IsOpen = true;
+        if (ImGui.Button("Open")) plugin.WipeReview?.OpenReview();
 
         if (enabled)
         {
@@ -276,7 +278,7 @@ public class ConfigWindow : Window, IDisposable
     private void SaveWipeReview()
     {
         configuration.Save();
-        plugin.Postmortem.Refresh(Plugin.ClientState.TerritoryType);
+        plugin.WipeReview?.Service?.Refresh(Plugin.ClientState.TerritoryType);
     }
 
     private void DrawMultiplayerServer()

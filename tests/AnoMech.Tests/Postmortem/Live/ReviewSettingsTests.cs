@@ -24,15 +24,15 @@ public class ReviewSettingsTests
     private static Listing Party(uint duty, string description) => new(500, 10, duty, description);
 
     [Test]
-    public void FollowsTheSimulatorUntilAStrategyIsSet()
+    public void TheSimulatorsPickIsPassedOnApartFromTheChoice()
     {
-        Assert.That(settings.Strategy(Dmu), Is.Null);
         simulator[Dmu] = "Elemental";
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Elemental"));
+        settings.Refresh();
+        Assert.That(settings.At(Dmu, now), Is.EqualTo(new PartySetup(LastPicked: "Elemental")));
         settings.SetStrategy(Dmu, "Mana");
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Mana"));
+        Assert.That(settings.At(Dmu, now), Is.EqualTo(new PartySetup("Mana", LastPicked: "Elemental")));
         settings.SetStrategy(Dmu, null);
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Elemental"));
+        Assert.That(settings.At(Dmu, now), Is.EqualTo(new PartySetup(LastPicked: "Elemental")));
     }
 
     [Test]
@@ -40,8 +40,8 @@ public class ReviewSettingsTests
     {
         config.PostmortemStrategies[Dmu] = "NA";
         simulator[Fru] = "NA";
-        Assert.That(settings.Strategy(Dmu), Is.Null);
-        Assert.That(settings.Strategy(Fru), Is.Null);
+        Assert.That(settings.Saved(Dmu), Is.Null);
+        Assert.That(settings.LastPicked(Fru), Is.Null);
     }
 
     [Test]
@@ -53,7 +53,7 @@ public class ReviewSettingsTests
         Assert.That(config.PostmortemStrategies, Is.EqualTo(new Dictionary<uint, string> { [Dmu] = "Mana" }));
         Assert.That(saves, Is.EqualTo(1));
         Assert.That(SetupChanges.Left(settings), Is.Empty);
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Mana"));
+        Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
 
     [TestCase(Dmu, "P2から")]
@@ -68,7 +68,7 @@ public class ReviewSettingsTests
         Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧")), Is.Empty);
         Assert.That(SetupChanges.Joined(settings, Party(duty, next)).Last(), Does.Contain("no longer assumes the old Trine"));
         Assert.That(settings.Trine, Is.Null);
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Mana"));
+        Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
 
     [Test]
@@ -100,7 +100,7 @@ public class ReviewSettingsTests
     {
         settings.SetStrategy(Dmu, "Mana");
         Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧 P2")).Single(), Does.Contain("Yan (Mana), old Trine"));
-        Assert.That(settings.Strategy(Dmu), Is.EqualTo("Mana"));
+        Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
 
     [Test]

@@ -17,7 +17,7 @@ public static class SetupChanges
         var trine = settings.Trine != before && settings.Trine != null || changed && said.Trine != null ? "old Trine" : null;
         if (changed || trine != null)
         {
-            var plays = string.Join(", ", new[] { ReviewDuties.Strategy(listing.Territory, settings.Strategy(listing.Territory))?.Label, trine }.Where(p => p != null));
+            var plays = string.Join(", ", new[] { ReviewDuties.Strategy(listing.Territory, settings.Saved(listing.Territory))?.Label, trine }.Where(p => p != null));
             yield return $"Wipe review now assumes {plays} in {ReviewDuties.Of(listing.Territory)!.Name}, going by the party's description.";
         }
         if (before != null && settings.Trine == null) yield return TrineBack;

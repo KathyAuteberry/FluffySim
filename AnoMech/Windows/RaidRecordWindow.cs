@@ -38,11 +38,12 @@ internal sealed class RaidRecordWindow : Window
     private ((DateTimeOffset, uint) Pull, bool There)? log;
     private string search = "";
 
-    public RaidRecordWindow(RaidRecord record, Action hide) : base("Raid Record###FluffySimRaidRecord")
+    // The ID is the key the size is saved under: a new one gives everybody a changed default size.
+    public RaidRecordWindow(RaidRecord record, Action hide) : base("Raid Record###FluffySimRaidRecordWide")
     {
         this.record = record;
         this.hide = hide;
-        Size = new Vector2(760, 520);
+        Size = new Vector2(1000, 760);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(480, 280), MaximumSize = new Vector2(float.MaxValue, float.MaxValue) };
     }
@@ -150,7 +151,7 @@ internal sealed class RaidRecordWindow : Window
         if (!ImGui.BeginTable("##people", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInnerV)) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch);
-        foreach (var column in new[] { "Pulls", "Blamed for", "Share", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
+        foreach (var column in new[] { "Pulls", "Reliability", "Blamed for", "Last" }) ImGui.TableSetupColumn(column, ImGuiTableColumnFlags.WidthFixed);
         ImGui.TableHeadersRow();
         foreach (var row in view.People)
         {
@@ -161,10 +162,9 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{row.Pulls}");
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{row.BlamedFor}");
+            DrawRating(row.Rating);
             ImGui.TableNextColumn();
-            if (row.Pulls >= PersonStats.EnoughPulls) ImGui.TextUnformatted(RecordText.Percent((double)row.BlamedFor / row.Pulls));
-            else ImGui.TextDisabled("few pulls");
+            ImGui.TextUnformatted($"{row.BlamedFor}");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(RecordText.Day(row.Last));
         }
@@ -207,6 +207,7 @@ internal sealed class RaidRecordWindow : Window
             ImGui.TextWrapped(first ? line.Replace(person.Name, Shown(person.Name, person.Me), StringComparison.Ordinal) : line);
             first = false;
         }
+        ImGui.TextDisabled(RecordText.Behind(person));
         ImGui.Separator();
         DrawPulls();
     }
@@ -345,18 +346,20 @@ internal sealed class RaidRecordWindow : Window
         }
         ImGui.TextWrapped("Kept in one file on this computer and never sent anywhere. It covers real pulls the wipe review reads, not simulated ones. The review can be wrong: change a verdict in the list of pulls, and your word stays.");
         var finder = config.RaidRecordInPartyFinder;
-        if (ImGui.Checkbox("Show it beside an open Party Finder listing", ref finder))
+        if (ImGui.Checkbox("Show it beside an open Party Finder listing for a duty the wipe review reads", ref finder))
         {
             config.RaidRecordInPartyFinder = finder;
             config.Save();
         }
 
+        ImGui.TextWrapped($"Reliability compares how often somebody was blamed with how often an average person on your record would have been. {Rating.Average} is average, and every 200 points mean about half or twice the blame. It covers only what the wipe review can judge; wipes nobody is blamed for cost nobody anything. A question mark means fewer than {Rating.SettledPulls} pulls, and differences under 100 points say little.");
+
         ImGui.Separator();
         DrawImport();
         ImGui.Separator();
-        if (ImGui.Button("Hide this feature")) hide();
+        if (ImGui.Button("Hide this and the wipe review")) hide();
         ImGui.SameLine();
-        ImGui.TextWrapped("Nothing is recorded while it is hidden. What is on record stays on this computer, and the code brings it back.");
+        ImGui.TextWrapped("Nothing is read, recorded or said in chat while they are hidden. What is on record stays on this computer, and the code brings everything back.");
         ImGui.Separator();
         ImGui.TextUnformatted($"{RecordText.Count(view.AllPulls, "pull")} and {view.AllPeople} other people on record.");
         if (ImGui.Button("Forget everyone...")) ImGui.OpenPopup("##everyone");
@@ -398,6 +401,13 @@ internal sealed class RaidRecordWindow : Window
             ImGui.SameLine();
             ImGui.TextUnformatted($"{Shown(character, false)}: {RecordText.Count(pulls, "pull")}");
         }
+    }
+
+    // Faded with a question mark while it rests on too few pulls.
+    public static void DrawRating(Rating rating)
+    {
+        if (rating.Settled) ImGui.TextUnformatted(RecordText.Number(rating));
+        else ImGui.TextDisabled(rating.Pulls == 0 ? "-" : RecordText.Number(rating));
     }
 
     private static void Wrapped(Vector4 color, string text)

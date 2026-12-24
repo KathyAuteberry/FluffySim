@@ -35,9 +35,10 @@ public sealed class PullFeed(Func<Pull, PartySetup>? setup = null, Func<string, 
         var me = pull.Get(owner) is { } member && (isMe == null || isMe(member.Name)) ? owner : 0;
         try
         {
-            var verdict = Analyzer.Run(pull, setup?.Invoke(pull), me, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}"));
+            var played = setup?.Invoke(pull);
+            var verdict = Analyzer.Run(pull, played, me, (check, e) => warn?.Invoke($"{check.GetType().Name} failed: {e}"));
             var report = PullReport.From(verdict, me);
-            report.Facts = PullFacts.Of(verdict, me);
+            report.Facts = PullFacts.Of(verdict, me) with { Setup = played };
             return report;
         }
         catch (Exception e)

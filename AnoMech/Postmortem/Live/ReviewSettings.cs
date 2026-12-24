@@ -10,7 +10,7 @@ namespace AnoMech.Postmortem.Live;
 // any thread and answers with what held when that pull began, so a change never touches earlier pulls.
 public sealed class ReviewSettings
 {
-    private sealed record Entry(DateTimeOffset From, ImmutableDictionary<uint, string> Strategies, TrineVersion? Trine, PartyRole? Role);
+    private sealed record Entry(DateTimeOffset From, ImmutableDictionary<uint, string> Chosen, ImmutableDictionary<uint, string> Picked, TrineVersion? Trine, PartyRole? Role);
 
     private const int Kept = 500;
 
@@ -33,12 +33,11 @@ public sealed class ReviewSettings
     public string? Saved(uint territory)
         => config.PostmortemStrategies.TryGetValue(territory, out var group) && ReviewDuties.Strategy(territory, group) != null ? group : null;
 
+    // Only a hint: what the player practised says little about the party they are in now.
     public string? LastPicked(uint territory) => ReviewDuties.Strategy(territory, lastPicked(territory))?.Group;
 
-    public string? Strategy(uint territory) => Saved(territory) ?? LastPicked(territory);
-
     // Belongs to Yan's strategy and means nothing beside another one.
-    public TrineVersion? Trine => Strategy(ReviewDuties.DancingMad) is null or "Mana" ? config.PostmortemTrine : null;
+    public TrineVersion? Trine => Saved(ReviewDuties.DancingMad) is null or "Mana" ? config.PostmortemTrine : null;
 
     public void PickTrine(TrineVersion? version) => SetTrine(version, false);
 
@@ -56,7 +55,7 @@ public sealed class ReviewSettings
         Refresh();
     }
 
-    // Null goes back to what was last picked in the simulator. False when nothing changed.
+    // Null leaves it to the pull. False when nothing changed.
     public bool SetStrategy(uint territory, string? group)
     {
         if (Saved(territory) == group || group != null && ReviewDuties.Strategy(territory, group) == null) return false;
@@ -95,11 +94,16 @@ public sealed class ReviewSettings
     // Also needed after a strategy was picked in the simulator.
     public void Refresh()
     {
-        var strategies = ReviewDuties.All.Select(d => (d.Territory, Group: Strategy(d.Territory))).Where(s => s.Group != null).ToImmutableDictionary(s => s.Territory, s => s.Group!);
-        if (history.Count > 0 && history[^1] is var last && last.Role == Role && last.Trine == Trine && last.Strategies.Count == strategies.Count && !last.Strategies.Except(strategies).Any()) return;
-        var next = history.Add(new(now(), strategies, Trine, Role));
+        var (chosen, picked) = (Each(Saved), Each(LastPicked));
+        if (history.Count > 0 && history[^1] is var last && last.Role == Role && last.Trine == Trine && Same(last.Chosen, chosen) && Same(last.Picked, picked)) return;
+        var next = history.Add(new(now(), chosen, picked, Trine, Role));
         history = next.Count > Kept ? next.RemoveAt(0) : next;
     }
+
+    private static ImmutableDictionary<uint, string> Each(Func<uint, string?> group)
+        => ReviewDuties.All.Select(d => (d.Territory, Group: group(d.Territory))).Where(s => s.Group != null).ToImmutableDictionary(s => s.Territory, s => s.Group!);
+
+    private static bool Same(ImmutableDictionary<uint, string> a, ImmutableDictionary<uint, string> b) => a.Count == b.Count && !a.Except(b).Any();
 
     // A pull from before this session gets today's strategy, the best guess there is, and no role.
     public PartySetup At(uint territory, DateTimeOffset start)
@@ -107,6 +111,6 @@ public sealed class ReviewSettings
         var known = history;
         var entry = known.FindLast(e => e.From <= start);
         var played = entry ?? known[^1];
-        return new(played.Strategies.GetValueOrDefault(territory), entry?.Role, territory == ReviewDuties.DancingMad ? played.Trine : null);
+        return new(played.Chosen.GetValueOrDefault(territory), entry?.Role, territory == ReviewDuties.DancingMad ? played.Trine : null, played.Picked.GetValueOrDefault(territory));
     }
 }

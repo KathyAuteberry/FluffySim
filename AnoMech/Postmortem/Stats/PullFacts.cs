@@ -15,6 +15,7 @@ public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Leng
     string Mechanic, bool Certain, IReadOnlyList<Seat> Party, IReadOnlyList<uint> AtFault, uint Recorder)
 {
     public PullDetail? Detail { get; init; }
+    public PartySetup? Setup { get; init; }
 
     public static PullFacts? Of(PullReport report) => report.Facts is { } facts ? facts with { Detail = PullDetail.Of(report) } : null;
 
