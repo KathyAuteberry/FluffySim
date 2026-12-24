@@ -49,6 +49,10 @@ public sealed class FruPhaseThreeTests
     }
 
     [Test]
+    public void Being_thrown_off_earlier_is_blamed_on_the_two_who_stood_too_close()
+        => Assert.That(FruFixtures.Cause("fru-apocalypse-doubled").AtFault, Has.Count.EqualTo(2));
+
+    [Test]
     public void Running_out_of_time_blames_nobody()
     {
         var cause = FruFixtures.Cause("fru-p3-enrage");

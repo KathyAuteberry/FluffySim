@@ -73,7 +73,7 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
             var earlier = pull.Hits.Where(x => x.Target == death.Victim && Avoidable.ContainsKey(x.Action) && x.T > t - Weakened && x.T < t - 0.2 && x.Damage > 0).ToList();
             if (earlier.Count == 0 || hp + earlier.Sum(x => x.Damage) <= damage) continue;
             var tethered = cause.Hit is { Action: BoundOfFaith } && pull.Statuses.Any(x => x.Target == death.Victim && x.Status == BurnMark && x.Gained < t && x.Gained > t - 16);
-            // When the same moment went wrong for others too, their mistake decided it.
+            // When the same moment went wrong for others too, their mistake caused the wipe.
             if (cause.Hit is { } hit && !tethered && !Clean(pull, hit)) continue;
             var (what, mechanic) = Avoidable[earlier[0].Action];
             var who = pull.Get(death.Victim)!;
@@ -115,7 +115,7 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
     private static Finding Unhealed(Pull pull, double t, string name, List<Death> deaths, string part, IEnumerable<Evidence> evidence)
         => new(t, name.StartsWith("the ") ? char.ToUpperInvariant(name[4]) + name[5..] : name, $"{P1Log.Names(pull, deaths.Select(d => d.Victim))} died to {part}{name}, which {(part == "" && name.EndsWith('s') ? "were" : "was")} handled correctly")
         {
-            Detail = "It needed more healing, shields or mitigation.", Victims = deaths.Select(d => d.Victim).ToList(), Confidence = Confidence.Likely,
+            Detail = "It needed more healing, shields or mitigation. Nobody is named, because the log doesn't show whose was missing.", Victims = deaths.Select(d => d.Victim).ToList(), Confidence = Confidence.Likely,
             Until = deaths.Max(d => d.T) + 0.1, Evidence = evidence.ToList(),
         };
 }

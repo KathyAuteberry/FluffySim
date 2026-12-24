@@ -23,7 +23,7 @@ public sealed class FruResetCheck : IMechanicCheck
         var marked = pull.Statuses.Where(s => s.Status == P1Log.DamageDown && Pull.IsPlayer(s.Target) && s.Gained < gaveUp && s.Gained > gaveUp - RecentDamageDown).Select(s => s.Target).Distinct().ToList();
         yield return new(gaveUp, "Reset", "The party jumped off the arena to restart")
         {
-            Detail = marked.Count > 0 ? $"Just before, {P1Log.Names(pull, marked)} had picked up Damage Down." : "",
+            Detail = marked.Count > 0 ? $"Just before, {P1Log.Names(pull, marked)} had picked up Damage Down." : first ? "Nobody is named, because no mistake was recognised just before it." : "",
             Victims = jumps.Select(d => d.Victim).Distinct().ToList(), Confidence = first ? Confidence.Certain : Confidence.Possible, Impact = first ? Impact.Wipes : Impact.Hurts,
             Until = jumps[^1].T + 0.1, Key = Judge.ResetKey,
         };

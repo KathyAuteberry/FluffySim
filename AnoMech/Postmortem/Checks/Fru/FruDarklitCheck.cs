@@ -83,7 +83,7 @@ public sealed class FruDarklitCheck : IMechanicCheck
         var others = tooShort.SelectMany(x => new[] { x.A, x.B }).Except(who.Select(m => m.Id));
         var lengths = string.Join(" and ", tooShort.Select(x => $"{P1Log.Names(pull, [x.A, x.B])} were {P1Log.Yalms(x.Length)} apart"));
         return FruLog.Report(pull, t, Mechanic, who.Count == 1 ? $"{who[0].Name} came too close to {P1Log.Names(pull, others)}, so the chains broke" : $"The chains were too short and broke: {lengths}",
-            $"{(who.Count == 1 ? $"{lengths}. " : "")}Chained players have to stay at least 9y apart until the chains are gone.", [], who, Confidence.Likely, alsoKilled: FruLog.DiedAfter(pull, t, 5));
+            $"{(who.Count == 1 ? $"{lengths}. " : "")}Chained players have to stay at least 9y apart until the chains are gone.{(who.Count == 0 ? " Nobody is named, because the log doesn't show which of each pair was in the wrong place." : "")}", [], who, Confidence.Likely, alsoKilled: FruLog.DiedAfter(pull, t, 5));
     }
 
     private static float Apart(Pull pull, uint a, uint b, double t) => P1Log.At(pull, a, t) is { } one && P1Log.At(pull, b, t) is { } other ? Vector2.Distance(one, other) : 99;

@@ -7,6 +7,8 @@ public sealed class FruPhaseTwoTests
     [TestCase("fru-ice-cone-and-star", "Diamond Dust", "took a cone meant for", 2)]
     [TestCase("fru-ice-healers-together", "Sinbound Holy", "were in the same group, so it took both stacks", 2)]
     [TestCase("fru-ice-slide-kick", "Diamond Dust", "after the slide on the ice", 3)]
+    [TestCase("fru-star-with-cones", "Diamond Dust", "was hit by a cone and by a star", 1)]
+    [TestCase("fru-sinbound-apart", "Sinbound Holy", "was left alone in the stack", 1)]
     [TestCase("fru-mirror-kick", "Mirror, Mirror", "stood in the first kick", 4)]
     [TestCase("fru-mirror-cone-across", "Mirror, Mirror", "'s cone went through the other group", 1)]
     [TestCase("fru-rampant-swapped", "Light Rampant", "were at each other's towers", 2)]
@@ -37,8 +39,8 @@ public sealed class FruPhaseTwoTests
     public void Whoever_takes_a_dead_players_hit_as_well_is_not_blamed()
     {
         var cause = FruFixtures.Cause("fru-banish-doubled");
-        Assert.That(cause.Summary, Does.Contain("was missing after an earlier death"));
-        Assert.That(cause.AtFault, Is.Empty);
+        Assert.That(cause.Summary, Does.Contain($"{cause.AtFault.Single().Name} was missing after an earlier death"));
+        Assert.That(cause.Victims, Does.Not.Contain(cause.AtFault.Single().Id));
     }
 
     [Test]

@@ -8,6 +8,8 @@ public sealed class FruPhaseFiveTests
     [TestCase("fru-wings-stood", "Wings Dark and Light", "stood in Pandora's first cleave", 1)]
     [TestCase("fru-wings-tank-spot", "Wings Dark and Light", "was not in the right spot for Pandora's second cleave", 1)]
     [TestCase("fru-wings-buster", "Wings Dark and Light", "so the dark tank buster went for them", 1)]
+    [TestCase("fru-polarizing-one-side", "Polarizing Strikes", "drew the dark line into the light group, so 5 players took both lines", 1)]
+    [TestCase("fru-akh-morn-one-side", "Akh Morn", "stood on the other half's side of Pandora", 1)]
     [TestCase("fru-polarizing-weak", "Polarizing Strikes", "took a light line while still weak to light", 2)]
     public void The_mistake_and_who_made_it_are_named(string fixture, string mechanic, string says, int named)
     {
@@ -17,15 +19,33 @@ public sealed class FruPhaseFiveTests
         Assert.That(cause.AtFault, Has.Count.EqualTo(named));
     }
 
-    [TestCase("fru-wings-facing", "so her first cleave hit 6 others")]
-    [TestCase("fru-akh-morn-one-side", "Both Akh Morns went to the same group")]
-    [TestCase("fru-polarizing-one-side", "Both lines went to the same side")]
     [TestCase("fru-p5-enrage", "Pandora was still up when Paradise Lost went off")]
     public void What_the_log_ties_to_no_single_player_blames_nobody(string fixture, string says)
     {
         var cause = FruFixtures.Cause(fixture);
         Assert.That(cause.Summary, Does.Contain(says));
         Assert.That(cause.AtFault, Is.Empty);
+    }
+
+    [Test]
+    public void The_line_followed_somebody_who_had_to_change_sides()
+        => Assert.That(FruFixtures.Cause("fru-polarizing-one-side").Detail, Does.StartWith("They had been first in the light line just before and had to change to the dark side."));
+
+    [Test]
+    public void The_tank_who_took_pandora_too_late_is_named()
+    {
+        var cause = FruFixtures.Cause("fru-wings-late-provoke");
+        Assert.That(cause.Detail, Does.Contain("only provoked her after the first cleave"));
+        Assert.That(cause.AtFault.Single().IsTank, Is.True);
+    }
+
+    // The tank died to both Akh Morns, which was the doing of somebody in their group.
+    [Test]
+    public void A_tank_who_lost_pandora_by_dying_is_not_blamed_for_somebody_elses_mistake()
+    {
+        var cause = FruFixtures.Cause("fru-wings-died-earlier");
+        Assert.That(cause.Detail, Does.Contain("when they died").And.Contain("stood on the other half's side of Pandora"));
+        Assert.That(cause.AtFault.Single().IsTank, Is.False);
     }
 
     // Pandora was almost dead, and what Damage Down took off one player's hits was many times that.

@@ -84,6 +84,27 @@ public sealed class FruPhaseOneTests
         Assert.That(cause.AtFault[0].IsTank, Is.False);
     }
 
+    [Test]
+    public void Whoever_was_in_the_wrong_tower_is_named_and_not_the_ones_who_belonged_there()
+    {
+        var cause = FruFixtures.Cause("fru-towers-wrong-tower");
+        Assert.That(cause.Mechanic, Is.EqualTo("P1 towers"));
+        Assert.That(cause.Summary, Does.EndWith("was in the northern tower and belonged in the southern one"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [TestCase("fru-pairs-strayed", "stood too close to the next pair", 1)]
+    [TestCase("fru-utopian-stacked", "stood together although it was lightning", 4)]
+    [TestCase("fru-bound-wrong-stack", "was in the wrong stack", 1)]
+    [TestCase("fru-bound-between", "had a tether and stood too close to the other stack", 1)]
+    [TestCase("fru-fire-beside", "and not behind them", 1)]
+    public void Whoever_stood_in_the_wrong_place_is_named(string fixture, string says, int named)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain(says));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(named));
+    }
+
     [TestCase("fru-bleed", "the bleed after Burnished Glory")]
     [TestCase("fru-p1-enrage", "ran out of time")]
     [TestCase("fru-p1-restart", "to restart")]
@@ -92,6 +113,7 @@ public sealed class FruPhaseOneTests
         var cause = FruFixtures.Cause(fixture);
         Assert.That(cause.Summary, Does.Contain(summary));
         Assert.That(cause.AtFault, Is.Empty);
+        Assert.That(cause.Detail, Is.Not.Empty);
     }
 
     // The sloppy one split the Utopian Sky stacks five and three.

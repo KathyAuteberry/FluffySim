@@ -73,7 +73,7 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var either = wrong.Count == 2 && !holders.Contains(wrong[0]);
         return FruLog.Report(pull, wave.T, Mechanic,
             either ? $"{P1Log.Names(wrong)} were on the same side, and one of them belonged on the other" : wrong.Count > 0 ? $"{P1Log.Names(wrong)} {P1Log.Were(wrong)} on the wrong side" : place,
-            wrong.Count > 0 ? $"{place}. {rule}" : "Every side needs four: two of the tethered players and two others.",
+            wrong.Count > 0 ? $"{place}. {rule}" : "Every side needs four: two of the tethered players and two others. Nobody is named, because more than one of them could have been the one to move.",
             hits, wrong, wrong.Count > 0 && wrong.All(holders.Contains) ? Confidence.Certain : Confidence.Likely, failed: true, alsoKilled: wave.Later);
     }
 
@@ -100,12 +100,12 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var closest = wave.Side.MinBy(s => Vector2.Distance(s.At, origin));
         if (cone.Any(h => wave.Across.Any(m => m.Id == h.Target)))
         {
-            var inward = Inward(closest.At, origin);
-            return FruLog.Report(pull, wave.T, Mechanic, inward
+            var beside = FruLog.Degrees(closest.At - origin, origin) > FireHalfAngle;
+            return FruLog.Report(pull, wave.T, Mechanic, beside
                     ? $"{closest.Who.Name} was closest to {wave.Holder.Name} and not behind them, so the fire cone went through the other group"
                     : $"The fire cone on tether {wave.Order + 1} went through the other group",
                 "The cone goes from the tethered player at whoever is closest. Everyone on that side stands behind them, away from the boss.",
-                cone, inward ? [closest.Who] : [], Confidence.Likely, failed: true, alsoKilled: wave.Later);
+                cone, beside ? [closest.Who] : [], Confidence.Likely, failed: true, alsoKilled: wave.Later);
         }
         var hit = cone.Select(h => h.Target).ToHashSet();
         var missed = wave.Side.Where(s => !hit.Contains(s.Who.Id)).ToList();
