@@ -105,7 +105,7 @@ public sealed class FruDarklitCheck : IMechanicCheck
                 return FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(holders)} both took their Dark Water to the {(south ? "south" : "north")} group, so the {(south ? "north" : "south")} had no stack",
                     "When both waters are on the same side, the one without a chain has to change places.", wave.SelectMany(s => s), holders.Where(m => !ring.Contains(m.Id)).ToList(), Confidence.Likely, failed: true, alsoKilled: drowned);
         }
-        return FruLog.Counts(pull, t) && FruLog.Uneven(pull, wave, 4, "Dark Water III", "Each of the two stacks needs exactly four players.", drowned) is { Victims.Count: > 0 } uneven ? uneven : null;
+        return FruLog.Counts(pull, t) ? FruLog.Costly(pull, FruLog.Uneven(pull, wave, 4, "Dark Water III", "Each of the two stacks needs exactly four players.", drowned)) : null;
     }
 
     // It jumps at the furthest player and then at the closest one. The same tank takes both.

@@ -27,6 +27,15 @@ public sealed class FruPhaseFiveTests
         Assert.That(cause.AtFault, Is.Empty);
     }
 
+    // Every line after the first went to the wrong players, because all their places had turned with her.
+    [Test]
+    public void Lines_that_went_wrong_because_pandora_faced_west_go_back_to_the_tank_who_had_her()
+    {
+        var cause = FruFixtures.Cause("fru-polarizing-boss-west");
+        Assert.That(cause.Summary, Does.Contain("Pandora was facing west and not north"));
+        Assert.That(cause.AtFault.Single().IsTank, Is.True);
+    }
+
     [Test]
     public void The_line_followed_somebody_who_had_to_change_sides()
         => Assert.That(FruFixtures.Cause("fru-polarizing-one-side").Detail, Does.StartWith("They had been first in the light line just before and had to change to the dark side."));

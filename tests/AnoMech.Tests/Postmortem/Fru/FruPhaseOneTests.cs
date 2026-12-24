@@ -5,6 +5,15 @@ namespace AnoMech.Tests.Postmortem.Fru;
 public sealed class FruPhaseOneTests
 {
     [Test]
+    public void An_enrage_over_mark_of_mortality_blames_who_left_the_stack_short_and_not_who_has_it()
+    {
+        var cause = FruFixtures.Cause("fru-p1-enrage-mark");
+        Assert.That(cause.Summary, Does.Contain("had Mark of Mortality, and the damage that cost let the Fatebreaker reach Burnished Glory"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+        Assert.That(cause.Summary, Does.Not.Contain(cause.AtFault[0].Name));
+    }
+
+    [Test]
     public void Two_players_in_each_others_circle_are_both_named()
     {
         var cause = FruFixtures.Cause("fru-circles-overlap");

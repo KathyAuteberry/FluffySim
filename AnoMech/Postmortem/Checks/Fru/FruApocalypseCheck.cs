@@ -9,7 +9,7 @@ namespace AnoMech.Postmortem.Checks.Fru;
 public sealed class FruApocalypseCheck : IMechanicCheck
 {
     private const string Mechanic = "Apocalypse";
-    private const uint Start = 40270, Water = 40271, Light = 40297, Eruption = 40274, Dance = 40182, DancePush = 40183;
+    private const uint Start = 40270, Water = 40271, Light = 40297, Eruption = 40274, Dance = 40182, DancePush = 40183, Waiting = 2461;
 
     public uint Territory => FruLog.Territory;
 
@@ -19,8 +19,9 @@ public sealed class FruApocalypseCheck : IMechanicCheck
         if (pull.Casts.FirstOrDefault(c => c.Action == Start) is not { } cast) yield break;
         var (from, to) = (cast.T, cast.T + 60);
 
+        const string rule = "Each of the two stacks needs exactly four players.";
         foreach (var wave in FruLog.Waves(pull, 1, from, to, Water))
-            if (FruLog.Counts(pull, wave[0][0].T) && FruLog.Uneven(pull, wave, 4, "Dark Water III", "Each of the two stacks needs exactly four players.", FruLog.Drowned(pull, wave)) is { Victims.Count: > 0 } uneven) yield return uneven;
+            if (FruLog.Counts(pull, wave[0][0].T) && FruLog.Costly(pull, FruLog.Uneven(pull, wave, 4, "Dark Water III", rule, FruLog.Drowned(pull, wave))) is { } uneven) yield return Paired(pull, wave, uneven, rule);
         if (FruLog.Struck(pull, pull.HitsOf(Light, from, to), Mechanic, "one of the lights", "The lights spread around the arena in steps. The first safe spots are where they started moving away from.") is { } struck) yield return struck;
         var spread = FruLog.Resolves(pull, from, to, Eruption);
         if (spread.Count > 0 && spread.SelectMany(r => r).FirstOrDefault() is { } any && FruLog.Counts(pull, any.T)
@@ -28,6 +29,18 @@ public sealed class FruApocalypseCheck : IMechanicCheck
         if (Danced(pull, pull.HitsOf(Dance, from, to).Where(h => Pull.IsPlayer(h.Target)).ToList()) is { } danced) yield return danced;
         if (pull.HitsOf(DancePush, from, to).FirstOrDefault(h => Pull.IsPlayer(h.Target)) is { } push && P1Log.StillOpen(pull, push.T)
             && FruLog.KnockedOff(pull, push, Mechanic, "After Darkest Dance the boss knocks everyone 21y away from the tank. Stand close to it.") is { } off) yield return off;
+    }
+
+    // Dark Water runs out on two players at a time and one of each two stands in either stack.
+    private static Finding Paired(Pull pull, List<List<Hit>> stacks, Finding uneven, string rule)
+    {
+        if (uneven.AtFault.Count > 0 || stacks.Count != 2 || stacks.Sum(s => s.Count) != 8 || stacks.MaxBy(s => s.Count) is not { Count: 5 } bigger) return uneven;
+        var pairs = bigger.GroupBy(h => pull.Statuses.LastOrDefault(s => s.Target == h.Target && s.Status == Waiting && s.Gained < h.T && s.Gained > h.T - 50)?.Duration ?? 0).Where(g => g.Count() == 2).ToList();
+        return pairs.Count != 1 ? uneven : uneven with
+        {
+            Summary = $"The stacks were uneven: {P1Log.Names(pull, pairs[0].Select(h => h.Target))} stood in the same one, and one of them belonged in the other",
+            Detail = $"Both had the same time on their Dark Water, and the two of a pair go to different stacks. Nobody is named, because the log doesn't show which of them had to change.{uneven.Detail[rule.Length..]}",
+        };
     }
 
     private static Finding? Danced(Pull pull, List<Hit> hits)

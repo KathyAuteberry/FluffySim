@@ -15,7 +15,7 @@ internal static class FruLog
     // A lethal hit's death line follows it by up to three seconds.
     private const double DeathDelay = 4;
 
-    public const uint SpiritTaker = 40289, Doom = 2516, HallowedWings = 40332, MornAfah = 40250;
+    public const uint SpiritTaker = 40289, Doom = 2516, HallowedWings = 40332, MornAfah = 40250, MarkOfMortality = 4372;
     private const uint FirstCones = 40145;
 
     // Attacks that push whoever they hit.
@@ -64,6 +64,41 @@ internal static class FruLog
         };
     }
 
+    // Damage Down and Mark of Mortality each take away nine tenths of a player's damage, one on top of the other.
+    public static bool Weakens(StatusSpan status) => status.Status is P1Log.DamageDown or MarkOfMortality;
+
+    public static string Weakening(Pull pull, IReadOnlyCollection<uint> who, double from, double to)
+    {
+        var kinds = pull.Statuses.Where(s => Weakens(s) && who.Contains(s.Target) && s.Gained > from && s.Gained < to).Select(s => s.Status).Distinct().ToList();
+        return kinds.Count > 1 ? "Damage Down or Mark of Mortality" : kinds.Contains(MarkOfMortality) ? "Mark of Mortality" : "Damage Down";
+    }
+
+    // Limit breaks do full damage whatever the player carries.
+    public static readonly HashSet<uint> LimitBreaks = [200, 201, 202, 203, 204, 205, 4238, 4239, 4242, 4243, 4244, 4245, 4246, 7861, 7862, 24858, 34866, 34867];
+
+    // A stack that is a player short leaves Mark of Mortality on everyone in it, and a party with a few of those restarts.
+    public static Finding? Costly(Pull pull, Finding? stack)
+    {
+        if (stack == null || stack.Victims.Count > 0) return stack;
+        var marked = P1Log.Members(pull, pull.Statuses.Where(s => s.Status == MarkOfMortality && s.Gained > stack.T - 0.1 && s.Gained < stack.T + 1.5).Select(s => s.Target).Distinct());
+        return !stack.MechanicFailed || marked.Count < 2 ? null
+            : stack with { Detail = $"{stack.Detail} The stack was too small, which left Mark of Mortality on {P1Log.Names(marked)}. That takes away 90% of their damage, so the party restarted." };
+    }
+
+    // Damage Down is the doing of whoever has it, Mark of Mortality that of whoever was missing from the stack.
+    public static List<Member> Earned(Pull pull, StatusSpan mark)
+    {
+        if (mark.Status != MarkOfMortality) return P1Log.Members(pull, [mark.Target]);
+        var stack = pull.Hits.Where(h => h.Target == mark.Target && FruRaidDamageCheck.Expected.TryGetValue(h.Action, out var known) && (known.Name.EndsWith("stack") || h.Action == FruFallOfFaithCheck.FireCone) && h.T <= mark.Gained + 0.05 && h.T > mark.Gained - 1.6).LastOrDefault();
+        if (stack == null) return [];
+        if (stack.Action == FruFallOfFaithCheck.FireCone) return FruFallOfFaithCheck.OffFire(pull, stack.T);
+        var hit = pull.HitsOf(stack.Action, stack.T - 0.5, stack.T + 0.5).Select(h => h.Target).ToHashSet();
+        var missing = pull.Party.Where(m => !hit.Contains(m.Id) && (!pull.IsDead(m.Id, stack.T) || Lost(pull, m, stack.T) != null)).ToList();
+        return missing.Count > 2 ? [] : missing.SelectMany(m => Lost(pull, m, stack.T) is { } death ? Blamed(pull, death) : [m]).Distinct().ToList();
+    }
+
+    private static Death? Lost(Pull pull, Member member, double t) => pull.Deaths.LastOrDefault(d => d.Victim == member.Id && !P1Log.Fell(d) && d.T > t - DeathDelay && d.T < t + 0.5 && DeathCause.Fatal(pull, d).Hit is { } hit && hit.T < t - 0.5);
+
     // Two circles meant for one player each, and somebody stood in more than their own.
     public static Finding? Overlap(Pull pull, List<List<Hit>> resolves, string mechanic, string each)
     {
@@ -84,6 +119,14 @@ internal static class FruLog
         var missing = pull.Party.Where(m => !hit.Contains(m.Id)).ToList();
         var counts = string.Join(" and ", stacks.Select(s => s.Count).OrderDescending());
         var all = stacks.SelectMany(s => s).ToList();
+        // Dying shows a few seconds after the hit, so someone already lost can still seem to be standing in place.
+        var lost = missing.Select(m => Lost(pull, m, t)).OfType<Death>().ToList();
+        if (missing.Count is > 0 and <= 3 && lost.Count > 0)
+        {
+            var blamed = missing.Where(m => lost.All(d => d.Victim != m.Id)).Concat(lost.SelectMany(d => Blamed(pull, d))).Distinct().ToList();
+            return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} missing from a stack, {(lost.Count == missing.Count ? "" : $"{P1Log.Names(pull, lost.Select(d => d.Victim))} ")}already dying from an earlier hit",
+                $"{rule} {string.Join(" ", lost.Select(d => Why(pull, d)))}", all, blamed, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
+        }
         if (missing.Count is > 0 and <= 3)
             return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a stack", rule, all, missing, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
         if (twice.Count is > 0 and <= 2)
