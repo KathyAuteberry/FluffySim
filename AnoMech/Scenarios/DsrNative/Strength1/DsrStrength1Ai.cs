@@ -30,11 +30,11 @@ public sealed class DsrStrength1Ai : IScenarioAi<DsrStrength1State>
         {
             var initial = Triangle(state, role);
             var delta = initial - state.HeavyPosition;
-            Move(role, state.HeavyPosition + Vector3.Normalize(delta) * (delta.Length() <= 14f ? 4.8f : 12.5f));
+            Move(role, state.HeavyPosition + Vector3.Normalize(delta) * (delta.Length() <= 14f ? 4.8f : 12.5f), 21.4f);
         }));
         world.Events.Add(21.65f, () => Each(role => Move(role, Bait(state, role))));
-        world.Events.Add(25f, () => Each(role => Move(role, Bait(state, role, true))));
-        void Move(PartyRole role, Vector3 point, float? deadline = null) => world.BotMovement.Move(world.Party.Get(role), point, deadline);
+        world.Events.Add(25f, () => Each(role => Move(role, Bait(state, role, true), reaction: BotReaction.Tight)));
+        void Move(PartyRole role, Vector3 point, float? deadline = null, BotReaction? reaction = null) => world.BotMovement.Move(world.Party.Get(role), point, deadline, reaction: reaction ?? BotReaction.Prepared);
     }
     private static void Each(Action<PartyRole> action)
     {
