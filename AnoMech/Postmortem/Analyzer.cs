@@ -19,7 +19,7 @@ public static class Analyzer
         // Before the other pass, whose seats are the ones to stay.
         var sure = ctx.StrategyIsGuess ? Findings(checks, new(pull, null, ctx.Trine), setup, me, (_, _) => { }) : null;
         var findings = Findings(checks, ctx, setup, me, failed);
-        if (sure != null) findings = findings.ConvertAll(f => RestsOnGuess(f, sure) ? f with { Confidence = Confidence.Likely } : f);
+        if (sure != null) findings = findings.ConvertAll(f => Doubted(f, sure, ctx));
         var norms = NormSet.For(pull.Territory);
         var odd = norms == null ? [] : NormCheck.Deviations(PullDigest.Of(pull), norms, ctx.Strategy).ToList();
         if (odd.Count > 0)
@@ -50,10 +50,18 @@ public static class Analyzer
         return findings;
     }
 
-    // Without the guess, the same people would not have been named with the same certainty.
-    private static bool RestsOnGuess(Finding finding, List<Finding> sure)
-        => finding is { Confidence: Confidence.Certain, AtFault.Count: > 0 } && !sure.Any(s => s.Confidence == Confidence.Certain && s.Mechanic == finding.Mechanic
-            && s.T == finding.T && s.AtFault.Select(m => m.Id).ToHashSet().SetEquals(finding.AtFault.Select(m => m.Id)));
+    // Whoever is named only because of the guess gets it said along with the name, and is never named as certain.
+    private static Finding Doubted(Finding finding, List<Finding> sure, PullContext ctx)
+    {
+        if (finding.AtFault.Count == 0) return finding;
+        var same = sure.Where(s => s.Mechanic == finding.Mechanic && s.T == finding.T
+            && s.AtFault.Select(m => m.Id).ToHashSet().SetEquals(finding.AtFault.Select(m => m.Id))).ToList();
+        if (same.Count == 0) finding = finding with { Summary = $"{finding.Summary} (assuming {Played(ctx)})" };
+        return finding.Confidence == Confidence.Certain && same.All(s => s.Confidence != Confidence.Certain) ? finding with { Confidence = Confidence.Likely } : finding;
+    }
+
+    // Players know Mana's Dancing Mad strategy by its author.
+    private static string? Played(PullContext ctx) => ctx is { Mana: true, Pull.Territory: 1363 } ? "Yan" : ctx.Strategy;
 
     public static PullContext Context(Pull pull, PartySetup? setup = null, Action<IMechanicCheck, Exception>? failed = null)
     {
