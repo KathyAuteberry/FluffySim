@@ -23,6 +23,7 @@ public sealed class UcobHeavensfallScenario : IScenario
 
     public string Name => "Heavensfall";
     public IPhase Phase => UcobNativeZone.Heavensfall;
+    public ushort? Bgm => UcobNativeZone.Twintania.Bgm;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobHeavensfallAi()];
     public void DrawSettings() => settings.Draw();
@@ -34,6 +35,8 @@ public sealed class UcobHeavensfallScenario : IScenario
     private UcobHazards hazards = null!;
     private SimEnemy? twintania;
     private SimEnemy? nael;
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(HitAt - 3.1f, () => world.SwitchBgm(UcobNativeZone.Heavensfall.Bgm));
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

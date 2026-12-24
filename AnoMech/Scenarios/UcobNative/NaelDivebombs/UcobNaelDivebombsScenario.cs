@@ -28,6 +28,7 @@ public sealed class UcobNaelDivebombsScenario : IScenario
 
     public string Name => "Divebombs";
     public IPhase Phase => UcobNativeZone.Nael;
+    public float BgmSecondsAtStart => 131.2f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobNaelDivebombsAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;

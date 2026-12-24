@@ -22,6 +22,7 @@ public sealed class UcobTenstrikeScenario : IScenario
 
     public string Name => "Tenstrike Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public float BgmSecondsAtStart => 236.65f;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobTenstrikeAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
     public void DrawSettings() => settings.Draw();

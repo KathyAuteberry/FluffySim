@@ -19,6 +19,7 @@ public sealed class UcobSeventhUmbralEraScenario : IScenario
 
     public string Name => "Seventh Umbral Era";
     public IPhase Phase => UcobNativeZone.Nael;
+    public float BgmSecondsAtStart => 128.3f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobSeventhUmbralEraAi()];
 
@@ -48,7 +49,7 @@ public sealed class UcobSeventhUmbralEraScenario : IScenario
     public void RunInstanceEvents(SimWorld world)
     {
         world.Party.LimitBreak.Set(3f);
-        world.Events.Add(HitAt - 4.14f, () => world.SwitchBgm(238));
+        world.Events.Add(HitAt - 4.14f, () => world.SwitchBgm(UcobNativeZone.Bahamut.Bgm));
     }
 
     public void Tick(float delta, float elapsed) => hazards?.Tick();

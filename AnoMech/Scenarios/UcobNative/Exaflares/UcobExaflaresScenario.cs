@@ -14,6 +14,7 @@ public sealed class UcobExaflaresScenario : IScenario
 
     public string Name => "Exaflares";
     public IPhase Phase => UcobNativeZone.GoldenBahamut;
+    public float BgmSecondsAtStart => 19.0f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobExaflaresAi()];
     public UcobExaflaresState? LastState { get; private set; }

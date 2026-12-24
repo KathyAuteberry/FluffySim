@@ -400,7 +400,11 @@ presentation detail added since October still awaits an in-game check. The highe
   - Tenstrike opening: recorded parties go round the middle on their own side. In one pull a player stood in the middle, took
     all three Hatches as the orbs began to move, and the party wiped.
   - Meteor Stream is cast by four Nael Geminus helpers, and Earth Shaker by four Bahamut ones turned 0.1 s ahead.
-  - BGM 238 plays from the start of P3 to the end of P4 (two recordings that finish P4).
+  - Music, from the director's BGM commands in five traces (2026-12-15 to 12-22; 44 P2s, 42 P3s, 12 P4s, 2 P5s): 173 from the reset
+    through P1, 199 from 3.1 s before Heavensfall, 238 from 4.1 s before Seventh Umbral Era to the end of P4, 517 as P4 ends, and
+    499 35.1 s later, 7.5 s before the first Morn Afah. From 199 to Nael's divebombs and from 238 to the end of P4 the fight is on
+    a fixed clock, so each scenario starts its track where retail has reached: 238 is 354 s in at P4. Nael's death is not on that
+    clock; Seventh Umbral Era takes the median (199 ran 121 to 192 s). P1's position depends on when the party pulls.
   - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
     with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
     and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
