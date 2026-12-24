@@ -129,6 +129,17 @@ within 0.4 s (see `falenas-batch-3.md`). Only the bots changed.
 - Searing Wind (14 y) pulses at 26.8, 32.9, 38.9, 44.9 and 50.9. For the last orbs the logged healers mostly stood 9 to 12 y south of the centre, 14 to 24 y from the
   tank. The bot stood at (4, 11), 15.7 y; it now stands at (-2, 11), 16.2 y.
 
+## When bosses can be targeted, and Crimson Cyclone's telegraph (2026-12-24)
+
+- Every jump follows one sequence: untargetable at 0, WarpStart +0.1, new position +2.15, WarpEnd +2.2, targetable again +4.24.
+  Titan's jumping Geocrush leaves 2.24 s before its cast, casts from the landing spot, and can be targeted 5.36 s after the cast starts.
+- Garuda is away 4.37 s before Mistral Shriek and before Aerial Blast; Ifrit 4.37 s before his second Hellfire and from 4.4 s before
+  the four dashes until 7.2 s after the last one starts. Suparna, Chirada and Ifrit's clones are never targetable.
+- In Ultima's phase no recorded pull ever makes Garuda, Ifrit or Titan targetable. Ultima itself leaves 7.5 s after Predation,
+  Annihilation and Suppression are cast, and returns 27.2, 11.7 and 47.8 s after; in Annihilation it leaves again from 44.3 to 48.6 s.
+- Crimson Cyclone (11103) is a 3 s cast, a 44 x 18 y line from Ifrit, with Omen 0: retail draws nothing on the ground. The warning is
+  Ifrit standing at the edge and his cast bar. The cross (11104) has no cast time and no omen either.
+
 ## Primal Roulette
 
 Built 2026-12-23 from one clear (`20261220-144017-duty539.rtrace`, last pull, Garuda first) and checked on 2026-12-24 against a

@@ -32,7 +32,7 @@ public sealed class UwuAnnihilationScenario : IScenario
     public static readonly float CrimsonCycloneCrossAt = A(31.35f);
     public static readonly float[] LandslideAt = [A(27.89f), A(30.15f)];
     public static readonly float TankPurgeAt = A(36.32f);
-    public static readonly float UltimaToCentreAt = A(48.70f);
+    public static readonly float[] UltimaLeavesAt = [A(7.48f), A(44.34f)];
     public static readonly float HomingLasersAt = A(52.81f);
     public static readonly float EndAt = A(55.9f);
     public static readonly Vector3 OrbSpot = new(2f, 0f, -4f);
@@ -79,9 +79,9 @@ public sealed class UwuAnnihilationScenario : IScenario
         ultima = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
             LayoutId: BNpcLayoutId.UltimaWeapon, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,
             Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11));
-        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))));
+        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))), targetable: false);
         ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown);
-        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)));
+        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)), targetable: false);
         helpers = UwuSpawn.Helpers(world, 13);
         var utils = new UwuNativeUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
@@ -102,6 +102,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         world.Events.Add(AnnihilationAt, () => ultima?.Cast(ActionId.UltimateAnnihilation, animationLock: 3.1f));
         world.Events.Add(0.6f, () => ultima?.SetTarget(party.Get(ultimaTank), follow: false));
 
+        utils.JumpTo(ultima, UltimaLeavesAt[0], new Placement(UltimaNorth, 0));
         world.Events.Add(WeightsAt[0], () => party.Get(state.FlamingCrushTarget)?.AttachLockonVfx(LockonId.FlamingCrush));
         for (var set = 0; set < WeightsAt.Length; set++)
         {
@@ -138,7 +139,7 @@ public sealed class UwuAnnihilationScenario : IScenario
         utils.LandslideLines(() => titan, [() => helpers[5], () => helpers[6], () => helpers[7], () => helpers[8], () => helpers[9]], LandslideAt[0], LandslideType.Normal);
         utils.LandslideLines(() => titan, [() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], LandslideAt[1], LandslideType.Awaken);
         world.Events.Add(TankPurgeAt, () => ultima?.Cast(Actions.TankPurge));
-        world.Events.Add(UltimaToCentreAt, () => ultima?.SetPosition(new Placement(new Vector3(0f, 0f, -2.5f), 0)));
+        utils.JumpTo(ultima, UltimaLeavesAt[1], new Placement(new Vector3(0f, 0f, -2.5f), 0));
         world.Events.Add(HomingLasersAt, () => ultima?.Cast(Actions.HomingLasers, party.Get(ultimaTank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank)));
         world.Events.Add(EndAt, () => { });
     }

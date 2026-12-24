@@ -65,19 +65,20 @@ public sealed class UwuWokenTitanScenario : IScenario
         WeightOfTheLand(WeightOfTheLandAt[0], state.FirstWeights, 5);
         WeightOfTheLand(WeightOfTheLandAt[1], state.SecondWeights, 7);
         world.Events.Add(FirstLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: true));
-        world.Events.Add(JumpAt - 0.5f, () => titan?.Face(Landing(state.Jump)));
+        world.Events.Add(JumpAt - 2.24f, () =>
+        {
+            titan?.SetTargetable(false);
+            titan?.PlayActionTimeline(ActionTimelineId.WarpStart);
+        });
         world.Events.Add(JumpAt, () =>
         {
             UwuArena.ShrinkArenaTo12(world);
-            titan?.Cast(Actions.Geocrush, Landing(state.Jump));
-            titan?.PlayActionTimeline(ActionTimelineId.WarpStart);
-        });
-        world.Events.Add(JumpLandsAt - 0.4f, () =>
-        {
             titan?.SetPosition(new Placement(Landing(state.Jump), UwuSpawn.FacingCentre(Landing(state.Jump))));
-            titan?.PlayActionTimeline(ActionTimelineId.WarpEnd);
+            titan?.Cast(Actions.Geocrush, Landing(state.Jump));
         });
+        world.Events.Add(JumpLandsAt - 0.4f, () => titan?.PlayActionTimeline(ActionTimelineId.WarpEnd));
         world.Events.Add(JumpLandsAt + 0.5f, () => world.EnforceArenaBoundary(SecondShrunkArenaRadius, "Stood outside the shrunken arena"));
+        world.Events.Add(JumpAt + 5.36f, () => titan?.SetTargetable(true));
         world.Events.Add(RockThrowAt, () => titan?.Cast(Actions.RockThrow, world.Party.Get(state.GaolHealer)));
         world.Events.Add(28.0f, () => titan?.MoveTo(Vector3.Zero));
         world.Events.Add(GaolAt, Gaol);

@@ -27,6 +27,16 @@ public sealed class UwuNativeUtils(SimWorld world)
         enemy?.SetAnimationState(0, 1);
     }
 
+    // Players can't target a boss from the moment it jumps away until two seconds after it lands.
+    public void JumpTo(SimEnemy? boss, float leavesAt, Placement landing)
+    {
+        world.Events.Add(leavesAt, () => boss?.SetTargetable(false));
+        world.Events.Add(leavesAt + 0.10f, () => boss?.PlayActionTimeline(ActionTimelineId.WarpStart));
+        world.Events.Add(leavesAt + 2.15f, () => boss?.SetPosition(landing));
+        world.Events.Add(leavesAt + 2.20f, () => boss?.PlayActionTimeline(ActionTimelineId.WarpEnd));
+        world.Events.Add(leavesAt + 4.24f, () => boss?.SetTargetable(true));
+    }
+
     // Each dummy drops its rain where its target stood at `targetOffset`.
     public void FeatherRain(Func<SimEnemy?>[] getDummies, float targetOffset, float castOffset,
         IReadOnlyList<PartyRole>? targets = null, Func<SimCharacter?>? getExcluded = null)
