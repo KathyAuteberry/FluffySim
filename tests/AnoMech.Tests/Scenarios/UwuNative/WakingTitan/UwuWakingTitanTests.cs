@@ -82,4 +82,53 @@ public class UwuWakingTitanTests
         });
         Assert.That(run.Deaths.Where(d => d.Role != MainTank && d.Cause.Contains("Landslide")), Is.Empty, run.ToString);
     }
+
+    private static IEnumerable<TestCaseData> MainTankPositions() =>
+        from difficulty in Enum.GetValues<AnoMech.Core.Game.Ai.BotDifficulty>()
+        from side in new[] { 1, -1 }
+        from aim in Enumerable.Range(0, 24).Select(i => i * 15)
+        select new TestCaseData(difficulty, side, aim);
+
+    // Titan's lines follow the main tank, and the gaols blow up right after the second set: a bot's
+    // way out of the lines mustn't end beside a gaol.
+    [TestCaseSource(nameof(MainTankPositions))]
+    public void NoBotDiesWhereverTheMainTankAimsTheLandslides(AnoMech.Core.Game.Ai.BotDifficulty difficulty, int side, int aim)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var firstAim = Random.Shared.Next(360);
+            var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new()
+            {
+                PlayerRole = MainTank,
+                BotDifficulty = difficulty,
+                Overrides = o =>
+                {
+                    var overrides = (UwuWakingTitanStateOverrides)o;
+                    overrides.Landing = 0;
+                    overrides.HoleSide = side;
+                },
+                Takeovers = [new Takeover(UwuWakingTitanScenario.LandslideAt[0] - 1f, TeleportTo: BesideTitan(firstAim)),
+                    new Takeover(UwuWakingTitanScenario.LandslideAt[1] - 1f, TeleportTo: BesideTitan(aim))],
+                StopAt = UwuWakingTitanScenario.TumultAt + 5f,
+            });
+            Assert.That(run.Deaths.Where(d => d.Role != MainTank), Is.Empty, () => $"first set aimed at {firstAim}: {run}");
+        }
+    }
+
+    private static System.Numerics.Vector2 BesideTitan(float aim)
+    {
+        var angle = float.DegreesToRadians(aim);
+        return new(1.9f * float.Sin(angle), -14f + 1.9f * float.Cos(angle));
+    }
+
+    [Test]
+    public void NobodyDiesWhicheverSeatThePlayerTakes(
+        [Values] AnoMech.Core.Game.Ai.BotDifficulty difficulty, [Values] AnoMech.Core.Game.Party.PartyRole seat)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, Random.Shared.Next(), new() { PlayerRole = seat, BotDifficulty = difficulty });
+            Assert.That(run.Passed, run.ToString);
+        }
+    }
 }

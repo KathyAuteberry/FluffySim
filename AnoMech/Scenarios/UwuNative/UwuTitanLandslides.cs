@@ -24,9 +24,12 @@ public static class UwuTitanLandslides
 
     // The nearest spot to `from` outside every line Titan at `titan`, facing `rotation`, fires at
     // `offsets` from his facing, and inside `arenaRadius`; `from` itself when it is already clear.
-    public static Vector2 NearestClearSpot(Vector2 from, Vector2 titan, float rotation, IReadOnlyList<float> offsets, float arenaRadius)
+    // Keeps out of the `avoid` circles too, unless that leaves nowhere to go.
+    public static Vector2 NearestClearSpot(Vector2 from, Vector2 titan, float rotation, IReadOnlyList<float> offsets, float arenaRadius,
+        IReadOnlyList<(Vector2 At, float Radius)>? avoid = null)
     {
-        if (IsClear(from, titan, rotation, offsets, HitClearance)) return from;
+        bool OutsideCircles(Vector2 at) => avoid is null || avoid.All(c => Vector2.Distance(at, c.At) >= c.Radius);
+        if (IsClear(from, titan, rotation, offsets, HitClearance) && OutsideCircles(from)) return from;
         var candidates = new List<Vector2>();
         foreach (var offset in offsets)
         {
@@ -44,7 +47,12 @@ public static class UwuTitanLandslides
             foreach (var radius in new[] { Vector2.Distance(from, titan), 8f, 11f, 14f })
                 candidates.Add(titan + Direction(gap) * radius);
         }
+        if (avoid is { Count: > 0 })
+            for (var x = -arenaRadius; x <= arenaRadius; x++)
+                for (var y = -arenaRadius; y <= arenaRadius; y++)
+                    candidates.Add(new(x, y));
         var clear = candidates.Where(c => c.Length() <= arenaRadius - 1f && IsClear(c, titan, rotation, offsets, Clearance)).ToArray();
+        if (clear.Any(OutsideCircles)) clear = clear.Where(OutsideCircles).ToArray();
         return clear.Length == 0 ? from : clear.MinBy(c => Vector2.DistanceSquared(c, from));
     }
 

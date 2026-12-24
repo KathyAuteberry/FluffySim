@@ -9,22 +9,22 @@ namespace AnoMech.Scenarios.UwuNative;
 
 public static class UwuSpawn
 {
-    public static SimEnemy? Garuda(SimWorld world, Placement placement, int charges = 0) => Boss(world, BNpcBaseId.Garuda, BNpcNameId.Garuda,
-        BNpcLayoutId.Garuda, placement, SpawnVisibility.Visible,
+    public static SimEnemy? Garuda(SimWorld world, Placement placement, int charges = 0, bool targetable = true) => Boss(world, BNpcBaseId.Garuda, BNpcNameId.Garuda,
+        BNpcLayoutId.Garuda, placement, SpawnVisibility.Visible, targetable,
         charges > 0 ? [new SpawnStatus(StatusId.AetheriallyCharged, (ushort)charges)] : null);
 
     public static SimEnemy? Ifrit(SimWorld world, Placement placement, SpawnVisibility visibility = SpawnVisibility.Visible)
-        => Boss(world, BNpcBaseId.Ifrit, BNpcNameId.Ifrit, BNpcLayoutId.Ifrit, placement, visibility);
+        => Boss(world, BNpcBaseId.Ifrit, BNpcNameId.Ifrit, BNpcLayoutId.Ifrit, placement, visibility, targetable: false);
 
-    public static SimEnemy? Titan(SimWorld world, Placement placement) => Boss(world, BNpcBaseId.Titan, BNpcNameId.Titan,
-        BNpcLayoutId.Titan, placement, SpawnVisibility.Visible);
+    public static SimEnemy? Titan(SimWorld world, Placement placement, bool targetable = true) => Boss(world, BNpcBaseId.Titan, BNpcNameId.Titan,
+        BNpcLayoutId.Titan, placement, SpawnVisibility.Visible, targetable);
 
     // Statuses the boss carries from earlier in the fight ride on the spawn packet: one added
     // before the client has the actor never reaches it.
-    private static SimEnemy? Boss(SimWorld world, uint baseId, uint nameId, uint layoutId, Placement placement, SpawnVisibility visibility,
+    private static SimEnemy? Boss(SimWorld world, uint baseId, uint nameId, uint layoutId, Placement placement, SpawnVisibility visibility, bool targetable,
         SpawnStatus[]? statuses = null)
         => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: baseId, NameId: nameId, LayoutId: layoutId, Level: 70,
-            Targetable: visibility == SpawnVisibility.Visible, EnemyList: EnemyListMode.Always, Visibility: visibility, Placement: placement,
+            Targetable: targetable, EnemyList: EnemyListMode.Always, Visibility: visibility, Placement: placement,
             Statuses: statuses));
 
     public static SimEnemy? IfritClone(SimWorld world, Placement placement) => world.SpawnEnemy(new EnemySpawnConfig(

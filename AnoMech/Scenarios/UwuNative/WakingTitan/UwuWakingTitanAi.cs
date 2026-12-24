@@ -20,6 +20,9 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private static readonly Vector2 TankSpot = new(0f, 6.5f);
     private static readonly Sign[] GaolMarkers = [Sign.Attack1, Sign.Attack2, Sign.Attack3];
     private static readonly float[] GaolWaitDistance = [13f, 17f, 21f];
+    private static readonly float[] LandslideOffsets = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
+    private const float ExplosionClearance = 7.5f;
+    private const float DodgeReach = 9f;
 
     private AiManager ai = null!;
     private UwuWakingTitanState state = null!;
@@ -71,7 +74,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
             NotGaoled.Select(r => (r, PartySpot))
                 .Append((MainTank, Frame.World2(-0.5f, 15f)))
                 .Concat(state.GaolTargets.Select((r, i) => (r, Frame.FromTitan(21.5f, GaolWaitDistance[i])))).ToArray()),
-            jitter: 0.1f, sprint: true, reaction: BotReaction.Tight);
+            jitter: 0.1f, sprint: true, reaction: BotReaction.Quick);
         ai.Move(LandslideAt[0] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-4.5f, 14.5f))), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
@@ -89,22 +92,40 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private void DodgeTheLandslidesWhereverTitanFaces(SimWorld world)
     {
         foreach (var reaction in new[] { 0.5f, 1.2f })
-        {
-            ai.Move(LandslideAt[0] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, PerRole.All.Where(r => r != MainTank))), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
-            ai.Move(LandslideAt[1] + reaction, () => AiMove.ByRole(BotsHeadingIntoALandslide(world, NotGaoled)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
-        }
+            ai.Move(LandslideAt[0] + reaction, () => AiMove.ByRole(OutOfTheLandslides(world, PerRole.All.Where(r => r != MainTank))), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(LandslideAt[1] + 0.5f, () => AiMove.ByRole(OutOfTheLandslidesAndGaolsIfInReach(world)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(LandslideAt[1] + 1.2f, () => AiMove.ByRole(OutOfTheLandslides(world, NotGaoled)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(LandslideAt[1] + LandslideResolves + 0.05f, () => AiMove.ByRole(AwayFromTheExplodingGaols(world)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
     }
 
-    private (PartyRole Role, Vector2 Spot)[] BotsHeadingIntoALandslide(SimWorld world, IEnumerable<PartyRole> roles)
+    private (PartyRole Role, Vector2 Spot)[] OutOfTheLandslides(SimWorld world, IEnumerable<PartyRole> roles)
+        => BotsThatMustMove(world, roles, LandslideOffsets, []);
+
+    private (PartyRole Role, Vector2 Spot)[] OutOfTheLandslidesAndGaolsIfInReach(SimWorld world)
+    {
+        var clearOfBoth = BotsThatMustMove(world, NotGaoled, LandslideOffsets, ExplodingGaolsAndBoulder(world))
+            .Where(m => Vector2.Distance(m.Spot, Flat(world.Party.Get(m.Role)!.Position)) <= DodgeReach).ToArray();
+        return [.. clearOfBoth, .. OutOfTheLandslides(world, NotGaoled.Except(clearOfBoth.Select(m => m.Role)))];
+    }
+
+    private (PartyRole Role, Vector2 Spot)[] AwayFromTheExplodingGaols(SimWorld world)
+        => BotsThatMustMove(world, NotGaoled, [], ExplodingGaolsAndBoulder(world));
+
+    private (Vector2 At, float Radius)[] ExplodingGaolsAndBoulder(SimWorld world) => state.GaolTargets
+        .Select(world.Party.Get).OfType<SimCharacter>().Select(prisoner => Flat(prisoner.Position))
+        .Append(Frame.World2(HoleSpot.X, HoleSpot.Y))
+        .Select(at => (at, ExplosionClearance)).ToArray();
+
+    private static (PartyRole Role, Vector2 Spot)[] BotsThatMustMove(SimWorld world, IEnumerable<PartyRole> roles,
+        IReadOnlyList<float> landslides, IReadOnlyList<(Vector2 At, float Radius)> explosions)
     {
         if (world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == UwuConstants.BNpcBaseId.Titan) is not { } titan) return [];
         var titanAt = Flat(titan.Position);
-        var offsets = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
         return roles
             .Select(r => (Role: r, Member: world.Party.Get(r)))
             .Where(m => m.Member is { } member && member.IsAlive())
             .Select(m => (m.Role, At: Flat(m.Member!.MoveDestination ?? m.Member.Position)))
-            .Select(m => (m.Role, Spot: UwuTitanLandslides.NearestClearSpot(m.At, titanAt, titan.Rotation, offsets, ShrunkArenaRadius), m.At))
+            .Select(m => (m.Role, Spot: UwuTitanLandslides.NearestClearSpot(m.At, titanAt, titan.Rotation, landslides, ShrunkArenaRadius, explosions), m.At))
             .Where(m => m.Spot != m.At)
             .Select(m => (m.Role, m.Spot)).ToArray();
     }
