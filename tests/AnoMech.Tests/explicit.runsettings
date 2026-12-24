@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For running one [Explicit] test: pass it as the settings file, then NUnit.Where=test == Full.Test.Name after the argument separator.
+     The TestCaseFilter in test.runsettings makes NUnit.Where do nothing, so without this file the whole suite runs. -->
+<RunSettings />

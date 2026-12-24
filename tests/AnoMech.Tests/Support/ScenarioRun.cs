@@ -228,7 +228,7 @@ internal sealed record ScenarioRun(
 
     // Bash quoting: PowerShell 5.1 strips the inner double quotes when calling a native exe.
     public string ReplayCommand
-        => "dotnet test tests/AnoMech.Tests --filter FullyQualifiedName~ScenarioCatalogTests.ReplayFromParameters -- "
+        => "dotnet test tests/AnoMech.Tests -c Debug --settings tests/AnoMech.Tests/explicit.runsettings -- 'NUnit.Where=test == AnoMech.Tests.ScenarioCatalogTests.ReplayFromParameters' "
            + $"'TestRunParameters.Parameter(name=\"Scenario\", value=\"{ScenarioType.FullName}\")' "
            + $"'TestRunParameters.Parameter(name=\"Strat\", value=\"{Strat}\")' "
            + $"'TestRunParameters.Parameter(name=\"Seed\", value=\"{Seed}\")'";
