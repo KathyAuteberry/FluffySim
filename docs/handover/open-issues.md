@@ -391,6 +391,16 @@ presentation detail added since October still awaits an in-game check. The highe
     stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
     the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
     tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
+    The run (12 traced pulls, 2026-12-15 to 12-22): the party leaves the middle for the rim as Nael's dive starts, circles
+    20 y out at about 6 y/s from about 1 s after her dive hits, Sprints once near Bahamut (median 26 s after the trio cast) and
+    turns into the middle with his marker, about 220 degrees on. Trace times count from the trio's action effect, about 3.9 s after its
+    cast begins; the simulator counts from the cast.
+  - Megaflare puddles (Quickmarch, Heavensfall Trio; 79 hits): 6 y, and the only two players caught, both DPS with about 15,900 HP,
+    took 21,680 and 20,157 and died. The sim kills anyone but a tank; whether a tank lives is UNVERIFIED.
+  - Tenstrike opening: recorded parties go round the middle on their own side. In one pull a player stood in the middle, took
+    all three Hatches as the orbs began to move, and the party wiped.
+  - Meteor Stream is cast by four Nael Geminus helpers, and Earth Shaker by four Bahamut ones turned 0.1 s ahead.
+  - BGM 238 plays from the start of P3 to the end of P4 (two recordings that finish P4).
   - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
     with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
     and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
@@ -427,8 +437,9 @@ presentation detail added since October still awaits an in-game check. The highe
     still unknown. Nael's slot looks random.
   - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
     Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
-    bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
-    the rim spot the guide shows.
+    bait, which the owner accepted.
+  - Earth Shaker cones: that Meteor Stream's animation hides its caster, and with it the cones the same helper casts later, is inferred
+    from which cones went missing (owner, 2026-12-24). Meteor Stream now has its own casters; not yet seen in game.
   - Tenstrike, source conflict (2026-12-20): the 2026-12-10 log was read as giving the 25.35 s Earth Shaker icons
     to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
     players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's

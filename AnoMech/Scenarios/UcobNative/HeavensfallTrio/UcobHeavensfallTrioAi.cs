@@ -18,7 +18,7 @@ public sealed class UcobHeavensfallTrioAi : UcobTrioAi<UcobHeavensfallTrioState>
         StackInTheMiddle();
         SpreadAroundTheDives();
         MoveOffTheTwisters();
-        LineUpForTheKnockback();
+        LeaveThePuddlesForTheKnockback();
         StepIntoTheTower();
         FollowTheCones();
         GatherForTheFireball();
@@ -50,10 +50,10 @@ public sealed class UcobHeavensfallTrioAi : UcobTrioAi<UcobHeavensfallTrioState>
     private float TowerOf(PartyRole role)
         => State.Towers.OrderBy(t => (t - State.NaelBearing + 360f) % 360f).ElementAt(Array.IndexOf(TowersClockwiseFromNael, role));
 
-    private void LineUpForTheKnockback()
+    private void LeaveThePuddlesForTheKnockback()
     {
-        Place(UcobHeavensfallTrioScenario.TowersAt + 0.6f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 11f));
-        Place(UcobHeavensfallTrioScenario.TowersAt + 2.2f, r => UcobNativeSpawn.Polar2(TowerOf(r), 10.5f), jitter: 0f);
+        Place(PuddlesAt + 0.15f, r => UcobNativeSpawn.Polar2(PairBearing(r) + 24f * Side(r), 11f));
+        Place(PuddlesAt + 1.35f, r => UcobNativeSpawn.Polar2(TowerOf(r), 10.5f), jitter: 0f);
     }
 
     private void StepIntoTheTower() => Place(HeavensfallHitsAt + 0.7f, r => UcobNativeSpawn.Polar2(TowerOf(r), 20.5f), jitter: 0f);
