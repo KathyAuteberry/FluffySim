@@ -84,12 +84,12 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         foreach (var (role, tower) in AssignTowers(state.PuddleTargets))
         {
             towerFor[role] = tower;
-            MoveAfter(Reaction(role, easy: (1f, 2f)), role, FruLightRampantScenario.OuterTowers[tower], arriveBy: 14.6f);
+            MoveAfter(Reaction(role, new(1f, 2f, 0f, 0f)), role, FruLightRampantScenario.OuterTowers[tower], arriveBy: 14.6f);
         }
         (northPuddle, southPuddle) = PuddleSides(state.PuddleTargets);
         foreach (var role in state.PuddleTargets) (world.Party.Get(role) as ISimPartyMember)?.UseSprint(14f);
-        MoveAfter(Reaction(northPuddle, easy: (1f, 2f)), northPuddle, NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
-        MoveAfter(Reaction(southPuddle, easy: (1f, 2f)), southPuddle, -NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
+        MoveAfter(Reaction(northPuddle, new(1f, 2f, 0f, 0f)), northPuddle, NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
+        MoveAfter(Reaction(southPuddle, new(1f, 2f, 0f, 0f)), southPuddle, -NorthPuddleDrop(0), SprintSpeed, arriveBy: 14.6f);
     }
 
     protected virtual IReadOnlyDictionary<PartyRole, int> AssignTowers(IReadOnlyList<PartyRole> puddleTargets) => TowerAssignments(puddleTargets);
@@ -146,7 +146,7 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
             var path = RimPathToStack(tower);
             var length = Vector3.Distance(member.Position, path[0]) + path.Zip(path.Skip(1), Vector3.Distance).Sum();
             var available = StackArrival - world.Events.Elapsed;
-            var reaction = Reaction(role, easy: (.6f, 1.2f), hard: (1f, 1.7f));
+            var reaction = Reaction(role, BotReaction.Read);
             if (NextPuddleReaches(tower)) reaction = MathF.Min(reaction, StepClearOfNextPuddle);
             var sprints = reaction + length / WalkSpeed > available;
             var speed = sprints ? SprintSpeed : WalkSpeed;
@@ -192,7 +192,7 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
         Dodge(southPuddle, north: false);
 
         void Dodge(PartyRole role, bool north) =>
-            MoveAfter(Reaction(role, easy: (.3f, .9f), hard: (.7f, 1.4f)), role, Camp(north, first: false));
+            MoveAfter(Reaction(role, new(.3f, .9f, .7f, 1.4f)), role, Camp(north, first: false));
     }
 
     private void MoveCentralTower()
@@ -211,21 +211,15 @@ public class FruLightRampantAi : IScenarioAi<FruLightRampantState>
     private void MoveBanish()
     {
         foreach (var role in Ring)
-            MoveAfter(Reaction(role, easy: (.3f, .8f), hard: (.6f, 1.1f)), role, state.Spread ? ClockPosition(role) : PairPosition(role), SprintSpeed);
+            MoveAfter(Reaction(role, new(.3f, .8f, .6f, 1.1f)), role, state.Spread ? ClockPosition(role) : PairPosition(role), SprintSpeed);
     }
 
     private void MoveClocks()
     {
-        foreach (var role in Ring) MoveAfter(Reaction(role, easy: (.6f, 1.6f)), role, ClockPosition(role), arriveBy: 45.4f);
+        foreach (var role in Ring) MoveAfter(Reaction(role, new(.6f, 1.6f, 0f, 0f)), role, ClockPosition(role), arriveBy: 45.4f);
     }
 
-    private float Reaction(PartyRole role, (float Min, float Max) easy, (float Min, float Max) hard = default)
-    {
-        var roll = world.Stream("ai-reaction").NextSingle();
-        if (world.Party.Get(role) is not { } member || !world.Party.IsBotDriven(member)) return 0f;
-        var (min, max) = world.BotDifficulty == BotDifficulty.Hard ? hard : easy;
-        return min + (max - min) * roll;
-    }
+    private float Reaction(PartyRole role, BotReaction reaction) => world.BotMovement.RollReaction(world.Party.Get(role), reaction);
 
     private void MoveAfter(float delay, PartyRole role, Vector3 position, float speed = WalkSpeed, float? arriveBy = null)
     {

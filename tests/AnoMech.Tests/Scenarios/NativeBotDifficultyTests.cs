@@ -9,10 +9,13 @@ namespace AnoMech.Tests;
 public class NativeBotDifficultyTests
 {
     // Duties whose bots react; the others still move the same on both difficulties.
-    private static readonly string[] Duties = ["Aloalo", "Dsr"];
+    private static readonly string[] Duties = ["Aloalo", "Dsr", "Fru"];
 
     // Scenarios where both difficulties move alike, and why.
-    private static readonly Dictionary<string, string> Alike = [];
+    private static readonly Dictionary<string, string> Alike = new()
+    {
+        ["FruFallOfFaithScenario"] = "Mana moves at once on both difficulties",
+    };
 
     private static IEnumerable<TestCaseData> Strats() =>
         from scenario in ScenarioCatalog.Create().Scenarios

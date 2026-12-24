@@ -19,7 +19,7 @@ public sealed class FruDiamondDustAi : IScenarioAi<FruDiamondDustState>
         state = stateParam;
         world.Events.Add(0f, () =>
         {
-            foreach (var role in Enum.GetValues<PartyRole>()) Move(role, FruDiamondDustState.At(ClockSector(role), 8f));
+            foreach (var role in Enum.GetValues<PartyRole>()) Move(role, FruDiamondDustState.At(ClockSector(role), 8f), BotReaction.Read);
         });
         world.Events.Add(16.3f, () => MoveSpreads(state.Axe ? 19f : 3f, state.Axe ? 17f : 1f));
         world.Events.Add(21.8f, () => { if (!state.Axe) MoveStonesOut(); });
@@ -48,29 +48,29 @@ public sealed class FruDiamondDustAi : IScenarioAi<FruDiamondDustState>
     private void MoveSpreads(float stoneRadius, float coneRadius)
     {
         foreach (var role in Enum.GetValues<PartyRole>())
-            Move(role, FruDiamondDustState.At(AdjustedSector(state, role), state.HasStone(role) ? stoneRadius : coneRadius));
+            Move(role, FruDiamondDustState.At(AdjustedSector(state, role), state.HasStone(role) ? stoneRadius : coneRadius), BotReaction.Read);
     }
     private void MoveStonesOut()
     {
         foreach (var role in Enum.GetValues<PartyRole>())
-            if (state.HasStone(role)) Move(role, FruDiamondDustState.At(AdjustedSector(state, role), 8f));
+            if (state.HasStone(role)) Move(role, FruDiamondDustState.At(AdjustedSector(state, role), 8f), BotReaction.Read);
     }
     private void MoveConeBaitsIn()
     {
         foreach (var role in Enum.GetValues<PartyRole>())
-            if (!state.HasStone(role)) Move(role, FruDiamondDustState.At(AdjustedSector(state, role), 3f));
+            if (!state.HasStone(role)) Move(role, FruDiamondDustState.At(AdjustedSector(state, role), 3f), state.Axe ? BotReaction.Tight : BotReaction.Read);
     }
     private void MoveStoneKnockbackGroups()
     {
         foreach (var role in Enum.GetValues<PartyRole>())
-            if (state.HasStone(role)) Move(role, KnockbackPosition(state, role));
+            if (state.HasStone(role)) Move(role, KnockbackPosition(state, role), state.Axe ? BotReaction.Tight : BotReaction.Prepared);
     }
     private void MoveKnockbackGroups()
     {
-        foreach (var role in Enum.GetValues<PartyRole>()) Move(role, KnockbackPosition(state, role));
+        foreach (var role in Enum.GetValues<PartyRole>()) Move(role, KnockbackPosition(state, role), BotReaction.Prepared);
     }
-    private void Move(PartyRole role, Vector3 position)
+    private void Move(PartyRole role, Vector3 position, BotReaction reaction)
     {
-        if (world.Party.Get(role) is { } member && world.Party.IsBotDriven(member)) member.MoveTo(position);
+        if (world.Party.Get(role) is { } member && world.Party.IsBotDriven(member)) world.BotMovement.Move(member, position, reaction: reaction);
     }
 }

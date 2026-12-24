@@ -298,8 +298,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
             var role = ((ISimPartyMember)bot).Role;
             if (!role.IsTank()) continue;
             puddleTargets.Remove(role);
-            CancelPendingMove(role);
-            bot.MoveTo(RewindSpot(role), RunSpeed);
+            MoveOnceReacted(bot, role, RewindSpot(role), BotReaction.None);
         }
     }
 
@@ -316,8 +315,10 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
     private void MoveLeavingAsLateAsPossible(SimCharacter bot, PartyRole role, Vector3 destination, float? arriveBy, float leaveNoSoonerThan = 0f)
     {
         var walk = Vector2.Distance(new Vector2(bot.Position.X, bot.Position.Z), new Vector2(destination.X, destination.Z)) / RunSpeed;
-        var margin = elapsed >= StopCleansingAt && world.BotDifficulty == BotDifficulty.Easy ? 0.75f : ArrivalMargin;
-        var leaveAt = MathF.Max(leaveNoSoonerThan, arriveBy is { } deadline ? deadline - margin - walk : 0f);
+        var wait = arriveBy is { } deadline
+            ? world.BotMovement.LeaveInTime(bot, MathF.Max(0f, deadline - ArrivalMargin - walk - elapsed), BotReaction.Read)
+            : world.BotMovement.RollReaction(bot, BotReaction.Prepared);
+        var leaveAt = MathF.Max(leaveNoSoonerThan, elapsed + wait);
         var order = CancelPendingMove(role);
         var arrival = MathF.Max(leaveAt, elapsed) + walk + ArrivalMargin;
         var guided = ai.CurrentOrder is { Deadline: { } due } current && arrival > due ? current with { Deadline = arrival } : ai.CurrentOrder;
@@ -336,10 +337,19 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         });
     }
 
-    private void MoveNow(SimCharacter bot, PartyRole role, Vector3 destination)
+    private void MoveOnceReacted(SimCharacter bot, PartyRole role, Vector3 destination, BotReaction reaction)
     {
-        CancelPendingMove(role);
-        bot.MoveTo(destination, RunSpeed);
+        var order = CancelPendingMove(role);
+        var wait = world.BotMovement.RollReaction(bot, reaction);
+        if (wait <= 0f || bot.MoveDestination is not null)
+        {
+            bot.MoveTo(destination, RunSpeed);
+            return;
+        }
+        ai.Later(wait, () =>
+        {
+            if (moveOrders[role] == order && bot.IsAlive()) bot.MoveTo(destination, RunSpeed);
+        });
     }
 
     private static float TravelTime(SimCharacter bot, Vector3 to)
@@ -380,7 +390,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         }
         if (state.Debuff(role) != CrystallizeDebuff.RedAero) return;
         var escape = (state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W)[assignments[role]].Position;
-        ai.Guide("EscapeAfterTheClaw", elapsed + TravelTime(bot, escape), () => MoveNow(bot, role, escape));
+        ai.Guide("EscapeAfterTheClaw", elapsed + TravelTime(bot, escape), () => MoveOnceReacted(bot, role, escape, BotReaction.Prepared));
     }
 
     private void ReactToFangCleansed(SimCharacter bot, PartyRole role)
@@ -390,7 +400,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
         if (!holdingFang.Remove(role) || elapsed >= StopCleansingAt) return;
         puddleTargets.Remove(role);
         if (AfterCleanse.TryGetValue(assignments[role], out var next))
-            ai.Guide("MoveOnAfterCleansing", elapsed + TravelTime(bot, next.Position), () => MoveNow(bot, role, next.Position));
+            ai.Guide("MoveOnAfterCleansing", elapsed + TravelTime(bot, next.Position), () => MoveOnceReacted(bot, role, next.Position, BotReaction.Prepared));
     }
 
     private IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> AfterCleanse => state.Corner switch
@@ -501,7 +511,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>
             var spot = SpreadCandidates.Where(Clear).OrderBy(c => Vector3.DistanceSquared(bot.Position, c)).Cast<Vector3?>().FirstOrDefault();
             if (spot is not { } chosen) continue;
             spreadSpots[role] = chosen;
-            bot.MoveTo(chosen, RunSpeed);
+            MoveOnceReacted(bot, role, chosen, BotReaction.Prepared);
         }
     }
 }

@@ -193,7 +193,12 @@ presentation detail added since October still awaits an in-game check. The highe
       The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
       runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
     - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
-  - Apocalypse: lights/trails are a local overlay; jump, landing offset and knockback speed are unverified.
+  - Apocalypse: lights/trails are a local overlay; jump and landing offset are unverified.
+    - Darkest Dance's knockback uses its sheet row (201: 21 y at speed 40), as the hit packets do, and slides everyone
+      0.75 s after the hit (39 retail hits on the recording player; receive times). It ignores Arm's Length and
+      Surecast because BossMod does; no logged player had either up in 309 hits.
+      The groups then stack for the third Water 10.6 y from the boss, the median of 39 retail pulls (was 7.8 y, which
+      the later slide leaves no time to reach).
   - Darklit: built from a single partial recording; tether bounds, Somber vulnerability and
     Fragment memory poses are unresolved. Native cones are validated.
   - Elemental (Kanabin PF: Evansith P2–P4, Run Y UR): the owner checked P1 and P2 in game on
@@ -216,9 +221,9 @@ presentation detail added since October still awaits an in-game check. The highe
       hit, the player about 0.8 s later, and the bots' timing felt more right. In 66 retail hits on the
       recording player's own character the slide starts about 0.8 s after the hit and never before 0.7 s
       (receive times), so the bots now wait 0.78 s as well. Arm's Length stops it (one retail case).
-    - Same comparison elsewhere, not changed: native Apocalypse's Darkest Dance pushes everyone at the hit, retail
-      about 0.75 s later (39 hits); native Death of the Heavens' Faith Unmoving slides bots about 0.24 s before
-      the player, going by upstream's delay (no retail sample).
+      Resolved: the owner checked the new timing and Arm's Length/Surecast in game the same day; both look correct.
+    - Same comparison elsewhere, not changed: native Death of the Heavens' Faith Unmoving slides bots about 0.24 s
+      before the player, going by upstream's delay (no retail sample).
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.

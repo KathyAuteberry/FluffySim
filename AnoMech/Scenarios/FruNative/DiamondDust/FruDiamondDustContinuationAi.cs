@@ -19,6 +19,9 @@ public sealed class FruDiamondDustContinuationAi(bool mana = false, bool continu
     private static readonly int[] Clocks = [0, 2, 6, 4, 5, 3, 7, 1];
     private const float SlideDistance = 32f;
     private const float SlideSeconds = 1f;
+    private const float TwinCastAt = 43.1f;
+    private const float FirstTwinHitsAt = 46.6f;
+    private static readonly BotReaction SlideBackAtOnce = new(.1f, .3f, .5f, .85f);
     private const float PuddleRadius = 6f;
     private const float NeedleCircleRadius = 5f;
     private const float NeedleLineHalfWidth = 2.5f;
@@ -34,7 +37,7 @@ public sealed class FruDiamondDustContinuationAi(bool mana = false, bool continu
         state = stateParam;
         world = worldParam;
         puddles.Clear();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         void Move(float at, Func<PartyRole, Vector3?> destination, float arrival)
             => ai.Move(at + offset, () => ByRole(destination), jitter: 0f, arrivalTime: arrival + offset);
         void At(float at, Action action) => world.Events.Add(at + offset, action);
@@ -54,9 +57,9 @@ public sealed class FruDiamondDustContinuationAi(bool mana = false, bool continu
         }
         Move(HolyAt(HolyWaves), IceSpot, 39.9f);
         At(39.9f, FaceAwayFromGaze);
-        At(IceStart + 0.2f, () => SlideBots(behind: false, recovery: true));
-        At(45.05f, () => SlideBots(behind: state.Stillness));
-        At(47.4f, () => SlideBots(behind: !state.Stillness));
+        At(IceStart, () => SlideBots(BotReaction.Prepared, behind: false, recovery: true));
+        At(TwinCastAt, () => SlideBots(BotReaction.Read, behind: state.Stillness));
+        At(FirstTwinHitsAt + 0.1f, () => SlideBots(SlideBackAtOnce, behind: !state.Stillness));
         At(IceEnd, puddles.Clear);
         Move(IceEnd + 0.3f, _ => new Vector3(0, 0, 4), IceEnd + 2f);
     }
@@ -160,16 +163,22 @@ public sealed class FruDiamondDustContinuationAi(bool mana = false, bool continu
         }
     }
 
-    private void SlideBots(bool behind, bool recovery = false)
+    private void SlideBots(BotReaction reaction, bool behind, bool recovery = false)
     {
         foreach (var bot in Bots())
-        {
-            var skip = recovery
-                ? mana ? BehindMirror(bot.Position) || SlideDestination(bot.Position, true) != null : !Cursed || Vector3.Dot(bot.Position, state.MirrorPosition) <= 0
-                : BehindMirror(bot.Position) == behind;
-            if (skip || SlideDestination(bot.Position, behind, prepareNextSlide: recovery) is not { } destination) continue;
-            bot.IceSlideTo(destination, SlideSeconds);
-        }
+            if (NeedsToSlide(bot, behind, recovery))
+                world.Events.Add(world.BotMovement.React(bot, reaction), () => Slide(bot, behind, recovery));
+    }
+
+    private bool NeedsToSlide(SimCharacter bot, bool behind, bool recovery)
+    {
+        if (!recovery) return BehindMirror(bot.Position) != behind;
+        return mana ? !BehindMirror(bot.Position) && SlideDestination(bot.Position, true) == null : Cursed && Vector3.Dot(bot.Position, state.MirrorPosition) > 0;
+    }
+
+    private void Slide(SimCharacter bot, bool behind, bool recovery)
+    {
+        if (bot.IsAlive() && SlideDestination(bot.Position, behind, prepareNextSlide: recovery) is { } destination) bot.IceSlideTo(destination, SlideSeconds);
     }
 
     private bool BehindMirror(Vector3 position)

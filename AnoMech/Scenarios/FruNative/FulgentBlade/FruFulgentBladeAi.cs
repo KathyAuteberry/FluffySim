@@ -21,7 +21,7 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
     public void Run(FruFulgentBladeState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0f, () => MainTankTakesPandoraNorth(), deadline: 10.6f);
         ai.Move(13.2f, () => GatherInTheSafePocket(), jitter: 0f, arrivalTime: 17.2f, previewAt: 9.45f);
         ai.Move(17.2f, () => StepIntoTheFirstGap(), jitter: 0f, arrivalTime: BeforeStripsRoll(0), previewAt: 13.2f);

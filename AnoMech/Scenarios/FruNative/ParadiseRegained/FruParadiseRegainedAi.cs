@@ -26,7 +26,7 @@ public class FruParadiseRegainedAi : IScenarioAi<FruParadiseRegainedState>
     public void Run(FruParadiseRegainedState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         if (!polarizingOnly)
         {
             if (state.RequireInvulnerability)
@@ -46,7 +46,7 @@ public class FruParadiseRegainedAi : IScenarioAi<FruParadiseRegainedState>
         {
             var r = round;
             if (r > 0) ai.Move(LinesAt(r) - 1.4f + offset, () => ByRole(role => LineSpot(role, r, dodged: false)), jitter: 0f, arrivalTime: LinesAimedAt(r) + offset);
-            ai.Move(LinesAt(r) + 1.2f + offset, () => ByRole(role => LineSpot(role, r, dodged: true)), jitter: 0f, arrivalTime: EchoAt(r) + offset);
+            ai.Move(LinesAt(r) + 0.1f + offset, () => ByRole(role => LineSpot(role, r, dodged: true)), jitter: 0f, arrivalTime: EchoAt(r) + offset);
         }
     }
 
