@@ -82,7 +82,10 @@ It reads the network log that [IINACT](https://www.iinact.com/) or ACT writes, s
 - **Mitigation at each death** lists, for everyone who died on the way to the wipe, the hit, their HP, how much damage was too much, and the mitigation and shields that were up or had just run out.
 - **Settings → Explain wipes in supported duties** turns it on or off. You can also turn off the chat lines, open the window after every wipe, or show roles (MT, H1, D3, …) instead of names.
 
-The review knows only what the log contains. Treat it as a hint, not as a judgement of anyone.
+- **Settings** also holds the strategy your party plays in each duty, which version of Trine it uses in Dancing Mad, and your role. **Automatic** uses the strategy you last picked in the simulator and tells your role from the log.
+- When you join a party through Party Finder and its description names a strategy, the review switches to that strategy and keeps it. If the description names the old Trine (旧 or 旧トライン), that counts until you leave the party. In such a party, write only your role in party chat (for example `D1` or `MT`) and the review uses it until you leave. Each change is announced in Echo with a **[Change]** link to the settings, and counts from the next pull. A description that is unclear or names several strategies changes nothing. Descriptions and chat are read on your computer only; they are not saved or sent anywhere.
+
+The review knows only what the log contains and the strategy and role described above. Treat it as a hint, not as a judgement of anyone.
 
 ## Title-screen offline practice
 

@@ -41,6 +41,14 @@ public class Configuration : IPluginConfiguration
     public bool PostmortemEcho { get; set; } = true;
     public bool PostmortemAutoOpen { get; set; }
     public bool PostmortemHideNames { get; set; }
+    // The IScenarioAi.Group the party plays, by territory; one left out follows the simulator's last pick.
+    public Dictionary<uint, string> PostmortemStrategies { get; set; } = new();
+    // Null when it isn't known which one the party plays.
+    public Postmortem.TrineVersion? PostmortemTrine { get; set; }
+    // Read from a party's description rather than chosen by hand, so it ends with that party.
+    public bool PostmortemTrineDetected { get; set; }
+    // Null lets the log tell the role.
+    public Core.Game.Party.PartyRole? PostmortemRole { get; set; }
     // The local record of who was in which pull, and showing it beside an opened Party Finder listing.
     // Left out of the file unless changed from the default.
     [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool RaidRecordUnlocked { get; set; }

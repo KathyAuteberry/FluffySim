@@ -19,7 +19,7 @@ public interface IMechanicCheck
 public sealed record SeatHint(double T, Func<PartyRole, Vector2?> Spot);
 
 // Strategy is the group the party plays by, as IScenarioAi.Group names it, or null when nobody knows.
-public sealed record PullContext(Pull Pull, string? Strategy = null);
+public sealed record PullContext(Pull Pull, string? Strategy = null, TrineVersion? Trine = null);
 
 // What a log can't say: the strategy group, and which seat the player who recorded it has.
-public sealed record PartySetup(string? Strategy = null, PartyRole? Seat = null);
+public sealed record PartySetup(string? Strategy = null, PartyRole? Seat = null, TrineVersion? Trine = null);

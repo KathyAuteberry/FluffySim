@@ -20,7 +20,7 @@ public static class Analyzer
             try { hints.AddRange(check.SeatHints(pull)); }
             catch (Exception e) when (failed != null) { failed(check, e); }
         SeatResolver.Resolve(pull, hints, pull.Get(me), setup?.Seat);
-        var ctx = new PullContext(pull, setup?.Strategy);
+        var ctx = new PullContext(pull, setup?.Strategy, setup?.Trine);
         var findings = new List<Finding>();
         foreach (var check in checks)
             try { findings.AddRange(check.Check(ctx)); }

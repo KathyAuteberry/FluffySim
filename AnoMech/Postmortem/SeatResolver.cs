@@ -43,7 +43,7 @@ public static class SeatResolver
             => me == null || !pair.Contains(me) ? null : seat == first ? me : seat == second ? pair.First(m => m != me) : null;
     }
 
-    private static bool Fits(Member member, PartyRole seat)
+    public static bool Fits(Member member, PartyRole seat)
         => member.IsTank ? seat.IsTank() : member.IsHealer ? seat.IsHealer() : member.IsMelee ? seat.IsMelee() : seat is PhysRangedDps or CasterDps;
 
     // The boss's autos before any swap go to the main tank.
