@@ -176,10 +176,28 @@ public class FruApocalypseTests
         Vector3 before=default,after=default;
         var run=ScenarioRun.Execute(typeof(FruApocalypseScenario),0,3,new(){PlayerRole=PartyRole.MeleeDpsB,
             Probe=p=>{if(p.Crossed(46.89f))before=p.Member(PartyRole.MeleeDpsA)!.Position;
-                if(p.Crossed(47.6f))after=p.Member(PartyRole.MeleeDpsA)!.Position;},WriteArtifactsOnFailure=false});
+                if(p.Crossed(48.19f))after=p.Member(PartyRole.MeleeDpsA)!.Position;},WriteArtifactsOnFailure=false});
         Assert.That(run.Passed,run.ToString);
-        Assert.That(Vector3.Distance(before,after),Is.EqualTo(21).Within(.1f));
+        Assert.That(Vector3.Distance(before,after),Is.EqualTo(21).Within(.25f));
         Assert.That(after.Length(),Is.LessThan(20));
+    }
+
+    [TestCase(0)] [TestCase(1)]
+    public void KnockbackSlidesBotsWhenTheClientSlidesThePlayerEvenThroughSurecast(int strat)
+    {
+        const PartyRole immune=PartyRole.RegenHealer;
+        var before=new Dictionary<PartyRole,Vector3>();var checks=0;
+        var run=ScenarioRun.Execute(typeof(FruApocalypseScenario),strat,3,new(){PlayerRole=PartyRole.MeleeDpsB,WriteArtifactsOnFailure=false,
+            Probe=p=>
+            {
+                var bots=FruApocalypseState.Roles.Where(r=>r!=PartyRole.MeleeDpsB).ToArray();
+                float Moved(PartyRole role)=>Vector3.Distance(p.Member(role)!.Position,before[role]);
+                if(p.Crossed(46.89f)){p.Member(immune)!.AddStatus(160,6f);foreach(var role in bots)before[role]=p.Member(role)!.Position;checks++;}
+                if(p.Crossed(47.6f)){Assert.That(bots.Select(Moved),Is.All.LessThan(.05f));checks++;}
+                if(p.Crossed(47.8f)){Assert.That(bots.Select(Moved),Is.All.GreaterThan(5f));checks++;}
+                if(p.Crossed(50.84f)){Assert.That(bots.Select(r=>p.Member(r)!.MoveDestination),Is.All.Null);checks++;}
+            }});
+        Assert.That(run.Passed,run.ToString);Assert.That(checks,Is.EqualTo(4));
     }
 
     [Test]

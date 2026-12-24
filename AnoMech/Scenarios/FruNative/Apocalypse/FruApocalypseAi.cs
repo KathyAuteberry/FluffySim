@@ -132,5 +132,5 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
 
     private Vector3 Boss => ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition;
     private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f));
-    private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 7.8f));
+    private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 10.6f));
 }

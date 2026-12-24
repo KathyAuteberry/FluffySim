@@ -21,5 +21,8 @@ public static class FruApocalypseActions
         Effects = [OnTarget(Damage()), OnOthers(Push(40f, 40f))], Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Dance = new(40182) { Timing = new() { ImpactDelay = 0 } };
-    public static readonly EnemyAction Knockback = new(40183) { Effects = [EnemyActionEffects.Push(21f, 35f)], Timing = new() { ImpactDelay = 0 } };
+    // The client slides its own player this long after the hit, with the boss's animation; bots have to wait as long.
+    // Knockback immunity doesn't stop it. UNVERIFIED: the immunity part is BossMod's.
+    private const float SlideStartsAfterHit = 0.75f;
+    public static readonly EnemyAction Knockback = new(40183) { Effects = [EnemyActionEffects.Knockback(201u, SlideStartsAfterHit)], Timing = new() { ImpactDelay = 0 } };
 }
