@@ -200,7 +200,7 @@ presentation detail added since October still awaits an in-game check. The highe
       1.07 s after the hit for Darkest Dance (40) and Somber Dance's first (32), 0.71 s for Spirit Taker (89), 7.54 y
       short of where the target then is. She stays put for a target already within that reach, as at Somber Dance's
       second hit. Receive times. How the leap looks in our client is not checked in game.
-    - Not changed: native Crystallize Time's Spirit Taker moves her at the right time but onto the target, not 7.54 y short.
+    - Native Crystallize Time's Spirit Taker leaps the same way; it used to end on the target.
     - Darkest Dance's knockback uses its sheet row (201: 21 y at speed 40), as the hit packets do, and slides everyone
       0.75 s after the hit (39 retail hits on the recording player; receive times). It ignores Arm's Length and
       Surecast because BossMod does; no logged player had either up in 309 hits.

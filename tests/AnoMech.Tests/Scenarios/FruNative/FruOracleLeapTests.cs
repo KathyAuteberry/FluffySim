@@ -3,6 +3,7 @@ using System.Numerics;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.FruNative.Apocalypse;
+using AnoMech.Scenarios.FruNative.CrystallizeTime;
 using AnoMech.Scenarios.FruNative.Darklit;
 
 namespace AnoMech.Tests;
@@ -17,6 +18,10 @@ public class FruOracleLeapTests
     [Test, Combinatorial]
     public void DarklitLeapsTheSameWay([Values(40289u, 40284u)] uint action, [Values(0, 1)] int strat)
         => CheckLeap(typeof(FruDarklitScenario), strat, action, action == 40289 ? .71f : 1.07f);
+
+    [Test]
+    public void CrystallizeTimeLeapsTheSameWay([Values(0, 1)] int strat)
+        => CheckLeap(typeof(FruCrystallizeTimeScenario), strat, 40289, .71f);
 
     [Test]
     public void SheStaysPutForATargetWithinReach()
