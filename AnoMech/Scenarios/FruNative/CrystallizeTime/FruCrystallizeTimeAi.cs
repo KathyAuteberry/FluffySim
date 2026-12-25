@@ -22,7 +22,38 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>, ILearn
     public virtual string Name => "Mana – Nukemaru (7-1 Akh Morn, ST solo)";
     public virtual string Group => "Mana";
 
-    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> LearnTexts => aeroIsYours ? AeroTexts : PartyTexts;
+
+    private static readonly Dictionary<string, string> PartyTexts = new Dictionary<string, string>
+    {
+        ["SetUpForTheFirstHourglasses"] = "Take your debuff's spot for the first hourglasses ({where})",
+        ["MoveOnAfterTheFirstHourglasses"] = "Set up for Dark Aero's knockback ({where})",
+        ["DodgeTheDarkWaterPuddles"] = "Step clear of the puddle ({where})",
+        ["SprintNorthAlongYourSide"] = "Sprint to the north edge on your side ({where})",
+        ["RegroupAfterTheAeroKnockback"] = "Group up for Unholy Darkness ({where})",
+        ["MoveOnAfterTheSecondHourglasses"] = "Join the others for Unholy Darkness ({where})",
+        ["MoveOnAfterUnholyDarkness"] = "Unholy Darkness is done: go to the north edge ({where})",
+        ["MoveOnAfterTheEarlySoak"] = "Go to the south edge ({where})",
+        ["EscapeAfterTheClaw"] = "Dragon head caught: go to the south edge ({where})",
+        ["MoveOnAfterTheThirdHourglasses"] = "Move up to your dragon puddle ({where})",
+        ["StepInTheDragonPuddle"] = "Step in your dragon puddle to cleanse ({where})",
+        ["MoveOnAfterCleansing"] = "Cleansed: move on, clear of the Tidal Lights ({where})",
+        ["DodgeTheSecondTidalLight"] = "Dodge the Tidal Lights ({where})",
+        ["DodgeTheThirdTidalLight"] = "Dodge the next Tidal Light ({where})",
+        ["DodgeTheLastTidalLight"] = "Dodge the last Tidal Light ({where})",
+        ["MoveTanksToRecordingArms"] = "Tanks: out to your rewind spot ({where})",
+        ["TakeYourRewindSpot"] = "Take your rewind spot, you will be put back here ({where})",
+        ["SpreadForSpiritTaker"] = "Spread for Spirit Taker ({where})",
+        ["TakeYourAkhMornSpot"] = "Take your Akh Morn stack ({where})",
+        ["BackToTheMiddle"] = "Back to the middle for Morn Afah ({where})",
+    };
+
+    private static readonly Dictionary<string, string> AeroTexts = new(PartyTexts)
+    {
+        ["MoveOnAfterTheFirstHourglasses"] = "Set up to knock your group north with Dark Aero ({where})",
+        ["RegroupAfterTheAeroKnockback"] = "Stay south, along the edge ({where})",
+        ["MoveOnAfterTheSecondHourglasses"] = "Stand in the dragon head's path to catch it ({where})",
+    };
 
     public float ReachFor(string label) => label switch
     {
@@ -71,6 +102,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>, ILearn
     private readonly Dictionary<(PartyRole Walker, PartyRole Catcher), CircleObstacle> puddleObstacles = new();
     private float elapsed;
     private bool lonelyIceWaitsForHerDonut;
+    private bool aeroIsYours;
 
     public void Run(FruCrystallizeTimeState stateParam, SimWorld worldParam)
     {
@@ -78,6 +110,7 @@ public class FruCrystallizeTimeAi : IScenarioAi<FruCrystallizeTimeState>, ILearn
         world = worldParam;
         elapsed = 0f;
         lonelyIceWaitsForHerDonut = false;
+        aeroIsYours = state.Debuff(world.Party.PlayerRole) == CrystallizeDebuff.RedAero;
         puddleTargets.Clear();
         puddleOrders.Clear();
         puddleAvoidance.Clear();
