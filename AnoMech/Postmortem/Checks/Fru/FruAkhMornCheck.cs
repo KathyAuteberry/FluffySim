@@ -40,6 +40,8 @@ public sealed class FruAkhMornCheck : IMechanicCheck
         {
             var t = hits[0].T;
             if (!P1Log.StillOpen(pull, t) || FruLog.KilledBy(pull, hits).Count == 0) continue;
+            // One player taking it alone keeps it off the others, who play on.
+            if (hits.Count == 1 && Difference(pull, t) > Apart) continue;
             if (Difference(pull, t) is { } apart && apart > Apart && hits.Any(h => h.Damage > BossHealth))
             {
                 yield return FruLog.Report(pull, t, "Morn Afah", FormattableString.Invariant($"The two bosses' health was {apart * 100:F1}% apart, so Morn Afah killed everyone it hit"), "Both have to be less than 4.8% apart when it goes off. Nobody is named, because the whole party's damage is behind that.", hits, [], Confidence.Certain)!;
