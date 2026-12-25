@@ -33,7 +33,7 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
         ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22f, deadline: 22.7f, previewAt: 13f);
         ai.Move(18.95f, MainTankWaitsBesideKefka, deadline: 20.85f, previewAt: 13f);
         ai.Move(20.95f, MainTankToBusterSpot, arrivalTime: 22.7f, deadline: 23.2f);
-        ai.Move(24.0f, OffTankJoinsMainTankForEmbrace, arrivalTime: 26.8f, deadline: 28f);
+        ai.Move(24.0f, OffTankJoinsMainTankForEmbrace, arrivalTime: 26.8f, deadline: 28f, previewAt: 21f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

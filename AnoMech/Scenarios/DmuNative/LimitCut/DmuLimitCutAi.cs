@@ -27,8 +27,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.3f, StackAtBosses, deadline: 4.4f, reaction: BotReaction.Quick);
-        ai.Move(4.5f, BaitOut, arrivalTime: 7.5f);
-        ai.Move(8.4f, BaitBack, arrivalTime: 12.6f);
+        ai.Move(4.5f, BaitOut, arrivalTime: 7.5f, previewAt: 1.5f);
+        ai.Move(8.4f, BaitBack, arrivalTime: 12.6f, previewAt: 5.5f);
         ai.Order(11.0f, 14.94f, LimitBreakForTheCyclones);
         world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
         world.Events.Add(13.1f, FaceForVacuumWave);
@@ -37,14 +37,16 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
         ai.Order(33.6f, 37.5f, () => FirstTankOntoExdeath(state.ThunderPlan));
-        world.Events.Add(37.9f, () => InvulnIfThePlanSaysSo(state.ThunderPlan));
+        ai.Order(FirstThunderAt - 5f, FirstThunderAt - 0.2f, () => ExpectInvulnIfThePlanSaysSo(state.ThunderPlan));
+        ai.Order(37.9f, FirstThunderAt - 0.2f, () => InvulnIfThePlanSaysSo(state.ThunderPlan));
         MitigateFirstSharedSet();
         ai.Move(38.9f, () => SwapThunderTanks(state.ThunderPlan), arrivalTime: 41.2f, deadline: 41.8f);
         ScheduleThunderClearance(state.ThunderPlan, 36.5f, 38.9f, 42.2f, FirstThunderAt, SecondThunderAt);
         ai.Move(47.0f, TakeExdeathEastForTheNextThunder, arrivalTime: 50.3f);
         ai.Move(51.0f, NextThunderBystanderToTheMiddle, arrivalTime: 54.0f);
         ai.Order(51.0f, 54.7f, () => FirstTankOntoExdeath(state.NextThunderPlan));
-        world.Events.Add(55.08f, () => InvulnIfThePlanSaysSo(state.NextThunderPlan));
+        ai.Order(NextFirstThunderAt - 5f, NextFirstThunderAt - 0.2f, () => ExpectInvulnIfThePlanSaysSo(state.NextThunderPlan));
+        ai.Order(55.08f, NextFirstThunderAt - 0.2f, () => InvulnIfThePlanSaysSo(state.NextThunderPlan));
         MitigateNextSharedSet();
         ai.Move(56.08f, () => SwapThunderTanks(state.NextThunderPlan), arrivalTime: 58.4f, deadline: 59.0f);
         ScheduleThunderClearance(state.NextThunderPlan, 53.7f, 56.08f, 59.4f, NextFirstThunderAt, NextSecondThunderAt);
@@ -62,6 +64,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ["FirstTankOntoExdeath"] = "First Thunder tank: stay on Exdeath",
         ["StayClearOfTheThunder"] = "Stay 10 y clear of Exdeath and the Thunder tanks ({where})",
         ["SwapThunderTanks"] = "Thunder tanks swap places ({where})",
+        ["ExpectInvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
+        ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
         ["RampartThroughBothThunderSets"] = "Thunder III: {action} now, so it lasts through your hit in the next set too",
         ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
@@ -104,6 +108,11 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         if (state.Objects.Exdeath is not { } exdeath) return;
         if (world.Party.Get(ThunderRoles(plan).First) is { } first && first.IsAlive()) first.Follow(exdeath);
+    }
+
+    private void ExpectInvulnIfThePlanSaysSo(ThunderIIIAssignment plan)
+    {
+        if (DmuP3Actions.IsInvulnPlan(plan)) BotActions.ExpectInvulnerability(world, ThunderRoles(plan).First);
     }
 
     private void InvulnIfThePlanSaysSo(ThunderIIIAssignment plan)

@@ -32,7 +32,7 @@ public class DmuGravenImage3Ai : IScenarioAi<DmuGravenImage3State>, ILearnTexts
         ai.Move(7.6f, () => DropSpots(early: true), arrivalTime: 14.1f, deadline: 14.3f);
         ai.Move(14.7f, () => DropSpots(early: false), arrivalTime: 17.2f, deadline: 17.3f);
         ai.Move(17.7f, TrapStacks, arrivalTime: 22.4f, deadline: 22.7f);
-        ai.Move(24.4f, TeleportSpread, jitter: 0f, sprint: SprintsToTheWills, deadline: 28.3f, reaction: SprintsToTheWills ? BotReaction.Prepared : BotReaction.Read);
+        ai.Move(24.4f, TeleportSpread, jitter: 0f, sprint: SprintsToTheWills, deadline: 28.3f, previewAt: 20f, reaction: SprintsToTheWills ? BotReaction.Prepared : BotReaction.Read);
         ai.Move(35.3f, FinalMysteryMagic, arrivalTime: 40.6f, deadline: 41f);
         world.Events.Add(41.1f, FaceTheGaze);
         ai.Gaze(35.3f, GazeLands, () => [state.AveMaria ? AveMariaStatue : IndolentWillStatue], lookAway: !state.AveMaria);

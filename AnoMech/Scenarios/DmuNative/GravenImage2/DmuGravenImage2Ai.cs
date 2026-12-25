@@ -38,9 +38,9 @@ public class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
         ai.Move(23.3f, () => SafeHalf(state.FirstCleaveEast, tanking: OffTank), arrivalTime: 27.6f, deadline: 28.1f);
         ai.Move(28.5f, NorthStack, arrivalTime: 32.5f, deadline: 32.75f);
         ai.Move(33.1f, () => SetSpots(2), arrivalTime: 36.6f, deadline: 36.8f);
-        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f, deadline: 41.2f);
+        ai.Move(37.2f, () => SafeHalf(state.SecondCleaveEast, tanking: null), arrivalTime: 41.0f, deadline: 41.2f, previewAt: 36.4f);
         ai.Move(41.5f, TrapPass, arrivalTime: 44.9f, deadline: 45.05f);
-        ai.Move(46.7f, IntoPuddles, sprint: true, deadline: 48.4f);
+        ai.Move(46.7f, IntoPuddles, sprint: true, deadline: 48.4f, previewAt: 45.1f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

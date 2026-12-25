@@ -30,20 +30,20 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, SouthOfKefka, deadline: 7.8f);
         ai.Move(8.0f, HeroSidesBesideTheirBoss, arrivalTime: 11.8f);
-        ai.Move(13.0f, TanksHoldBothBossesMid, arrivalTime: 15f);
+        ai.Move(13.0f, TanksHoldBothBossesMid, arrivalTime: 15f, previewAt: 11f);
         ai.Move(34.2f, ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal, deadline: 39.8f);
         ai.Move(34.2f, ExdeathTankPullsExdeathToTheEmptyCorner, deadline: 40.5f);
         ai.Move(34.2f, PartyToTlb3Spots, arrivalTime: 43f);
-        ai.Move(40.0f, ChaosTankBackToTheStack, arrivalTime: 42.5f);
-        ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f);
+        ai.Move(40.0f, ChaosTankBackToTheStack, arrivalTime: 42.5f, previewAt: 36.5f);
+        ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f, previewAt: 41f);
         ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f, reaction: BotReaction.Prepared);
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
         ai.UseAction(59.6f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
-        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f);
+        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f, previewAt: 60.5f);
         ai.Move(67.0f, ExdeathTankBackToTheStack, arrivalTime: 68.6f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
-        ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f);
-        ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f);
+        ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f, previewAt: 71.5f);
+        ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f, previewAt: 74.2f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

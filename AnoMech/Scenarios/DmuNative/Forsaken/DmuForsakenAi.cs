@@ -68,19 +68,19 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         ai.Move(1f, LineUpInColumnsSouthOfKefka, deadline: 10.06f);
         ai.Move(10.16f, () => TowerSpots(0), jitter: 0f, arrivalTime: 22.16f, deadline: 22.5f);
         ai.Move(25.17f, () => TowerSpots(1), jitter: 0f, arrivalTime: 32.16f, deadline: 32.15f);
-        ai.Move(33.3f, BaitAllThingsEnding(0, 2), arrivalTime: 37f, deadline: 37f);
+        ai.Move(33.3f, BaitAllThingsEnding(0, 2), arrivalTime: 37f, deadline: 37f, previewAt: 28f);
         ai.Move(39.21f, () => TowerSpots(2), jitter: 0f, arrivalTime: 43.21f, deadline: 43.3f);
         world.Events.Add(45.5f, SelfMarkFinalTowerSpells);
         ai.Move(47.22f, () => TowerSpots(3), jitter: 0f, arrivalTime: 53.22f, deadline: 53.3f);
-        ai.Move(54.35f, BaitAllThingsEnding(1, 4), arrivalTime: 57f, deadline: 57f);
+        ai.Move(54.35f, BaitAllThingsEnding(1, 4), arrivalTime: 57f, deadline: 57f, previewAt: 49f);
         ai.Move(59.26f, () => TowerSpots(4), jitter: 0f, arrivalTime: 63.86f, deadline: 64.5f);
         ai.Move(66.4f, () => TowerSpots(5), jitter: 0f, arrivalTime: 73.27f, deadline: 74.3f);
-        ai.Move(75.4f, BaitAllThingsEnding(2, 6), arrivalTime: 78f, deadline: 78f);
+        ai.Move(75.4f, BaitAllThingsEnding(2, 6), arrivalTime: 78f, deadline: 78f, previewAt: 70f);
         ai.Move(81.31f, () => TowerSpots(6), jitter: 0f, arrivalTime: 85.8f, deadline: 85.6f);
         ai.Move(90.32f, () => TowerSpots(FinalTower), jitter: 0f, arrivalTime: 94.32f, deadline: 95.35f);
         world.Events.Add(97f, ClearSelfMarks);
-        ai.Move(96.45f, GatherAtA, arrivalTime: 98f, deadline: 100f);
-        ai.Move(101.16f, BaitLastEndAtA, arrivalTime: 105f, deadline: 105f);
+        ai.Move(96.45f, GatherAtA, arrivalTime: 98f, deadline: 100f, previewAt: 91.5f);
+        ai.Move(101.16f, BaitLastEndAtA, arrivalTime: 105f, deadline: 105f, previewAt: 97f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

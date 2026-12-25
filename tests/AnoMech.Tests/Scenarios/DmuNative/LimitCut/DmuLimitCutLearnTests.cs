@@ -2,17 +2,19 @@ using System.Linq;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios.DmuNative.LimitCut;
+using AnoMech.Scenarios.Umad.P3BlackHole;
 
 namespace AnoMech.Tests;
 
 public class DmuLimitCutLearnTests
 {
-    private static (ScenarioRun Run, PlayerGuidance? Guidance) Learn(int strat, int seed, PartyRole? seat = null, Takeover[]? takeovers = null)
+    private static (ScenarioRun Run, PlayerGuidance? Guidance) Learn(int strat, int seed, PartyRole? seat = null, Takeover[]? takeovers = null, ThunderIIIAssignment plan = ThunderIIIAssignment.ShareMtFirst)
     {
         PlayerGuidance? guidance = null;
         var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), strat, seed, new()
         {
             Learn = true,
+            Overrides = o => ((DmuLimitCutStateOverrides)o).ThunderPlan = plan,
             PlayerRole = seat,
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
@@ -47,6 +49,18 @@ public class DmuLimitCutLearnTests
         var (_, guidance) = Learn(0, seed: 3, PartyRole.MeleeDpsA, [new Takeover(At: 0f, TeleportTo: null)]);
         Assert.That(guidance!.Cleared, Is.False);
         Assert.That(guidance.Steps.Any(s => s.Grade is StepGrade.WrongPlace or StepGrade.Failed), Describe(guidance));
+    }
+
+    [TestCase(PartyRole.MainTank, 38.57f)]
+    [TestCase(PartyRole.OffTank, 55.75f)]
+    public void AnInvulnPlanWarnsTheTankSecondsBeforeTheHit(PartyRole seat, float hit)
+    {
+        var (_, guidance) = Learn(0, seed: 1, seat, plan: ThunderIIIAssignment.MtInvulnsBoth);
+        var warnings = guidance!.Steps.Where(s => s.Label == "ExpectInvulnIfThePlanSaysSo").ToList();
+
+        Assert.That(warnings, Has.Count.EqualTo(1), Describe(guidance));
+        Assert.That(warnings[0].IssuedAt, Is.EqualTo(hit - 5f).Within(0.1f), Describe(guidance));
+        Assert.That(warnings[0].Deadline, Is.LessThan(hit), Describe(guidance));
     }
 
     [TestCase(PartyRole.MainTank, 7, 38.57f)]
