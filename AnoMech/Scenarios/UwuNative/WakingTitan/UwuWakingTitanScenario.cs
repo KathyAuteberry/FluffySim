@@ -30,6 +30,9 @@ public sealed class UwuWakingTitanScenario : IScenario
     public const float HoleBoulderAt = 32.50f;
     public const float GaolsAt = 36.53f;
     public const float HoleBurstHitAt = 38.65f;
+    private const float FirstExplosionAfter = 0.36f;
+    private const float NextExplosionAfter = 0.75f;
+    private const float GaolFallsAfter = 1.0f;
     public const float TumultAt = 41.15f;
     public const float GraniteImpactAt = 55.31f;
     // UNVERIFIED: BossMod's reduced arena after the first jump; no source says what standing
@@ -68,6 +71,9 @@ public sealed class UwuWakingTitanScenario : IScenario
         var titan = new Vector2(0, -UwuTitanFrame.LandingRadius);
         return titan + (HoleSpot - titan) * GaolSlotFractions[index];
     }
+
+    // The chain runs from the hole to Titan, so the gaol nearest him falls last.
+    public static float GaolFallsAt(int index) => HoleBurstHitAt + FirstExplosionAfter + (2 - index) * NextExplosionAfter + GaolFallsAfter;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -116,7 +122,7 @@ public sealed class UwuWakingTitanScenario : IScenario
             {
                 var index = i;
                 if (holeBoulder is { } boulder && gaols[i] is { } gaol && Vector3.Distance(boulder.Position, gaol.Position) <= BurstReach)
-                    world.Events.Add(0.36f, () => Explode(index));
+                    world.Events.Add(FirstExplosionAfter, () => Explode(index));
             }
         });
         for (var k = 0; k < 2; k++)
@@ -195,8 +201,8 @@ public sealed class UwuWakingTitanScenario : IScenario
         }
     }
 
-    // A gaol caught in an explosion bursts in turn and leaves sludge behind; its prisoner stays
-    // inside, spared, until the gaol falls about 3s later.
+    // A gaol caught in an explosion bursts in turn, leaves sludge behind and falls, which gives its
+    // prisoner a moment to get out before the sludge arms.
     private void Explode(int index)
     {
         if (exploded[index] || gaols[index] is not { } gaol) return;
@@ -204,8 +210,8 @@ public sealed class UwuWakingTitanScenario : IScenario
         DiagnosticLog.Info($"[UwuWakingTitan] Gaol {index + 1} explodes.");
         gaol.CancelCast(CastCancelReason.Cancelled);
         gaol.Cast(Actions.FreefireNative);
-        world.Events.Add(0.7f, () => sludge?.Add(gaol.Position));
-        world.Events.Add(3.0f, () =>
+        world.Events.Add(0.8f, () => sludge?.Add(gaol.Position));
+        world.Events.Add(GaolFallsAfter, () =>
         {
             gaol.Defeat();
             if (world.Party.Get(state.GaolTargets[index]) is not { } prisoner) return;
@@ -216,7 +222,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         {
             var other = i;
             if (!exploded[i] && gaols[i] is { } next && Vector3.Distance(next.Position, gaol.Position) <= FreefireReach)
-                world.Events.Add(0.75f, () => Explode(other));
+                world.Events.Add(NextExplosionAfter, () => Explode(other));
         }
     }
 }

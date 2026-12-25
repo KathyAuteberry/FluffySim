@@ -155,8 +155,8 @@ Measured in five retail traces of 2026-11-27, 2026-11-28 and 2026-12-20 (two hol
 - Stacks 1, 2 and 3 have no duration. The fourth charge removes them and gives Woken at the same instant, with ActorControl 62 (0, 1), the
   woken look. Woken has no duration either, and no recording shows it lost. The same actors return in Ultima's phase.
 - No boss spawns with either status. A pull whose Garuda got too few two-stack cleanses kept 2 stacks and never woke.
-- In all 14 of Titan's awakenings the nearest sludge lay 6.3 to 9.2 y from his centre. Sludge 11.2 y away or more never charged him. A sludge lasts 18.0 s
-  (17.6 to 18.2). He follows the off tank again about 8.7 s after the near sludge appears, mostly by less than 1.5 y.
+- In all 14 of Titan's awakenings the nearest sludge lay 6.3 to 9.2 y from his centre. Sludge 11.2 y away or more never charged him. A sludge stays on the floor for
+  18.0 s (17.6 to 18.2) but fades after 14.8 s. He follows the off tank again about 8.7 s after the near sludge appears, mostly by less than 1.5 y.
 - Titan's first woken Weights of the Land start 12.5 to 13.1 s after the near sludge appears, before the fourth charge: he wakes during that cast.
   Woken Titan therefore starts with two charges and the sludge on the floor, not awake.
 
@@ -164,8 +164,29 @@ In the sim, the charges come from the same events. Titan is charged while a slud
 fires no second Landslide set. In Ultima's phase all four bosses spawn with Woken and its look.
 
 Not shown by any recording: whether a three-stack Super Cyclone counts for Garuda (the sim says yes), the exact reach of the sludge (the sim uses a 5 y radius plus
-Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns (the sim keeps the charges and restarts the 3 s). The sludge does not hurt players in the sim;
-in retail it gives them Sludge (287).
+Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns (the sim keeps the charges and restarts the 3 s).
+
+### Sludge and players
+
+From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.
+
+| What | Retail |
+| --- | --- |
+| Gaol falls, prisoner freed | 1.0 s (0.9 to 1.2) after the gaol's Freefire |
+| Sludge appears | about 0.8 s (0.6 to 1.1) after the Freefire, so 0 to 0.6 s before the prisoner is free |
+| Starts to harm | 1.65 to 2.2 s after it appears |
+| Status | Sludge (287), no duration, while the player stands inside |
+| Damage | one tick of 30,018, 30,564 or 30,267 on 16,800 to 19,000 HP, 0.3 to 0.9 s after the status in the three logged ticks. Four of the five died; the fourth death shows no tick line |
+| Leaving | the fifth, a freed prisoner, ran out and lost the status 1.6 s after gaining it, without a tick |
+| Stops | EObj control 106 (7) 14.5 to 15.0 s after it appears (mean 14.8); the object goes at 18.0 s. Tanks and melee ran over sludges aged 16.1 s and more unharmed |
+| Reach | a player 4.4 y from the centre was caught; a living one 5.9 y away was not |
+
+A tick is worth 1.6 to 1.8 times a full health bar, so no healing saves anyone and the sim needs no simplification: the next tick kills, and stepping out before it lifts the
+status. Ticks come every 3 s, so the first falls at a random moment up to 3 s after the status. TEA's native puddles share the lethal tick but keep the status after
+stepping out. FRU's Sinbound Holy and Light Rampant puddles kill on their own rules.
+
+Not shown: the exact edge between 4.4 and 5.9 y (the sim uses 5 y to the player's centre, UNVERIFIED), and whether an invulnerable tank survives a tick (the sim says yes).
+Woken Titan opens with the sludges already on the floor and the party in the centre, where nobody would stand in the real fight, so there they spare players for the first 3 s.
 
 ## Primal Roulette
 

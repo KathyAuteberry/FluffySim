@@ -57,11 +57,11 @@ public sealed class UwuWokenTitanAi : IScenarioAi<UwuWokenTitanState>
     private void PlaceAroundTheCentre(float at, float partyOffset, float tankOffset, float? arrival = null, PartyRole? except = null)
         => Place(at, Spot(TankBearing + partyOffset, AroundTheCentre), Spot(TankBearing + tankOffset, AroundTheCentre), arrival, except);
 
-    private void Stack(float at, Vector2 spot, float? arrival = null)
-        => ai.Move(at, () => AiMove.All(spot), jitter: 0.2f, arrivalTime: arrival, reaction: BotReaction.Prepared);
+    private void Stack(float at, Vector2 spot, BotReaction? reaction = null)
+        => ai.Move(at, () => AiMove.All(spot), jitter: 0.2f, reaction: reaction ?? BotReaction.Prepared);
 
     private void StackNorthWestOfTitan()
-        => Stack(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), WeightOfTheLandAt[0] - 0.3f);
+        => Stack(0f, Frame.FromTitan(-BesideTitanAngle, BesideTitan), reaction: BotReaction.Tight);
 
     private void CrossToTitansEastSideForTheSecondWeights()
         => Stack(WeightOfTheLandAt[0] + 0.05f, Frame.FromTitan(BesideTitanAngle, BesideTitan));

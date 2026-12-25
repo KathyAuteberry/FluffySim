@@ -23,6 +23,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private static readonly float[] LandslideOffsets = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
     private const float ExplosionClearance = 7.5f;
     private const float DodgeReach = 9f;
+    private const float SludgeClearance = 6.2f;
 
     private AiManager ai = null!;
     private UwuWakingTitanState state = null!;
@@ -39,6 +40,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         WalkOutOfTheHoleBeforeTheLastBoulder();
         GaolsStepIntoTheirSlotsAfterTheFirstLandslide();
         MainTankAimsTheSecondLandslide();
+        FreedPrisonersLeaveTheSludge();
         RegroupAfterTheChain();
         DodgeTheLandslidesWhereverTitanFaces(world);
     }
@@ -85,6 +87,22 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     {
         ai.Move(LandslideAt[0] + LandslideResolves + 0.1f, () => AiMove.ByRole((MainTank, Frame.World2(-2f, 10f))), jitter: 0f);
         ai.Move(LandslideAt[1] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-6f, 10.3f))), jitter: 0f, reaction: BotReaction.Prepared);
+    }
+
+    private void FreedPrisonersLeaveTheSludge()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            var index = i;
+            ai.Move(GaolFallsAt(i) + 0.02f, () => AiMove.ByRole((state.GaolTargets[index], BesideTheChain(index))), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
+        }
+    }
+
+    private Vector2 BesideTheChain(int index)
+    {
+        var alongTheChain = Vector2.Normalize(HoleSpot - GaolSlot(0));
+        var spot = GaolSlot(index) + new Vector2(alongTheChain.Y, -alongTheChain.X) * SludgeClearance;
+        return Frame.World2(spot.X, spot.Y);
     }
 
     private void RegroupAfterTheChain() => ai.Move(HoleBurstHitAt + 5f, () => AiMove.All(PartySpot));

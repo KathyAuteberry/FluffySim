@@ -59,7 +59,7 @@ public sealed class UwuWokenTitanScenario : IScenario
         state = LastState = new UwuWokenTitanState(world.Rng, settings.Overrides);
         var spot = state.Frame.Titan;
         titan = UwuSpawn.Titan(world, new Placement(spot, UwuSpawn.FacingCentre(spot)), charges: ChargesFromTheTumults);
-        sludge = new UwuGaolSludge(world, new UwuNativeUtils(world), titan);
+        sludge = new UwuGaolSludge(world, new UwuNativeUtils(world), titan) { SparesPartyFor = 3f };
         for (var i = 0; i < 3; i++)
         {
             var gaolAt = UwuWakingTitanScenario.GaolSlot(i);
