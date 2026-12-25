@@ -36,10 +36,10 @@ public class RecordStoreTests
         Assert.That(System.IO.File.ReadAllText(Directory.GetFiles(folder, "*.broken-*").Single()), Is.EqualTo("{ \"People\": ["));
     }
 
-    [Test]
-    public async Task AFileFromANewerVersionIsLeftAlone()
+    [TestCase("{\"Version\":99}")]
+    [TestCase("{\"Version\":99,\"People\":{\"1\":\"kept another way\"},\"Pulls\":\"elsewhere\"}")]
+    public async Task AFileFromANewerVersionIsLeftAlone(string newer)
     {
-        const string newer = "{\"Version\":99}";
         System.IO.File.WriteAllText(File, newer);
         using (var store = Open())
         {

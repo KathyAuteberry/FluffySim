@@ -90,18 +90,22 @@ public sealed class RecordStore : IDisposable
         }
     }
 
+    private sealed record VersionOnly(int Version);
+
     private void Load()
     {
         try
         {
             if (!File.Exists(path)) return;
-            var read = JsonConvert.DeserializeObject<RecordBook>(File.ReadAllText(path)) ?? throw new JsonException("The file is empty.");
-            if (read.Version > RecordBook.CurrentVersion)
+            var text = File.ReadAllText(path);
+            // Before anything else: a newer file need not fit this version's shape.
+            if (JsonConvert.DeserializeObject<VersionOnly>(text)?.Version > RecordBook.CurrentVersion)
             {
                 // Saving would drop whatever the newer version added.
                 (readOnly, problem) = (true, "The raid record was written by a newer FluffySim. Update to use it; nothing is recorded until then.");
                 return;
             }
+            var read = JsonConvert.DeserializeObject<RecordBook>(text) ?? throw new JsonException("The file is empty.");
             read.Version = RecordBook.CurrentVersion;
             lock (guard) book = read;
         }
