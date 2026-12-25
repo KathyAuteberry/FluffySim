@@ -119,7 +119,10 @@ public sealed class FruRelativityCheck : IMechanicCheck
         {
             var free = glasses.Where(g => due.All(m => Glass(m) != g)).ToList();
             var both = shared.ToList();
-            return FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(both)} went to the same hourglass, so nobody took the {P1Log.Place(free[0]).Replace("the ", "").Replace(" edge", "")} one and it hit {victims}", rule, hits, both, Confidence.Likely);
+            var place = P1Log.Place(free[0]).Replace("the ", "").Replace(" edge", "");
+            return free.Count == 1 && Misplaced(pull, t, due, glasses, free[0], both) is var (who, why)
+                ? FruLog.Report(pull, t, Mechanic, $"{who.Name} went to {both.First(m => m != who).Name}'s hourglass instead of the {place} one, and that laser hit {victims}", $"{rule} {why}", hits, [who], Confidence.Likely)
+                : FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(both)} went to the same hourglass, so nobody took the {place} one and it hit {victims}", $"{rule} Nobody is named, because the log doesn't show which of them belonged at the other one.", hits, [], Confidence.Likely);
         }
         var inside = due.Where(m => at[m]!.Value.Length() < Glass(m)!.Value.Length() - 1 && first.Any(h => h.Target == m.Id)).ToList();
         if (inside.Count > 0 && first.Count > glasses.Count)
@@ -128,6 +131,29 @@ public sealed class FruRelativityCheck : IMechanicCheck
         return took.Count == 0 ? null
             : FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(took)} stood at an hourglass when it was somebody else's turn, and {P1Log.Were(took)} closer to it", rule, hits, took, Confidence.Likely);
     }
+
+    // Two of the three hourglasses are next to each other and the third is across from them. Of the three
+    // players, two are DPS and one isn't, or the other way round, and that one goes across. The party's
+    // marks say which of the two goes where.
+    private static (Member Who, string Why)? Misplaced(Pull pull, double t, List<Member> due, List<Vector2> glasses, Vector2 free, List<Member> both)
+    {
+        if (due.Count != 3 || both.Count != 2 || glasses.Where(g => glasses.All(o => o == g || FruLog.Degrees(g, o) > 120)).ToList() is not [var across]) return null;
+        if (due.GroupBy(m => m.IsSupport).FirstOrDefault(g => g.Count() == 1)?.Single() is not { } single) return null;
+        var kind = single.IsSupport ? "tank or healer" : "DPS";
+        if (free == across) return both.Contains(single) ? (single, $"The only {kind} of the three takes the one across from the other two.") : null;
+        if (both.Contains(single)) return (both.First(m => m != single), $"{single.Name} was the only {kind} of the three, who takes the one across from the other two.");
+        IEnumerable<uint> Signs(Vector2 glass) => Marks.Where(x => x.Clockwise == (FruLog.Octant(glass) - FruLog.Octant(across) + 8) % 8).Select(x => x.Sign);
+        bool Holds(Member m, Vector2 glass) => Signs(glass).Any(x => pull.SignHolder(x, t) == m.Id);
+        var taken = glasses.First(g => g != free && g != across);
+        if (both.Where(m => Holds(m, free)).ToList() is [var one] && !Holds(one, taken)) return (one, "Their mark put them at the other one.");
+        // Two who wore the same mark one after the other each had a reason to be there.
+        return both.Where(m => Holds(m, taken)).ToList() is [var right] && both.First(m => m != right) is var other
+               && !pull.Signs.Any(x => x.On && x.Target == other.Id && x.T < t && x.T > t - 40 && Signs(taken).Contains(x.Id))
+            ? (other, $"{right.Name} had the mark for that one.") : null;
+    }
+
+    // Attack 1 and 2 and Bind 1 and 2, with how many eighths clockwise of the hourglass across theirs is.
+    private static readonly (uint Sign, int Clockwise)[] Marks = [(0, 3), (1, 5), (5, 5), (6, 3)];
 
     private static IEnumerable<Finding> Rewinds(Pull pull, List<StatusSpan> held, double start)
     {

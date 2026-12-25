@@ -5,7 +5,9 @@ namespace AnoMech.Tests.Postmortem.Fru;
 public sealed class FruPhaseThreeTests
 {
     [TestCase("fru-relativity-fire-inside", "Ultimate Relativity", "had Dark Fire III and was still in the middle", 1)]
-    [TestCase("fru-relativity-same-hourglass", "Ultimate Relativity", "went to the same hourglass, so nobody took the south one", 2)]
+    [TestCase("fru-relativity-same-hourglass", "Ultimate Relativity", "went to the same hourglass, so nobody took the south one", 0)]
+    [TestCase("fru-relativity-marked-elsewhere", "Ultimate Relativity", "'s hourglass instead of the west one", 1)]
+    [TestCase("fru-relativity-other-had-the-mark", "Ultimate Relativity", "'s hourglass instead of the south-east one", 1)]
     [TestCase("fru-relativity-turning-laser", "Ultimate Relativity", "stood in a laser as it turned", 1)]
     [TestCase("fru-relativity-laser-through-middle", "Ultimate Relativity", "on the inside of their hourglass", 1)]
     [TestCase("fru-relativity-rewind-near", "Ultimate Relativity", "set their rewind only", 1)]
