@@ -38,7 +38,6 @@ public sealed class DsrEyesScenario : IScenario
     private const float EyeDriftSpeed = 2.4f;
     private static readonly Vector3 DiverWaitingSpot = new(23f, 0f, 4f);
 
-    private const float SoulRadius = 5f;
     // UNVERIFIED: how close a red and a blue holder must stand for the tethers to trade.
     public const float PassRange = 1.5f;
     private const float BoundAndDeterminedSeconds = 3f;
@@ -209,18 +208,12 @@ public sealed class DsrEyesScenario : IScenario
     }
     private void GrantSouls()
     {
-        var friendshipAt = party.Get(state.SoulMarked) is { } marked && !marked.Dead ? marked.Position : AlphinaudSpot;
-        PlayEffect(haurchefant, ActionId.SoulOfFriendship, 1.1f, at: friendshipAt);
-        PlayEffect(ysayle, ActionId.SoulOfDevotion, 1.1f, at: AlphinaudSpot);
-        foreach (var member in AliveMembers().ToList())
-        {
-            var friendship = FlatDistance(member.Position, friendshipAt) <= SoulRadius;
-            var devotion = FlatDistance(member.Position, AlphinaudSpot) <= SoulRadius;
-            if (friendship) member.AddStatus(StatusId.SoulOfFriendship, 89.96f);
-            if (devotion) member.AddStatus(StatusId.SoulOfDevotion, 89.96f);
-            if (!friendship || !devotion)
-                Hit(estinien!, friendship ? ActionId.SoulOfDevotion : ActionId.SoulOfFriendship, [member], (ctx, hit) => ctx.Kill(hit, "missed a soul buff"));
-        }
+        SimCharacter? marked = party.Get(state.SoulMarked) is { Dead: false } member ? member : alphinaud;
+        haurchefant?.Cast(DsrEyesActions.SoulOfFriendship, marked);
+        ysayle?.Cast(DsrEyesActions.SoulOfDevotion, alphinaud);
+        foreach (var missed in AliveMembers().Where(m => !m.HasStatus(StatusId.SoulOfFriendship) || !m.HasStatus(StatusId.SoulOfDevotion)).ToList())
+            Hit(estinien!, missed.HasStatus(StatusId.SoulOfFriendship) ? ActionId.SoulOfDevotion : ActionId.SoulOfFriendship, [missed],
+                (ctx, hit) => ctx.Kill(hit, "missed a soul buff"));
     }
 
     private void EyesDriftApart()

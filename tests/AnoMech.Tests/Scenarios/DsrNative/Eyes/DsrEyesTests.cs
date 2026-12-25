@@ -186,4 +186,66 @@ public class DsrEyesTests
         Assert.That(scenario.BlueHealingHits, Is.Zero);
         Assert.That(scenario.RedDamageHits, Is.EqualTo(16));
     }
+
+    [TestCase(PartyRole.MainTank)] [TestCase(PartyRole.CasterDps)]
+    public void BothSoulCirclesAreDrawnAroundTheirMarkedCharacters(PartyRole role)
+    {
+        var scenario = new DsrEyesScenario();
+        var marked = new Dictionary<uint, AnoMech.Core.SimObjects.SimCharacter>();
+        var checks = 0;
+        var run = ScenarioRun.Execute(typeof(DsrEyesScenario), 0, 100, new()
+        {
+            PlayerRole = role, StopAt = 18.6f, ScenarioFactory = () => scenario,
+            Probe = p =>
+            {
+                var npcs = p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>().ToArray();
+                if (p.Crossed(12.5f))
+                {
+                    var friend = p.Member(scenario.LastState!.SoulMarked)!;
+                    var alphinaud = npcs.Single(e => e.BNpcBaseId == DsrEyesConstants.BNpcBaseId.Alphinaud);
+                    Assert.That(friend.LastLockonVfxId, Is.EqualTo(DsrEyesConstants.LockonId.SoulOfFriendship));
+                    Assert.That(alphinaud.LastLockonVfxId, Is.EqualTo(DsrEyesConstants.LockonId.SoulOfDevotion));
+                    marked[DsrEyesConstants.ActionId.SoulOfFriendship] = friend;
+                    marked[DsrEyesConstants.ActionId.SoulOfDevotion] = alphinaud;
+                }
+                if (!p.Crossed(17.6f)) return;
+                foreach (var (ghost, action, status) in new[]
+                {
+                    (DsrEyesConstants.BNpcBaseId.Haurchefant, DsrEyesConstants.ActionId.SoulOfFriendship, DsrEyesConstants.StatusId.SoulOfFriendship),
+                    (DsrEyesConstants.BNpcBaseId.Ysayle, DsrEyesConstants.ActionId.SoulOfDevotion, DsrEyesConstants.StatusId.SoulOfDevotion),
+                })
+                {
+                    var caster = npcs.Single(e => e.BNpcBaseId == ghost);
+                    var effect = ((FakeBattleChara)caster.Proxy!).ReceivedEffects.Single(e => e.ActionId == action);
+                    Assert.That(effect.AnimationTarget, Is.EqualTo(marked[action].GameObjectId));
+                    Assert.That(effect.Targets, Has.Count.EqualTo(9));
+                    Assert.That(p.World.Party.ActiveMembers().All(m => m.HasStatus(status)), Is.True);
+                    Assert.That(marked[DsrEyesConstants.ActionId.SoulOfDevotion].HasStatus(status), Is.True);
+                    checks++;
+                }
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(checks, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void OnlyPlayersInsideTheSoulCirclesGetTheBuffs()
+    {
+        var checks = 0;
+        ScenarioRun.Execute(typeof(DsrEyesScenario), 0, 100, new()
+        {
+            PlayerRole = PartyRole.MainTank, StopAt = 18.6f,
+            Takeovers = [new(16f, new System.Numerics.Vector2(0, -12))],
+            Probe = p =>
+            {
+                if (!p.Crossed(17.6f)) return;
+                foreach (var bot in Enum.GetValues<PartyRole>().Where(r => r != PartyRole.MainTank))
+                    Assert.That(p.Member(bot)!.HasStatus(DsrEyesConstants.StatusId.SoulOfDevotion), Is.True, bot.ToString());
+                Assert.That(p.Member(PartyRole.MainTank)!.HasStatus(DsrEyesConstants.StatusId.SoulOfDevotion), Is.False);
+                checks++;
+            },
+        });
+        Assert.That(checks, Is.EqualTo(1));
+    }
 }
