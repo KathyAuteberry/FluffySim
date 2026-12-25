@@ -45,11 +45,13 @@ public sealed class P1RaidDamageCheck : IMechanicCheck
             var hits = group.DistinctBy(h => h.Target).ToList();
             yield return new(first.T, name.StartsWith("the ") ? name[4..] : name, $"{P1Log.Names(pull, hits.Select(h => h.Target))} died to {name}, which was handled correctly")
             {
-                Detail = "It needed more healing, shields or mitigation beforehand.",
+                Detail = Mitigation.Gap(pull, hits, Taken),
                 Victims = hits.Select(h => h.Target).ToList(), Confidence = Confidence.Likely, Until = first.T + 4,
-                Evidence = hits.Select(h => new Evidence(h.T, $"{pull.NameOf(h.Target)} had {P1Log.Thousands(h.HpBefore)} of {P1Log.Thousands(h.MaxHp)} health and took {P1Log.Thousands(group.Where(x => x.Target == h.Target).Sum(x => x.Damage))}.")).ToList(),
+                Evidence = hits.Select(h => new Evidence(h.T, $"{pull.NameOf(h.Target)} had {P1Log.Thousands(h.HpBefore)} of {P1Log.Thousands(h.MaxHp)} health and took {P1Log.Thousands(Taken(h))}.{Mitigation.Before(pull, h.Target, h.T)} {Mitigation.Describe(pull, h)}")).ToList(),
                 LeadsTo = [P1TrapCheck.FirstKey],
             };
+
+            int Taken(Hit hit) => group.Where(x => x.Target == hit.Target).Sum(x => x.Damage);
         }
     }
 }

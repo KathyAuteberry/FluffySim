@@ -36,6 +36,12 @@ public sealed class MitigationTests
         Assert.That(Mitigation.Missed(far, farHit), Is.Null);
     }
 
+    [TestCase(100, 110, "shield or mitigation was missing")]
+    [TestCase(50, 60, "healing was missing")]
+    [TestCase(50, 95, "more healing, shields or mitigation")]
+    public void TheMissingKindFollowsFromHealthAndDamage(int hp, int damage, string expected)
+        => Assert.That(Mitigation.Gap([(hp, damage, 100)]), Does.Contain(expected));
+
     // Used up or removed early is not the same as running out.
     [Test]
     public void AShieldThatBrokeDidNotRunOut()

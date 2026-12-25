@@ -101,5 +101,6 @@ internal static class P1Log
     }
 
     public static string Thousands(int amount) => string.Create(CultureInfo.InvariantCulture, $"{amount / 1000.0:F0}k");
+    public static string Seconds(double seconds) => string.Create(CultureInfo.InvariantCulture, $"{Math.Max(0.1, seconds):F1} s");
     public static string Yalms(float distance) => string.Create(CultureInfo.InvariantCulture, $"{distance:F1}y");
 }

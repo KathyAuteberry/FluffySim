@@ -91,13 +91,13 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
             var first = hits.MinBy(h => h.T)!;
             if (!P1Log.FullParty(pull, first.T - 0.1)) continue;
             if (!Clean(pull, first)) continue;
-            yield return Unhealed(pull, first.T, group.Key, group.Select(x => x.Death).ToList(), "",
-                hits.Select(h => new Evidence(h.T, $"{pull.NameOf(h.Target)} had {P1Log.Thousands(h.HpBefore)} of {P1Log.Thousands(h.MaxHp)} health and took {P1Log.Thousands(P1Log.AtOnce(pull, h))}.")));
+            yield return Unhealed(pull, first.T, group.Key, group.Select(x => x.Death).ToList(), "", Mitigation.Gap(pull, hits, h => P1Log.AtOnce(pull, h)),
+                hits.Select(h => new Evidence(h.T, $"{pull.NameOf(h.Target)} had {P1Log.Thousands(h.HpBefore)} of {P1Log.Thousands(h.MaxHp)} health and took {P1Log.Thousands(P1Log.AtOnce(pull, h))}.{Mitigation.Before(pull, h.Target, h.T)} {Mitigation.Describe(pull, h)}")));
         }
 
         var bled = died.Where(x => !explained.Contains(x.Death) && x.Cause.Tick != null).ToList();
         if (bled.Count > 0 && pull.Hits.LastOrDefault(h => Bleeds.ContainsKey(h.Action) && h.T < bled[0].Cause.Tick!.T && h.T > bled[0].Cause.Tick!.T - 16) is { } source)
-            yield return Unhealed(pull, source.T, Bleeds[source.Action], bled.Select(x => x.Death).ToList(), "the bleed after ",
+            yield return Unhealed(pull, source.T, Bleeds[source.Action], bled.Select(x => x.Death).ToList(), "the bleed after ", "It needed more healing, shields or mitigation.",
                 bled.Select(x => new Evidence(x.Cause.Tick!.T, $"{pull.NameOf(x.Death.Victim)} had {P1Log.Thousands(x.Cause.Tick!.HpBefore)} of {P1Log.Thousands(x.Cause.Tick!.MaxHp)} health and the bleed took {P1Log.Thousands(x.Cause.Tick!.Damage)}.")));
     }
 
@@ -112,10 +112,10 @@ public sealed class FruRaidDamageCheck : IMechanicCheck
                && together.GroupBy(h => (h.Target, h.Action)).All(g => g.Count() == 1 || g.Key.Action == Quietus);
     }
 
-    private static Finding Unhealed(Pull pull, double t, string name, List<Death> deaths, string part, IEnumerable<Evidence> evidence)
+    private static Finding Unhealed(Pull pull, double t, string name, List<Death> deaths, string part, string gap, IEnumerable<Evidence> evidence)
         => new(t, name.StartsWith("the ") ? char.ToUpperInvariant(name[4]) + name[5..] : name, $"{P1Log.Names(pull, deaths.Select(d => d.Victim))} died to {part}{name}, which {(part == "" && name.EndsWith('s') ? "were" : "was")} handled correctly")
         {
-            Detail = "It needed more healing, shields or mitigation. Nobody is named, because the log doesn't show whose was missing.", Victims = deaths.Select(d => d.Victim).ToList(), Confidence = Confidence.Likely,
+            Detail = $"{gap} Nobody is named, because the log doesn't show whose was missing.", Victims = deaths.Select(d => d.Victim).ToList(), Confidence = Confidence.Likely,
             Until = deaths.Max(d => d.T) + 0.1, Evidence = evidence.ToList(),
         };
 }

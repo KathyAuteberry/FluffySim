@@ -7,7 +7,7 @@ namespace AnoMech.Postmortem;
 // What stood between a player and a hit: on them, on the attacker, and what had only just run out.
 public static class Mitigation
 {
-    private const double JustBefore = 3;
+    private const double JustBefore = 3, Lately = 12;
 
     // How much of any damage each takes off, in percent. Zero where that depends on the kind of damage
     // or on what else is up, and for shields and invulnerabilities.
@@ -58,6 +58,27 @@ public static class Mitigation
         return $"{(up.Count == 0 ? "No mitigation was up." : $"Up: {string.Join(", ", up)}.")}{(shield > 0 ? $" Shield: {ReportText.Number(shield)}." : " No shield left.")}"
                + (debuffs.Count == 0 ? "" : $" On {hit.SourceName}: {string.Join(", ", debuffs)}.")
                + (ended.Count == 0 ? "" : $" Ran out just before: {string.Join(", ", ended.Select(e => FormattableString.Invariant($"{e.Name} ({Math.Max(0.1, e.Early):F1} s)")))}.");
+    }
+
+    // Which kind was missing for hits taken as intended: only healing helps somebody who is low, and only
+    // shields and mitigation somebody who is full.
+    public static string Gap(IReadOnlyCollection<(int Hp, int Damage, int Max)> hits)
+        => hits.All(h => h.Hp >= h.Max * 0.97) ? "They were at full health, so a shield or mitigation was missing."
+            : hits.All(h => h.Hp < h.Max * 0.8 && h.Damage < h.Max * 0.9) ? "At full health they would have lived, so healing was missing."
+            : "It needed more healing, shields or mitigation.";
+
+    // The same for real hits. One that ran out moments before says more than any of those.
+    public static string Gap(Pull pull, IReadOnlyCollection<Hit> hits, Func<Hit, int> taken)
+        => hits.Count == 1 && Missed(pull, hits.First()) is { } gone && taken(hits.First()) == hits.First().Damage
+            ? FormattableString.Invariant($"{gone.Name} ran out {Math.Max(0.1, gone.Early):F1} s before the hit; with it, {pull.NameOf(hits.First().Target)} would have lived.")
+            : Gap(hits.Select(h => (h.HpBefore, taken(h), h.MaxHp)).ToList());
+
+    // What had already hurt a player in the seconds before a hit, the largest first.
+    public static string Before(Pull pull, uint member, double t)
+    {
+        var taken = pull.Hits.Where(h => h.Target == member && pull.IsEnemy(h.Source) && h.Damage > 0 && h.T > t - Lately && h.T < t - 0.4 && h.Damage > h.MaxHp * 0.1)
+            .OrderByDescending(h => h.Damage).Take(2).OrderBy(h => h.T).ToList();
+        return taken.Count == 0 ? "" : $" Before that they had taken {string.Join(" and ", taken.Select(h => $"{h.Damage / 1000}k from {DeathCause.Attack(pull, h)} at {ReportText.Clock(h.T)}"))}.";
     }
 
     private static bool FromAttacker(Pull pull, Hit hit, StatusSpan s) => s.Target == hit.Source || (pull.IsEnemy(s.Target) && hit.SourceName != "" && pull.NameOf(s.Target) == hit.SourceName);
