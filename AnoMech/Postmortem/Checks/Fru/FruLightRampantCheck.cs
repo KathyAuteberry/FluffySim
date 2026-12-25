@@ -74,7 +74,7 @@ public sealed class FruLightRampantCheck : IMechanicCheck
         return new(t, Mechanic, summary)
         {
             Detail = $"Every chain needs at least {ChainLength}y, so no two chained players can take towers next to each other. Too short: {pairs}.{(swaps.Count == 1 && outside.Count == 0 ? " The log can't tell which of the two went wrong first." : "")}",
-            AtFault = atFault, Victims = pull.Deaths.Where(d => d.T > t && d.T < t + 6).Select(d => d.Victim).Distinct().ToList(), Confidence = Confidence.Certain, Until = t + 6,
+            AtFault = atFault, Victims = pull.Deaths.Where(d => d.T > t && d.T < t + 6).Select(d => d.Victim).Distinct().ToList(), Confidence = outside.Count is not (1 or 2) && swaps.Count == 1 ? Confidence.Likely : Confidence.Certain, Until = t + 6,
         };
     }
 

@@ -148,6 +148,15 @@ public sealed class UnclearBlameTests
         Assert.That(new TrineCheck().Check(new(pull, "Mana")).Single(f => f.Mechanic == "Ultimate Embrace").Confidence, Is.EqualTo(Confidence.Likely));
     }
 
+    [TestCase("fru-apocalypse-thrown")]
+    [TestCase("fru-rampant-swapped")]
+    public void Two_players_in_each_others_way_are_both_named_but_only_as_likely(string fixture)
+    {
+        var cause = Fru.FruFixtures.Cause(fixture);
+        Assert.That(cause.AtFault, Has.Count.EqualTo(2));
+        Assert.That(cause.Confidence, Is.EqualTo(Confidence.Likely));
+    }
+
     [TestCase(1, new[] { 1 })]
     [TestCase(2, new[] { 1, 2 })]
     [TestCase(4, new int[0])]

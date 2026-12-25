@@ -152,6 +152,6 @@ public sealed class FruPandoraCheck : IMechanicCheck
             return $"{pull.NameOf(x.Hit.Target)} had {(from?.Action is LightEcho or DarkEcho ? "stood where a line goes off a second time" : "been first in one")} at {ReportText.Clock(x.Weak!.Gained)}.{(from?.Action is LightEcho or DarkEcho ? " Step out right after the first hit." : " Whoever was first changes sides right after it.")}";
         });
         return FruLog.Report(pull, t, Lines, $"{P1Log.Names(who)} took a {name} line while still weak to {name}",
-            string.Join(" ", how), line, who.Count <= 2 ? who : [], Confidence.Certain);
+            string.Join(" ", how), line, who.Count <= 2 ? who : [], Confidence.Likely);
     }
 }
