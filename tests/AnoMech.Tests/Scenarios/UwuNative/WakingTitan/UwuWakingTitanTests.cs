@@ -72,6 +72,38 @@ public class UwuWakingTitanTests
     }
 
     [Test]
+    public void ThePlayerCanAskForAGaolOrRefuseOne([Values] bool wanted, [Range(1, 7)] int seat, [Range(1, 6)] int seed)
+    {
+        var role = (AnoMech.Core.Game.Party.PartyRole)seat;
+        var gaoled = false;
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, seed, new()
+        {
+            PlayerRole = role,
+            Overrides = o => ((UwuWakingTitanStateOverrides)o).Gaol[role] = wanted,
+            Probe = p => gaoled |= p.Member(role)?.HasStatus(StatusId.Fetters) == true,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(gaoled, Is.EqualTo(wanted));
+    }
+
+    [Test]
+    public void AHostCantGaolTheMainTankOrTooManySeats()
+    {
+        AnoMech.Scenarios.PerRole.ForceSeats = true;
+        try
+        {
+            var mainTank = new UwuWakingTitanStateOverrides();
+            mainTank.Gaol[MainTank] = true;
+            var four = new UwuWakingTitanStateOverrides();
+            foreach (var role in new[] { OffTank, RegenHealer, ShieldHealer, CasterDps }) four.Gaol[role] = true;
+            var threeOfThem = new UwuWakingTitanStateOverrides();
+            foreach (var role in new[] { OffTank, RegenHealer, ShieldHealer }) threeOfThem.Gaol[role] = true;
+            Assert.That((mainTank.Validate().Any, four.Validate().Any, threeOfThem.Validate().Any), Is.EqualTo((true, true, false)));
+        }
+        finally { AnoMech.Scenarios.PerRole.ForceSeats = false; }
+    }
+
+    [Test]
     public void TheThreeGaolTargetsGetMarkers()
     {
         IReadOnlyDictionary<AnoMech.Core.Native.Interfaces.Sign, AnoMech.Core.SimObjects.SimCharacter>? marks = null;

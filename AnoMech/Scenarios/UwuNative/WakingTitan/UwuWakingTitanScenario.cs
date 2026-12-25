@@ -52,7 +52,10 @@ public sealed class UwuWakingTitanScenario : IScenario
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingTitanAi()];
     public void DrawSettings() => settings.Draw();
+    public bool HasPerPlayerSettings => true;
+    public void DrawPerPlayerSettings() => settings.DrawPerPlayer();
     public object SettingsOverrides => settings.Overrides;
+    public IReadOnlyList<string> SettingsConflicts => settings.Overrides.Validate().Problems;
     public UwuWakingTitanState? LastState { get; private set; }
 
     private readonly UwuWakingTitanSettingsWindow settings = new();
@@ -78,7 +81,7 @@ public sealed class UwuWakingTitanScenario : IScenario
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
-        state = LastState = new UwuWakingTitanState(world.Rng, settings.Overrides);
+        state = LastState = new UwuWakingTitanState(world.Rng, world.Party.PlayerRole, settings.Overrides);
         titan = UwuSpawn.Titan(world, new Placement(Vector3.Zero, 0));
         sludge = new UwuGaolSludge(world, new UwuNativeUtils(world), titan);
         helpers = UwuSpawn.Helpers(world, 13);
