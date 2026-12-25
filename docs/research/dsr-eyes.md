@@ -107,15 +107,38 @@ Nothing else announces the buffs: no cast, no omen (Action `Omen` 0), no event o
 Falenas replay decoder has no map effects for its build; the Aloalo replays do and show none here.
 
 The circles come from the actions' own timelines (`mon_sp/c0501/hide/mon_sp007`, `mon_sp/c0601/hide/mon_sp002`). Each plays a
-`_t0x` target effect: `c0501_hide_sp07_t0x.avfx` (pale gold) and `c0601_hide_sp02_t0x.avfx` (pale blue). Both hold ground
-decals and decal rings plus picture panels, start 15 frames (0.5 s) after the effect does and run for about two seconds. So
-there are **two circles**, one around the marked player and one around Alphinaud; with the party stacked they overlap. They
-come **with** the buffs, not before them. The advance warning is the pair of markers and tethers about 5.1 s earlier. Colour, layout and
-timing here are read from the effect files, not from a video. On-screen size is unmeasured; the actions' radius is 5y.
+`_t0x` target effect at scale 1: `c0501_hide_sp07_t0x.avfx` (pale gold) and `c0601_hide_sp02_t0x.avfx` (pale blue). Both hold
+ground decals and decal rings plus picture panels, start 15 frames (0.5 s) after the effect does, run for about two seconds and
+end by themselves (no loop). So there are **two circles**, one around the marked player and one around Alphinaud; with the party
+stacked they overlap. They come **with** the buffs, not before them; the owner confirmed that timing from public videos. The
+advance warning is the pair of markers and tethers about 5.1 s earlier. The decals' own scales are 7.15 to 8.4 with a dark
+backing at 15, wider than the actions' 5y. Whether those numbers are radii in yalms is unmeasured, as is the on-screen size.
 
-The sim aimed both actions at a ground point, so their animation target was empty and the client had no character to attach
-the target effects to. They are now aimed at the marked player and at Alphinaud, who also receives both buffs as in retail.
-UNVERIFIED in game: that this makes the circles visible.
+### Why the sim showed no circles
+
+Aiming the actions at the right characters (`vprnkm`) did **not** make the client draw them: the owner saw tethers but no
+circles on 2026-12-25. An earlier version of this section blamed an empty animation target. That was wrong: an action aimed at a
+ground point still named its caster as the animation target, and no circle was reported around the ghosts either.
+
+| Field | Retail | Sim |
+|---|---|---|
+| Kind | instant ActionEffect, no cast | same |
+| Source | visible ghost, ModelChara 3289 / 3290 | same; log shows it drawn, models loaded, skeletons 20501 / 20601 |
+| Animation target | marked player / Alphinaud | same since `vprnkm` |
+| Animation ID, lock, variation, flags | action's own ID, 3.1, 0, 0 | same |
+| Targets | eight players and Alphinaud, each a status gain and entry 27 | same nine characters |
+| Position | world origin | the target's position; other targeted actions go out this way too |
+| Rotation | toward the target | same |
+| Ghost's spawn statuses | 2930 / 2931, param 50 (status VFX 296 / 297) | **not sent** |
+| Ghosts leave | fade 3.09 to 3.11 s after the grant | was 1.81 s, now 3.09 s |
+
+None of these is shown to be the cause. Two candidates remain, both unproven: the client drops the timeline (ActionTimeline
+9853 / 9854 are LoadType 2, not resident), or it hides other characters' battle effects through the client's own settings. The
+grant now logs `[EnemyPresentation] action=26821` / `26822` with the ghosts' animation slots, which shows whether 9853 / 9854 ran.
+
+The scenario therefore attaches the two effect files directly to the marked player and Alphinaud at the grant, through the same
+call as DSR's head markers. UNVERIFIED in game. The handle is not kept: these effects end by themselves on the client's clock, and
+removing one that already ended crashes the client. AsuMech's P4 aims both actions at the ground and has no other circle code.
 
 Every retail grant lists all eight players and Alphinaud, so no recording shows a missed buff. Being buffed only within 5y of
 the marked character rests on the Action sheet (a 5y circle around the target); dying at once for a miss is a practice rule.

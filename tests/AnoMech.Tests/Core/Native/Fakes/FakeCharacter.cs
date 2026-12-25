@@ -18,6 +18,7 @@ internal sealed class FakeCharacter(uint entityId, string name)
     public List<ActorCastData> ActorCasts { get; } = [];
     public List<(int State, int Param)> AnimationStates { get; } = [];
     public List<ushort> Timelines { get; } = [];
+    public List<string> AttachedVfx { get; } = [];
     public uint EntityId { get; } = entityId;
     public GameObjectId GameObjectId => new() { ObjectId = EntityId, Type = 0 };
     public string Name { get; set; } = name;

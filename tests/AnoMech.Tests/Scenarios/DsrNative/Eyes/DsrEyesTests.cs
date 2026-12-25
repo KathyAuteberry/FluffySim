@@ -199,6 +199,8 @@ public class DsrEyesTests
             Probe = p =>
             {
                 var npcs = p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>().ToArray();
+                if (p.Crossed(17.4f))
+                    Assert.That(marked.Values.SelectMany(m => ((FakeBattleChara)m.Proxy!).AttachedVfx), Is.Empty);
                 if (p.Crossed(12.5f))
                 {
                     var friend = p.Member(scenario.LastState!.SoulMarked)!;
@@ -209,6 +211,13 @@ public class DsrEyesTests
                     marked[DsrEyesConstants.ActionId.SoulOfDevotion] = alphinaud;
                 }
                 if (!p.Crossed(17.6f)) return;
+                var circles = p.World.Party.ActiveMembers().OfType<AnoMech.Core.SimObjects.SimCharacter>().Concat(npcs)
+                    .SelectMany(c => ((FakeBattleChara)c.Proxy!).AttachedVfx.Select(path => (Character: c, Path: path)));
+                Assert.That(circles, Is.EquivalentTo(new[]
+                {
+                    (marked[DsrEyesConstants.ActionId.SoulOfFriendship], DsrEyesConstants.VfxPath.SoulOfFriendshipCircle),
+                    (marked[DsrEyesConstants.ActionId.SoulOfDevotion], DsrEyesConstants.VfxPath.SoulOfDevotionCircle),
+                }));
                 foreach (var (ghost, action, status) in new[]
                 {
                     (DsrEyesConstants.BNpcBaseId.Haurchefant, DsrEyesConstants.ActionId.SoulOfFriendship, DsrEyesConstants.StatusId.SoulOfFriendship),
@@ -247,5 +256,24 @@ public class DsrEyesTests
             },
         });
         Assert.That(checks, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void GhostsStayUntilTheirAnimationsEnd()
+    {
+        var checks = 0;
+        ScenarioRun.Execute(typeof(DsrEyesScenario), 0, 100, new()
+        {
+            StopAt = 22.2f,
+            Probe = p =>
+            {
+                var ghosts = p.World.Children.OfType<AnoMech.Core.SimObjects.SimEnemy>()
+                    .Where(e => e.BNpcBaseId is DsrEyesConstants.BNpcBaseId.Haurchefant or DsrEyesConstants.BNpcBaseId.Ysayle).ToArray();
+                if (p.Crossed(20.5f)) { Assert.That(ghosts.Select(g => g.FadingOut), Is.EqualTo(new[] { false, false })); checks++; }
+                if (p.Crossed(20.7f)) { Assert.That(ghosts.Select(g => g.FadingOut), Is.EqualTo(new[] { true, true })); checks++; }
+                if (p.Crossed(22.1f)) { Assert.That(ghosts, Is.Empty); checks++; }
+            },
+        });
+        Assert.That(checks, Is.EqualTo(3));
     }
 }

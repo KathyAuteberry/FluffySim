@@ -119,7 +119,7 @@ public sealed class DsrEyesScenario : IScenario
         world.Events.Add(14.46f, EyesDriftApart);
         world.Events.Add(17.30f, EyesEngage);
         world.Events.Add(17.49f, GrantSouls);
-        world.Events.Add(19.30f, () => { ysayle?.FadeOut(); haurchefant?.FadeOut(); });
+        world.Events.Add(20.58f, () => { ysayle?.FadeOut(); haurchefant?.FadeOut(); });
         world.Events.Add(24.70f, Resentment);
 
         world.Events.Add(30.02f, () => { leftEye?.Cast(ActionId.Hatebound); rightEye?.Cast(ActionId.Hatebound); });
@@ -211,6 +211,10 @@ public sealed class DsrEyesScenario : IScenario
         SimCharacter? marked = party.Get(state.SoulMarked) is { Dead: false } member ? member : alphinaud;
         haurchefant?.Cast(DsrEyesActions.SoulOfFriendship, marked);
         ysayle?.Cast(DsrEyesActions.SoulOfDevotion, alphinaud);
+        // The actions' own timelines carry these circles, but the client doesn't draw them from the
+        // ghosts' ActionEffects, whoever they are aimed at. They end by themselves.
+        marked?.AddVfx(VfxPath.SoulOfFriendshipCircle, persistent: false);
+        alphinaud?.AddVfx(VfxPath.SoulOfDevotionCircle, persistent: false);
         foreach (var missed in AliveMembers().Where(m => !m.HasStatus(StatusId.SoulOfFriendship) || !m.HasStatus(StatusId.SoulOfDevotion)).ToList())
             Hit(estinien!, missed.HasStatus(StatusId.SoulOfFriendship) ? ActionId.SoulOfDevotion : ActionId.SoulOfFriendship, [missed],
                 (ctx, hit) => ctx.Kill(hit, "missed a soul buff"));

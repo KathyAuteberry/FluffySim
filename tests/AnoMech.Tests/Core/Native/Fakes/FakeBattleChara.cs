@@ -24,6 +24,7 @@ internal sealed class FakeBattleChara(FakeBattleCharas owner, int slot) : IBattl
     internal IReadOnlyList<ActorCastData> ReceivedCasts => Actor?.ActorCasts ?? [];
     internal IReadOnlyList<(int State, int Param)> AnimationStates => Actor?.AnimationStates ?? [];
     internal IReadOnlyList<ushort> Timelines => Actor?.Timelines ?? [];
+    internal IReadOnlyList<string> AttachedVfx => Actor?.AttachedVfx ?? [];
     public uint EntityId => Actor?.EntityId ?? 0;
     public GameObjectId GameObjectId => Actor?.GameObjectId ?? default;
     public string Name => Actor?.Name ?? "";
@@ -70,7 +71,11 @@ internal sealed class FakeBattleChara(FakeBattleCharas owner, int slot) : IBattl
     }
 
     internal bool ModelHidden => Actor?.ModelHidden ?? false;
-    public IActorVfxProxy? AttachVfx(string path) => new FakeVfxHandle();
+    public IActorVfxProxy? AttachVfx(string path)
+    {
+        Actor?.AttachedVfx.Add(path);
+        return new FakeVfxHandle();
+    }
     public float ModelScale { get; private set; } = 1;
     public void SetModelScale(float scale) => ModelScale = scale;
     public void SetModelHidden(bool hidden) { if (Actor is { } actor) actor.ModelHidden = hidden; }
