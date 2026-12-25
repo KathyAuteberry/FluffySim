@@ -28,7 +28,7 @@ public sealed class ReviewSettings
 
     // Called out in the current party's chat. It ends with that party, unlike the role picked by hand.
     public PartyRole? PartyRole { get; private set; }
-    public PartyRole? Role => PartyRole ?? config.PostmortemRole;
+    public PartyRole? Role => PartyRole ?? (config.PostmortemRole is { } role && Enum.IsDefined(role) ? role : null);
 
     public string? Saved(uint territory)
         => config.PostmortemStrategies.TryGetValue(territory, out var group) && ReviewDuties.Strategy(territory, group) != null ? group : null;

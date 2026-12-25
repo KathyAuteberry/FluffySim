@@ -45,6 +45,16 @@ public class ReviewSettingsTests
     }
 
     [Test]
+    public void ARoleNumberThatDoesNotExistIsAutomatic()
+    {
+        config.PostmortemRole = (PartyRole)42;
+        settings.Refresh();
+        now = now.AddMinutes(1);
+        Assert.That(settings.Role, Is.Null);
+        Assert.That(settings.At(Dmu, now).Seat, Is.Null);
+    }
+
+    [Test]
     public void ADescriptionSwitchesTheSavedStrategyForItsDutyOnly()
     {
         var said = SetupChanges.Joined(settings, Party(Dmu, "ヤーン P2")).ToList();
