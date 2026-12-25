@@ -530,6 +530,7 @@ presentation detail added since October still awaits an in-game check. The highe
   Limitless Synergy and the P3 transition) and needs another pass. Zone-in flashes every phase's arena for a
   second or two, as FRU does.
   - Program Loop: a bot only intercepts a Blaster tether when its number is due; the human always can.
+    Bots take a wrongly held tether back in time or not at all; not yet checked in game.
   - Hello World: a Nisi passes only to a player without one, bots accept it only in their strat's
     receiving window, and touching is 1.2y. One retail sample per loop shape; tether break distance 10y
     is upstream's P5 value.

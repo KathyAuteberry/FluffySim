@@ -33,6 +33,7 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         ai.Move(0.5f, () => GatherTrueSouth(), jitter: 0.3f, deadline: TethersAt);
         TankTakesATetherClockwise(PartyRole.MainTank);
         TankTakesATetherClockwise(PartyRole.OffTank);
+        TanksTakeStolenTethersBack();
         ai.Move(SagittariusCast + 1.0f, () => StepClearOfTheArrow(), jitter: 0.2f, deadline: BladedanceHit - 0.2f);
         ai.Move(BladedanceHit + 0.6f, () => TanksBaitTheJumpAroundTheMiddle(), jitter: 0.2f, deadline: BeyondDefenseJump - 0.3f);
         world.Events.Add(BeyondDefenseJump + 0.15f, JumpedTankLeavesOtherTankStacks);
@@ -70,6 +71,17 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         ai.Move(TetherGrabbedBy + 0.05f, () => TakeTheTetherClockwise(tank, TetherSpot(TetherFor(tank))), jitter: 0f, deadline: BladedanceHit - 0.2f, reaction: BotReaction.Quick);
     }
 
+    private void TanksTakeStolenTethersBack()
+        => ai.KeepTethers(new TetherDuty(TopNativeConstants.TetherId.OptimizedBladedance, TethersAt, BladedanceHit)
+        {
+            Holders = () => [PartyRole.MainTank, PartyRole.OffTank],
+            GrabbedBy = TetherGrabbedBy + 0.5f,
+            Spot = (_, tether) => TetherSpot(TetherFrom(tether.Anchor!)),
+            StillWorksAt = (tether, spot) => TetherWorksAt(TetherFrom(tether.Anchor!), spot),
+        });
+
+    private int TetherFrom(SimCharacter clone) => Enumerable.Range(0, 2).MinBy(i => Vector2.Distance(new(clone.Position.X, clone.Position.Z), CloneSpot(i)));
+
     private int TetherFor(PartyRole tank)
     {
         var own = tank == PartyRole.MainTank ? 0 : 1;
@@ -97,16 +109,19 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
 
     private Vector2 TetherSpot(int tether)
     {
-        var (clone, cloneBearing) = (CloneSpot(tether), CloneBearing(tether));
-        var party = ClearOfArrow();
+        var cloneBearing = CloneBearing(tether);
         foreach (var lead in new[] { TetherLead, 46f, 66f, 40f, 72f, 34f, 78f })
         foreach (var radius in new[] { 19f, 17f })
         {
             var spot = Polar(cloneBearing + lead, radius);
-            if (ArrowDistance(spot) >= 6.5f && ConeMisses(clone, spot, party) && ConeMisses(clone, spot, Vector2.Zero)) return spot;
+            if (TetherWorksAt(tether, spot)) return spot;
         }
         return Polar(cloneBearing + TetherLead, 19f);
     }
+
+    private bool TetherWorksAt(int tether, Vector2 spot)
+        => spot.Length() <= 19.5f && ArrowDistance(spot) >= 6.5f
+           && ConeMisses(CloneSpot(tether), spot, ClearOfArrow()) && ConeMisses(CloneSpot(tether), spot, Vector2.Zero);
 
     private static bool ConeMisses(Vector2 clone, Vector2 tank, Vector2 point)
     {

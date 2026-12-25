@@ -44,6 +44,9 @@ the party stacks south, 3s step in front. Retail holders stand 16.5 y out on the
 tethers follow "CW from NW: H1 MT ST D1 D2 D3 D4 H2".
 
 Simplification: bots only intercept a tether on their turn (`TopProgramLoopTetherEnd`); the human always can.
+A tether a player wrongly picks up is taken back by the bot it belongs to (`TetherKeeper`, also in Limitless
+Synergy and Omega): after a normal reaction, and only if it can still be in place when the tether resolves.
+Walkers go round tethers on the move where time allows; right across the arena there is no way round.
 
 In-game feedback (owner): bots re-aim at the live tether line every 0.2 s from the blast, cutting it near the
 centre, because a human holder starts moving as soon as their defamation goes off; the next grabbers idle
@@ -114,6 +117,8 @@ Remote 30° inward at 11.7 y; the last loop puts Local with the stacks.
 
 Simplifications: Nisis pass only to a player without one; bots accept one only in their strat's receiving
 window; touch distance 1.2 y; tether break at 10 y (upstream's P5 value).
+A stray Nisi stays with whoever touched the carrier: touching copies it, so nobody can take it off them.
+Tether players set off when, and go round where, no carrier passes them; Synchronization comes in from the middle.
 
 In-game feedback (owner's static rule, common in PF): never cut through the centre, where touching another
 player can swap a Nisi. Bots move along arcs, tether players (Local, Remote) on 12 y or more and debuff players

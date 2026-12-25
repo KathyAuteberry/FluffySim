@@ -32,6 +32,9 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
     private const float TetherRing = 12f;
     private const float DebuffRing = 6f;
     private const float ArcStep = 20f;
+    private const float SlowestStart = 1.7f;
+    private static readonly float[] Starts = [0.6f, 1.1f, SlowestStart];
+    private static readonly float[] DetourRings = [7.5f, 9f, 15f, 17f];
     private static readonly (float Bearing, float Radius) Spawn = (180f, 15f);
 
     private TopHelloWorldState state = null!;
@@ -73,7 +76,7 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
         _ => PlayerGuidance.DefaultReachTolerance,
     };
 
-    private readonly List<(float At, PartyRole Role, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
+    private readonly List<(float At, PartyRole Role, Vector2 From, List<(float Time, Vector2 Point)> Path, float Arrival, string Label)> orders = [];
 
     private void ScheduleOrdersDueByTheNextOne(SimWorld world)
     {
@@ -113,25 +116,51 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
     private void Debuff(float at, PartyRole role, float bearing, float radius, string label) => Go(at, role, bearing, radius, DebuffRing, label);
 
     private void Go(float at, PartyRole role, float bearing, float radius, float ring, string label)
+        => Go(new PlannedWalk(at, Arc(plan[role], bearing, radius, ring, AngleDelta(plan[role].Bearing, bearing))), role, bearing, radius, label);
+
+    private void Go(PlannedWalk walk, PartyRole role, float bearing, float radius, string label)
     {
-        var path = new List<(float, Vector2)>();
-        var (fromBearing, fromRadius) = plan[role];
-        var sweep = AngleDelta(fromBearing, bearing);
-        var steps = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(sweep) / ArcStep));
-        var previous = Polar(fromBearing, fromRadius);
-        var time = at;
-        for (var k = 1; k <= steps; k++)
-        {
-            var t = (float)k / steps;
-            var r = fromRadius + (radius - fromRadius) * t;
-            var point = k == steps ? Polar(bearing, radius) : Polar(fromBearing + sweep * t, MathF.Max(r, ring));
-            path.Add((time, point));
-            time += Vector2.Distance(previous, point) / AiManager.RunSpeed;
-            previous = point;
-        }
+        var path = Enumerable.Range(1, walk.Points.Count - 1).Select(k => (new PlannedWalk(walk.Leaves, walk.Points.Take(k).ToList()).Arrives, walk.Points[k])).ToList();
         plan[role] = (bearing, radius);
-        orders.Add((at, role, path, time, label));
+        orders.Add((walk.Leaves, role, walk.Points[0], path, walk.Arrives, label));
     }
+
+    private static List<Vector2> Arc((float Bearing, float Radius) from, float bearing, float radius, float ring, float sweep)
+    {
+        var steps = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(sweep) / ArcStep));
+        return Enumerable.Range(0, steps + 1).Select(k => k == 0 ? Polar(from.Bearing, from.Radius) : k == steps ? Polar(bearing, radius)
+            : Polar(from.Bearing + sweep * k / steps, MathF.Max(from.Radius + (radius - from.Radius) * k / steps, ring))).ToList();
+    }
+
+    private void StackComingFromTheInside(float at, PartyRole role, float bearing, float radius, string label)
+        => Go(new PlannedWalk(at, RoundARingAndStraightIn(plan[role], bearing, radius, DebuffRing, AngleDelta(plan[role].Bearing, bearing))), role, bearing, radius, label);
+
+    private static List<Vector2> RoundARingAndStraightIn((float Bearing, float Radius) from, float bearing, float radius, float ring, float sweep)
+    {
+        var steps = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(sweep) / ArcStep));
+        return Enumerable.Range(0, steps + 1).Select(k => Polar(from.Bearing + sweep * k / steps, ring))
+            .Prepend(Polar(from.Bearing, from.Radius)).Append(Polar(bearing, radius)).ToList();
+    }
+
+    private void TetherClearOfNisis(float at, PartyRole role, float bearing, float radius, IReadOnlyList<PlannedWalk> carriers, float due, string label)
+    {
+        var from = plan[role];
+        var shortWay = AngleDelta(from.Bearing, bearing);
+        var usual = Arc(from, bearing, radius, TetherRing, shortWay);
+        var ways = new[] { shortWay, shortWay - 360f * (shortWay < 0f ? -1f : 1f) }
+            .SelectMany(sweep => DetourRings.Select(ring => RoundARingAndStraightIn(from, bearing, radius, ring, sweep))).Prepend(usual);
+        var walk = ways.SelectMany(points => new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f }.Select(pause => new PlannedWalk(at + pause, points)))
+            .Where(w => w.Arrives + SlowestStart < due)
+            .OrderBy(w => Brushes(w, carriers, at, due)).ThenBy(w => w.Arrives).FirstOrDefault() ?? new PlannedWalk(at, usual);
+        Go(walk, role, bearing, radius, label);
+    }
+
+    private static int Brushes(PlannedWalk walk, IReadOnlyList<PlannedWalk> carriers, float from, float until)
+        => Starts.Sum(mine => carriers.Sum(carrier => Starts.Count(theirs =>
+            !walk.IsClear(from, until, mine, (time, me) => Vector2.Distance(me, carrier.At(time, theirs)) < TouchDistance + 0.3f))));
+
+    private IReadOnlyList<PlannedWalk> LatestWalks(IEnumerable<PartyRole> roles)
+        => roles.Select(role => orders.Last(o => o.Role == role)).Select(o => new PlannedWalk(o.At, o.Path.Select(p => p.Point).Prepend(o.From).ToList())).ToList();
 
     private static float AngleDelta(float from, float to) => ((to - from) % 360f + 540f) % 360f - 180f;
 
@@ -147,15 +176,19 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
         var resolve = ResolveTime(loop);
         for (var i = 0; i < 2; i++)
         {
+            Debuff(setUp, overflow[i], towers.Bearing(i), OverflowOutside, "OverflowGoesOut");
+            StackComingFromTheInside(setUp, sync[i], towers.Bearing(2 + i) + (i == 0 ? 18f : -18f), SyncInside, "SynchronizationStacksInside");
+        }
+        var carriers = LatestWalks(overflow.Concat(sync));
+        for (var i = 0; i < 2; i++)
+        {
             var away = i == 0 ? -1f : 1f;
             var toward = -away;
             var own = towers.Bearing(i);
             var stack = towers.Bearing(2 + i);
-            Debuff(setUp, overflow[i], own, OverflowOutside, "OverflowGoesOut");
-            Debuff(setUp, sync[i], stack + 18f * toward, SyncInside, "SynchronizationStacksInside");
-            Tether(setUp, remote[i], stack + 30f * toward, RemoteBetween, "RemoteStretchesBetween");
-            if (last) Tether(setUp, local[i], stack + 30f * toward, LocalLastLoop, "LocalWaitsInsideForTheLastLoop");
-            else Tether(setUp, local[i], own + 34f * away, LocalBeside, "LocalWaitsBesideTheTower");
+            TetherClearOfNisis(setUp, remote[i], stack + 30f * toward, RemoteBetween, carriers, resolve - 0.6f, "RemoteStretchesBetween");
+            if (last) TetherClearOfNisis(setUp, local[i], stack + 30f * toward, LocalLastLoop, carriers, resolve - 0.6f, "LocalWaitsInsideForTheLastLoop");
+            else TetherClearOfNisis(setUp, local[i], own + 34f * away, LocalBeside, carriers, resolve - 0.6f, "LocalWaitsBesideTheTower");
 
             if (last)
             {

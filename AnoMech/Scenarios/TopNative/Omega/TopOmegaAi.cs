@@ -55,7 +55,16 @@ public sealed class TopOmegaAi : ILearnTexts, IScenarioAi<TopOmegaState>
         ai.Move(53f, HelloWorld2Pos, arrivalTime: 57f);
         ai.Move(57.7f, StepInAfterTethers, arrivalTime: 58.9f);
         ai.Move(62f, InitialPositions, deadline: 68f);
+        ai.KeepTethers(new TetherDuty(TopConstants.TetherId.PassableTether, 48f, 57.5f)
+        {
+            Holders = TetherHolders,
+            GrabbedBy = 53f,
+            Spot = (role, _) => (world.Events.Elapsed < 53f ? GatherMiddle() : HelloWorld2Pos())[(int)role]!.Value,
+            StillWorksAt = (_, spot) => spot.Length() <= 19.5f,
+        });
     }
+
+    private IReadOnlyList<PartyRole> TetherHolders() => state.HelloWorld2 is { } order ? [order[2], order[3]] : [];
 
     private IAiMove InitialPositions()
     {

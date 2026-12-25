@@ -49,6 +49,9 @@ public sealed class SimTether : ISimObject
 
     public SimCharacter? A => currentSource;
     public SimCharacter? B => currentTarget;
+    // Of a tether that can change hands: who has it, and the end it comes from. Null for two fixed ends.
+    public SimCharacter? Holder => from is DynamicEnd ? A : to is DynamicEnd ? B : null;
+    public SimCharacter? Anchor => from is DynamicEnd ? B : to is DynamicEnd ? A : null;
     // Set by the scenario when this tether has been resolved (broken or failed) to
     // prevent duplicate processing if multiple triggers fire in the same frame.
     public bool Resolved { get; set; }

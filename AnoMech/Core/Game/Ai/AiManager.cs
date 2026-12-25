@@ -28,6 +28,7 @@ public sealed class AiManager
 
     private readonly SimWorld world;
     private readonly BotReaction defaultReaction;
+    private readonly List<TetherKeeper> keepers = [];
 
     public AiManager(SimWorld world, BotReaction reaction = default)
     {
@@ -64,7 +65,7 @@ public sealed class AiManager
             {
                 if (move[i] is not { } local) continue;
                 var member = world.Party.Get(i);
-                if (member == null || !member.IsAlive()) continue;
+                if (member == null || !member.IsAlive() || keepers.Any(k => k.Handles((PartyRole)i))) continue;
                 var target = Jitter(new Vector3(local.X, 0f, local.Y), jitter);
                 var partyMember = member as ISimPartyMember;
                 var role = partyMember?.Role.ToString() ?? $"slot{i}";
@@ -112,6 +113,14 @@ public sealed class AiManager
                 else member.MoveTo(target, speed, facing);
             }
         }, file, line);
+    }
+
+    // Bots whose job these tethers are take them back from whoever walks into them, if time allows.
+    public void KeepTethers(TetherDuty duty, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        var keeper = new TetherKeeper(world, duty);
+        keepers.Add(keeper);
+        keeper.Start(file, line);
     }
 
     // Walk, leaving as late as still arrives in time; sprint now if walking can't make it.
