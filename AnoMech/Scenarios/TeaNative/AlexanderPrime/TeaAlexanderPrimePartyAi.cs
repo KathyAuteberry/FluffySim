@@ -43,8 +43,22 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
     {
         ["TakeSecondSetSpots"] = "Take your spot for Chastening Heat and the Divine Spears: {where}",
         ["RegroupOnTheMidRing"] = "Regroup on the mid ring: {where}",
+        ["SwapTanksAfterTheSecondSpears"] = "Spears are done, tanks swap: stand here, {where}",
         ["TakeNumberSpots"] = "Take your Limit Cut number's spot: {where}",
         ["StepOutOfChakramLines"] = "Step out of the chakram lines: {where}",
+        ["FiveAndSixSoakTheFirstWormholes"] = "Soak your wormhole: {where}",
+        ["SevenAndEightWaitForTheSecondWormholes"] = "Wait for the second wormholes: {where}",
+        ["StepThirdAndFourthAfterJump"] = "After the jump, take your hit here: {where}",
+        ["ThreeWaitsOnTheWall"] = "Your hit is done: wait at the west wall, {where}",
+        ["FourWaitsOnTheWall"] = "Your hit is done: wait at the east wall, {where}",
+        ["FiveAndSixTakeTheirHitsInTheCorners"] = "Take your hit in the corner: {where}",
+        ["SevenAndEightSoakTheSecondWormholes"] = "Soak your wormhole: {where}",
+        ["OneAndTwoWaitForTheThirdWormholes"] = "Wait for the third wormholes: {where}",
+        ["SevenAndEightBaitTheLastHits"] = "Take the last hits here: {where}",
+        ["OneAndTwoSoakTheThirdWormholes"] = "Soak your wormhole: {where}",
+        ["FiveAndSixGatherForIncineratingHeat"] = "Stack for Incinerating Heat: {where}",
+        ["OneAndTwoGatherForIncineratingHeat"] = "Stack for Incinerating Heat: {where}",
+        ["EveryoneElseGatherForIncineratingHeat"] = "Stack for Incinerating Heat: {where}",
         ["TakeEnumerationSpots"] = "Enumeration: take your group's spot, {where}",
         ["TakeMegaHolySpots"] = "Mega Holy: take your spot, {where}",
     };
@@ -54,8 +68,9 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
         "StepOutOfChakramLines" => 1.25f,
         "ThreeWaitsOnTheWall" or "FourWaitsOnTheWall" => 1f,
         "SevenAndEightBaitTheLastHits" or "OneAndTwoSoakTheThirdWormholes" => 0.8f,
-        "FiveAndSixSoakTheFirstWormholes" => 0.6f,
-        "TakeNumberSpots" or "StepThirdAndFourthAfterJump" or "SevenAndEightSoakTheSecondWormholes" => 0.5f,
+        "FiveAndSixSoakTheFirstWormholes" or "SevenAndEightWaitForTheSecondWormholes" => 0.6f,
+        "TakeNumberSpots" or "StepThirdAndFourthAfterJump" or "SevenAndEightSoakTheSecondWormholes"
+            or "FiveAndSixTakeTheirHitsInTheCorners" or "OneAndTwoWaitForTheThirdWormholes" => 0.5f,
         "FiveAndSixGatherForIncineratingHeat" or "OneAndTwoGatherForIncineratingHeat" or "EveryoneElseGatherForIncineratingHeat" => 0.4f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };
@@ -416,12 +431,15 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
         Use(137.6f, Number(1), KnockbackImmunity.ActionId);
         Use(139.0f, Number(2), KnockbackImmunity.ActionId);
         At(140.65f, 146.4f, () => FiveAndSixSoakTheFirstWormholes());
+        At(140.65f, 146.4f, () => SevenAndEightWaitForTheSecondWormholes());
         Use(142.0f, Number(3), KnockbackImmunity.ActionId);
         At(142.1f, 146.0f, () => StepThirdAndFourthAfterJump());
         Use(143.4f, Number(4), KnockbackImmunity.ActionId);
         At(Mirrored ? 146.6f : 146.25f, 150.3f, () => ThreeWaitsOnTheWall());
         Use(146.4f, Number(5), KnockbackImmunity.ActionId);
+        At(146.6f, 150.3f, () => FiveAndSixTakeTheirHitsInTheCorners());
         At(146.6f, 150.3f, () => SevenAndEightSoakTheSecondWormholes());
+        At(146.6f, 150.3f, () => OneAndTwoWaitForTheThirdWormholes());
         Use(147.6f, Number(6), KnockbackImmunity.ActionId);
         At(147.7f, 151.7f, () => FourWaitsOnTheWall());
         Use(150.6f, Number(7), KnockbackImmunity.ActionId);
@@ -441,6 +459,10 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
     {
         Go(Number(5), FirstSoakWest);
         Go(Number(6), FirstSoakEast);
+    }
+
+    private void SevenAndEightWaitForTheSecondWormholes()
+    {
         Go(Number(7), SevenWaitsForSecondSoak);
         Go(Number(8), EightWaitsForSecondSoak);
     }
@@ -448,12 +470,20 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
     private void ThreeWaitsOnTheWall() => Go(Number(3), ThreeWaitsOnTheWestWall);
     private void FourWaitsOnTheWall() => Go(Number(4), FourWaitsOnTheEastWall);
 
-    private void SevenAndEightSoakTheSecondWormholes()
+    private void FiveAndSixTakeTheirHitsInTheCorners()
     {
         GoFacing(Number(5), FacingNorthWest, true, NorthWestDot);
         Go(Number(6), NorthEastDot);
+    }
+
+    private void SevenAndEightSoakTheSecondWormholes()
+    {
         Go(Number(7), SecondSoakWest);
         Go(Number(8), SecondSoakEast);
+    }
+
+    private void OneAndTwoWaitForTheThirdWormholes()
+    {
         Go(Number(1), OneWaitsForThirdSoak);
         Go(Number(2), TwoWaitsForThirdSoak);
     }
