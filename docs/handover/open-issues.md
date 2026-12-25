@@ -240,7 +240,8 @@ presentation detail added since October still awaits an in-game check. The highe
       pair (the other hit a DPS) and the GNB all 5 with a GNB/DRK pair. In the one PLD/WAR pull the WAR baited.
     - Somber Dance bait: Tuufless gives it to the MT, or the ST if the MT is a PLD. The Evansith deck gives it to
       T1 and never to a PLD alone, who would lack Hallowed Ground in P5. In 35 of 36 retail pulls it was the tank
-      who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules.
+      who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules
+      (settled by the owner, 2026-12-25: one invulnerability per tank).
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.
