@@ -10,10 +10,10 @@ using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage1;
-public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
+public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
 {
-    public string Name => "Mana – Yan Flash";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Yan Flash";
+    public virtual string Group => "Mana";
 
     private static readonly Vector2 PulseWaveStatue = new(0f, -44f);
     private const float PulseWaveDistance = 13f;

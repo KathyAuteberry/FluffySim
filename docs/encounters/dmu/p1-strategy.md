@@ -480,7 +480,7 @@ Read on 2026-12-25. No log or replay of a party playing Megabin exists, so nothi
 | GI3 arrows: who goes where | Same arrows red box, different arrows blue box | Same quadrants and same order | [Box plan]; [Kitten] | High |
 | GI3 arrows: drop spots | 6–7 y apart, about 6 and 13 y off the axes | On a grid of 6 and 12 y: inner arrows on waymarks 1–4, the others level with the cardinal waymarks | [Box plan] text, with [Megabin]'s waymarks | High for the rule. The exact yards follow from the waymarks: UNVERIFIED |
 | GI3 trap pass | Supports west, DPS east | **Sources disagree**, see C25. Built west/east | Yan and [Kitten] against [Box plan] | Medium |
-| GI3 sleep and confusion spread | MT/D3 NW, ST/D4 NE, D1/H1 SW, D2/H2 SE; melee and tanks inside, ranged outside | Same. The plan's extra slide 9 has an alternative, not built | [Box plan] slide 8 | High |
+| GI3 sleep and confusion spread | MT/D3 NW, ST/D4 NE, D1/H1 SW, D2/H2 SE; melee and tanks inside, ranged outside | Same. The plan's extra slide 9 has an alternative, not built. The bots sprint there, because the tighter arrow grid can force a detour | [Box plan] slide 8; the sprint and the exact yards are ours, UNVERIFIED | High for the assignment |
 | GI3 last Mystery Magic | Stack: supports at 3, DPS at 1. Spread: struck inner spots shift outward | **Sources disagree**, see C26. Both versions are built | [Megabin] → Yan against [Kitten] | Medium |
 
 ### The Elemental uptime version of the last Mystery Magic

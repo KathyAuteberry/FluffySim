@@ -24,7 +24,7 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
     public IPhase Phase => DmuZone.P1;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage2Ai()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage2Ai(), new DmuGravenImage2ElementalAi()];
     public bool SupportsLearnMode => true;
 
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } =

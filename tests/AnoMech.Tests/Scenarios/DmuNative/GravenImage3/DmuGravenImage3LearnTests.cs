@@ -8,10 +8,10 @@ namespace AnoMech.Tests;
 
 public class DmuGravenImage3LearnTests
 {
-    private static (ScenarioRun Run, PlayerGuidance? Guidance) Learn(int seed, PartyRole? seat = null, Takeover[]? takeovers = null)
+    private static (ScenarioRun Run, PlayerGuidance? Guidance) Learn(int seed, PartyRole? seat = null, Takeover[]? takeovers = null, int strat = 0)
     {
         PlayerGuidance? guidance = null;
-        var run = ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), 0, seed, new()
+        var run = ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), strat, seed, new()
         {
             Learn = true,
             PlayerRole = seat,
@@ -26,9 +26,9 @@ public class DmuGravenImage3LearnTests
         => string.Join("\n", guidance.Steps.Select(s => $"{s.Label} {s.Kind} issued {s.IssuedAt:F2} due {s.Deadline:F2} -> {s.Grade} at {s.GradedAt:F2} spot {s.Spot}"));
 
     [TestCaseSource(nameof(SeatsAndSeeds))]
-    public void AStudentWhoFollowsEveryInstructionIsOnTimeEverywhere(PartyRole seat, int seed)
+    public void AStudentWhoFollowsEveryInstructionIsOnTimeEverywhere(PartyRole seat, int seed, int strat)
     {
-        var (run, guidance) = Learn(seed, seat);
+        var (run, guidance) = Learn(seed, seat, strat: strat);
 
         Assert.That(run.Passed, run.ToString);
         Assert.That(guidance!.Cleared, Is.True);
@@ -48,7 +48,7 @@ public class DmuGravenImage3LearnTests
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds
-        => AllSeats.SelectMany(seat => new[] { 1, 2, 3 }.Select(seed => new object[] { seat, seed + 10 * (int)seat }));
+        => new[] { 0, 1, 2 }.SelectMany(strat => AllSeats.SelectMany(seat => new[] { 1, 2, 3 }.Select(seed => new object[] { seat, seed + 10 * (int)seat, strat })));
 
     [TestCase(1)]
     [TestCase(2)]

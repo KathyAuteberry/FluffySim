@@ -15,7 +15,7 @@
 
 | 絶コンテンツ | エレメンタル | マナ |
 | --- | --- | --- |
-| [絶妖星乱舞](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
+| [絶妖星乱舞](#dancing-mad-ultimate) | ✅ 1 · 🧪 3 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
 | [絶もうひとつの未来](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [絶オメガ検証戦](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [絶竜詩戦争](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
@@ -33,9 +33,9 @@
 
 | フェーズ | ギミック | エレメンタル | マナ | メニュー項目 |
 | --- | --- | --- | --- | --- |
-| **P1** | 神々の像 1 (Graven Image 1) | [⬜ 未実装][dmu-p1-graven-image-1-e] | ✅ 検証済み | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
-|  | 神々の像 2 (Graven Image 2) | [⬜ 未実装][dmu-p1-graven-image-2-e] | ✅ 検証済み | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
-|  | 神々の像 3 (Graven Image 3) | [⬜ 未実装][dmu-p1-graven-image-3-e] | ✅ 検証済み | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
+| **P1** | 神々の像 1 (Graven Image 1) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
+|  | 神々の像 2 (Graven Image 2) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
+|  | 神々の像 3 (Graven Image 3) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | ミッシング (Forsaken) | [⬜ 未実装][dmu-p2-forsaken-e] | ✅ 検証済み | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | トライン (Trine) | ✅ 検証済み | ✅ 検証済み | P2 › Trine (Normal Practice, Learn Mode) |
 | **P3** | Elements | [⬜ 未実装][dmu-p3-elements-e] | 🟢 プレイ可能 | P3 › Elements (Normal Practice, Learn Mode) |
@@ -49,9 +49,6 @@
 |  | Exaflares | [⬜ 未実装][dmu-p5-exaflares-e] | 🧪 アルファ | P5 › Exaflares, P5 › Full Phase |
 |  | Forsaken and Forsaken Null | [⬜ 未実装][dmu-p5-forsaken-null-e] | 🧪 アルファ | P5 › Forsaken Null, P5 › Full Phase |
 
-[dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
-[dmu-p1-graven-image-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%202%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%202&strategy=Elemental%3A%20
-[dmu-p1-graven-image-3-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%203%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%203&strategy=Elemental%3A%20
 [dmu-p2-forsaken-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P2%20Forsaken%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P2%20Forsaken&strategy=Elemental%3A%20
 [dmu-p3-elements-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P3%20Elements%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P3%20Elements&strategy=Elemental%3A%20
 [dmu-p3-limit-cut-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P3%20Limit%20Cut%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P3%20Limit%20Cut&strategy=Elemental%3A%20

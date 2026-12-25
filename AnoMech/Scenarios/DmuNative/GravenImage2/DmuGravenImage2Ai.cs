@@ -10,10 +10,10 @@ using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage2;
 
-public sealed class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
+public class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
 {
-    public string Name => "Mana – Yan Flash";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Yan Flash";
+    public virtual string Group => "Mana";
 
     private const float StackOffAxis = 0.8f;
     private const float StackDepth = 9.2f;
