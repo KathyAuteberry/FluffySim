@@ -156,9 +156,11 @@ int Fixture(Pull pull, string output)
     foreach (var raw in File.ReadLines(log))
     {
         var bar = raw.IndexOf('|');
-        if (bar < 0 || !keep.Contains(raw[..bar]) || !LogLine.TryParse(raw, out var line)) continue;
+        if (bar < 0 || !(keep.Contains(raw[..bar]) || raw[..bar] == "01") || !LogLine.TryParse(raw, out var line)) continue;
         var t = (line.Time - start).TotalSeconds;
-        if (t < from || t > to || (line.Type == 260 && t < 1)) continue;
+        // Outside the duty the log names strangers and places.
+        if (line.Type == 1 && t > 0) break;
+        if (line.Type == 1 || t < from || t > to || (line.Type == 260 && t < 1)) continue;
         // The last field is a checksum of the original line.
         var fields = raw.Split('|')[..^1];
         if (fields.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
