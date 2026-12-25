@@ -171,6 +171,19 @@ Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns
 Bury (11113) hits 3 y around a boulder 0.5 to 0.7 s after it appears, with no ground marker. It dealt 21,800 to 35,800 to players with 15,000 to 19,000 HP:
 11 of the 90 boulders in the network log of 2026-11-28 caught somebody. The simulator's boulder has the same reach and hits 0.57 s after it appears.
 
+### Titan's tell before a jump
+
+All 40 jumping Geocrushes in the traces of 2026-11-27, 2026-11-28 and 2026-12-20. Times are before the Geocrush cast starts at the landing spot.
+
+| When | What |
+| --- | --- |
+| about 2.9 to 2.6 s | he starts turning towards his landing spot, whatever he faced before (up to 180 degrees) |
+| 2.24 s | untargetable |
+| 2.14 s | the jump animation (ActorControl 407, 7737); by now he faces the landing spot within a few degrees |
+| 0.1 s | he appears at the landing spot, facing the centre |
+
+He never turned away again before leaving. Only the jumps of Waking Titan and Woken Titan are of this kind.
+
 ### Sludge and players
 
 From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.

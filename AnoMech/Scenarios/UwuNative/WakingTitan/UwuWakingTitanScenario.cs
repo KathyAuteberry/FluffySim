@@ -94,20 +94,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         world.Events.Add(MountainBusterAt, () => titan?.Cast(Actions.MountainBuster, tank));
         WeightOfTheLand(WeightOfTheLandAt[0], state.FirstWeights, 0);
         WeightOfTheLand(WeightOfTheLandAt[1], state.SecondWeights, 4);
-        world.Events.Add(JumpAt - 2.24f, () =>
-        {
-            titan?.SetTargetable(false);
-            titan?.PlayActionTimeline(ActionTimelineId.WarpStart);
-        });
-        world.Events.Add(JumpAt, () =>
-        {
-            UwuArena.ShrinkArenaTo16(world);
-            titan?.SetPosition(new Placement(state.Frame.Titan, UwuSpawn.FacingCentre(state.Frame.Titan)));
-            titan?.Cast(Actions.Geocrush, state.Frame.Titan);
-        });
-        world.Events.Add(JumpLandsAt - 0.4f, () => titan?.PlayActionTimeline(ActionTimelineId.WarpEnd));
-        world.Events.Add(JumpLandsAt + 0.5f, () => world.EnforceArenaBoundary(ShrunkArenaRadius, "Stood outside the shrunken arena"));
-        world.Events.Add(JumpAt + 5.36f, () => titan?.SetTargetable(true));
+        UwuTitanJump.Add(world, titan, JumpAt, JumpLandsAt, state.Frame.Titan, UwuArena.ShrinkArenaTo16, ShrunkArenaRadius);
         world.Events.Add(22.04f, () => titan?.Cast(ActionId.BoulderTitan, animationLock: 0.6f));
         world.Events.Add(UpheavalAt, () => titan?.Cast(Actions.UpheavalNative));
         world.Events.Add(BouldersAt, () =>
