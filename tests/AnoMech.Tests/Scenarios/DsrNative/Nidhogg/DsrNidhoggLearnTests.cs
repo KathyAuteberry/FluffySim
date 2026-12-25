@@ -18,7 +18,12 @@ public class DsrNidhoggLearnTests
             Takeovers = takeovers ?? [],
             WriteArtifactsOnFailure = false,
             ScenarioFactory = () => scenario,
-            Probe = p => guidance ??= p.World.Guidance,
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                if (guidance is null) return;
+                foreach (var action in guidance.OpenActions.ToList()) guidance.ActionUsed(action.ActionId);
+            },
         });
         return (run, guidance, scenario);
     }
@@ -45,6 +50,18 @@ public class DsrNidhoggLearnTests
         var (_, guidance, _) = Learn(seed: 3, PartyRole.MeleeDpsA, [new Takeover(At: 0f, TeleportTo: null)]);
         Assert.That(guidance!.Cleared, Is.False);
         Assert.That(guidance.Steps.Any(s => s.Grade is StepGrade.WrongPlace or StepGrade.Failed), Describe(guidance));
+    }
+
+    [TestCaseSource(nameof(AllSeats))]
+    public void OnlyTheTanksAreAskedToInvulnTheSoulTethersInTimeToPressIt(PartyRole seat)
+    {
+        var (_, guidance, _) = Learn(seed: 1, seat);
+        var invulns = guidance!.Steps.Where(s => s.Label == "InvulnTheSoulTethers").ToList();
+
+        Assert.That(invulns, Has.Count.EqualTo(seat.IsTank() ? 1 : 0), Describe(guidance));
+        if (!seat.IsTank()) return;
+        Assert.That(invulns[0].IssuedAt, Is.InRange(DsrNidhoggLearnSheet.SoulTethersResolve - 5f, DsrNidhoggLearnSheet.SoulTethersResolve - 3f), Describe(guidance));
+        Assert.That(invulns[0].Deadline, Is.LessThan(DsrNidhoggLearnSheet.SoulTethersResolve), Describe(guidance));
     }
 
     [TestCaseSource(nameof(AllSeats))]
