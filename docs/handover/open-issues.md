@@ -193,7 +193,10 @@ presentation detail added since October still awaits an in-game check. The highe
       The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
       runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
     - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
-  - Apocalypse: lights/trails are a local overlay.
+  - Apocalypse: the lights are the game's own ten objects (EObj 0x1EB0FF), driven by ActorControl 413 as in retail: five beats,
+    22.1 to 30.1 s. Their positions, headings, times, beat pattern and turning-direction masks match 40 recorded sequences,
+    all four first axes included. In game they still need the owner's look. ACT's source position for the explosions (40297)
+    lags a wave or two in about half the pulls, because the helpers are reused: don't read the axis from it.
     - Darkest Dance's jump (and Spirit Taker's, and both of Darklit's): the sim used to put the boss on her landing spot
       at the hit and then play the jump from there, so she jumped twice. In retail the server sends only the action; the
       client plays the leap from where she stands, homing in on the target, and her position changes once, as she lands:

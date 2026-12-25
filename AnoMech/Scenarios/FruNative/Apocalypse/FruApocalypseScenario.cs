@@ -50,6 +50,16 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private readonly List<SimEnemy> actors = [];
     private readonly SimEnemy[] helpers = new SimEnemy[64];
     private int helperIndex;
+    private readonly List<SimEventObject?> centerLights = [];
+    private readonly SimEventObject?[] spokeLights = new SimEventObject?[8];
+    private static readonly float[] LightBeatTimes = [22.1f, 24.11f, 26.12f, 28.12f, 30.13f];
+    private const uint LightBeatState = 4;
+    // Bit n plays the light's timeline n; a spoke light curls toward its own right or left.
+    private const uint CenterLightMask = 0x1;
+    private const uint ClockwiseLightMask = 0x10;
+    private const uint ClockwiseLastLightMask = 0x20;
+    private const uint CounterclockwiseLightMask = 0x40;
+    private const uint CounterclockwiseLastLightMask = 0x80;
     public bool UsePracticeLightOverlay { get; set; } = true;
     private bool practiceLightOverlay = true;
     private readonly List<(float Time, uint Action)> resolutions = [];
@@ -127,10 +137,16 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         });
         world.Events.Add(12.8f, AssignWater);
         world.Events.Add(15.36f, () => boss.Cast(FruApocalypseActions.Apocalypse));
+        world.Events.Add(15.6f, SpawnLights);
         world.Events.Add(17.78f, () => ShowStack(1));
         world.Events.Add(20.11f, () => world.Map.AddEffect(0x00200010, 0x29));
         world.Events.Add(21.5f, () => boss.Cast(FruApocalypseActions.SpiritCast));
         world.Events.Add(22, () => LightElapsed = 0);
+        for (var beat = 0; beat < LightBeatTimes.Length; beat++)
+        {
+            var lit = beat;
+            world.Events.Add(LightBeatTimes[beat], () => BeatLights(lit));
+        }
         world.Events.Add(22.87f, () => ResolveWater(1));
         world.Events.Add(24.95f, ResolveSpirit);
         world.Events.Add(26, () => boss.MoveTo(Vector3.Zero, 12));
@@ -151,6 +167,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.Events.Add(44.1f, ResolveDance);
         world.Events.Add(45.18f, () => danceLanding = null);
         world.Events.Add(45.23f, () => world.Map.AddEffect(0x00080001, 0x29));
+        world.Events.Add(45.43f, RemoveLights);
         world.Events.Add(45.78f, () => ShowStack(3));
         world.Events.Add(46.9f, () => { resolutions.Add((world.Events.Elapsed, 40183)); boss.Cast(FruApocalypseActions.Knockback); });
         world.Events.Add(50.86f, () => ResolveWater(3));
@@ -225,6 +242,45 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     {
         foreach (var member in world.Party.ActiveMembers()) Helper(member.Position).Cast(FruApocalypseActions.Eruption, member);
         resolutions.Add((world.Events.Elapsed, 40274));
+    }
+    // Center lights face the first spokes.
+    private void SpawnLights()
+    {
+        var centerRotation = -state.Axis * MathF.PI / 4;
+        centerLights.Clear();
+        centerLights.Add(SpawnLight(0, new(Vector3.Zero, centerRotation)));
+        centerLights.Add(SpawnLight(1, new(Vector3.Zero, centerRotation + MathF.PI)));
+        var spokeTangent = state.Clockwise ? MathF.PI / 2 : -MathF.PI / 2;
+        for (var spoke = 0; spoke < spokeLights.Length; spoke++)
+            spokeLights[spoke] = SpawnLight(2 + spoke, new(FruApocalypseState.SpokePosition(spoke), spokeTangent - spoke * MathF.PI / 4));
+    }
+    private SimEventObject? SpawnLight(int index, Placement placement) => world.SpawnEventObject(new EventObjectSpawnConfig
+    {
+        EObjId = FruConstants.ApocalypseLightEObjId,
+        Placement = placement,
+        EventId = FruConstants.DirectorEventId,
+        TargetableStatus = 5,
+        TimelineState = 4,
+        Arg2 = (0x40 + (uint)index) << 16 | 3,
+    });
+    private void BeatLights(int beat)
+    {
+        if (beat < 2) foreach (var light in centerLights) light?.PlayBeat(LightBeatState, CenterLightMask);
+        var last = beat == LightBeatTimes.Length - 1;
+        var mask = state.Clockwise
+            ? last ? ClockwiseLastLightMask : ClockwiseLightMask
+            : last ? CounterclockwiseLastLightMask : CounterclockwiseLightMask;
+        foreach (var step in FruApocalypseState.LitSteps(beat))
+        {
+            spokeLights[state.Spoke(step)]?.PlayBeat(LightBeatState, mask);
+            spokeLights[(state.Spoke(step) + 4) % 8]?.PlayBeat(LightBeatState, mask);
+        }
+    }
+    private void RemoveLights()
+    {
+        foreach (var light in centerLights.Concat(spokeLights)) light?.Despawn();
+        centerLights.Clear();
+        Array.Clear(spokeLights);
     }
     private void ResolveWave(int wave)
     {

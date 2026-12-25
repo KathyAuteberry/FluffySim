@@ -87,6 +87,11 @@ public sealed class FruApocalypseState
         SpiritTarget = o.Advanced ? o.SpiritTarget ?? Roles[rng.Next(8)] : Roles[rng.Next(8)];
         BaitTank = o.Advanced ? o.BaitTank ?? defaultBait : defaultBait;
     }
+    // Eighths of a turn clockwise from north.
+    public int Spoke(int step) => ((Axis + (Clockwise ? step : -step)) % 8 + 8) % 8;
+    public static Vector3 SpokePosition(int spoke) => Direction(spoke * MathF.PI / 4) * 14;
+    // The lights run ahead of the explosions; the last wave's spokes never light up.
+    public static IEnumerable<int> LitSteps(int beat) => new[] { beat - 2, beat - 1, beat - 1, beat }.Where(step => step >= 0);
     public int Order(PartyRole role) => Distributions[Permutation][(int)role];
     public static Vector3 Direction(float angle) => AnoMech.Core.Game.Planar.Direction(angle);
     public FruApocalypseLights Lights => new(Axis, Clockwise);

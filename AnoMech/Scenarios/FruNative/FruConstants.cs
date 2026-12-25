@@ -107,7 +107,10 @@ public static class FruConstants
         public const ushort RelativityClock = 2459;
     }
 
+    // The duty director's EventId, which retail's director-bound EObjs carry.
+    public const uint DirectorEventId = 0x800375BF;
     public const uint PuddleEObjId = 0x1EBC4F;
+    public const uint ApocalypseLightEObjId = 0x1EB0FF;
     public const ushort PuddleLockon = 375;
     public const ushort ChainsTether = 110;
     public const ushort CurseTether = 111;
