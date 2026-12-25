@@ -159,21 +159,31 @@ public sealed class AiManager
         if (member is SimPlayer) world.Guidance?.Moved(destination);
     }
 
+    // Learn Mode: shows the player, if they hold `role`, where an order will send them, from `time` until it is given.
+    public void Preview(float time, PartyRole role, GuidedOrder order, Func<Vector3> spot, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (world.Guidance is null) return;
+        world.Events.Add(time, () =>
+        {
+            if (world.Party.Get(role) is SimPlayer) world.Guidance?.Plan(order.Label, order.Deadline, spot());
+        }, file, line);
+    }
+
     // `target` is read when the press happens and a null one skips it; no `target` presses on
-    // themselves.
+    // themselves. Learn Mode tells the player `warning` seconds ahead, in the strat's text for `label`.
     public void UseAction(float time, PartyRole role, uint actionId, Func<SimCharacter?>? target = null,
-        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
-        => UseAction(time, role, _ => actionId, target, file, line);
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0, float warning = ActionWarningSeconds, string label = UseActionLabel)
+        => UseAction(time, role, _ => actionId, target, file, line, warning, label);
 
     // The action picked from the member's job, e.g. Arm's Length or Surecast.
     public void UseAction(float time, PartyRole role, Func<byte, uint> actionForJob, Func<SimCharacter?>? target = null,
-        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0, float warning = ActionWarningSeconds, string label = UseActionLabel)
     {
         if (world.Guidance is not null)
-            world.Events.Add(MathF.Max(0f, time - ActionWarningSeconds), () =>
+            world.Events.Add(MathF.Max(0f, time - warning), () =>
         {
             if (world.Guidance is not { } guidance || world.Party.Get(role) is not SimPlayer player) return;
-            using var learn = guidance.Order("UseAction", time + ActionGraceSeconds);
+            using var learn = guidance.Order(label, time + ActionGraceSeconds);
             player.Expect(actionForJob(player.ClassJob));
         }, file, line);
         world.Events.Add(time, () =>
@@ -181,7 +191,7 @@ public sealed class AiManager
             if (world.Party.Get(role) is not ISimPartyMember member) return;
             var at = target?.Invoke();
             if (target is not null && at is null) return;
-            using var learn = world.Guidance?.Order("UseAction", time + ActionGraceSeconds);
+            using var learn = world.Guidance?.Order(label, time + ActionGraceSeconds);
             member.UseAction(actionForJob(member.ClassJob), at, world.Stream("ai-actions").Random);
         }, file, line);
     }
@@ -223,6 +233,7 @@ public sealed class AiManager
     // Learn Mode: how long ahead the player is told to press a strat's action, and how late a
     // press still counts as on time.
     private const float ActionWarningSeconds = 5f;
+    private const string UseActionLabel = "UseAction";
     private const float ActionGraceSeconds = 1f;
 
     // Arm's Length or Surecast, whichever each one's job has. No roles = the whole party.
