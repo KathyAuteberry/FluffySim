@@ -11,6 +11,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
 {
     private const double DeathDelay = 8, Early = 9;
     private const double Clear = 1.25;
+    private const uint IceVeil = 40259;
     private const int BossHealth = 1_000_000;
     // These phases are over once the boss is down to 20%.
     private static readonly uint[] EndsAtAFifth = [40224, 40300];
@@ -21,7 +22,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
     {
         [40128] = ("Burnished Glory", 40128, "the Fatebreaker was", 165),
         [40224] = ("Absolute Zero", 40334, "the Usurper of Frost was", 180),
-        [40259] = ("Endless Ice Age", 40259, "the Ice Veil was", 50),
+        [IceVeil] = ("Endless Ice Age", 40259, "the Ice Veil was", 50),
         [40300] = ("Memory's End", 40336, "the Oracle of Darkness was", 160),
         [40245] = ("Absolute Zero", 40245, "the Usurper of Frost and the Oracle of Darkness were", 170),
         [40328] = ("Paradise Lost", 40328, "Pandora was", 280),
@@ -45,7 +46,9 @@ public sealed class FruEnrageCheck : IMechanicCheck
             var from = landing - length;
             var left = Missing(pull, cast.Action, landing);
             if (!landed && left is <= 0) continue;
-            var costs = pull.Party.Select(m => Cost(pull, m, from, cast.T)).Where(c => c.Down || c.Marked != null).OrderByDescending(c => c.Damage).ToList();
+            // It can still be beaten while the cast runs, but whoever jumps off by then has given up.
+            var last = Math.Min(landing - 0.5, DeathCause.GaveUpAt(pull) is { } off && off > cast.T ? off - 1 : double.MaxValue);
+            var costs = pull.Party.Select(m => Cost(pull, m, from, last)).Where(c => c.Down || c.Marked != null).OrderByDescending(c => c.Damage).ToList();
             // The fewest whose lost damage would have been enough.
             var enough = left is > 0 ? Enumerable.Range(1, Math.Min(3, costs.Count)).Select(n => costs.Take(n).ToList()).FirstOrDefault(c => c.Sum(x => x.Damage) >= left) : null;
             var end = landed ? "went off" : "was about to go off";
@@ -63,7 +66,8 @@ public sealed class FruEnrageCheck : IMechanicCheck
                 }.Where(x => x != "")),
                 AtFault = enough?.Where(c => c.Marked != null).SelectMany(c => FruLog.Earned(pull, c.Marked!)).Distinct().ToList() ?? [],
                 Victims = pull.Deaths.Where(d => d.T >= cast.T && d.T < landing + DeathDelay).Select(d => d.Victim).Distinct().ToList(),
-                Confidence = enough == null || enough.Sum(c => c.Damage) >= left * Clear ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = landing + DeathDelay,
+                // Some of what is lost in the crystal phase would have gone into the crystals and not the veil.
+                Confidence = enough == null || cast.Action != IceVeil && enough.Sum(c => c.Damage) >= left * Clear ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = landing + DeathDelay,
                 Evidence = costs.Where(c => c.Damage >= 50_000).Take(4).Select(c => new Evidence(c.Marked?.Gained ?? pull.Deaths.First(d => d.Victim == c.Who.Id && d.T > from).T, $"{c.Who.Name} lost about {Millions(c.Damage)} damage to {(c.Down ? c.Marked != null ? $"being down and {Mark([c])}" : "being down" : Mark([c]))}.")).OrderBy(e => e.T).ToList(),
             };
         }
@@ -71,9 +75,9 @@ public sealed class FruEnrageCheck : IMechanicCheck
 
     private static string Blame(List<Loss> losses)
     {
-        var died = losses.Where(c => c.Down).Select(c => c.Who).ToList();
-        var marked = losses.Where(c => !c.Down).Select(c => c.Who).ToList();
-        return string.Join(" and ", new[] { died.Count > 0 ? $"{P1Log.Names(died)} died in this phase" : "", marked.Count > 0 ? $"{P1Log.Names(marked)} had {Mark(losses.Where(c => !c.Down))}" : "" }.Where(x => x != ""));
+        var died = losses.Where(c => c.MostlyDown).Select(c => c.Who).ToList();
+        var marked = losses.Where(c => !c.MostlyDown).Select(c => c.Who).ToList();
+        return string.Join(" and ", new[] { died.Count > 0 ? $"{P1Log.Names(died)} died in this phase" : "", marked.Count > 0 ? $"{P1Log.Names(marked)} had {Mark(losses.Where(c => !c.MostlyDown))}" : "" }.Where(x => x != ""));
     }
 
     // Mark of Mortality isn't the doing of the players who have it.
@@ -87,7 +91,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
     private static string Mark(IEnumerable<Loss> losses)
         => string.Join(" or ", losses.Select(c => c.Marked!.Status == FruLog.MarkOfMortality ? "Mark of Mortality" : "Damage Down").Distinct());
 
-    private sealed record Loss(Member Who, bool Down, StatusSpan? Marked, double Damage);
+    private sealed record Loss(Member Who, bool Down, bool MostlyDown, StatusSpan? Marked, double Damage);
 
     // What being down cost at the rate the player managed while up, and what Damage Down and Mark of Mortality took off their hits.
     // Weakness is left out.
@@ -100,7 +104,8 @@ public sealed class FruEnrageCheck : IMechanicCheck
             // Each mark leaves a tenth, so nine times what still got through was lost to one and 99 times to two.
             if (marks.Where(s => s.ActiveAt(hit.T)).DistinctBy(s => s.Status).Count() is > 0 and var on) marked += hit.Damage * (Math.Pow(10, on) - 1); else clean += hit.Damage;
         var up = to - from - down - marks.Sum(s => Math.Min(s.Lost ?? to, to) - s.Gained);
-        return new(who, down > 0, marks.Count > 0 ? marks[0] : null, (up > 0 ? clean / up * down : 0) + marked);
+        var missed = up > 0 ? clean / up * down : 0;
+        return new(who, down > 0, down > 0 && (marks.Count == 0 || missed >= marked), marks.Count > 0 ? marks[0] : null, missed + marked);
     }
 
     // How much more damage would have ended the phase when the cast did.

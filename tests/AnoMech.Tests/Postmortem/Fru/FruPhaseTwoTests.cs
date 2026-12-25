@@ -44,6 +44,14 @@ public sealed class FruPhaseTwoTests
     }
 
     [Test]
+    public void Damage_Down_during_the_enrage_cast_counts_towards_it()
+    {
+        var cause = FruFixtures.Cause("fru-ice-veil-enrage");
+        Assert.That(cause.Summary, Does.Contain("had Damage Down, and the damage that cost let the Ice Veil reach Endless Ice Age"));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(1));
+    }
+
+    [Test]
     public void Running_out_of_time_is_said_plainly_and_blames_nobody()
     {
         var cause = FruFixtures.Cause("fru-p2-enrage");
