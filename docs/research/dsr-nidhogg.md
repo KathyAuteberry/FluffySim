@@ -31,6 +31,7 @@ At the original implementation checkpoint no native rendering, packet capture or
 - Every number/arrow in each role: west/up, east/down, east facing, correct tower placement and vulnerability lifetimes.
 - Both wheel orders, Eye stacks, tower explosions and Geirskogul visual/impact agreement.
 - Random Drachenlance and final south cone; counted four-tower pips and H/R baits.
+- The main tank stays north-west (waymark 4) from the last Geirskoguls to the four towers. Only when the first Drachenlance is aimed that way do they step straight out, past its 13y, by the north-west tower.
 - MT boss/ST clone pickups, both under boss, real invulnerability actions and failed mitigation.
 - Pause mid-cast/status/tether, God Mode, hide party, restart before/after resolution, Leave and reentry after P2. No leftover slot8 state, actors, statuses or native casts.
 

@@ -64,6 +64,8 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
     private static readonly Vector2 NorthStack = new(0f, -8f);
     private static readonly Vector2 SouthStack = new(0f, 6f);
     private static readonly Vector2 NorthWestHold = new(-6f, -6f);
+    private static readonly Vector2 NorthWestOutOfDrachenlanceRange = new(-9.9f, -9.9f);
+    private const float DrachenlanceHalfAngleWithMargin = MathF.PI / 3f;
     private static readonly float[] OddDiveBearings = [270f, 180f, 90f];
     private static readonly float[] EvenDiveBearings = [315f, 45f];
     private static readonly (PartyRole Anchor, PartyRole Partner)[] FourTowerPairs =
@@ -124,8 +126,13 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
     private Vector2?[] DodgeDrachenlance()
     {
         var boss = world.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == 12605);
-        return Stacked(new Vector2(MathF.Cos(boss.Rotation), -MathF.Sin(boss.Rotation)) * 7f);
+        var spots = Stacked(new Vector2(MathF.Cos(boss.Rotation), -MathF.Sin(boss.Rotation)) * 7f);
+        spots[(int)PartyRole.MainTank] = DrachenlanceReaches(boss, NorthWestHold) ? NorthWestOutOfDrachenlanceRange : null;
+        return spots;
     }
+
+    private static bool DrachenlanceReaches(SimEnemy boss, Vector2 spot) =>
+        Vector2.Dot(new Vector2(MathF.Sin(boss.Rotation), MathF.Cos(boss.Rotation)), Vector2.Normalize(spot)) > MathF.Cos(DrachenlanceHalfAngleWithMargin);
 
     private Vector2?[] PrepareDrachenlance()
     {
@@ -135,6 +142,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
             var angle = (i + state.PreparationPattern) % 7;
             spots[i] = new Vector2((angle - 3) * 1.2f, angle == 6 ? -5f : 4f);
         }
+        spots[(int)PartyRole.MainTank] = null;
         return spots;
     }
 

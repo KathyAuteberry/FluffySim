@@ -64,6 +64,17 @@ public class DsrNidhoggLearnTests
         Assert.That(invulns[0].Deadline, Is.LessThan(DsrNidhoggLearnSheet.SoulTethersResolve), Describe(guidance));
     }
 
+    [Test]
+    public void TheMainTankIsNeverSentAcrossTheArenaForDrachenlance([Range(1, 24)] int seed)
+    {
+        var (run, guidance, _) = Learn(seed, PartyRole.MainTank);
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Steps.Where(s => s.Label == "PrepareDrachenlance"), Is.Empty, Describe(guidance));
+        foreach (var step in guidance.Steps.Where(s => s.Label == "DodgeDrachenlance"))
+            Assert.That(System.Numerics.Vector3.Distance(step.Spot, new(-9.9f, 0, -9.9f)), Is.LessThan(.1f), Describe(guidance));
+    }
+
     [TestCaseSource(nameof(AllSeats))]
     public void TheSheetShowsTheNumberAndArrowUntilTheDive(PartyRole seat)
     {

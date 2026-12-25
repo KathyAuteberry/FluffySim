@@ -100,6 +100,28 @@ public class DsrNidhoggTests
         Assert.That(checks, Is.EqualTo(4));
     }
 
+    [Test]
+    public void MainTankHoldsNorthWestThroughDrachenlance([Range(0, 7)] int target, [Values] BotDifficulty difficulty)
+    {
+        var seed = Enumerable.Range(0, 1000).First(s => (int)new DsrNidhoggState(new Rng(s), new(), PartyRole.MeleeDpsA).DrachenlanceTarget == target);
+        var scenario = new DsrNidhoggScenario();
+        var samples = 0;
+        var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, seed, new()
+        {
+            ScenarioFactory = () => scenario, BotDifficulty = difficulty, PlayerRole = PartyRole.MeleeDpsA,
+            Probe = p =>
+            {
+                if (p.Time is < 72f or > 77.7f) return;
+                samples++;
+                var at = p.Member(PartyRole.MainTank)!.Position;
+                Assert.That(System.Numerics.Vector3.Distance(at, new(-8f, 0, -8f)), Is.LessThan(3.2f), $"t={p.Time}, {at}");
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That((int)scenario.LastState!.DrachenlanceTarget, Is.EqualTo(target));
+        Assert.That(samples, Is.GreaterThan(50));
+    }
+
     [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
     public void EasthoggClears(int seed)
     {
