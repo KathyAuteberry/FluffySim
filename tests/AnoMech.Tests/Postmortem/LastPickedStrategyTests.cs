@@ -9,13 +9,14 @@ public sealed class LastPickedStrategyTests
     private const string Mana = "Mana", Elemental = "Elemental", Assuming = " (assuming Yan)";
 
     [Test]
-    public void The_order_is_the_given_strategy_then_what_the_pull_shows_then_the_last_pick()
+    public void The_order_is_the_given_strategy_then_the_last_pick_then_what_the_pull_resembles()
     {
         var shows = Load("p1-clean");
         var silent = Load("trine-clean");
 
         Assert.That(Analyzer.Context(shows, new(Elemental, LastPicked: Mana)), Has.Property("Strategy").EqualTo(Elemental).And.Property("StrategyIsGuess").False);
-        Assert.That(Analyzer.Context(shows, new(LastPicked: Elemental)), Has.Property("Strategy").EqualTo(Mana).And.Property("StrategyIsGuess").False);
+        Assert.That(Analyzer.Context(shows, new(LastPicked: Elemental)), Has.Property("Strategy").EqualTo(Elemental).And.Property("StrategyIsGuess").True);
+        Assert.That(Analyzer.Context(shows), Has.Property("Strategy").EqualTo(Mana).And.Property("StrategyIsGuess").True);
         Assert.That(Analyzer.Context(silent, new(LastPicked: Mana)), Has.Property("Strategy").EqualTo(Mana).And.Property("StrategyIsGuess").True);
         Assert.That(Analyzer.Context(silent), Has.Property("Strategy").Null.And.Property("StrategyIsGuess").False);
     }

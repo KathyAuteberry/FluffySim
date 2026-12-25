@@ -13,6 +13,9 @@ public interface IMechanicCheck
     // or picked comes before it.
     string? Strategy(Pull pull) => null;
 
+    // The same, where another strategy looks alike so far: only ever a guess.
+    string? Resembles(Pull pull) => null;
+
     // Moments where the strategy puts each role on its own spot; they settle which tank and which
     // melee is which. T must be a time the spots are held, not walked to.
     IEnumerable<SeatHint> SeatHints(PullContext ctx) => [];
@@ -31,8 +34,13 @@ public sealed record PullContext(Pull Pull, string? Strategy = null, TrineVersio
     public bool Mana => Strategy == ManaGroup;
     public bool Elemental => Strategy == ElementalGroup;
 
-    // The strategy is only what was last picked in the simulator; neither the party nor the pull confirms it.
+    // The strategy is only what the pull resembles or what was last picked in the simulator; nothing confirms it.
     public bool StrategyIsGuess { get; init; }
+
+    // Dancing Mad's Graven Image 1 and 2 are the same in Mana's strategy and in Megabin, so there the spots
+    // hold whichever of the two is played.
+    public bool OpeningShown { get; init; }
+    public bool YanOpening => Mana || OpeningShown;
 }
 
 // What a log can't say: the strategy group, and which seat the player who recorded it has.

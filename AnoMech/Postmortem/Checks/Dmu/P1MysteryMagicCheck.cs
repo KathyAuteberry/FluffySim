@@ -62,7 +62,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         if (overlap.Count == 0) return null;
         var t = hits[0][0].T;
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
-        var atFault = ctx.Mana && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice
+        var atFault = ctx.YanOpening && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice
             ? P1Log.MostOff(involved.Select(m => (m, Off(pull, m, t, ice))))
             : involved;
         var others = involved.Except(atFault).ToList();
@@ -78,7 +78,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
             Evidence = evidence,
         };
 
-        string Belongs(Member m) => ctx.Mana && m.Role is { } role && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } i
+        string Belongs(Member m) => ctx.YanOpening && m.Role is { } role && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } i
             ? $"; their spread spot is at {P1Log.Place(DmuGravenImage1Ai.FinalSpot(role, i, stacks: false))}" : "";
     }
 
@@ -104,19 +104,19 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         var hit = hits.SelectMany(r => r).Select(h => h.Target).ToHashSet();
         var support = pull.Get(thin[0].Target)?.IsSupport;
         // Without the groups, whoever is in neither stack is only missing from this one if the other is full.
-        if (!ctx.Mana && hits.Count(r => r.Count < 4) != 1) return null;
-        var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !hit.Contains(m.Id)).ToList();
+        if (!ctx.YanOpening && hits.Count(r => r.Count < 4) != 1) return null;
+        var missing = pull.Party.Where(m => (!ctx.YanOpening || m.IsSupport == support) && !hit.Contains(m.Id)).ToList();
         if (missing.Count == 0) return null;
         var t = thin[0].T;
         if (P1Log.Alone(pull, thin, missing, 4) is { } loner)
             return new(t, Mechanic, $"{loner.Name} had the fire stack and wasn't with the rest of the group")
             {
-                Detail = $"This fire was a stack{(ctx.Mana ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {loner.Name} was at {P1Log.Place(P1Log.At(pull, loner.Id, t)!.Value)}.",
+                Detail = $"This fire was a stack{(ctx.YanOpening ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {loner.Name} was at {P1Log.Place(P1Log.At(pull, loner.Id, t)!.Value)}.",
                 AtFault = [loner], Victims = killed, Confidence = Confidence.Likely, Until = t + 9,
             };
         return new(t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)}n't in the fire stack, and {thin.Count} players weren't enough for it")
         {
-            Detail = $"This fire was a stack{(ctx.Mana ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {missing[0].Name} was at {P1Log.Place(P1Log.At(pull, missing[0].Id, t)!.Value)}.",
+            Detail = $"This fire was a stack{(ctx.YanOpening ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {missing[0].Name} was at {P1Log.Place(P1Log.At(pull, missing[0].Id, t)!.Value)}.",
             AtFault = missing, Victims = killed, Confidence = Confidence.Certain, Until = t + 9,
         };
     }

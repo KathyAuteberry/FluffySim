@@ -43,19 +43,19 @@ public sealed class P1TrapCheck : IMechanicCheck
         if (bursts.Count == 2 && P1Log.Members(pull, killed.Where(id => hit.Count(x => x == id) > 1)) is { Count: > 0 } twice)
             return new(t, Mechanic, $"{P1Log.Names(twice)} {P1Log.Were(twice)} hit by both groups' traps")
             {
-                Detail = ctx.Mana ? "Tanks and healers share one trap and damage dealers the other, far enough apart that nobody takes both."
+                Detail = ctx.YanOpening ? "Tanks and healers share one trap and damage dealers the other, far enough apart that nobody takes both."
                     : "The two groups have to be far enough apart that nobody takes both.",
                 AtFault = twice, Victims = killed, Confidence = Confidence.Likely, Until = t + 4, Key = key,
             };
 
         // Who shares with whom is the strategy's; without it, whoever is in no burst is only missing from the one that is short.
-        if (!ctx.Mana && (bursts.Count != 2 || bursts.Count(b => b.Count < Sharers) != 1)) return null;
+        if (!ctx.YanOpening && (bursts.Count != 2 || bursts.Count(b => b.Count < Sharers) != 1)) return null;
         foreach (var thin in bursts.Where(b => b.Count < Sharers && b.Any(h => killed.Contains(h.Target))))
         {
             var support = pull.Get(thin[0].Target)?.IsSupport;
-            var holder = ctx.Mana ? pull.Party.FirstOrDefault(m => m.IsSupport == support && Holds(m))
+            var holder = ctx.YanOpening ? pull.Party.FirstOrDefault(m => m.IsSupport == support && Holds(m))
                 : pull.Party.Where(Holds).MinBy(m => P1Log.At(pull, m.Id, t) is { } a && P1Log.At(pull, thin[0].Target, t) is { } b ? Vector2.Distance(a, b) : float.MaxValue);
-            var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !Holds(m) && !hit.Contains(m.Id)).ToList();
+            var missing = pull.Party.Where(m => (!ctx.YanOpening || m.IsSupport == support) && !Holds(m) && !hit.Contains(m.Id)).ToList();
             if (missing.Count == 0) continue;
             if (P1Log.Alone(pull, thin, missing, Sharers) is { } loner)
                 return new(t, Mechanic, $"{loner.Name} had the trap and wasn't with {P1Log.Names(missing)}, who share it")

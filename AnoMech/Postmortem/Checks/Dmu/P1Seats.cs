@@ -15,12 +15,13 @@ public sealed class P1Seats : IMechanicCheck
 
     public IEnumerable<Finding> Check(PullContext ctx) => [];
 
-    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.Mana ? Hints(ctx.Pull) : [];
+    public IEnumerable<SeatHint> SeatHints(PullContext ctx) => ctx.YanOpening ? Hints(ctx.Pull) : [];
 
     private const float Clear = 6f, PerHint = 1.5f;
 
     // The healers' and the ranged players' jobs tell their seats, so they show whether a party stands where Mana does.
-    public string? Strategy(Pull pull)
+    // Megabin has the same spots in all of phase 1. Where it lines up for Forsaken is UNVERIFIED, so that settles nothing either.
+    public string? Resembles(Pull pull)
     {
         var healers = Pair(m => m.IsHealer, m => m.Job is 6 or 24 or 33);
         var ranged = Pair(m => !m.IsSupport && !m.IsMelee, m => m.IsPhysRanged);

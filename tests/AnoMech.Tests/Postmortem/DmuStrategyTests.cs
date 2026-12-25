@@ -9,8 +9,26 @@ namespace AnoMech.Tests.Postmortem;
 public sealed class DmuStrategyTests
 {
     [Test]
-    public void A_party_on_the_mana_spots_shows_its_strategy()
-        => Assert.That(Analyzer.Context(Load("p1-clean")).Strategy, Is.EqualTo("Mana"));
+    public void A_party_on_the_spots_mana_and_megabin_share_is_only_guessed_to_play_mana()
+        => Assert.That(Analyzer.Context(Load("p1-clean")), Has.Property("Strategy").EqualTo("Mana").And.Property("StrategyIsGuess").True);
+
+    // Whichever of the two it plays, the first two Graven Images are the same.
+    [TestCase(null)]
+    [TestCase("Elemental")]
+    [TestCase("Mana")]
+    public void The_opening_is_judged_as_surely_as_with_the_strategy_known(string? lastPicked)
+    {
+        var judged = 0;
+        foreach (var fixture in new[] { "p1-fire-spread-overlap", "p1-fire-stack-short", "p1-trap-short", "p1-vulnerable-soak", "p1-vitrophyre-near-puddle", "p1-puddle-left-late" })
+        {
+            if (Analyzer.Context(Load(fixture)).Strategy == null) continue;
+            judged++;
+            var (known, guessed) = (Analyzer.Run(Load(fixture), new("Mana")).Cause!, Analyzer.Run(Load(fixture), new(LastPicked: lastPicked)).Cause!);
+            Assert.That((guessed.Summary, guessed.Confidence), Is.EqualTo((known.Summary, known.Confidence)), fixture);
+            Assert.That(guessed.AtFault.Select(m => m.Id), Is.EqualTo(known.AtFault.Select(m => m.Id)), fixture);
+        }
+        Assert.That(judged, Is.GreaterThan(0));
+    }
 
     [Test]
     public void The_same_party_with_its_ranged_players_and_healers_swapped_shows_none()

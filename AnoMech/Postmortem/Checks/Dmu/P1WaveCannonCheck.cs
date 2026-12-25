@@ -48,7 +48,7 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
         var killed = P1Log.KilledBy(pull, beam).Concat(towerDeaths).Distinct().ToList();
         if (killed.Count == 0) return null;
         var members = P1Log.Members(pull, beam.Select(h => h.Target));
-        var atFault = ctx.Mana && members.All(m => m.Role != null) ? P1Log.MostOff(members.Select(m => (m, Room(pull, m, members, t))), 1.5f) : members;
+        var atFault = ctx.YanOpening && members.All(m => m.Role != null) ? P1Log.MostOff(members.Select(m => (m, Room(pull, m, members, t))), 1.5f) : members;
         var others = members.Except(atFault).ToList();
         return new(t, Beams, others.Count == 0
             ? $"{P1Log.Names(atFault)} stood too close together, so one beam hit both"
@@ -115,11 +115,11 @@ public sealed class P1WaveCannonCheck : IMechanicCheck
             var towers = soaks.Where(s => s.At.X < 0 == support).OrderBy(s => s.At.X).ToList();
             var free = pull.Party.Where(m => m.IsSupport == support && !beamed.Contains(m.Id) && m.Role != null)
                 .OrderBy(m => Array.FindIndex(DmuGravenImage1Ai.Line, l => l.Role == m.Role)).ToList();
-            var missing = ctx.Mana && towers.Count == 2 && free.Count == 2 ? free[towers.IndexOf(empty)] : null;
+            var missing = ctx.YanOpening && towers.Count == 2 && free.Count == 2 ? free[towers.IndexOf(empty)] : null;
             // Four free players for four towers: with one tower empty and one of them in none, no strategy is needed.
-            if (!ctx.Mana && soaks.Count(s => s.Hits.Count == 0) == 1 && pull.Party.Where(m => !beamed.Contains(m.Id) && !soaks.Any(s => s.Hits.Any(h => h.Target == m.Id))).ToList() is [var idle]) missing = idle;
+            if (!ctx.YanOpening && soaks.Count(s => s.Hits.Count == 0) == 1 && pull.Party.Where(m => !beamed.Contains(m.Id) && !soaks.Any(s => s.Hits.Any(h => h.Target == m.Id))).ToList() is [var idle]) missing = idle;
             // Two free players may trade towers, so one who soaked the other tower alone is not the one missing.
-            if (ctx.Mana && missing != null && Soaked(missing) && !Soaked(free.First(m => m != missing))) missing = free.First(m => m != missing);
+            if (ctx.YanOpening && missing != null && Soaked(missing) && !Soaked(free.First(m => m != missing))) missing = free.First(m => m != missing);
             var where = missing != null && P1Log.At(pull, missing.Id, empty.T) is { } at ? $" {missing.Name} was {P1Log.Yalms(Vector2.Distance(at, empty.At))} away from it." : "";
             bool Soaked(Member m) => towers.Any(s => s.Hits.Any(h => h.Target == m.Id));
             yield return new(empty.T, Towers, missing != null ? $"{missing.Name} didn't take the tower at {P1Log.Place(empty.At)}" : $"Nobody took the tower at {P1Log.Place(empty.At)}")

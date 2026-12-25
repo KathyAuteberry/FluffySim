@@ -77,14 +77,14 @@ internal sealed class LogWriter : IDisposable
     public LogFollower Follower(List<string>? warnings = null)
         => new(Folder, new PullFeed(warn: m => warnings?.Add(m)), m => warnings?.Add(m));
 
-    public static List<PullReport> ReadFixture(string name)
+    public static List<PullReport> ReadFixture(string name, PartySetup? setup = null)
     {
         var path = Path.GetTempFileName();
         try
         {
             using (var source = OpenFixture(name))
             using (var target = System.IO.File.Create(path)) source.CopyTo(target);
-            return PullReader.ReadAll(path, t => t == Duty).Select(p => PullReport.From(Analyzer.Run(p), 0)).ToList();
+            return PullReader.ReadAll(path, t => t == Duty).Select(p => PullReport.From(Analyzer.Run(p, setup), 0)).ToList();
         }
         finally { System.IO.File.Delete(path); }
     }

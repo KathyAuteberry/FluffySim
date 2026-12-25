@@ -83,7 +83,7 @@ public sealed class P1GravitasCheck : IMechanicCheck
         var t = overlap[0][0].T;
         var tethered = pull.Tethers.Where(x => x.Id == TetherId.GravenImage && x.T > t - 14 && x.T < t && P1Log.At(pull, x.Source, x.T) is { X: > 15 }).Select(x => x.Target).ToHashSet();
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
-        var atFault = ctx.Mana && involved.All(m => m.Role != null)
+        var atFault = ctx.YanOpening && involved.All(m => m.Role != null)
             ? P1Log.MostOff(involved.Select(m => (m, P1Log.OffSpot(P1Log.At(pull, m.Id, t)!.Value, tethered.Contains(m.Id) ? DmuGravenImage2Ai.SpreadSlot(m.Role!.Value, set) : Vector2.Zero))))
             : involved;
         var others = involved.Except(atFault).ToList();

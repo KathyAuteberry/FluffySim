@@ -17,7 +17,7 @@ public static class Analyzer
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
         var ctx = Context(pull, setup, failed);
         // Before the other pass, whose seats are the ones to stay.
-        var sure = ctx.StrategyIsGuess ? Findings(checks, new(pull, null, ctx.Trine), setup, me, (_, _) => { }) : null;
+        var sure = ctx.StrategyIsGuess ? Findings(checks, new(pull, null, ctx.Trine) { OpeningShown = ctx.OpeningShown }, setup, me, (_, _) => { }) : null;
         var findings = Findings(checks, ctx, setup, me, failed);
         if (sure != null) findings = findings.ConvertAll(f => Doubted(f, sure, ctx));
         var norms = NormSet.For(pull.Territory);
@@ -66,10 +66,17 @@ public static class Analyzer
     public static PullContext Context(Pull pull, PartySetup? setup = null, Action<IMechanicCheck, Exception>? failed = null)
     {
         if (setup?.Strategy is { } given) return new(pull, given, setup.Trine);
+        string? resembles = null;
         foreach (var check in Checks.Where(c => c.Territory == pull.Territory))
-            try { if (check.Strategy(pull) is { } shown) return new(pull, shown, setup?.Trine); }
+            try
+            {
+                if (check.Strategy(pull) is { } shown) return new(pull, shown, setup?.Trine);
+                resembles ??= check.Resembles(pull);
+            }
             catch (Exception e) when (failed != null) { failed(check, e); }
-        return new(pull, setup?.LastPicked, setup?.Trine) { StrategyIsGuess = setup?.LastPicked != null };
+        // Where the pull fits several strategies, the one last practised is the likeliest of them.
+        var guess = setup?.LastPicked ?? resembles;
+        return new(pull, guess, setup?.Trine) { StrategyIsGuess = guess != null, OpeningShown = pull.Territory == 1363 && resembles != null };
     }
 
     // Jumping off together only says that something had gone wrong before.

@@ -6,13 +6,14 @@ namespace AnoMech.Tests.Postmortem.Live;
 
 public class PullReportTests
 {
-    private static PullReport Fixture(string name) => LogWriter.ReadFixture(name).Single();
+    private static PullReport Fixture(string name, PartySetup? setup = null) => LogWriter.ReadFixture(name, setup).Single();
 
     [Test]
     public void SaysWhatTheMistakeWasAndWhatItBroke()
     {
-        var line = Fixture("tele-sleep-overlap").Chat.Single();
+        var line = Fixture("tele-sleep-overlap", new("Mana")).Chat.Single();
         Assert.That(line, Does.Match(@"^2:53 Tele-trouncing: Player \d stood too close to Player \d, .*\. Player \d was confused and should have walked .*\.$"));
+        Assert.That(Fixture("tele-sleep-overlap").Chat.Single(), Does.StartWith("2:53 Tele-trouncing: Most likely: ").And.Contain("(assuming Yan)"));
     }
 
     [Test]
