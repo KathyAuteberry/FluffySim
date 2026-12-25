@@ -36,6 +36,18 @@ public sealed class MitigationTests
         Assert.That(Mitigation.Missed(far, farHit), Is.Null);
     }
 
+    [Test]
+    public void ReadyMeansNotPressedSinceItWasLastBack()
+    {
+        var (pull, hit) = Buster(300_000, 254_000, (0xEFB, "Shadowed Vigil", Tank, -80, -65), (0x4A7, "Rampart", Tank, -30, -10));
+        var late = hit with { T = 45 };
+
+        Assert.That(Mitigation.Unused(pull, hit), Is.Empty, "too early in the pull to know");
+        Assert.That(Mitigation.Unused(pull, late).Select(u => u.Name), Is.EqualTo(new[] { "Shadowed Vigil" }));
+        Assert.That(Mitigation.Enough(pull, late), Is.EqualTo("Shadowed Vigil was ready and not used; with it, Player 1 would have lived."));
+        Assert.That(Mitigation.Enough(pull, late with { Damage = 600_000 }), Is.Null);
+    }
+
     [TestCase(100, 110, "shield or mitigation was missing")]
     [TestCase(50, 60, "healing was missing")]
     [TestCase(50, 95, "more healing, shields or mitigation")]

@@ -14,7 +14,6 @@ public sealed class TrineCheck : IMechanicCheck
     private const string EmbraceKey = "embrace-after-trine", EnrageKey = "p2-enrage";
     private const double DeathLag = 4.5;
 
-    private const uint Reprisal = 1193;
 
     public uint Territory => 1363;
 
@@ -169,13 +168,12 @@ public sealed class TrineCheck : IMechanicCheck
     // Too little health, shields or mitigation. The log can't say whose job the missing part was.
     private static Finding TankDied(Pull pull, Hit hit, string attack)
     {
-        var reprisal = pull.Statuses.Any(s => s.Status == Reprisal && s.ActiveAt(hit.T) && !Pull.IsPlayer(s.Target));
         var full = hit.HpBefore >= hit.MaxHp * 0.98;
         return new(hit.T, attack.Replace("a shared ", ""), $"{pull.NameOf(hit.Target)} died to {attack}: {Thousands(hit.Damage)} damage {(full ? "from full health" : $"with {Thousands(hit.HpBefore)} of {Thousands(hit.MaxHp)} HP")}")
         {
-            Detail = hit.Damage < hit.MaxHp ? "At full health it would have been survived." : "It needed more mitigation or shields.",
+            Detail = Mitigation.Enough(pull, hit) ?? (hit.Damage < hit.MaxHp ? "At full health it would have been survived." : "It needed more mitigation or shields."),
             Victims = [hit.Target], Confidence = Confidence.Likely, Until = hit.T + 6, LeadsTo = [EmbraceKey],
-            Evidence = reprisal ? [] : [new(hit.T, "Kefka had no Reprisal on him at that moment.")],
+            Evidence = [new(hit.T, Mitigation.DescribeForTank(pull, hit))],
         };
     }
 

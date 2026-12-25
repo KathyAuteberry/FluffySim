@@ -60,6 +60,31 @@ public static class Mitigation
                + (ended.Count == 0 ? "" : $" Ran out just before: {string.Join(", ", ended.Select(e => FormattableString.Invariant($"{e.Name} ({Math.Max(0.1, e.Early):F1} s)")))}.");
     }
 
+    // The two strong ones each tank has for themself, with the time until they are back. The weaker ones are
+    // left out: tanks who live through a buster skip them just as often.
+    private static readonly (uint Job, uint Status, string Name, int Recast)[] TankCooldowns =
+        [(19, 0xEF5, "Guardian", 120), (21, 0xEF8, "Damnation", 120), (32, 0xEFB, "Shadowed Vigil", 120), (37, 0xEFE, "Great Nebula", 120), (0, 0x4A7, "Rampart", 90)];
+    // What was pressed and over before the pull began is not in the log.
+    private const double Known = 30, Ready = 3;
+
+    // What a tank could have pressed for this hit and didn't. It may have been held back for a later one.
+    public static IReadOnlyList<(string Name, int Percent)> Unused(Pull pull, Hit hit)
+        => hit.T < Known || pull.Get(hit.Target) is not { IsTank: true } tank ? []
+            : TankCooldowns.Where(c => (c.Job == 0 || c.Job == tank.Job) && !pull.Statuses.Any(s => s.Target == tank.Id && s.Source == tank.Id && s.Status == c.Status && s.Gained <= hit.T + 1.5 && s.Gained > hit.T - c.Recast - Ready))
+                .Select(c => (c.Name, OnPlayer[c.Status])).ToList();
+
+    // What was missing for a tankbuster, as far as one mitigation alone would have made the difference.
+    // Before is what the hits just ahead of it, which the same button would have covered, had taken.
+    public static string? Enough(Pull pull, Hit hit, int before = 0)
+    {
+        var name = pull.NameOf(hit.Target);
+        if (Missed(pull, hit) is { } gone) return FormattableString.Invariant($"{gone.Name} ran out {Math.Max(0.1, gone.Early):F1} s before the hit; with it, {name} would have lived.");
+        return Unused(pull, hit).Where(u => hit.Damage * (1 - u.Percent / 100.0) < hit.HpBefore + before * (u.Percent / 100.0)).Select(u => $"{u.Name} was ready and not used; with it, {name} would have lived.").FirstOrDefault();
+    }
+
+    public static string DescribeForTank(Pull pull, Hit hit)
+        => $"{Describe(pull, hit)}{(Unused(pull, hit) is { Count: > 0 } left ? $" Ready but not used: {string.Join(", ", left.Select(u => u.Name))}." : "")}";
+
     // Which kind was missing for hits taken as intended: only healing helps somebody who is low, and only
     // shields and mitigation somebody who is full.
     public static string Gap(IReadOnlyCollection<(int Hp, int Damage, int Max)> hits)
