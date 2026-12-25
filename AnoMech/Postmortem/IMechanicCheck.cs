@@ -21,7 +21,12 @@ public interface IMechanicCheck
     IEnumerable<SeatHint> SeatHints(PullContext ctx) => [];
 
     IEnumerable<Finding> Check(PullContext ctx);
+
+    // Who took a hit alone that was meant to be shared, to spare the others. It is never held against them.
+    IEnumerable<TakenAlone> TakenAlone(Pull pull) => [];
 }
+
+public sealed record TakenAlone(double T, Member Who, string Attack, IReadOnlyList<Member> Spared);
 
 public sealed record SeatHint(double T, Func<PartyRole, Vector2?> Spot);
 

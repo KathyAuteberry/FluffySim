@@ -51,6 +51,19 @@ public sealed class JudgeTests
         Assert.That(Judge.Collapse(pull)!.T, Is.EqualTo(21));
     }
 
+    // The tank is back at 40. The healer's death shows at `line`, but their health ran out at `fatal`.
+    [TestCase(39, 41, 21)]
+    [TestCase(45, 47, 21)]
+    [TestCase(49, 51, 51)]
+    public void The_party_has_recovered_once_everyone_was_steady_when_the_fatal_hit_landed(double fatal, double line, double collapse)
+    {
+        var pull = Wipe((21, Tank), (line, Healer));
+        Raise(pull, Tank, 40);
+        pull.Hits.Add(new(fatal, 2, 0x40000001, "Boss", 9, "Blast", Healer, 0, 1, HitKind.Damage, 200, 100, 100, null, null, 0));
+
+        Assert.That(Judge.Collapse(pull)!.T, Is.EqualTo(collapse));
+    }
+
     [Test]
     public void A_failed_mechanic_counts_without_a_death()
     {

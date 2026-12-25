@@ -80,6 +80,7 @@ public sealed class PullReport
         var headline = Headlined(v, pull, reason);
         var ending = new List<ReportStep>();
         if (v.Cause != null && death != null) ending.Add(death);
+        if (v.Aftermath != "") ending.Add(new(first!.T, v.Aftermath));
         if (pull.WipeAt is { } wipe) ending.Add(new(wipe, "The party wiped."));
         return new()
         {
@@ -98,7 +99,7 @@ public sealed class PullReport
             MaybeEarlier = v.Suspect is { } s ? $"{ReportText.Clock(s.T)} {s.Mechanic}: {Sentence(s.Summary)}" : "",
             Chain = v.Chain.Select(x => Step(x, doubt: false)).Concat(ending).OrderBy(x => x.T).ToList(),
             Others = others,
-            Evidence = v.Chain.SelectMany(x => x.Evidence).OrderBy(e => e.T).Select(e => new ReportStep(e.T, e.Text)).ToList(),
+            Evidence = v.Chain.SelectMany(x => x.Evidence).Concat(v.TakenAlone.Select(Alone)).OrderBy(e => e.T).Select(e => new ReportStep(e.T, e.Text)).ToList(),
             Chat = ChatLines(v, headline, death),
         };
     }
@@ -134,9 +135,13 @@ public sealed class PullReport
                 .Select(f => (f.T, Text: $"Would also have wiped you, {ReportText.Clock(f.T)} {f.Mechanic}{(f.FromNorms ? "" : ":")} {Sentence(f.Summary)}{Doubt(f)}"))).ToList();
         if (death != null && WasKilled(v.Pull, v.FirstDeath!) && death.T > cause.T + SameMoment && !v.Chain.Skip(1).Any(f => Math.Abs(f.T - death.T) <= SameMoment))
             more.Add((death.T, $"First death: {death.Text}"));
+        if (v.Aftermath != "") more.Add((cause.T, v.Aftermath));
         lines.AddRange(more.OrderBy(x => x.T).Select(x => x.Text).Distinct().Take(MaxChatLines - 1));
         return lines;
     }
+
+    private static Evidence Alone(TakenAlone a)
+        => new(a.T, $"{a.Who.Name} took {a.Attack} alone and well away from everyone. Their group was short after an earlier death, so this spared {string.Join(" and ", a.Spared.Select(m => m.Name))} the damage penalty of a stack that is too small.");
 
     private static ReportStep? DeathLine(Pull pull, Death death)
     {

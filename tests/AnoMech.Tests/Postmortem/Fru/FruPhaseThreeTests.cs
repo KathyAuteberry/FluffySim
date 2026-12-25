@@ -71,18 +71,22 @@ public sealed class FruPhaseThreeTests
     [TestCase("fru-apocalypse-doubled", "was missing after an earlier death", "thrown off the arena by Spirit Taker")]
     public void A_death_that_follows_from_an_earlier_one_says_how_that_one_came_about(string fixture, string says, string because)
     {
-        var cause = FruFixtures.Cause(fixture);
-        Assert.That(cause.Summary, Does.Contain(says));
-        Assert.That(cause.Detail, Does.Contain(because));
+        var follows = FruFixtures.Findings(fixture, recoversAtOnce: true).Single(f => f.Summary.Contains(says));
+        Assert.That(follows.Detail, Does.Contain(because));
     }
 
     [Test]
     public void Whoever_lost_their_rewind_by_dying_is_not_named_when_nobody_is_to_blame_for_that_death()
     {
-        var cause = FruFixtures.Cause("fru-relativity-rewind-lost");
-        Assert.That(cause.AtFault, Is.Empty);
-        Assert.That(cause.Detail, Does.Contain("Nobody is named"));
+        var follows = FruFixtures.Findings("fru-relativity-rewind-lost", recoversAtOnce: true).Single(f => f.Summary.Contains("lost their rewind"));
+        Assert.That(follows.AtFault, Is.Empty);
+        Assert.That(follows.Detail, Does.Contain("Nobody is named"));
     }
+
+    [TestCase("fru-relativity-rewind-lost", "stood in a laser as it turned")]
+    [TestCase("fru-apocalypse-doubled", "was thrown off the arena")]
+    public void The_mistake_behind_the_earlier_death_is_the_cause(string fixture, string says)
+        => Assert.That(FruFixtures.Cause(fixture).Summary, Does.EndWith(says));
 
     [Test]
     public void Being_thrown_off_earlier_is_blamed_on_the_two_who_stood_too_close()

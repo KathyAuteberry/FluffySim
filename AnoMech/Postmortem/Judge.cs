@@ -1,3 +1,5 @@
+using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -42,19 +44,66 @@ public static class Judge
 
     private static bool Causes(Finding f, Finding next) => next.Key != "" && f.LeadsTo.Contains(next.Key) && next.T >= f.T - 0.5;
 
-    // Someone who has only just been raised is hardly back on their feet, and going down again is the same trouble.
+    // Someone who has only just been raised is hardly back on their feet: health, buffs and places aren't back yet,
+    // and whatever goes wrong until then is the same trouble.
     private const double Steady = 8;
+    // Raised players can't be hurt for this long, so only then do they really play again.
+    private const double Protected = 5;
+    // Deaths this close together have one cause.
+    private const double SameMoment = 1;
 
-    // The first death after the last moment all eight were up. Earlier deaths were recovered from.
-    public static Death? Collapse(Pull pull)
+    // The first death after the last time the party had recovered.
+    public static Death? Collapse(Pull pull) => pull.RecoversAtOnce ? FirstSinceAllUp(pull) : FirstSinceSteady(pull);
+
+    // Being up is enough here, except for whoever goes down again.
+    private static Death? FirstSinceAllUp(Pull pull)
     {
         Death? start = null;
         foreach (var death in pull.Deaths.OrderBy(d => d.T))
         {
-            if (!pull.Party.Any(m => m.Id == death.Victim)) continue;
+            if (pull.Get(death.Victim) == null) continue;
             if (start == null || (pull.Party.All(m => !pull.IsDead(m.Id, death.T - 0.05)) && !pull.IsDead(death.Victim, death.T - Steady))) start = death;
         }
         return start;
+    }
+
+    private static Death? FirstSinceSteady(Pull pull)
+    {
+        var deaths = InOrder(pull);
+        var from = 0;
+        for (var i = 1; i < deaths.Count; i++)
+            if (deaths.Take(i).All(x => BackAt(pull, x.Death) <= deaths[i].Fatal - (Jumped(pull, x.Death) && !Jumped(pull, deaths[i].Death) ? 0 : Steady))) from = i;
+        return deaths.Skip(from).Select(x => x.Death).MinBy(d => d.T);
+    }
+
+    internal static List<(Death Death, double Fatal)> InOrder(Pull pull)
+        => pull.Deaths.Where(d => pull.Get(d.Victim) != null).Select(d => (d, FatalAt(pull, d))).OrderBy(x => x.Item2).ToList();
+
+    // When the health ran out. The game reports the death up to a few seconds later, and somebody can be raised in between.
+    internal static double FatalAt(Pull pull, Death death)
+        => DeathCause.Fatal(pull, death) switch { ({ } hit, _) => Math.Min(hit.T, death.T), (_, { } tick) => Math.Min(tick.T, death.T), _ => death.T };
+
+    private static double BackAt(Pull pull, Death death) => pull.RaisedAt(death) ?? double.PositiveInfinity;
+
+    // Going over the edge untouched, often on purpose, says nothing about the state of the party afterwards.
+    private static bool Jumped(Pull pull, Death death)
+        => death.KillerName == "" && DeathCause.Fatal(pull, death) is (null, null) && !pull.Hits.Any(h => h.Target == death.Victim && pull.IsEnemy(h.Source) && h.T <= death.T && h.T > death.T - 5);
+
+    // Whether a mistake made soon after the raises explains its deaths by itself, so that the earlier ones had nothing to do with it.
+    // `verdict` is the one that counts being up as recovered.
+    internal static bool StandsAlone(Verdict verdict)
+    {
+        var pull = verdict.Pull;
+        if (verdict is not { Cause: { Key: not ResetKey, Confidence: >= Confidence.Likely } cause, FirstDeath: { } first }) return false;
+        if (cause.MechanicFailed && verdict.Chain.Any(f => f.Key == ResetKey)) return true;
+        var deaths = InOrder(pull);
+        var fatal = deaths.Where(x => x.Death.T >= first.T).Min(x => x.Fatal);
+        var earlier = deaths.Where(x => x.Fatal < fatal && x.Death != first).ToList();
+        if (earlier.Count == 0 || earlier.Max(x => BackAt(pull, x.Death)) is var back && back > fatal) return false;
+        var raised = earlier.Where(x => BackAt(pull, x.Death) > fatal - Steady).Select(x => x.Death.Victim).ToHashSet();
+        var victims = deaths.Where(x => x.Fatal >= fatal && x.Fatal < fatal + SameMoment).Select(x => x.Death.Victim).ToList();
+        if (cause.AtFault.Any(m => raised.Contains(m.Id)) || !victims.All(cause.Victims.Contains)) return false;
+        return back <= fatal - Protected || (cause.AtFault.Count > 0 && !victims.Any(raised.Contains));
     }
 
     private static bool Reaches(Finding f, IReadOnlyList<Finding> all, Death? collapse, Pull pull, HashSet<Finding> seen)

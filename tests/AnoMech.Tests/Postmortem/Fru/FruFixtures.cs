@@ -15,10 +15,11 @@ internal static class FruFixtures
     }
 
     // Everything the fight's own checks say about a pull, before the judge picks from it.
-    public static List<Finding> Findings(string fixture)
+    public static List<Finding> Findings(string fixture, bool recoversAtOnce = false)
     {
         var pull = Load(fixture);
         Analyzer.Run(pull);
+        pull.RecoversAtOnce |= recoversAtOnce;
         return typeof(FruResetCheck).Assembly.GetTypes().Where(t => t.Namespace == typeof(FruResetCheck).Namespace && !t.IsAbstract && typeof(IMechanicCheck).IsAssignableFrom(t))
             .SelectMany(t => ((IMechanicCheck)Activator.CreateInstance(t)!).Check(Analyzer.Context(pull))).ToList();
     }

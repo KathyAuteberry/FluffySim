@@ -17,12 +17,16 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
     private const uint LightningCone = 40143, Prey = 1051;
     private const float FireHalfAngle = 45f, Between = 2f;
     private const double DiesNext = 8;
+    // How far from the boss tethered players stand, and what nobody with a clean lightning tether stands inside of.
+    private const float UsualOut = 5, LeastOut = 2.9f;
 
     public uint Territory => FruLog.Territory;
 
     private sealed record Wave(int Order, double T, bool Fire, Member Holder, List<List<Hit>> Cones, List<(Member Who, Vector2 At)> Side, List<Member> Across)
     {
         public List<uint> Later { get; init; } = [];
+        // Somebody was so close to the middle that they could count for either side.
+        public bool Unclear { get; init; }
     }
 
     public IEnumerable<Finding> Check(PullContext ctx)
@@ -38,7 +42,7 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
             if (!FruLog.Counts(pull, t) || Read(pull, i, t, cones[i], holders[i]) is not { } wave) yield break;
             if (wave.Cones.All(c => c.Count == (wave.Fire ? 4 : 1))) continue;
             wave = wave with { Later = i + 1 < cones.Count ? DiedNext(pull, wave, cones[i + 1]) : [] };
-            if ((Uneven(pull, wave, holders) ?? (wave.Fire ? OutsideFire(pull, wave) : SharedLightning(pull, wave))) is not { } found) continue;
+            if ((WalkedIn(pull, wave, holders) ?? Uneven(pull, wave, holders) ?? (wave.Fire ? OutsideFire(pull, wave) : SharedLightning(pull, wave))) is not { } found) continue;
             yield return wave.Later.Count > 0 ? found with { Until = wave.T + DiesNext } : found;
             yield break;
         }
@@ -49,8 +53,13 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         if (P1Log.At(pull, holder.Id, t) is not { } at || at.Length() < 1) return null;
         var spots = pull.Party.Where(m => m != holder).Select(m => (Who: m, At: P1Log.At(pull, m.Id, t) ?? Vector2.Zero)).ToList();
         var outward = Vector2.Normalize(at);
-        return new(order, t, cones[0][0].Action == FireCone, holder, cones, spots.Where(s => Vector2.Dot(s.At, outward) > Between).ToList(),
-            spots.Where(s => Vector2.Dot(s.At, outward) < -Between).Select(s => s.Who).ToList());
+        (List<(Member Who, Vector2 At)>, List<Member>) Split(float between)
+            => (spots.Where(s => Vector2.Dot(s.At, outward) > between).ToList(), spots.Where(s => Vector2.Dot(s.At, outward) < -between).Select(s => s.Who).ToList());
+        var (side, across) = Split(Between);
+        // Somebody near the middle still belongs to the half they stand in.
+        var unclear = side.Count != 3 && side.Count + across.Count < 7;
+        if (unclear) (side, across) = Split(0);
+        return new(order, t, cones[0][0].Action == FireCone, holder, cones, side, across) { Unclear = unclear };
     }
 
     // Every cone leaves a vulnerability, so whoever got the other side's dies to their own.
@@ -60,13 +69,36 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         return P1Log.KilledBy(pull, next.SelectMany(c => c).Where(h => hit.Contains(h.Target)));
     }
 
+    // Someone from the other group who comes over takes the place of one of the closest, and the cone aimed at them goes back through their own group.
+    private static Finding? WalkedIn(Pull pull, Wave wave, List<Member> holders)
+    {
+        if (P1Log.At(pull, wave.Holder.Id, wave.T) is not { } origin) return null;
+        var outward = Vector2.Normalize(origin);
+        var ranked = pull.Party.Where(m => m != wave.Holder).Select(m => (Who: m, At: P1Log.At(pull, m.Id, wave.T) ?? new Vector2(99))).OrderBy(x => Vector2.Distance(x.At, origin)).ToList();
+        var aimed = wave.Fire ? 1 : 3;
+        bool CameOver(Member m) => holders.IndexOf(m) is var i && (i < 0 || i % 2 != wave.Order % 2)
+                                   && P1Log.At(pull, m.Id, wave.T - 2) is { } before && Vector2.Dot(before, outward) < -Between;
+        var stray = ranked.Take(aimed).Where(x => CameOver(x.Who)).ToList();
+        if (stray.Count != 1) return null;
+        var own = ranked.Where(x => x.Who != stray[0].Who && Vector2.Dot(x.At, outward) > 0 && !CameOver(x.Who)).ToList();
+        if (own.Count != 3 || wave.Cones.FirstOrDefault(c => c.Any(h => h.Target == stray[0].Who.Id)) is not { } cone) return null;
+        float Far(Vector2 at) => Vector2.Distance(at, origin);
+        // Measured from where the tethered player usually stands.
+        var usual = outward * UsualOut;
+        var tooNear = !wave.Fire && origin.Length() < LeastOut && own.Take(aimed).All(x => Vector2.Distance(x.At, usual) < Vector2.Distance(stray[0].At, usual));
+        return FruLog.Report(pull, wave.T, Mechanic, $"{stray[0].Who.Name} came over from the other group and was {(wave.Fire ? "" : "one of the three ")}closest to {wave.Holder.Name}, so a {(wave.Fire ? "fire" : "lightning")} cone went through the other group",
+            $"Until tether {wave.Order + 1} is done, only the four on its side stay near it.{(tooNear ? $" {wave.Holder.Name} also stood only {P1Log.Yalms(origin.Length())} from the middle instead of about {UsualOut:0}y, which let that happen." : "")}",
+            cone, [stray[0].Who], Confidence.Certain, failed: true, alsoKilled: wave.Later) is { } found
+            ? found with { Evidence = [new(wave.T, $"{stray[0].Who.Name} was {P1Log.Yalms(Far(stray[0].At))} from {wave.Holder.Name}; {P1Log.Names(own.Select(x => x.Who))}, who belonged there, were {string.Join(", ", own.Select(x => P1Log.Yalms(Far(x.At))))} away.")] } : null;
+    }
+
     private static Finding? Uneven(Pull pull, Wave wave, List<Member> holders)
     {
         var here = wave.Side.Select(s => s.Who).Append(wave.Holder).ToList();
         if (here.Count == 4) return null;
         var hits = wave.Cones.SelectMany(c => c);
         var wrong = Misplaced(pull, here, wave.Across, wave.Order % 2, holders);
-        var place = here.Count + wave.Across.Count == 8
+        var place = wave.Unclear ? $"The two sides were not four and four for tether {wave.Order + 1}" : here.Count + wave.Across.Count == 8
             ? $"{Math.Max(here.Count, wave.Across.Count)} players stood on one side and {Math.Min(here.Count, wave.Across.Count)} on the other"
             : $"{(here.Count < 4 ? "Only " : "")}{here.Count} players stood on the side of tether {wave.Order + 1}";
         const string rule = "Tethers 1 and 3 go to one side and 2 and 4 to the other; of the rest, the first two in the order healers, tanks, melee, ranged join the first side.";

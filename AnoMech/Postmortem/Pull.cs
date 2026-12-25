@@ -105,6 +105,9 @@ public sealed class Pull
     public uint? Puller { get; internal set; }
     internal Dictionary<uint, List<(double T, Vector2 At, float Heading)>> Tracks { get; } = [];
 
+    // Judges this pull as if a party had recovered the moment everybody was up.
+    internal bool RecoversAtOnce { get; set; }
+
     public Member? Get(uint id) => Party.FirstOrDefault(m => m.Id == id);
     public Member? Get(PartyRole role) => Party.FirstOrDefault(m => m.Role == role);
     public string NameOf(uint id) => Get(id)?.Name ?? (Npcs.TryGetValue(id, out var npc) ? npc.Name : id.ToString("X8"));
@@ -133,8 +136,18 @@ public sealed class Pull
     public bool IsDead(uint member, double t)
     {
         if (Deaths.LastOrDefault(d => d.Victim == member && d.T <= t) is not { } death) return false;
-        return !Hits.Any(h => h.T > death.T + 1.5 && h.T <= t && (h.Source == member || (h.Target == member && h.HpBefore > 0)));
+        return !(FirstSignOfLife(death) <= t);
     }
+
+    // When a player accepted their raise, or the first sign of life where the log misses that.
+    public double? RaisedAt(Death death)
+        => Statuses.Where(s => s.Target == death.Victim && s.Status is Weakness or BrinkOfDeath or Transcendent && s.Gained > death.T).Select(s => (double?)s.Gained)
+            .Append(FirstSignOfLife(death)).Min();
+
+    private const uint Weakness = 43, BrinkOfDeath = 44, Transcendent = 418;
+
+    private double? FirstSignOfLife(Death death)
+        => Hits.FirstOrDefault(h => h.T > death.T + 1.5 && (h.Source == death.Victim || (h.Target == death.Victim && h.HpBefore > 0)))?.T;
 
     public Sample? At(uint actor, double t)
     {

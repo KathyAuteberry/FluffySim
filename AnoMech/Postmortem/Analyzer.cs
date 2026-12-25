@@ -14,6 +14,21 @@ public static class Analyzer
     // `me` is the player whose seat the setup gives.
     public static Verdict Run(Pull pull, PartySetup? setup = null, uint me = 0, Action<IMechanicCheck, Exception>? failed = null)
     {
+        pull.RecoversAtOnce = true;
+        var early = Judge.Collapse(pull);
+        pull.RecoversAtOnce = false;
+        if (early != Judge.Collapse(pull))
+        {
+            pull.RecoversAtOnce = true;
+            var verdict = Judged(pull, setup, me, failed);
+            if (Judge.StandsAlone(verdict)) return verdict;
+            pull.RecoversAtOnce = false;
+        }
+        return Judged(pull, setup, me, failed);
+    }
+
+    private static Verdict Judged(Pull pull, PartySetup? setup, uint me, Action<IMechanicCheck, Exception>? failed)
+    {
         var checks = Checks.Where(c => c.Territory == pull.Territory).ToList();
         var ctx = Context(pull, setup, failed);
         // Before the other pass, whose seats are the ones to stay.
@@ -27,12 +42,15 @@ public static class Analyzer
             var known = findings.ToList();
             findings.AddRange(NormCheck.Check(pull, odd).Where(f => !known.Any(k => Explains(k, f))));
         }
-        var verdict = Judge.Decide(pull, findings);
+        var alone = checks.SelectMany(c => c.TakenAlone(pull)).ToList();
+        findings.RemoveAll(f => alone.Any(a => Math.Abs(f.T - a.T) < 1 && f.AtFault.Any(m => m == a.Who)));
+        var verdict = Judge.Decide(pull, findings) with { TakenAlone = alone };
         var reason = DeathCause.First(pull, verdict.FirstDeath, odd, norms);
         // Jumping off as the enrage goes out isn't a restart.
         if (reason is { Kind: DeathKind.Enrage } && verdict.Cause?.Key == Judge.ResetKey) verdict = verdict with { Cause = null, Chain = [] };
         else verdict = Restarted(pull, verdict, reason);
-        return verdict with { FirstDeathReason = reason };
+        verdict = verdict with { FirstDeathReason = reason };
+        return verdict with { Aftermath = Aftermath.Tell(verdict) };
     }
 
     private static List<Finding> Findings(List<IMechanicCheck> checks, PullContext ctx, PartySetup? setup, uint me, Action<IMechanicCheck, Exception>? failed)
