@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Postmortem.Checks.Dmu;
 
 namespace AnoMech.Postmortem;
 
@@ -24,6 +25,7 @@ public static class GivingUp
             var attacks = marks.Select(s => SourceOf(pull, s)).OfType<string>().Distinct().ToList();
             return new(marks[0].Gained, attacks.Count > 0 ? attacks[0] : "Damage Down", $"{Names(who)} got Damage Down{(attacks.Count > 0 ? $" from {string.Join(" and ", attacks)}" : "")}, so the party jumped off to restart")
             {
+                Detail = pull.Territory == 1363 ? Shown(pull, marks) : "",
                 AtFault = marks.Where(s => !Shared(pull, s)).Select(s => pull.Get(s.Target)!).ToList(), Victims = everyone, Confidence = recent.Count > 0 ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = until, LeadsTo = [Judge.ResetKey],
                 Evidence = marks.Select(s => new Evidence(s.Gained, $"{pull.NameOf(s.Target)} got Damage Down{(SourceOf(pull, s) is { } from ? $" from {from}" : "")}.")).ToList(),
             };
@@ -36,6 +38,13 @@ public static class GivingUp
         };
     }
 
+    private static string Shown(Pull pull, List<StatusSpan> marks)
+    {
+        var told = marks.Select(s => (s.Gained, Text: HitBehind(pull, s) is { } hit ? P1MysteryMagicCheck.Told(hit.Action) : null)).Where(x => x.Text != null).ToList();
+        var texts = told.DistinctBy(x => x.Text).ToList();
+        return string.Join(" ", texts.Select(x => texts.Count > 1 ? $"At {ReportText.Clock(x.Gained)}, {char.ToLowerInvariant(x.Text![0])}{x.Text[1..]}" : x.Text));
+    }
+
     public static bool IsDamageDown(StatusSpan status) => status.Name is "Damage Down" or "ダメージ低下";
 
     // Three or more marked by one moment share somebody's failed mechanic, and the mark doesn't say whose.
@@ -43,9 +52,11 @@ public static class GivingUp
         => pull.Statuses.Where(s => IsDamageDown(s) && Math.Abs(s.Gained - mark.Gained) < 0.7 && pull.Get(s.Target) != null).Select(s => s.Target).Distinct().Count() >= 3;
 
     // The hit that gave a status, which lands up to a second or so before it shows.
-    public static string? SourceOf(Pull pull, StatusSpan status)
+    public static string? SourceOf(Pull pull, StatusSpan status) => HitBehind(pull, status)?.Name;
+
+    private static Hit? HitBehind(Pull pull, StatusSpan status)
         => pull.Hits.Where(h => h.Target == status.Target && pull.IsEnemy(h.Source) && h.T <= status.Gained + 0.05 && h.T > status.Gained - 1.6 && h.Name != "" && !h.Name.StartsWith("unknown_", StringComparison.Ordinal))
-            .OrderBy(h => h.Damage > 0).LastOrDefault()?.Name;
+            .OrderBy(h => h.Damage > 0).LastOrDefault();
 
     private static string Names(IReadOnlyList<Member> members)
         => members.Count == 1 ? members[0].Name : $"{string.Join(", ", members.Take(members.Count - 1).Select(m => m.Name))} and {members[^1].Name}";

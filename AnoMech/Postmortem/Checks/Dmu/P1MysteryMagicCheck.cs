@@ -24,6 +24,12 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
                 if (fire == null || from > 42) yield return found;
     }
 
+    private static string Told(string name, bool lie) => lie ? $"The {name} Kefka showed was a lie, so the gaps in it were dangerous." : $"The {name} Kefka showed was real.";
+
+    // Null for any other attack.
+    internal static string? Told(uint action)
+        => Ice.Contains(action) ? Told("Blizzard", action == ActionId.BlizzardHidden) : Thunder.Contains(action) ? Told("Thunder", action == ActionId.ThunderHidden) : null;
+
     private static IEnumerable<Finding> StoodInIt(Pull pull, double from, double to, string mechanic)
     {
         var hits = pull.Hits.Where(h => h.T >= from && h.T <= to && (Ice.Contains(h.Action) || Thunder.Contains(h.Action)) && Pull.IsPlayer(h.Target)).ToList();
@@ -37,9 +43,7 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
             var areas = new List<(string Name, bool Lie)>();
             if (group.FirstOrDefault(h => Ice.Contains(h.Action)) is { } ice) areas.Add(("Blizzard", ice.Action == ActionId.BlizzardHidden));
             if (group.FirstOrDefault(h => Thunder.Contains(h.Action)) is { } thunder) areas.Add(("Thunder", thunder.Action == ActionId.ThunderHidden));
-            dead.Add((member, string.Join(" and ", areas.Select(a => a.Name)), string.Join(" ", areas.Select(a => a.Lie
-                ? $"The {a.Name} Kefka showed was a lie, so the gaps in it were dangerous."
-                : $"The {a.Name} Kefka showed was real."))));
+            dead.Add((member, string.Join(" and ", areas.Select(a => a.Name)), string.Join(" ", areas.Select(a => Told(a.Name, a.Lie)))));
         }
         foreach (var same in dead.GroupBy(d => (d.Areas, d.Told)))
         {

@@ -1,6 +1,7 @@
 using AnoMech.Postmortem;
 using AnoMech.Postmortem.Checks.Dmu;
 using AnoMech.Tests.Postmortem.Live;
+using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
 namespace AnoMech.Tests.Postmortem;
 
@@ -13,7 +14,24 @@ public sealed class GivingUpTests
 
         Assert.That(verdict.Cause!.AtFault.Select(m => m.Name), Is.EqualTo(new[] { "Player 2" }));
         Assert.That(verdict.Cause.Mechanic, Is.EqualTo("Blizzard III Blowout"));
+        Assert.That(verdict.Cause.Detail, Does.StartWith("The Blizzard Kefka showed was "));
         Assert.That(verdict.Chain.Select(f => f.Key), Does.Contain(Judge.ResetKey));
+    }
+
+    [Test]
+    public void TwoAreasOnePartyFailedAtDifferentTimesAreEachToldWithTheirs()
+    {
+        const uint player = 0x10000001, boss = 0x40000001;
+        var pull = new Pull { Index = 1, Territory = 1363, Start = DateTimeOffset.UnixEpoch, Outcome = Outcome.Wipe, WipeAt = 70, Length = 70 };
+        pull.Party.Add(new() { Id = player, Name = "Player 1", Job = 19 });
+        pull.Party.Add(new() { Id = player + 1, Name = "Player 2", Job = 24 });
+        foreach (var (target, t, action) in new[] { (player, 37.0, ActionId.BlizzardShown), (player + 1, 53.0, ActionId.BlizzardHidden) })
+        {
+            pull.Hits.Add(new(t - 0.5, 1, boss, "Kefka", action, "Blizzard III Blowout", target, 0, 1, HitKind.Damage, 1000, 100_000, 100_000, null, null, 0));
+            pull.Statuses.Add(new(0xB5F, "Damage Down", target, boss, "Kefka", t, 180, 0));
+        }
+
+        Assert.That(GivingUp.Explain(pull, 60, 70)!.Detail, Is.EqualTo("At 0:37, the Blizzard Kefka showed was real. At 0:53, the Blizzard Kefka showed was a lie, so the gaps in it were dangerous."));
     }
 
     [TestCase("ダメージ低下", true, false)]
