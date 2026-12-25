@@ -36,6 +36,32 @@ public class FruApocalypseLearnTests
         Assert.That(guidance.Steps.Where(s => s.Deadline is null), Is.Empty, Describe(guidance));
     }
 
+    [TestCase(0, PartyRole.MeleeDpsA, new[] { 12.8f })]
+    [TestCase(1, PartyRole.MeleeDpsA, new[] { 12.8f })]
+    [TestCase(0, PartyRole.OffTank, new[] { 12.8f, 38.65f })]
+    [TestCase(1, PartyRole.OffTank, new[] { 12.8f, 38.65f })]
+    public void DarkEruptionDoesNotPauseTheRunButIsStillOnTheSheet(int strat, PartyRole seat, float[] expected)
+    {
+        var pauses = new System.Collections.Generic.List<float>();
+        LearnSheet? sheet = null;
+        var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 4, new()
+        {
+            Learn = true,
+            PlayerRole = seat,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                sheet ??= p.Game.ActiveScenario?.LearnSheet;
+                if (p.Game.LearnAssist is not { AutoPaused: true } assist || pauses.Contains(p.Time)) return;
+                pauses.Add(p.Time);
+                Assert.That(assist.PausedForRows.Any(r => r.Cells[0] == "Dark Eruption"), Is.False);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(sheet!.Rows.Any(r => r.Cells[0] == "Dark Eruption"), Is.True);
+        Assert.That(pauses, Is.EqualTo(expected.Select(t => t + LearnAssist.PauseDelay)).Within(0.05f));
+    }
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {

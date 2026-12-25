@@ -168,7 +168,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         };
         if (state.Order(role) is var order and > 0)
             rows.Add(new(12.8f, WaterAt[order - 1], 2461, [$"Water {order}", "Spell-in-Waiting: Dark Water III", "A four-player stack on you: your group stacks on you"]));
-        rows.Add(new(30.95f, 36.03f, 0, ["Dark Eruption", "Everyone", "Spread on the safe lane"]));
+        rows.Add(new(30.95f, 36.03f, 0, ["Dark Eruption", "Everyone", "Spread on the safe lane"], Pauses: false));
         if (role == state.BaitTank)
             rows.Add(new(38.65f, 44.1f, 0, ["Darkest Dance", "You bait", "Run out farthest from the boss and invuln"]));
         return new LearnSheet(["Mechanic", "Your part", "Means"], rows.OrderBy(r => r.ResolvesAt).ToList());
