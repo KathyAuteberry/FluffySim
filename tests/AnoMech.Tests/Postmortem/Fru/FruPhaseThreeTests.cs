@@ -77,6 +77,14 @@ public sealed class FruPhaseThreeTests
     }
 
     [Test]
+    public void Whoever_lost_their_rewind_by_dying_is_not_named_when_nobody_is_to_blame_for_that_death()
+    {
+        var cause = FruFixtures.Cause("fru-relativity-rewind-lost");
+        Assert.That(cause.AtFault, Is.Empty);
+        Assert.That(cause.Detail, Does.Contain("Nobody is named"));
+    }
+
+    [Test]
     public void Being_thrown_off_earlier_is_blamed_on_the_two_who_stood_too_close()
         => Assert.That(FruFixtures.Cause("fru-apocalypse-doubled").AtFault, Has.Count.EqualTo(2));
 

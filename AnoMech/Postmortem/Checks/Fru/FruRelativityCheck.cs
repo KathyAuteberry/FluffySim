@@ -110,8 +110,9 @@ public sealed class FruRelativityCheck : IMechanicCheck
         var absent = due.Where(m => Glass(m) == null).ToList();
         if (absent.Count > 0)
         {
+            var (atFault, why) = Raised(pull, absent, t - 40, t);
             var raised = absent.All(m => pull.Deaths.Any(d => d.Victim == m.Id && d.T < t && d.T > t - 40));
-            return FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(absent)} {P1Log.Were(absent)} not at an hourglass for their laser{(raised ? " after an earlier death" : "")}, so it hit {victims}", rule, hits, absent, raised ? Confidence.Likely : Confidence.Certain);
+            return FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(absent)} {P1Log.Were(absent)} not at an hourglass for their laser{(raised ? " after an earlier death" : "")}, so it hit {victims}", $"{rule}{why}", hits, atFault, why != "" ? Confidence.Likely : Confidence.Certain);
         }
         var shared = due.GroupBy(m => Glass(m)!.Value).FirstOrDefault(g => g.Count() > 1);
         if (shared != null)
@@ -140,17 +141,25 @@ public sealed class FruRelativityCheck : IMechanicCheck
         var middle = holders.Where(m => Out(pull, m, t) < Middle).ToList();
         if (middle.Count > 0)
         {
+            var (atFault, why) = Raised(pull, middle, start, t);
             var raised = middle.All(m => pull.Deaths.Any(d => d.Victim == m.Id && d.T > start && d.T < t));
             yield return FruLog.Report(pull, t, Mechanic, raised
                     ? $"{P1Log.Names(middle)} had died earlier and lost their rewind, so Dark Eruption went off in the middle"
                     : $"{P1Log.Names(middle)} set {(middle.Count == 1 ? "their" : "the")} rewind in the middle with Dark Eruption on {(middle.Count == 1 ? "them" : "both")}",
-                raised ? $"{rule}{string.Concat(middle.Select(m => $" {FruLog.Why(pull, pull.Deaths.Last(d => d.Victim == m.Id && d.T < t))}"))}" : rule,
-                hits, middle, raised ? Confidence.Likely : Confidence.Certain)!;
+                $"{rule}{why}", hits, atFault, why != "" ? Confidence.Likely : Confidence.Certain)!;
             yield break;
         }
         var close = holders.Where(m => Out(pull, m, t) < RewindOut).ToList();
         if (close.Count > 0 && FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(close)} set {(close.Count == 1 ? "their" : "the")} rewind only {P1Log.Yalms(close.Min(m => Out(pull, m, t)))} from the middle, so Dark Eruption reached the stack",
                 rule, hits, close, Confidence.Likely) is { } reached) yield return reached;
+    }
+
+    // Whoever was raised in between isn't at fault for what their death cost them, only whoever caused that death.
+    private static (List<Member> AtFault, string Why) Raised(Pull pull, List<Member> who, double from, double t)
+    {
+        var deaths = who.Select(m => pull.Deaths.LastOrDefault(d => d.Victim == m.Id && d.T > from && d.T < t)).OfType<Death>().ToList();
+        return (who.Where(m => deaths.All(d => d.Victim != m.Id)).Concat(deaths.SelectMany(d => FruLog.Blamed(pull, d))).Distinct().ToList(),
+            string.Concat(deaths.Select(d => $" {FruLog.Because(pull, d)}")));
     }
 
     // Looking at one of the eyes is a Doom that nothing removes. Its death can come late enough that somebody
