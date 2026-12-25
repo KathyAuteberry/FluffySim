@@ -27,6 +27,7 @@ public sealed class TopBlueScreenScenario : IMultiplayerReplayable
 
     public string Name => "Blue Screen";
     public IPhase Phase => TopNativeZone.P4;
+    public float BgmSecondsAtStart => 176.7f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopBlueScreenAi()];
@@ -58,6 +59,8 @@ public sealed class TopBlueScreenScenario : IMultiplayerReplayable
     private readonly List<SimEnemy?> proteanHelpers = [];
     private readonly List<SimEnemy?> stackHelpers = [];
     private readonly List<SimEnemy?> repeaterHelpers = [];
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(56.93f, world.SilenceBgm);
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

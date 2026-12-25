@@ -62,6 +62,7 @@ public sealed class UwuPrimalRouletteScenario : IScenario
 
     public string Name => "Primal Roulette";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 251.4f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuPrimalRouletteAi()];
     public void DrawSettings() => settings.Draw();

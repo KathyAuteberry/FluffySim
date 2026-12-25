@@ -22,6 +22,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
     public bool SupportsMultiplayer => true;
     public string Name => "Crystallize Time";
     public IPhase Phase => FruZone.P4;
+    public float BgmSecondsAtStart => 80.77f;
 
     public IReadOnlyList<IScenarioAi> AiStrats => strats;
     private readonly IReadOnlyList<IScenarioAi> strats = [new FruCrystallizeTimeAi(), new FruCrystallizeTimeElementalAi()];

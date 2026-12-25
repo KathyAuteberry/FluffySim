@@ -43,6 +43,7 @@ public sealed class UwuInfernalNailsScenario : IScenario
 
     public string Name => "Nails and Crimson Cyclones";
     public IPhase Phase => UwuNativeZone.Ifrit;
+    public ushort? Bgm => UwuNativeZone.Garuda.Bgm;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuInfernalNailsAi()];
     public void DrawSettings() => settings.Draw();
@@ -62,6 +63,8 @@ public sealed class UwuInfernalNailsScenario : IScenario
     private SimEnemy?[] helpers = [];
     private PartyRole holder = PartyRole.OffTank;
     private bool warped;
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(8.42f, () => world.SwitchBgm(UwuNativeZone.Ifrit.Bgm));
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

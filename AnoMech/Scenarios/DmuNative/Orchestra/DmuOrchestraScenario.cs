@@ -16,6 +16,7 @@ public sealed class DmuOrchestraScenario : IScenario
 {
     public string Name => "Maddening Orchestra";
     public IPhase Phase => DmuZone.P5;
+    public float BgmSecondsAtStart => 143.22f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuOrchestraAi()];

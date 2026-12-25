@@ -22,6 +22,7 @@ public sealed class TopOmegaScenario : IMultiplayerReplayable
 {
     public string Name => "Omega";
     public IPhase Phase => TopNativeZone.P5;
+    public float BgmSecondsAtStart => 190.6f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
 

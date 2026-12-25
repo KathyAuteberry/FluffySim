@@ -45,6 +45,7 @@ public sealed class UwuWakingTitanScenario : IScenario
 
     public string Name => "Waking Titan";
     public IPhase Phase => UwuNativeZone.Titan;
+    public float BgmSecondsAtStart => 2.9f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingTitanAi()];
     public void DrawSettings() => settings.Draw();

@@ -148,6 +148,15 @@ Resolved from the 2026-11-11/12/13 FRU captures (2026-11-13, `docs/research/fru-
 
 - **FRU phase music.** Codex chose 800/230/802/801 by track name. Retail's director sends the FRU
   arrangements 20134/20135/20105/20137 (plus 20136 for the intermission and 1 for silence before P4/P5).
+- **Where phase music starts.** From retail recordings, every native scenario against its track: `docs/research/native-music-timing.md`
+  (2026-12-25). Still open:
+  - The track starts at the reset, so retail has no fixed second: DSR Strength and Sanctity, TOP Program Loop and Pantokrator, UWU
+    Garuda, FRU Fall of Faith, TEA Living Liquid, and the first track of UWU Infernal Nails and TEA Limit Cut and BJ/CC. Ours
+    start from the top, except TEA's.
+  - No recording: DSR P1. Nothing to line up: FRU Pandora's Box.
+  - TEA Temporal Stasis starts 193.87 s in, the slowest kill; the five recorded pulls had 151 to 181 s.
+  - Follow a kill, set to the middle of the recordings: DMU Kefka Says, TOP Transition and Blue Screen, DSR P7's opening.
+  - From one pull each: TOP Sigma, Omega and Wave Cannon 2. Music was checked against packets, not by ear.
 - **FRU P3 weather and stage.** Time-stop (weather 106, stage slot 40 `0x00200010`) lasts only from the
   Ultimate Relativity cast to 61.25 s after it; Apocalypse runs in weather 105 with the normal stage.
 - **Darklit water head marker.** A Codex test asserted none; retail shows head marker 62 on both water

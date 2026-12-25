@@ -18,6 +18,7 @@ public sealed class UwuPredationScenario : IScenario
 {
     public string Name => "Ultimate Predation";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 67.97f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuPredationAi()];
     public void DrawSettings() => settingsWindow.Draw();

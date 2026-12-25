@@ -19,6 +19,7 @@ public sealed class TopSigmaScenario : IMultiplayerReplayable
 {
     public string Name => "Sigma";
     public IPhase Phase => TopNativeZone.P5;
+    public float BgmSecondsAtStart => 98.35f;
     public bool SupportsMultiplayer => true;
 
     public void DrawSettings() => settingsWindow.Draw();

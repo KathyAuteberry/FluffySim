@@ -29,6 +29,7 @@ public sealed class DmuCelestriadScenario : IMultiplayerReplayable
 {
     public string Name => "Celestriad";
     public IPhase Phase => DmuZone.P5;
+    public float BgmSecondsAtStart => 73.92f;
     public bool SupportsSolo => false;
     public bool SupportsMultiplayer => true;
 

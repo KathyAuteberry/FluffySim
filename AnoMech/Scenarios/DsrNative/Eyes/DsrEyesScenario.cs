@@ -26,6 +26,7 @@ public sealed class DsrEyesScenario : IScenario
     public int BlueHealingHits { get; private set; }
     public int RedDamageHits { get; private set; }
     public IPhase Phase => DsrZone.P4;
+    public ushort? Bgm => PhaseMusic.Silence;
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrEyesAi()];
 
@@ -88,6 +89,13 @@ public sealed class DsrEyesScenario : IScenario
         public bool Popped { get; set; }
         // UNVERIFIED: the model is scaled by the hitbox radius; how the game sizes it was never seen.
         public float Scale { get; set; }
+    }
+
+    public void RunInstanceEvents(SimWorld world)
+    {
+        world.Events.Add(6f, () => world.SwitchBgm(DsrZone.P4.Bgm));
+        world.Events.Add(91.82f, world.SilenceBgm);
+        world.Events.Add(110.92f, () => world.SwitchBgm(DsrEyesConstants.RescueBgm));
     }
 
     public void Run(SimWorld worldParam, int? selectedAi)

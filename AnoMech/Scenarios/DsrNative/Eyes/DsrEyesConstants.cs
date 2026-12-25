@@ -2,6 +2,8 @@ namespace AnoMech.Scenarios.DsrNative.Eyes;
 
 public static class DsrEyesConstants
 {
+    public const ushort RescueBgm = 924;
+
     public static class BNpcBaseId
     {
         public const uint Haurchefant = 13117;

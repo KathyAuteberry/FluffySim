@@ -47,6 +47,7 @@ public sealed class UwuAnnihilationScenario : IScenario
 
     public string Name => "Ultimate Annihilation";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 146.38f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuAnnihilationAi()];
     public void DrawSettings() => settings.Draw();

@@ -26,6 +26,8 @@ public sealed class TopTransitionScenario : IMultiplayerReplayable
 
     public string Name => "Transition";
     public IPhase Phase => TopNativeZone.P3;
+    public ushort? Bgm => TopNativeZone.P2.Bgm;
+    public float BgmSecondsAtStart => 147.3f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopTransitionAi()];
@@ -53,6 +55,8 @@ public sealed class TopTransitionScenario : IMultiplayerReplayable
     private TopTransitionState state = null!;
     private SimEnemy? omega;
     private readonly List<SimEnemy?> helpers = [];
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(10.73f, () => world.SwitchBgm(TopNativeZone.P3.Bgm));
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

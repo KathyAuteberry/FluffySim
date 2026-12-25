@@ -32,6 +32,7 @@ public sealed class DmuBlackHoleScenario : IScenario
 
     public string Name => "Black Hole";
     public IPhase Phase => DmuZone.P3;
+    public float BgmSecondsAtStart => 163.35f;
     public bool SupportsMultiplayer => true;
 
     public void DrawSettings() => settingsWindow.Draw();
