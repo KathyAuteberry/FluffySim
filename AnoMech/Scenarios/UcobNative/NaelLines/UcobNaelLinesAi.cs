@@ -67,7 +67,8 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>, ILearnTex
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(RavensbeakAt + 0.1f).Min();
             var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label,
+                previewAt: order.Label == nameof(RecentreNaelForRavensbeak) ? order.At - 2.5f : null, reaction: order.Label switch
             {
                 nameof(ResolveTheFirstLine) or nameof(ResolveTheThirdLine) => BotReaction.Tight,
                 nameof(StackForTheFirstFireWhileDodgingWings) or nameof(DodgeThreeWingsAndCleanseTheSecondDooms)

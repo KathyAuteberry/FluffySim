@@ -35,6 +35,7 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
     private const float TwisterSpreadRadius = 12f;
     private const float FrontHatchTakenAfter = 6.35f;
     private const float GatherAfterTwisterHit = 1.9f;
+    private const float TooShortToGrade = 1.5f;
 
     private static readonly Vector2 Gather = new(0f, -4f);
     private static readonly Vector2 Stack = new(0f, 0f);
@@ -100,8 +101,10 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
         foreach (var order in orders.OrderBy(o => o.At))
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(EndsAt).Min();
-            var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            var deadline = next - order.At > TooShortToGrade ? next - 0.1f : next + 0.05f;
+            var previous = orders.Where(o => o.At < order.At && (o.Role is null || o.Role == player)).Select(o => (float?)o.At).Max();
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label,
+                previewAt: order.Label is nameof(GatherForNaelsLine) or nameof(D3BaitsLiquidHellAlongTheSouthEdge) ? previous + 0.1f : null, reaction: order.Label switch
             {
                 nameof(D3BaitsLiquidHellAlongTheSouthEdge) => BotReaction.Tight,
                 nameof(StepOffTheTwistersWhileTheSouthLinkTakesItsHatch) or nameof(GatherForMegaflareAndTheTankBusters) => BotReaction.Quick,
