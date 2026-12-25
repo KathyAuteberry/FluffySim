@@ -293,10 +293,11 @@ public sealed class ForsakenCheck : IMechanicCheck
             var stacked = pull.HitsOf(ActionId.Spelldriver, wave.T, wave.T + 1.5).Select(h => h.Target).ToHashSet();
             var missing = wave.Jobs.Where(j => (j.Value is ForsakenJob.StackHelp || j.Value is ForsakenJob.ConeSoak && wave.Index % 2 == 0) && !stacked.Contains(j.Key)).Select(j => j.Key).ToList();
             if (missing.Count == 0) continue;
-            return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {Names(pull, missing)} missed the stack, and {Names(pull, victims)} died in it")
+            var alone = P1Log.Alone(pull, stack.ToList(), P1Log.Members(pull, missing), 3);
+            return new Finding(wave.SpellT, Mechanic, alone != null ? $"{Set(wave)}: {alone.Name} had a stack and wasn't with {Names(pull, missing)}, who share it" : $"{Set(wave)}: {Names(pull, missing)} missed the stack, and {Names(pull, victims)} died in it")
             {
-                Detail = "Each stack needs three players.", AtFault = missing.Select(id => pull.Get(id)!).ToList(), Victims = victims,
-                Confidence = Confidence.Certain, Impact = Impact.Kills, Until = wave.SpellT + 6, Evidence = evidence, LeadsTo = LaterSets(wave.Index),
+                Detail = "Each stack needs three players.", AtFault = alone != null ? [alone] : missing.Select(id => pull.Get(id)!).ToList(), Victims = victims,
+                Confidence = missing.Count == 1 ? Confidence.Certain : Confidence.Likely, Impact = Impact.Kills, Until = wave.SpellT + 6, Evidence = evidence, LeadsTo = LaterSets(wave.Index),
             };
         }
         return null;

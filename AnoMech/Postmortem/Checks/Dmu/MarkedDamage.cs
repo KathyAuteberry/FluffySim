@@ -33,7 +33,7 @@ internal static class MarkedDamage
         return new(first.Mark.Gained, GivingUp.SourceOf(pull, first.Mark) ?? "Damage Down", $"{P1Log.Names(who.Select(l => l.Who))} got Damage Down, and the damage that cost let Kefka reach his enrage")
         {
             Detail = $"It cost about {Millions(who.Sum(l => l.Damage))} damage, and only {Millions(missing)} was missing. Damage Down takes away 90% of a player's damage, so dying early to lose it costs less than waiting it out.",
-            AtFault = who.Select(l => l.Who).ToList(), Victims = pull.Party.Select(m => m.Id).ToList(),
+            AtFault = who.Where(l => !GivingUp.Shared(pull, l.Mark)).Select(l => l.Who).ToList(), Victims = pull.Party.Select(m => m.Id).ToList(),
             Confidence = who.Sum(l => l.Damage) >= missing * Clear ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = enrage + 15, LeadsTo = [key],
             Evidence = who.Select(l => new Evidence(l.Mark.Gained, FormattableString.Invariant($"{l.Who.Name} had Damage Down for {(l.Mark.Lost is { } gone && gone < enrage ? gone : enrage) - l.Mark.Gained:F0} s, worth about {l.Damage / 1e6:F1}M damage."))).ToList(),
         };

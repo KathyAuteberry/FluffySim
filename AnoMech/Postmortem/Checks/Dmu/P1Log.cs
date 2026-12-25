@@ -70,6 +70,16 @@ internal static class P1Log
         return ranked.Where(x => x.Off >= ranked[0].Off - clear).Select(x => x.Member).ToList();
     }
 
+    // One player alone in a stack while everyone it lacks stands in one place: that one is out of position, not the others.
+    public static Member? Alone(Pull pull, IReadOnlyCollection<Hit> stack, IReadOnlyCollection<Member> missing, int needed)
+        => needed > 2 && stack.Count == 1 && missing.Count == needed - 1 && Together(pull, missing, stack.First().T) ? pull.Get(stack.First().Target) : null;
+
+    public static bool Together(Pull pull, IReadOnlyCollection<Member> members, double t)
+    {
+        var at = members.Select(m => At(pull, m.Id, t)).ToList();
+        return at.All(a => a != null && at.All(b => b != null && Vector2.Distance(a.Value, b.Value) < 5));
+    }
+
     public static List<Member> Members(Pull pull, IEnumerable<uint> ids) => ids.Distinct().Select(pull.Get).OfType<Member>().ToList();
 
     public static string Names(IEnumerable<Member> members)

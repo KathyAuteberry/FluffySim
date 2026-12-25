@@ -108,6 +108,12 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !hit.Contains(m.Id)).ToList();
         if (missing.Count == 0) return null;
         var t = thin[0].T;
+        if (P1Log.Alone(pull, thin, missing, 4) is { } loner)
+            return new(t, Mechanic, $"{loner.Name} had the fire stack and wasn't with the rest of the group")
+            {
+                Detail = $"This fire was a stack{(ctx.Mana ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {loner.Name} was at {P1Log.Place(P1Log.At(pull, loner.Id, t)!.Value)}.",
+                AtFault = [loner], Victims = killed, Confidence = Confidence.Likely, Until = t + 9,
+            };
         return new(t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)}n't in the fire stack, and {thin.Count} players weren't enough for it")
         {
             Detail = $"This fire was a stack{(ctx.Mana ? ": tanks and healers share one, damage dealers the other" : " for four players")}. {missing[0].Name} was at {P1Log.Place(P1Log.At(pull, missing[0].Id, t)!.Value)}.",

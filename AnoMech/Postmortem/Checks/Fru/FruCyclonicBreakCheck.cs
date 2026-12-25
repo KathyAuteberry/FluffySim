@@ -49,6 +49,13 @@ public sealed class FruCyclonicBreakCheck : IMechanicCheck
         if (elsewhere.Count == 0 && strayed is [var stray])
             return FruLog.Report(pull, hit[0].T, Mechanic, $"{stray.Name} stood too close to the next pair, so their circles hit each other",
                 "With fire the party takes the hit in pairs, a quarter of the way round from each other.", hit, [stray], Confidence.Likely);
+        if (elsewhere.Count is 1 or 2 && alone.Count == elsewhere.Count)
+        {
+            var off = elsewhere.Concat(alone).Where(m => OffCross(pull, m, hit[0].T)).ToList();
+            return FruLog.Report(pull, hit[0].T, Mechanic, $"{P1Log.Names(alone)} took the hit alone, and {P1Log.Names(elsewhere)} {P1Log.Were(elsewhere)} with nobody",
+                $"With fire the party takes the hit in pairs, a quarter of the way round from each other. {(off.Count is 1 or 2 ? $"{P1Log.Names(off)} {P1Log.Were(off)} out of line with the other pairs." : "Nobody is named, because the log doesn't show who was out of place.")}",
+                hit, off.Count is 1 or 2 ? off : [], Confidence.Likely);
+        }
         return elsewhere.Count is > 0 and <= 2
             ? FruLog.Report(pull, hit[0].T, Mechanic, $"{P1Log.Names(elsewhere)} didn't share the hit with a partner{(alone.Count > 0 ? $", so {P1Log.Names(alone)} took it alone" : "")}",
                 "With fire the party takes the hit in pairs.", hit, elsewhere, Confidence.Certain)

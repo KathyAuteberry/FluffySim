@@ -37,7 +37,7 @@ public sealed class FruLightRampantCheck : IMechanicCheck
             // The hit leaves them open to the next one, which is usually their tower.
             var died = puddle.Where(h => pull.Deaths.Any(d => d.Victim == h.Target && !P1Log.Fell(d) && d.T > t && d.T < t + 7 && DeathCause.Fatal(pull, d).Hit is { Action: Puddle or Tower } fatal && fatal.T < t + 3)).Select(h => h.Target).ToList();
             if (died.Count == 0) continue;
-            var carriers = pull.HitsOf(Puddle, start, t + 4).GroupBy(h => h.Target).Where(g => g.Count() > 2).Select(g => g.Key).ToHashSet();
+            var carriers = Carriers(pull, start, t + 4);
             var owner = P1Log.Members(pull, puddle.Select(h => h.Target).Where(carriers.Contains));
             var other = P1Log.Members(pull, puddle.Select(h => h.Target).Where(id => !carriers.Contains(id)));
             var members = P1Log.Members(pull, puddle.Select(h => h.Target));
@@ -48,6 +48,9 @@ public sealed class FruLightRampantCheck : IMechanicCheck
         }
         return null;
     }
+
+    private static HashSet<uint> Carriers(Pull pull, double from, double to)
+        => pull.HitsOf(Puddle, from, to).GroupBy(h => h.Target).Where(g => g.Count() > 2).Select(g => g.Key).ToHashSet();
 
     private static Finding? Chains(Pull pull, double start)
     {
@@ -94,11 +97,6 @@ public sealed class FruLightRampantCheck : IMechanicCheck
         var stacks = FruLog.Resolves(pull, start, start + 20, Stack).Where(s => s.Count > 0).ToList();
         if (stacks.Count != 2 || !FruLog.Counts(pull, stacks[0][0].T)) return null;
         const string rule = "The party splits north and south, four to each stack. With two stacks on one side, someone has to swap.";
-        var t = stacks[0][0].T;
-        var missing = pull.Party.Where(m => stacks.All(s => s.All(h => h.Target != m.Id))).Select(m => P1Log.At(pull, m.Id, t)).ToList();
-        // Three standing together and the marked player somewhere else.
-        if (stacks.FirstOrDefault(s => s.Count == 1) is { } alone && missing.Count == 3 && missing.All(a => a != null && missing.All(b => b != null && Vector2.Distance(a.Value, b.Value) < 5)))
-            return FruLog.Report(pull, t, Mechanic, $"{pull.NameOf(alone[0].Target)} had a stack and wasn't with the rest of the group", rule, alone, P1Log.Members(pull, [alone[0].Target]), Confidence.Likely, failed: true);
         return FruLog.Uneven(pull, stacks, 4, Mechanic, rule);
     }
 
@@ -139,9 +137,14 @@ public sealed class FruLightRampantCheck : IMechanicCheck
         var full = pull.Party.Where(m => !pull.IsDead(m.Id, blast.T - 0.5) && Stacks(pull, m.Id, blast.T - 1.5) > 3).ToList();
         if (full.Count is 0 or > 2) return null;
         var why = pull.HitsOf(Tower, start + 20, start + 28).Any(h => full.Any(m => m.Id == h.Target)) ? " They took the last tower although they already had three stacks." : "";
-        return new(why != "" ? start + 25.8 : blast.T - 1, Mechanic, $"{P1Log.Names(full)} had one stack of Lightsteeped too many, and the fifth one killed the party")
+        // A stack out of somebody else's puddle is as much the doing of whoever dropped it.
+        var carriers = Carriers(pull, start, start + 20);
+        var droppers = why != "" ? [] : P1Log.Members(pull, FruLog.Resolves(pull, start, start + 20, Puddle).Where(p => p.Any(h => full.Any(m => m.Id == h.Target) && !carriers.Contains(h.Target)))
+            .SelectMany(p => p).Select(h => h.Target).Where(carriers.Contains)).Except(full).ToList();
+        if (droppers.Count > 0) why = $" {P1Log.Names(full)} had been hit by a puddle that {P1Log.Names(droppers)} dropped.";
+        return new(droppers.Count == 0 && why != "" ? start + 25.8 : blast.T - 1, Mechanic, $"{P1Log.Names(full)} had one stack of Lightsteeped too many, and the fifth one killed the party")
         {
-            Detail = $"Everyone should have three before the cones at the end, which add one more.{why}", AtFault = full, Confidence = Confidence.Certain, Key = FifthKey,
+            Detail = $"Everyone should have three before the cones at the end, which add one more.{why}", AtFault = [.. full, .. droppers], Confidence = droppers.Count > 0 ? Confidence.Likely : Confidence.Certain, Key = FifthKey,
             Victims = pull.Deaths.Where(d => d.T > blast.T && d.T < blast.T + 5).Select(d => d.Victim).Distinct().ToList(), Until = blast.T + 5,
         };
     }

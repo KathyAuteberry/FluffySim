@@ -60,6 +60,6 @@ public sealed class FruApocalypseCheck : IMechanicCheck
         if (ranked[0].Off < 6)
             return FruLog.Report(pull, t, "Darkest Dance", $"No tank had moved out for it, so it hit {hits.Count} players", rule, hits, ranked.Count == 1 ? [ranked[0].Member] : [], Confidence.Certain);
         var near = P1Log.Names(pull, hits.Where(h => h.Target != ranked[0].Member.Id).Select(h => h.Target));
-        return FruLog.Report(pull, t, "Darkest Dance", $"{ranked[0].Member.Name} was only {P1Log.Yalms(ranked[0].Off)} out for it, so it also hit {near}", rule, hits, [ranked[0].Member], Confidence.Certain);
+        return FruLog.Report(pull, t, "Darkest Dance", $"{ranked[0].Member.Name} was only {P1Log.Yalms(ranked[0].Off)} out for it, so it also hit {near}", rule, hits, [ranked[0].Member], Confidence.Likely);
     }
 }

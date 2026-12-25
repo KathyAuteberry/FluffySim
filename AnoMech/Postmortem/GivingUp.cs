@@ -24,7 +24,7 @@ public static class GivingUp
             var attacks = marks.Select(s => SourceOf(pull, s)).OfType<string>().Distinct().ToList();
             return new(marks[0].Gained, attacks.Count > 0 ? attacks[0] : "Damage Down", $"{Names(who)} got Damage Down{(attacks.Count > 0 ? $" from {string.Join(" and ", attacks)}" : "")}, so the party jumped off to restart")
             {
-                AtFault = who, Victims = everyone, Confidence = recent.Count > 0 ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = until, LeadsTo = [Judge.ResetKey],
+                AtFault = marks.Where(s => !Shared(pull, s)).Select(s => pull.Get(s.Target)!).ToList(), Victims = everyone, Confidence = recent.Count > 0 ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = until, LeadsTo = [Judge.ResetKey],
                 Evidence = marks.Select(s => new Evidence(s.Gained, $"{pull.NameOf(s.Target)} got Damage Down{(SourceOf(pull, s) is { } from ? $" from {from}" : "")}.")).ToList(),
             };
         }
@@ -37,6 +37,10 @@ public static class GivingUp
     }
 
     public static bool IsDamageDown(StatusSpan status) => status.Name is "Damage Down" or "ダメージ低下";
+
+    // Three or more marked by one moment share somebody's failed mechanic, and the mark doesn't say whose.
+    public static bool Shared(Pull pull, StatusSpan mark)
+        => pull.Statuses.Where(s => IsDamageDown(s) && Math.Abs(s.Gained - mark.Gained) < 0.7 && pull.Get(s.Target) != null).Select(s => s.Target).Distinct().Count() >= 3;
 
     // The hit that gave a status, which lands up to a second or so before it shows.
     public static string? SourceOf(Pull pull, StatusSpan status)

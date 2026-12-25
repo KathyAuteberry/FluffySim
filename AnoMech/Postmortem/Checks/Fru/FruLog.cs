@@ -127,6 +127,11 @@ internal static class FruLog
             return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} missing from a stack, {(lost.Count == missing.Count ? "" : $"{P1Log.Names(pull, lost.Select(d => d.Victim))} ")}already dying from an earlier hit",
                 $"{rule} {string.Join(" ", lost.Select(d => Why(pull, d)))}", all, blamed, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
         }
+        if (stacks.Select(s => P1Log.Alone(pull, s, missing, needed)).FirstOrDefault(m => m != null) is { } loner)
+            return Report(pull, t, mechanic, $"{loner.Name} had a stack and wasn't with the rest of the group", rule, all, [loner], Confidence.Likely, failed: true, alsoKilled: alsoKilled);
+        // As many in the stack as are missing from it, each half in one place: either can be the one that went wrong.
+        if (missing.Count == 2 && needed == 4 && stacks.Any(s => s.Count == 2) && P1Log.Together(pull, missing, t))
+            return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a stack", $"{rule} Nobody is named, because the log doesn't show which two of the four were in the wrong place.", all, [], Confidence.Likely, failed: true, alsoKilled: alsoKilled);
         if (missing.Count is > 0 and <= 3)
             return Report(pull, t, mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a stack", rule, all, missing, Confidence.Certain, failed: true, alsoKilled: alsoKilled);
         if (twice.Count is > 0 and <= 2)

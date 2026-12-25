@@ -40,9 +40,11 @@ public sealed class FruDarklitCheck : IMechanicCheck
     {
         var soaked = pull.HitsOf(Tower, t - 4, t).Select(h => h.Target).ToHashSet();
         var missing = P1Log.Members(pull, ring.Where(id => !soaked.Contains(id)));
+        var deaths = missing.Count > 2 ? [] : missing.Select(m => pull.Deaths.LastOrDefault(d => d.Victim == m.Id && d.T < t - 2 && pull.IsDead(m.Id, t - 2))).OfType<Death>().ToList();
+        var atFault = missing.Count > 2 ? [] : missing.Where(m => deaths.All(d => d.Victim != m.Id)).Concat(deaths.SelectMany(d => FruLog.Blamed(pull, d))).Distinct().ToList();
         return new(t - 2, Mechanic, missing.Count is > 0 and <= 2 ? $"{P1Log.Names(missing)} {P1Log.Were(missing)} not in a tower, so it exploded" : "A tower didn't have two players in it and exploded")
         {
-            Detail = "The four chained players take the two towers, two in each.", AtFault = missing.Count <= 2 ? missing : [], Victims = FruLog.DiedAfter(pull, t, 5), Confidence = Confidence.Certain, Until = t + 5,
+            Detail = $"The four chained players take the two towers, two in each.{string.Concat(deaths.Select(d => $" {FruLog.Because(pull, d)}"))}", AtFault = atFault, Victims = FruLog.DiedAfter(pull, t, 5), Confidence = deaths.Count == 0 ? Confidence.Certain : Confidence.Likely, Until = t + 5,
         };
     }
 
@@ -115,6 +117,6 @@ public sealed class FruDarklitCheck : IMechanicCheck
         const string rule = "Somber Dance jumps at the furthest player and then at the closest one. One tank takes both, with their invulnerability on.";
         if (hits.Any(h => h.Target == tank.Id))
             return FruLog.Report(pull, hits[0].T, "Somber Dance", $"{tank.Name} took the second hit without an invulnerability", rule, hits, [tank], Confidence.Likely);
-        return FruLog.Report(pull, hits[0].T, "Somber Dance", $"{tank.Name} was not the closest for the second hit, so it went for {P1Log.Names(pull, hits.Select(h => h.Target))}", rule, hits, tank.IsTank ? [tank] : [], Confidence.Certain);
+        return FruLog.Report(pull, hits[0].T, "Somber Dance", $"{tank.Name} was not the closest for the second hit, so it went for {P1Log.Names(pull, hits.Select(h => h.Target))}", rule, hits, tank.IsTank ? [tank] : [], Confidence.Likely);
     }
 }

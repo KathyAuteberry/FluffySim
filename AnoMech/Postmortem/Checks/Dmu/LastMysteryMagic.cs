@@ -99,6 +99,15 @@ internal static class LastMysteryMagic
             var missing = pull.Party.Where(m => (facts.Mana ? m.IsSupport == support : stacks.All(g => g.All(h => h.Target != m.Id))) && !inside.Contains(m) && !alreadyDead.Contains(m.Id) && facts.Alive(m, stack.First().T)
                 && !pull.Deaths.Any(d => d.Victim == m.Id && d.T > t && d.T < t + 4 && facts.WalkedOut(d))).ToList();
             if (missing.Count == 0) continue;
+            if (P1Log.Alone(pull, stack.ToList(), missing, StackSize) is { } loner)
+            {
+                yield return new(stack.First().T, Mechanic, $"{loner.Name} had a fire stack and wasn't with the rest of the group, and it killed them")
+                {
+                    Detail = $"The fire was two stacks{Shown(pull, t)}{(facts.Mana ? ": DPS north-west, tanks and healers south-east" : " of four")}.",
+                    AtFault = [loner], Victims = dead, Confidence = Confidence.Likely, Until = t + 5,
+                };
+                continue;
+            }
             yield return new(stack.First().T, Mechanic, $"{TeleTrouncingCheck.Names(missing)} {(missing.Count == 1 ? "was" : "were")} missing from the {(!facts.Mana ? "" : support ? "tank and healer " : "DPS ")}fire stack, which killed {TeleTrouncingCheck.Names(dead.Select(pull.Get).OfType<Member>())}")
             {
                 Detail = $"The fire was two stacks{Shown(pull, t)}{(facts.Mana ? ": DPS north-west, tanks and healers south-east" : " of four")}.",

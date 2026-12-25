@@ -57,6 +57,12 @@ public sealed class P1TrapCheck : IMechanicCheck
                 : pull.Party.Where(Holds).MinBy(m => P1Log.At(pull, m.Id, t) is { } a && P1Log.At(pull, thin[0].Target, t) is { } b ? Vector2.Distance(a, b) : float.MaxValue);
             var missing = pull.Party.Where(m => (!ctx.Mana || m.IsSupport == support) && !Holds(m) && !hit.Contains(m.Id)).ToList();
             if (missing.Count == 0) continue;
+            if (P1Log.Alone(pull, thin, missing, Sharers) is { } loner)
+                return new(t, Mechanic, $"{loner.Name} had the trap and wasn't with {P1Log.Names(missing)}, who share it")
+                {
+                    Detail = "It takes all three others of the group to survive it.",
+                    AtFault = [loner], Victims = killed, Confidence = Confidence.Likely, Until = t + 4, Key = key,
+                };
             var gap = holder != null && P1Log.At(pull, holder.Id, t) is { } a && P1Log.At(pull, missing[0].Id, t) is { } b ? Vector2.Distance(a, b) : (float?)null;
             return new(t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} too far away to share {(holder != null ? $"{holder.Name}'s" : "the")} trap")
             {

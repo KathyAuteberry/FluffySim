@@ -57,7 +57,10 @@ public sealed class FruRelativityCheck : IMechanicCheck
             if (pull.HitsOf(Stack, t - 0.6, t + 0.6).Where(h => Pull.IsPlayer(h.Target)).ToList() is { Count: > 0 } stack && P1Log.KilledBy(pull, stack).Count > 0)
             {
                 var missing = pull.Party.Where(m => !burning.Contains(m) && stack.All(h => h.Target != m.Id)).ToList();
-                if (missing.Count > 0 && FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} missing from the stack in the middle", FireRule, stack, missing, Confidence.Certain) is { } alone) yield return alone;
+                var loner = missing.Count > 1 && stack.Count == 1 && P1Log.Together(pull, missing, t) ? pull.Get(stack[0].Target) : null;
+                if (missing.Count > 0 && (loner != null
+                        ? FruLog.Report(pull, t, Mechanic, $"{loner.Name} wasn't with the others for the stack in the middle", FireRule, stack, [loner], Confidence.Likely)
+                        : FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(missing)} {P1Log.Were(missing)} missing from the stack in the middle", FireRule, stack, missing.Count <= 2 ? missing : [], missing.Count <= 2 ? Confidence.Certain : Confidence.Likely)) is { } alone) yield return alone;
             }
         }
     }

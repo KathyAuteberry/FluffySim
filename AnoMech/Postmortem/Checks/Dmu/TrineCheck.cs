@@ -157,7 +157,7 @@ public sealed class TrineCheck : IMechanicCheck
                 yield return blank with
                 {
                     Summary = $"{partner.Name} did not share Ultimate Embrace, and {target.Name} died to it", Detail = "Both tanks take it together.",
-                    AtFault = [partner], Confidence = Confidence.Certain,
+                    AtFault = [partner], Confidence = Confidence.Likely,
                     Evidence = pull.At(partner.Id, t) is { } far && pull.At(target.Id, t) is { } near
                         ? [new(t, FormattableString.Invariant($"{partner.Name} was {Vector2.Distance(far.At, near.At):F0}y away; it reaches 5y."))] : [],
                 };

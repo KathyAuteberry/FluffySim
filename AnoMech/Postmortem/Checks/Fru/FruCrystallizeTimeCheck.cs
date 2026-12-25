@@ -63,7 +63,8 @@ public sealed class FruCrystallizeTimeCheck : IMechanicCheck
             if (late == null)
             {
                 var nobody = P1Log.Members(pull, claws.Select(s => s.Target).Where(id => !took.Contains(id)));
-                if (FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(caught)} died to a dragon head that was still there{(nobody.Count is 1 or 2 ? $", because {P1Log.Names(nobody)} never took one" : "")}", $"It went off at {ReportText.Clock(t)}. {HeadRule}", hits, nobody.Count is 1 or 2 ? nobody : [], Confidence.Certain) is { } left)
+                var (whose, cause) = Untaken(pull, nobody, from, t);
+                if (FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(caught)} died to a dragon head that was still there{(nobody.Count is 1 or 2 ? $", because {P1Log.Names(nobody)} never took one" : "")}", $"It went off at {ReportText.Clock(t)}.{cause} {HeadRule}", hits, whose, cause == "" ? Confidence.Certain : Confidence.Likely) is { } left)
                     yield return left with { T = Math.Min(t, from + SecondHeads) };
                 continue;
             }
@@ -76,11 +77,21 @@ public sealed class FruCrystallizeTimeCheck : IMechanicCheck
 
         if (pull.HitsOf(HeadsLeft, from, from + 50).FirstOrDefault(h => Pull.IsPlayer(h.Target)) is not { } ended) yield break;
         var never = P1Log.Members(pull, claws.Select(s => s.Target).Where(id => !took.Contains(id)));
+        var (atFault, why) = Untaken(pull, never, from, ended.T);
         // Dated to when the heads come, as nothing that happens after that can still save the party.
         yield return new(from + 14, Mechanic, never.Count is 1 or 2 ? $"{P1Log.Names(never)} never took their dragon head" : "A dragon head was left over")
         {
-            Detail = "Any head that is left when Crystallize Time ends kills the whole party.", AtFault = never.Count is 1 or 2 ? never : [], Victims = FruLog.DiedAfter(pull, ended.T, 5), Confidence = Confidence.Certain, Until = ended.T + 5,
+            Detail = "Any head that is left when Crystallize Time ends kills the whole party." + why, AtFault = atFault, Victims = FruLog.DiedAfter(pull, ended.T, 5), Confidence = why == "" ? Confidence.Certain : Confidence.Likely, Until = ended.T + 5,
         };
+    }
+
+    // Whoever died before taking their head isn't at fault for the head, only for a death of their own making.
+    private static (IReadOnlyList<Member> AtFault, string Why) Untaken(Pull pull, List<Member> never, double from, double t)
+    {
+        if (never.Count is not (1 or 2)) return ([], "");
+        var deaths = never.Select(m => pull.Deaths.FirstOrDefault(d => d.Victim == m.Id && d.T > from && d.T < t - 0.5)).OfType<Death>().ToList();
+        return (never.Where(m => deaths.All(d => d.Victim != m.Id)).Concat(deaths.SelectMany(d => FruLog.Blamed(pull, d))).Distinct().ToList(),
+            string.Concat(deaths.Select(d => $" {FruLog.Because(pull, d)}")));
     }
 
     // Everyone a head hit that nobody was left to take.

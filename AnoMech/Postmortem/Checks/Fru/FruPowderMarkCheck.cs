@@ -66,12 +66,13 @@ public sealed class FruPowderMarkCheck : IMechanicCheck
         var near = P1Log.At(pull, tank.Id, t);
         var secondAway = near is { } a && second != null && P1Log.At(pull, second.Id, t) is { } b
                          && others.Any(m => P1Log.At(pull, m.Id, t) is { } c && Vector2.Distance(a, c) < Vector2.Distance(a, b));
+        var secondLeft = secondAway && Vector2.Distance(near!.Value, P1Log.At(pull, second!.Id, t)!.Value) > ExplosionRadius;
         var inFirst = near is { } n && others.All(m => P1Log.At(pull, m.Id, t) is { } c && Vector2.Distance(n, c) < ExplosionRadius);
         var who = P1Log.Names(others);
         return FruLog.Report(pull, t, "Burn Mark", secondAway
                 ? $"{who} {P1Log.Were(others)} closer to {tank.Name} than {second!.Name} was, so the second explosion went off on them"
                 : $"{who} stood too close to {(inFirst ? tank.Name : "the tanks")} when the mark exploded",
             "The mark explodes on the marked tank and on the player closest to them. The two tanks take it together, more than 10y from everyone else.",
-            hits, others.Count > 2 ? [tank] : others, others.Count > 2 ? Confidence.Likely : Confidence.Certain);
+            hits, others.Count > 2 ? [tank] : secondLeft ? [.. others, second!] : others, others.Count > 2 || secondAway ? Confidence.Likely : Confidence.Certain);
     }
 }
