@@ -184,6 +184,11 @@ All 40 jumping Geocrushes in the traces of 2026-11-27, 2026-11-28 and 2026-12-20
 
 He never turned away again before leaving. Only the jumps of Waking Titan and Woken Titan are of this kind.
 
+### The automarker on the gaols
+
+In the network log of 2026-11-28 the party's automarker placed the three signs 0.49 to 0.85 s, 0.67 to 1.16 s and 0.89 to 1.34 s after Rock Throw, always
+about 5 s before the gaols. The simulator places all three 0.1 s after it.
+
 ### Sludge and players
 
 From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.

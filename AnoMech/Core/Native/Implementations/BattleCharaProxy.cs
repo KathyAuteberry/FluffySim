@@ -443,6 +443,7 @@ internal sealed unsafe class BattleCharaProxy : IBattleCharaProxy
         var obj = Ptr;
         if (obj == null) return;
         PacketDispatcher.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, 0, 0, 0, 0, target, false);
+        if (category == Core.Game.ActorControl.MarkingCategory) SignDisplayLog.Placed((Sign)arg1, (ulong)target, (ulong)target == NoTarget);
     }
 
     // Within this many yalms of the target the approach counts as arrived. UNVERIFIED: retail's value.

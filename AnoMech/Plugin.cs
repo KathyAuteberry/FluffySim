@@ -292,6 +292,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
         try { Game.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { Game.CancelPause(); DiagnosticLog.Warn($"[Plugin] Game.Tick threw: {e}"); }
         Captures?.Tick();
+        try { SignDisplayLog.Tick(); }
+        catch (Exception e) { DiagnosticLog.Warn($"[Plugin] SignDisplayLog.Tick threw: {e}"); }
 #if DEBUG
         try { DamageDebugWindow.Instance?.Tick(fw->FrameDeltaTime); }
         catch (Exception e) { DiagnosticLog.Warn($"[Plugin] DamageDebugWindow.Tick threw: {e}"); }

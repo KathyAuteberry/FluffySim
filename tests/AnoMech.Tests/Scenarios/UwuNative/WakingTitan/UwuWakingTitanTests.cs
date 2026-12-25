@@ -50,6 +50,28 @@ public class UwuWakingTitanTests
             .ShouldKill(ActionId.Bury, OffTank);
 
     [Test]
+    public void TheMarkersStandFromTheRockThrowUntilTheGaolsLand([Values] AnoMech.Core.Game.Ai.BotDifficulty difficulty, [Range(1, 40)] int seed)
+    {
+        float? marked = null;
+        var lost = false;
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, seed, new()
+        {
+            PlayerRole = (AnoMech.Core.Game.Party.PartyRole)(seed % 8),
+            BotDifficulty = difficulty,
+            Probe = p =>
+            {
+                if (p.Time >= UwuWakingTitanScenario.GaolsAt) return;
+                var all = NativeSigns.Bearers(p.World).Count == 3;
+                if (all) marked ??= p.Time;
+                lost |= marked != null && !all;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(marked, Is.InRange(UwuWakingTitanScenario.RockThrowAt, UwuWakingTitanScenario.RockThrowAt + 0.2f));
+        Assert.That(lost, Is.False);
+    }
+
+    [Test]
     public void TheThreeGaolTargetsGetMarkers()
     {
         IReadOnlyDictionary<AnoMech.Core.Native.Interfaces.Sign, AnoMech.Core.SimObjects.SimCharacter>? marks = null;
