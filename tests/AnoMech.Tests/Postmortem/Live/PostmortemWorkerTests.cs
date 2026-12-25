@@ -66,6 +66,18 @@ public class PostmortemWorkerTests
     }
 
     [Test]
+    public void AFolderThatAppearsDuringTheDutyIsPickedUp()
+    {
+        log.Zone(0, LogWriter.Duty);
+        string? found = null;
+        using var waiting = new PostmortemWorker(_ => new(Volatile.Read(ref found), false), reports.Enqueue, _ => { }, TimeSpan.FromMilliseconds(5));
+        waiting.Update(new(null, "", true));
+        Eventually(() => waiting.Status.State == LogState.NoFolder);
+        Volatile.Write(ref found, log.Folder);
+        Eventually(() => waiting.Status.State == LogState.Following);
+    }
+
+    [Test]
     public void SurvivesTheLogBeingDeleted()
     {
         log.Zone(0, LogWriter.Duty);

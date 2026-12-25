@@ -37,6 +37,8 @@ public sealed class PostmortemWorker : IDisposable
     private FollowRequest? seen;
     private LogFolder folder = new(null, false);
     private LogFollower? follower;
+    // In a duty with nowhere to read from. IINACT may still make its folder or be set up during it.
+    private bool folderDue;
     private DateTime grewAt, leftAt;
 
     public PostmortemWorker(Func<string, LogFolder> findFolder, Action<PullReport> publish, Action<string> warn, TimeSpan? interval = null)
@@ -92,7 +94,7 @@ public sealed class PostmortemWorker : IDisposable
         {
             try
             {
-                await wake.WaitAsync(follower == null ? Timeout.InfiniteTimeSpan : interval, ct).ConfigureAwait(false);
+                await wake.WaitAsync(follower == null && !folderDue ? Timeout.InfiniteTimeSpan : interval, ct).ConfigureAwait(false);
                 if (request is not { } now) continue;
                 Step(now, ct);
                 lastError = null;
@@ -111,7 +113,7 @@ public sealed class PostmortemWorker : IDisposable
 
     private void Step(FollowRequest now, CancellationToken ct)
     {
-        if (!ReferenceEquals(now, seen))
+        if (!ReferenceEquals(now, seen) || folderDue)
         {
             var before = folder.Path;
             folder = findFolder(now.ConfiguredFolder);
@@ -119,6 +121,7 @@ public sealed class PostmortemWorker : IDisposable
             if (seen is { InFollowedDuty: true } && !now.InFollowedDuty) leftAt = DateTime.UtcNow;
             seen = now;
         }
+        folderDue = now is { Enabled: not false, InFollowedDuty: true } && folder.Path == null;
         if (now.Enabled == false || folder.Path is not { } path)
         {
             follower = null;
