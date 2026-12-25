@@ -139,6 +139,7 @@ internal sealed class RaidRecordWindow : Window
 
     private void DrawPeople()
     {
+        FluffinessNote.Draw();
         DrawDutyFilter(ImGui.GetContentRegionAvail().X * 0.4f);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);
