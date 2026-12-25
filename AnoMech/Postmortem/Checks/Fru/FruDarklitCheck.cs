@@ -15,6 +15,8 @@ public sealed class FruDarklitCheck : IMechanicCheck
         DanceFar = 40284, DanceNear = 40285, WingsLeft = 40227, WingsRight = 40228;
     // Chains held at 9.2y and broke at 8.2y.
     private const float TooShort = 9;
+    // Nobody belongs this close to the line between the two groups.
+    private const float Between = 3;
 
     public uint Territory => FruLog.Territory;
 
@@ -100,6 +102,12 @@ public sealed class FruDarklitCheck : IMechanicCheck
         var holders = P1Log.Members(pull, FruLog.Holders(pull, HasWater, t));
         if (holders.Count == 2 && holders.All(m => P1Log.At(pull, m.Id, t) is not null))
         {
+            if (holders.Where(m => MathF.Abs(P1Log.At(pull, m.Id, t)!.Value.Y) < Between).ToList() is [var late] && !ring.Contains(late.Id) && wave.Any(s => s.Count < 4))
+            {
+                var other = P1Log.At(pull, holders.First(m => m != late).Id, t)!.Value.Y;
+                return FruLog.Report(pull, t, Mechanic, $"{late.Name} was still in the middle with their Dark Water, so the {(other < 0 ? "south" : "north")} group wasn't in the stack",
+                    "One stack belongs in the north and one in the south. When both waters start on the same side, the one without a chain changes places.", wave.SelectMany(s => s), [late], Confidence.Likely, failed: true, alsoKilled: drowned);
+            }
             bool South(Member m) => P1Log.At(pull, m.Id, t) is { Y: > 0 };
             var south = South(holders[0]);
             var without = pull.Party.Where(m => !pull.IsDead(m.Id, t) && P1Log.At(pull, m.Id, t) is not null && South(m) != south).ToList();
