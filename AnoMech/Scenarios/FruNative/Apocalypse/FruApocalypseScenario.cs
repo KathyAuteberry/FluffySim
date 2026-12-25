@@ -9,15 +9,13 @@ using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
-using AnoMech.Multiplayer;
 using Dalamud.Bindings.ImGui;
 
 namespace AnoMech.Scenarios.FruNative.Apocalypse;
 
-public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
+public sealed class FruApocalypseScenario : IScenario
 {
     private static readonly float[] WaveTimes = [33.28f, 35.29f, 37.3f, 39.31f, 41.32f, 43.33f];
-    private const float ExplosionShownSeconds = .3f;
     public bool SupportsMultiplayer => true;
     public string Name => "Apocalypse";
     public string DisplayNameOverride => "P3 Apocalypse";
@@ -36,7 +34,6 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         new(41.86f, "Water 2"), new(44.1f, "Darkest Dance"), new(46.9f, "Knockback"), new(50.86f, "Water 3"),
     ];
     public LearnSheet? LearnSheet { get; private set; }
-    public FruApocalypseLights? Lights { get; private set; }
     public bool Completed { get; private set; }
     public int ResolvedWaves { get; private set; }
     public int ResolvedWaters { get; private set; }
@@ -60,36 +57,11 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private const uint ClockwiseLastLightMask = 0x20;
     private const uint CounterclockwiseLightMask = 0x40;
     private const uint CounterclockwiseLastLightMask = 0x80;
-    public bool UsePracticeLightOverlay { get; set; } = true;
-    private bool practiceLightOverlay = true;
     private readonly List<(float Time, uint Action)> resolutions = [];
     public IReadOnlyList<(float Time, uint Action)> Resolutions => resolutions;
-    public IReadOnlyList<Vector3> CurrentPulse { get; private set; } = [];
-    public float LightElapsed { get; private set; } = -1;
-    public IReadOnlyList<Vector3> LightPositions
-    {
-        get
-        {
-            if (!HasLightTelegraphs || Lights is not { } pattern) return [];
-            var lights = new List<Vector3>();
-            for (var pair = 0; pair < 3; pair++)
-            {
-                var elapsed = LightElapsed - (pair == 2 ? 2 : 0);
-                if (elapsed < 0) continue;
-                var outward = pair == 0 ? 1 : Math.Clamp(elapsed / 2, 0, 1);
-                var travel = pair == 0 ? elapsed : MathF.Max(0, elapsed - 2);
-                var p = FruApocalypseState.Direction((pattern.Axis + (pattern.Clockwise ? 1 : -1) * travel / 2) * MathF.PI / 4) * 14 * outward;
-                lights.Add(p); lights.Add(-p);
-            }
-            return lights;
-        }
-    }
-    public bool HasLightTelegraphs => LightElapsed >= 0 && LightElapsed < 10;
-    public IReadOnlyList<Vector3> CurrentExplosion { get; private set; } = [];
     public void DrawSettings()
     {
         ImGui.TextWrapped("Mana Permaswap / Coloured Apocalypse. Read the initial exterior lights and follow their rotation; swaps remain permanent. Use Practice invulnerability when baiting Darkest Dance.");
-        if (ImGui.Checkbox("Local Apocalypse light/trail overlay", ref practiceLightOverlay)) UsePracticeLightOverlay = practiceLightOverlay;
         ImGui.Checkbox("Advanced / Exact Pattern Overrides", ref advanced); Overrides.Advanced = advanced;
         if (!advanced)
         {
@@ -113,10 +85,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public IReadOnlyList<string> SettingsConflicts => !Overrides.Advanced && Overrides.SwapPractice == ApocalypseSwapPractice.Swap && (Plugin.MainWindow?.SelectedRoleOverride ?? Plugin.Game.World.Party.PlayerRole) is PartyRole.ShieldHealer or PartyRole.CasterDps ? ["H2 and D4 are lowest priority and never swap."] : [];
     public void Run(SimWorld worldParam, int? selectedAi)
     {
-        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; danceLanding = null; actors.Clear(); resolutions.Clear(); CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
+        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; danceLanding = null; actors.Clear(); resolutions.Clear();
         var paladin = world.Party.ActiveMembers().FirstOrDefault(m => m.Proxy?.ClassJob == 19);
         state = LastState = new(world.Rng, Overrides, world.Party.PlayerRole, paladin is ISimPartyMember pm ? pm.Role : PartyRole.OffTank);
-        Lights = state.Lights;
         LearnSheet = BuildLearnSheet(world.Party.PlayerRole);
         helperIndex = 0;
         world.Events.Add(0, () =>
@@ -141,7 +112,6 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.Events.Add(17.78f, () => ShowStack(1));
         world.Events.Add(20.11f, () => world.Map.AddEffect(0x00200010, 0x29));
         world.Events.Add(21.5f, () => boss.Cast(FruApocalypseActions.SpiritCast));
-        world.Events.Add(22, () => LightElapsed = 0);
         for (var beat = 0; beat < LightBeatTimes.Length; beat++)
         {
             var lit = beat;
@@ -284,8 +254,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     }
     private void ResolveWave(int wave)
     {
-        CurrentExplosion = state.Wave(wave);
-        foreach (var p in CurrentExplosion) Helper(p).Cast(FruApocalypseActions.Explosion);
+        foreach (var p in state.Wave(wave)) Helper(p).Cast(FruApocalypseActions.Explosion);
         ++ResolvedWaves; resolutions.Add((world.Events.Elapsed, 40297));
     }
     private void ResolveDance()
@@ -299,23 +268,6 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         boss.LeapAt(world, FruApocalypseActions.Dance, target, FruOracleLeaps.Dance);
         resolutions.Add((world.Events.Elapsed, 40182));
     }
-    public void Tick(float delta, float elapsed)
-    {
-        if (!Completed) TickOverlay(elapsed);
-    }
-    public MpMessage? BuildOverlayMessage() => Lights is { } lights ? new FruApocalypseOverlayMessage(lights.Axis, lights.Clockwise) : null;
-    public void ApplyOverlayMessage(MpMessage message)
-    {
-        if (message is FruApocalypseOverlayMessage overlay) Lights = new(((overlay.Axis % 4) + 4) % 4, overlay.Clockwise);
-    }
-    public void TickOverlay(float elapsed)
-    {
-        var lightsShown = Lights != null && elapsed >= 22 && elapsed < 32;
-        LightElapsed = lightsShown ? elapsed - 22 : -1;
-        CurrentPulse = lightsShown ? Lights!.Wave(Math.Clamp((int)(LightElapsed / 2), 0, 5)) : [];
-        var wave = Array.FindLastIndex(WaveTimes, time => elapsed >= time);
-        CurrentExplosion = Lights != null && wave >= 0 && elapsed - WaveTimes[wave] <= ExplosionShownSeconds ? Lights.Wave(wave) : [];
-    }
     private sealed class ResolveEffect(Action<EnemyActionContext> effect) : IEnemyActionEffect
     { public void Apply(EnemyActionContext context, System.Collections.Generic.IReadOnlyList<SimCharacter> hits) => effect(context); }
     private void Cleanup()
@@ -323,6 +275,5 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.PracticeInvulnerability.Clear();
         foreach (var actor in actors) actor.Despawn(); actors.Clear();
         foreach (var member in world.Party.ActiveMembers()) member.RemoveStatus(2461);
-        CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
     }
 }

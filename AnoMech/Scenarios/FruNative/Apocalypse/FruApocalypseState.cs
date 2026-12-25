@@ -20,21 +20,6 @@ public sealed class FruApocalypseStateOverrides
     public PartyRole? BaitTank { get; set; }
 }
 
-public sealed record FruApocalypseLights(int Axis, bool Clockwise)
-{
-    public IReadOnlyList<Vector3> Wave(int wave)
-    {
-        var result = new List<Vector3>();
-        if (wave < 2) { result.Add(Vector3.Zero); result.Add(Vector3.Zero); }
-        for (var offset = Math.Max(0, wave - 2); offset <= wave; offset++)
-        {
-            var p = FruApocalypseState.Direction((Axis + (Clockwise ? offset : -offset)) * MathF.PI / 4) * 14;
-            result.Add(p); result.Add(-p);
-        }
-        return result;
-    }
-}
-
 public sealed class FruApocalypseState
 {
     public static readonly PartyRole[] Roles = Enum.GetValues<PartyRole>();
@@ -94,6 +79,15 @@ public sealed class FruApocalypseState
     public static IEnumerable<int> LitSteps(int beat) => new[] { beat - 2, beat - 1, beat - 1, beat }.Where(step => step >= 0);
     public int Order(PartyRole role) => Distributions[Permutation][(int)role];
     public static Vector3 Direction(float angle) => AnoMech.Core.Game.Planar.Direction(angle);
-    public FruApocalypseLights Lights => new(Axis, Clockwise);
-    public IReadOnlyList<Vector3> Wave(int wave) => Lights.Wave(wave);
+    public IReadOnlyList<Vector3> Wave(int wave)
+    {
+        var result = new List<Vector3>();
+        if (wave < 2) { result.Add(Vector3.Zero); result.Add(Vector3.Zero); }
+        for (var step = Math.Max(0, wave - 2); step <= wave; step++)
+        {
+            var p = SpokePosition(Spoke(step));
+            result.Add(p); result.Add(-p);
+        }
+        return result;
+    }
 }
