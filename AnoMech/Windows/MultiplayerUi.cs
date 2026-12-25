@@ -336,20 +336,23 @@ internal sealed class MultiplayerUi
 
     // ---- Start ----------------------------------------------------------------------------
 
-    internal void DrawStartButton(Vector2 size, ScenarioSelection? selection)
+    // Drawn during a run too, disabled, to keep its place at the left of the row.
+    internal void DrawStartButton(Vector2 size, ScenarioSelection? selection, bool enabled, StartClickGuard clicks)
     {
         if (!mp.IsHost)
         {
             ImGui.BeginDisabled();
-            ImGui.Button("Waiting for host###start", size);
+            ImGui.Button("Start###start", size);
             ImGui.EndDisabled();
+            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                ImGui.SetTooltip(enabled ? "Waiting for the host to start." : "The host runs the scenario.");
             return;
         }
 
-        var blocked = StartBlockedReason(selection);
+        var blocked = enabled ? StartBlockedReason(selection) : "Stop the current run first.";
         ImGui.BeginDisabled(blocked != null);
         MainWindow.PushSemanticColors(MainWindow.StartColor);
-        if (ImGui.Button($"{(mp.StartWaitingOn != null || mp.IsStartCheckPending ? "Waiting to start..." : "Start")}###start", size))
+        if (ImGui.Button($"{(mp.StartWaitingOn != null || mp.IsStartCheckPending ? "Waiting..." : "Start")}###start", size) && clicks.Accept())
             mp.StartScenario(selection);
         MainWindow.PopSemanticColors();
         ImGui.EndDisabled();

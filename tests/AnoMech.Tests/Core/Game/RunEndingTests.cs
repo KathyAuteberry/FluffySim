@@ -158,18 +158,52 @@ public class RunEndingTests
         Assert.That(seen, Is.True);
     }
 
-    [TestCase(3)] [TestCase(4)]
-    public void TheButtonsFitOneRow(int count)
+    [TestCase(40f)] [TestCase(105f)]
+    public void TheButtonsFitOneRow(float leaveLabel)
     {
-        const float available = 364f, spacing = 8f;
-        var width = ScenarioRunControls.ButtonWidth(available, spacing, count, 140f);
-        Assert.That(width * count + spacing * (count - 1), Is.LessThanOrEqualTo(available));
-        Assert.That(ScenarioRunControls.ButtonWidth(2000f, spacing, count, 140f), Is.EqualTo(140f));
+        const float available = 350f, spacing = 8f;
+        var (button, leave) = ScenarioRunControls.Widths(available, spacing, 140f, leaveLabel);
+        Assert.That(button * 3 + leave + spacing * 3, Is.LessThanOrEqualTo(available));
+        Assert.That(leave, Is.GreaterThanOrEqualTo(leaveLabel));
+        Assert.That(ScenarioRunControls.Widths(2000f, spacing, 140f, leaveLabel), Is.EqualTo((140f, 140f)));
+    }
+
+    // Were Stop to vanish as a session's run ends, the second click of a double click on it would
+    // land on Return to inn.
+    [Test]
+    public void ASessionKeepsStopInPlaceWhenItsRunEnds()
+    {
+        var seen = false;
+        Run(typeof(UwuAnnihilationScenario), new ScenarioRunOptions
+        {
+            StopAt = 3f,
+            Probe = p =>
+            {
+                if (!p.Crossed(1f)) return;
+                seen = true;
+                var live = ScenarioRunControls.Evaluate(p.Game, inSession: true, sessionRunActive: true);
+                var ended = ScenarioRunControls.Evaluate(p.Game, inSession: true, sessionRunActive: false);
+                Assert.That((live.StartEnabled, live.Stop, live.StopEnabled, live.Leave), Is.EqualTo((false, true, true, true)));
+                Assert.That((ended.StartEnabled, ended.Stop, ended.StopEnabled, ended.Leave), Is.EqualTo((true, true, false, true)));
+            },
+        });
+        Assert.That(seen, Is.True);
+    }
+
+    [Test]
+    public void ADoubleClickOnStartCountsOnce()
+    {
+        var clicks = new StartClickGuard();
+        Assert.That(clicks.Accept(), Is.True);
+        clicks.Tick(5f);
+        Assert.That(clicks.Accept(), Is.False, "a stalled frame is not time to react in");
+        for (var i = 0; i < 61; i++) clicks.Tick(1f / 60f);
+        Assert.That(clicks.Accept(), Is.True);
     }
 
     private static void AssertRow(Game game, bool stopEnabled, bool pause)
         => Assert.That(ScenarioRunControls.Evaluate(game, inSession: false, sessionRunActive: false), Is.EqualTo(
-            new ScenarioRunControls(Stop: true, StopEnabled: stopEnabled, Start: true, Leave: true, LeaveEnabled: true, Pause: pause)));
+            new ScenarioRunControls(StartEnabled: true, Stop: true, StopEnabled: stopEnabled, Leave: true, LeaveEnabled: true, Pause: pause)));
 
     private static void KillAll(ScenarioProbe p)
     {

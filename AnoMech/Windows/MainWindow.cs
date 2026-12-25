@@ -165,6 +165,7 @@ public unsafe class MainWindow : Window, IDisposable
 #endif
     }
 
+    private readonly StartClickGuard startClicks = new();
     private bool _wasPracticeVisible;
     private bool _wasInInstance;
     private bool _wasScenarioActive;
@@ -848,8 +849,6 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void DrawPrimaryActions(AnoMech.Core.Game.Game game, bool inSession)
     {
-        if (game.IsPreparingScenario)
-            ImGui.TextWrapped("Preparing arena: waiting for the native layout and entrance barrier.");
         var practice = game.World.PracticeInvulnerability;
         var party = game.World.Party;
         var controls = CurrentPracticeControls();
@@ -879,27 +878,29 @@ public unsafe class MainWindow : Window, IDisposable
         }
         var uiScale = ImGuiHelpers.GlobalScale;
         var row = ScenarioRunControls.Evaluate(game, inSession, RunActive);
-        var actionSize = new Vector2(
-            ScenarioRunControls.ButtonWidth(ImGui.GetContentRegionAvail().X, ImGui.GetStyle().ItemSpacing.X, row.Count, 140f * uiScale),
-            32f * uiScale);
+        var style = ImGui.GetStyle();
+        var leaveLabel = inSession ? "Return to inn" : "Leave";
+        // Room for the scrollbar whether it shows or not, so its coming and going moves nothing.
+        var widths = ScenarioRunControls.Widths(
+            ImGui.GetWindowWidth() - style.WindowPadding.X * 2f - style.ScrollbarSize, style.ItemSpacing.X, 140f * uiScale,
+            ImGui.CalcTextSize(leaveLabel).X + style.FramePadding.X * 2f);
+        var actionSize = new Vector2(widths.Button, 32f * uiScale);
+        startClicks.Tick(ImGui.GetIO().DeltaTime);
+        if (inSession) multiplayerUi.DrawStartButton(actionSize, Selection, row.StartEnabled, startClicks);
+        else DrawStartButton(game, actionSize);
         if (row.Stop)
         {
+            ImGui.SameLine();
             ImGui.BeginDisabled(!row.StopEnabled);
             if (DrawSemanticButton("Stop", actionSize, StopColor))
                 plugin.Runs.Reset();
             ImGui.EndDisabled();
         }
-        if (row.Start)
-        {
-            if (row.Stop) ImGui.SameLine();
-            if (inSession) multiplayerUi.DrawStartButton(actionSize, Selection);
-            else DrawStartButton(game, actionSize);
-        }
         if (row.Leave)
         {
             ImGui.SameLine();
             ImGui.BeginDisabled(!row.LeaveEnabled);
-            if (DrawSemanticButton(inSession ? "Return to inn###leave-instance" : "Leave###leave-instance", actionSize, StopColor))
+            if (DrawSemanticButton($"{leaveLabel}###leave-instance", actionSize with { X = widths.Leave }, StopColor))
                 plugin.Runs.Leave();
             ImGui.EndDisabled();
             if (inSession && ImGui.IsItemHovered())
@@ -920,6 +921,8 @@ public unsafe class MainWindow : Window, IDisposable
         {
             DrawMultiplayerButton(actionSize);
         }
+        if (game.IsPreparingScenario)
+            ImGui.TextWrapped("Preparing arena: waiting for the native layout and entrance barrier.");
         if (game.Paused)
         {
             ImGui.TextColored(PausedColor, $"PAUSED — {game.Events.Elapsed:F2}s");
@@ -1087,7 +1090,7 @@ public unsafe class MainWindow : Window, IDisposable
         var restart = game.ActiveScenario is { } active && active == _selectedScenario;
         var label = plugin.Runs.StartWaitingOn != null ? "Waiting..." : restart ? "Restart" : "Start";
         ImGui.BeginDisabled(refusal != null);
-        if (DrawSemanticButton($"{label}###start", size, StartColor))
+        if (DrawSemanticButton($"{label}###start", size, StartColor) && startClicks.Accept())
             plugin.Runs.Start(selection, solo);
         ImGui.EndDisabled();
         if (refusal != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
