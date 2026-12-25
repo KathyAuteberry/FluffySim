@@ -66,7 +66,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ["SwapThunderTanks"] = "Thunder tanks swap places ({where})",
         ["ExpectInvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
-        ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
+        ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath now, to soften the hits",
+        ["SecondaryMitigationForSharedThunder"] = "Thunder III: {action} for your hit",
         ["RampartThroughBothThunderSets"] = "Thunder III: {action} now, so it lasts through your hit in the next set too",
         ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
         ["BigMitigationForTheNextThunder"] = "Thunder III: {action} for your hit; Rampart is still up",
@@ -123,6 +124,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     private void MitigateNextSharedSet()
     {
         if (DmuP3Actions.IsInvulnPlan(state.NextThunderPlan) || ThunderRoles(state.NextThunderPlan) is not (var first, { } second)) return;
+        ReprisalOnceInReach(first, NextFirstThunderAt - 10f, NextFirstThunderAt - 3f, NextFirstThunderAt - 0.3f);
         ai.Order(NextFirstThunderAt - 7f, NextFirstThunderAt - 3f, () => BigMitigationForTheNextThunder(first));
         ai.Order(NextFirstThunderAt - 2.8f, NextFirstThunderAt - 0.3f, () => ShortMitigationAgainForTheNextThunder(first));
         ai.Order(NextSecondThunderAt - 7f, NextSecondThunderAt - 3f, () => BigMitigationForTheNextThunder(second));
@@ -135,14 +137,36 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     private void MitigateFirstSharedSet()
     {
         if (DmuP3Actions.IsInvulnPlan(state.ThunderPlan) || ThunderRoles(state.ThunderPlan) is not (var first, { } second)) return;
-        ai.Order(FirstThunderAt - 5.5f, FirstThunderAt - 3.2f, () => ReprisalForSharedThunder(first));
+        ReprisalOnceInReach(second, FirstThunderAt - 6f, SecondThunderAt - 0.4f, SecondThunderAt - 0.1f);
+        ai.Order(FirstThunderAt - 5.8f, FirstThunderAt - 3.1f, () => SecondaryMitigationForSharedThunder(first));
         ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => RampartThroughBothThunderSets(first));
         ai.Order(FirstThunderAt - 2.8f, FirstThunderAt - 0.3f, () => ShortMitigationForSharedThunder(first));
+        ai.Order(SecondThunderAt - 5.8f, SecondThunderAt - 3.1f, () => SecondaryMitigationForSharedThunder(second));
         ai.Order(SecondThunderAt - 2.8f, SecondThunderAt - 0.3f, () => RampartThroughBothThunderSets(second));
         ai.Order(SecondThunderAt - 2.8f, SecondThunderAt - 0.3f, () => ShortMitigationForSharedThunder(second));
     }
 
-    private void ReprisalForSharedThunder(PartyRole tank) => BotActions.ExpectReprisal(world, tank);
+    private const float ReprisalRadius = 5f;
+
+    private void ReprisalOnceInReach(PartyRole tank, float from, float to, float deadline)
+    {
+        var asked = false;
+        for (var t = from; t < to; t += 0.2f)
+            ai.Order(t, deadline, () => ReprisalForSharedThunder(tank, ref asked));
+    }
+
+    private bool ExdeathIsInReprisalReach(PartyRole tank)
+        => state.Objects.Exdeath is { } exdeath && world.Party.Get(tank) is { } member
+           && Vector2.Distance(Flat(member.Position), Flat(exdeath.Position)) <= ReprisalRadius + exdeath.HitboxRadius;
+
+    private void ReprisalForSharedThunder(PartyRole tank, ref bool asked)
+    {
+        if (asked || !ExdeathIsInReprisalReach(tank)) return;
+        asked = true;
+        BotActions.ExpectReprisal(world, tank);
+    }
+
+    private void SecondaryMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectSecondaryMitigation(world, tank);
     private void RampartThroughBothThunderSets(PartyRole tank) => BotActions.ExpectRampart(world, tank);
     private void ShortMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectShortMitigation(world, tank);
 
@@ -155,8 +179,19 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         if (a is null || b is null) return AiMove.Create().NaturalOrder();
         var coords = new Vector2?[8];
         coords[(int)secondRole] = Flat(a.Position);
-        coords[(int)first] = Flat(b.Position);
+        coords[(int)first] = JustClearOfExdeathTowards(Flat(b.Position));
         return AiMove.Create(coords).NaturalOrder();
+    }
+
+    private const float ArenaEdge = 19f;
+
+    private Vector2 JustClearOfExdeathTowards(Vector2 spot)
+    {
+        if (state.Objects.Exdeath is not { } exdeath) return spot;
+        var boss = Flat(exdeath.Position);
+        var offset = spot - boss;
+        var outward = boss + (offset.LengthSquared() > 1e-4f ? Vector2.Normalize(offset) : Vector2.UnitX) * ThunderClearDistance;
+        return outward.Length() <= ArenaEdge ? outward : boss - Vector2.Normalize(boss) * ThunderClearDistance;
     }
 
     private const float FirstThunderAt = 38.57f;
@@ -173,10 +208,10 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
             world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", firstHit, () => EnforceThunderClearanceOnce(first, second)));
         var postSwapExcluded = second ?? first;
         for (var t = swapTime; t <= toTime; t += ThunderClearanceInterval)
-            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", secondHit, () => EnforceThunderClearanceOnce(postSwapExcluded, null)));
+            world.Events.Add(t, () => ai.Guide("StayClearOfTheThunder", secondHit, () => EnforceThunderClearanceOnce(postSwapExcluded, null, leaving: second is null ? null : first)));
     }
 
-    private void EnforceThunderClearanceOnce(PartyRole first, PartyRole? second)
+    private void EnforceThunderClearanceOnce(PartyRole first, PartyRole? second, PartyRole? leaving = null)
     {
         if (second is { } secondRole
             && world.Party.Get(first) is { } firstMember && firstMember.IsAlive()
@@ -200,7 +235,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         for (var i = 0; i < 8; i++)
         {
             var role = (PartyRole)i;
-            if (role == first || (second is { } sec && role == sec)) continue;
+            if (role == first || role == second || role == leaving) continue;
             if (world.Party.Get(i) is not { } member || !member.IsAlive()) continue;
             var offset = Flat(member.Position) - bossPos;
             if (offset.LengthSquared() >= ThunderClearDistance * ThunderClearDistance) continue;

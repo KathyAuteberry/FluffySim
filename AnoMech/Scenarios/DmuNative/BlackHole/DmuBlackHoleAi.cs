@@ -32,7 +32,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["ResolveSecondThunder"] = "Thunder III: get on Exdeath and take the first hit",
         ["InvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["RampartForSharedThunder"] = "Thunder III: {action} now, so it still covers your hit",
-        ["ReprisalForSharedThunder"] = "Thunder III: {action} Exdeath before the first hit",
+        ["SecondaryMitigationForSharedThunder"] = "Thunder III: {action} now, on top of Rampart",
         ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
         ["ExpectInvulnIfThePlanSaysSo"] = "Invuln the Thunder III: use {action}",
         ["SwapFirstThunderTanks"] = "Tank swap for the second Thunder III: {where}",
@@ -249,15 +249,16 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
     private void MitigateSharedThunder(AiManager ai, ThunderIIIAssignment plan, float firstHit)
     {
         if (DmuP3Actions.IsInvulnPlan(plan) || ThunderIIIPlanning.Roles(plan) is not (var first, { } second)) return;
-        ai.Order(firstHit - 7f, firstHit - 4.5f, () => RampartForSharedThunder(first));
+        ai.Order(firstHit - 8.5f, firstHit - 6f, () => RampartForSharedThunder(first));
         ai.Order(firstHit - 6f, firstHit - 3.5f, () => RampartForSharedThunder(second));
-        ai.Order(firstHit - 4.3f, firstHit - 2.5f, () => ReprisalForSharedThunder(first));
+        ai.Order(firstHit - 5.8f, firstHit - 3.1f, () => SecondaryMitigationForSharedThunder(first));
         ai.Order(firstHit - 2.9f, firstHit - 0.3f, () => ShortMitigationForSharedThunder(first));
+        ai.Order(firstHit - 3f, firstHit - 0.2f, () => SecondaryMitigationForSharedThunder(second));
         ai.Order(firstHit + 0.1f, firstHit + 2.7f, () => ShortMitigationForSharedThunder(second));
     }
 
     private void RampartForSharedThunder(PartyRole tank) => BotActions.ExpectRampart(world, tank);
-    private void ReprisalForSharedThunder(PartyRole tank) => BotActions.ExpectReprisal(world, tank);
+    private void SecondaryMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectSecondaryMitigation(world, tank);
     private void ShortMitigationForSharedThunder(PartyRole tank) => BotActions.ExpectShortMitigation(world, tank);
 
     private void ExpectInvulnIfThePlanSaysSo(ThunderIIIAssignment plan)

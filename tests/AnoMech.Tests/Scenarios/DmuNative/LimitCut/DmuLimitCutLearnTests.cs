@@ -73,8 +73,9 @@ public class DmuLimitCutLearnTests
         var rampart = mits.Single(s => s.Label == "RampartThroughBothThunderSets");
         Assert.That(rampart.Deadline, Is.InRange(hit - 1f, hit), Describe(guidance));
         Assert.That(rampart.IssuedAt, Is.GreaterThanOrEqualTo(hit + 17.2f - 20f - 0.05f), Describe(guidance));
-        Assert.That(mits.Select(s => s.Label), Does.Contain("ShortMitigationForSharedThunder"), Describe(guidance));
-        Assert.That(mits.Any(s => s.Label == "ReprisalForSharedThunder"), Is.EqualTo(seat == PartyRole.MainTank), Describe(guidance));
+        Assert.That(mits.Select(s => s.Label), Does.Contain("ShortMitigationForSharedThunder").And.Contain("SecondaryMitigationForSharedThunder"), Describe(guidance));
+        var reprisal = mits.Single(s => s.Label == "ReprisalForSharedThunder");
+        Assert.That(reprisal.Deadline, seat == PartyRole.OffTank ? Is.LessThan(41.6f) : Is.InRange(50f, 55.75f), Describe(guidance));
         Assert.That(mits.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 

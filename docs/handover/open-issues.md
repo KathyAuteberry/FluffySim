@@ -386,7 +386,13 @@ presentation detail added since October still awaits an in-game check. The highe
     tank. Owner's criteria (2026-11-28) used instead: a hit passes on Rampart and two short mitigations (40%), the
     second hit on the same tank, through Lightning Resistance Down II, on Rampart and a 40% cooldown (52%). Retail
     (2026-11-26 and pull 69, both under Living Dead) agrees in shape: first hit 295-391k against 325k HP, second hit on
-    the same tank 1.0M. Black Hole's two sets keep upstream's 60%/invuln: UNVERIFIED.
+    the same tank 1.0M. Black Hole kept
+    upstream's 60% until 2026-12-25; its shared sets now take the same 40% (owner: "healers adjust"). It is the same hit
+    in the logs, and there every tank had Rampart, the secondary and the short mitigation up for it. Reprisal on Exdeath
+    counts, and nothing requires it. A second hit on the same tank still needs an invuln in Black Hole and 52% in Limit
+    Cut; retail's 1.4 to 1.5M would need about 78%. The threshold itself is UNVERIFIED, since party shields and healer
+    mitigation aren't simulated. What Kitten asks for at each tank hit, and the measurements:
+    `docs/research/dmu-tank-mitigation.md`.
 - **UCoB, native scenarios** (2026-12-04; evidence: two parties' Duty Recorder replays, traces and ACT logs, 2026-12-03;
   32 pulls, one of which reached Tenstrike Trio; rechecked 2026-12-09 against a further 25-pull ACT log from 2026-12-08,
   best Blackfire Trio, which agreed with everything below; rechecked 2026-12-20 against a third party's ACT logs and

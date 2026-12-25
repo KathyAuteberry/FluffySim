@@ -16,6 +16,8 @@ public readonly record struct Mitigation(
 
     private const float Invulnerable = 1f;
 
+    public const ushort ReprisalStatus = 1193;
+
     // Off, no hit checks mitigation, so nothing a bot could press would change the outcome.
     public static bool Required => Plugin.Config.EnableTankMitigation && Natives.UserActions.Enabled;
 
@@ -27,7 +29,7 @@ public readonly record struct Mitigation(
     {
         // Tank role
         [1191] = new(Damage: 0.20f),   // Rampart
-        [1193] = new(Damage: 0.10f),   // Reprisal (on the enemy)
+        [ReprisalStatus] = new(Damage: 0.10f),   // Reprisal (on the enemy)
 
         [3985] = new(Damage: 0.10f),   // Temperance (party)
         [2711] = new(Damage: 0.10f),   // Desperate Measures

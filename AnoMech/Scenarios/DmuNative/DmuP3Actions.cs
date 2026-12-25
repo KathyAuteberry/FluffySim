@@ -1,4 +1,5 @@
 using AnoMech.Core.EnemyActions;
+using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Umad;
 using AnoMech.Scenarios.Umad.P3BlackHole;
 using static AnoMech.Core.EnemyActions.EnemyActionEffects;
@@ -20,14 +21,27 @@ public static class DmuP3Actions
         DeathExplanation = "Thunder III without a tank invulnerability",
     };
 
-    // Limit Cut's set: one hit takes Rampart and two short mitigations; the second hit of the set
-    // on the same tank, through Lightning Resistance Down II, takes Rampart and a 40% cooldown.
-    public static readonly EnemyAction LimitCutThunderIII = UmadActions.ThunderIII with
+    // Every shared set after Limit Cut is the same hit and takes the same 40%, below the 48% that Rampart, the
+    // secondary and the short mitigation give the weakest tank. The exact threshold is UNVERIFIED: party
+    // shields and healer mitigation aren't simulated.
+    private static Severity SharedThunder(SimCharacter? exdeath) => Severity.TankBuster.MinMit(0.40f) with { Attacker = exdeath };
+
+    // The second hit of the set on the same tank, through Lightning Resistance Down II, takes Rampart and a 40% cooldown.
+    private static EnemyAction LimitCutThunderIII(SimCharacter? exdeath) => UmadActions.ThunderIII with
     {
         Effects =
         [
-            Damage(DmuActions.MagicVulns.VulnerableTo(UmadConstants.StatusId.LightningResistanceDownII, 0.52f), Severity.TankBuster.MinMit(0.40f)),
+            Damage(DmuActions.MagicVulns.VulnerableTo(UmadConstants.StatusId.LightningResistanceDownII, 0.52f), SharedThunder(exdeath)),
             ApplyStatus(UmadConstants.StatusId.LightningResistanceDownII, 3.96f),
+        ],
+    };
+
+    private static EnemyAction BlackHoleThunderIII(SimCharacter? exdeath) => UmadActions.ThunderIII with
+    {
+        Effects =
+        [
+            Damage(DmuActions.MagicVulns.VulnerableTo(UmadConstants.StatusId.LightningResistanceDownII, 1f), SharedThunder(exdeath)),
+            ApplyStatus(UmadConstants.StatusId.LightningResistanceDownII, 3.96f, amplitude: -1),
         ],
     };
 
@@ -53,7 +67,7 @@ public static class DmuP3Actions
         _ => plan,
     };
 
-    public static EnemyAction ThunderIII(ThunderIIIAssignment plan) => IsInvulnPlan(plan) ? InvulnedThunderIII : UmadActions.ThunderIII;
+    public static EnemyAction BlackHoleThunderIIIFor(ThunderIIIAssignment plan, SimCharacter? exdeath) => IsInvulnPlan(plan) ? InvulnedThunderIII : BlackHoleThunderIII(exdeath);
 
-    public static EnemyAction LimitCutThunderIIIFor(ThunderIIIAssignment plan) => IsInvulnPlan(plan) ? InvulnedThunderIII : LimitCutThunderIII;
+    public static EnemyAction LimitCutThunderIIIFor(ThunderIIIAssignment plan, SimCharacter? exdeath) => IsInvulnPlan(plan) ? InvulnedThunderIII : LimitCutThunderIII(exdeath);
 }

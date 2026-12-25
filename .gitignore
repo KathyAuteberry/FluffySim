@@ -62,6 +62,8 @@ dist/
 !/docs/research/uwu-elemental.md
 !/docs/research/falenas-batch-3.md
 !/docs/research/native-latency-integration-2026-10-25.md
+!/docs/research/learn-mode-hint-gaps.md
+!/docs/research/dmu-tank-mitigation.md
 
 !/docs/tea/
 

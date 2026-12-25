@@ -267,7 +267,7 @@ public sealed class DmuLimitCutScenario : IScenario
     private void ResolveThunder(ThunderIIIAssignment plan)
     {
         if (state.Objects.Exdeath is not { } exdeath) return;
-        thunderHelper?.Cast(DmuP3Actions.LimitCutThunderIIIFor(plan), party.Find.Closest(exdeath.Position));
+        thunderHelper?.Cast(DmuP3Actions.LimitCutThunderIIIFor(plan, exdeath), party.Find.Closest(exdeath.Position));
     }
 
     private void ResolveDecisiveBattle()
