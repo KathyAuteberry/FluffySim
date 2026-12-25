@@ -159,7 +159,7 @@ public sealed class UwuWakingTitanScenario : IScenario
     {
         var boulder = UwuSpawn.Add(world, BNpcBaseId.BombBoulder, BNpcNameId.BombBoulder, BNpcLayoutId.BombBoulder,
             new Placement(state.Frame.World(local.X, local.Y), 0), targetable: false);
-        world.Events.Add(0.57f, () => boulder?.Cast(Actions.Bury));
+        world.Events.Add(0.57f, () => boulder?.Cast(Actions.BuryNative));
         world.Events.Add(2.66f, () => boulder?.Cast(Actions.BurstSparesGaoled));
         world.Events.Add(6.5f, () => boulder?.Despawn());
         return boulder;

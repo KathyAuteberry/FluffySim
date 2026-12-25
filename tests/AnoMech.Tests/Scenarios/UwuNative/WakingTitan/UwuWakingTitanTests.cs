@@ -43,6 +43,13 @@ public class UwuWakingTitanTests
             .ShouldKill(ActionId.Geocrush, MeleeDpsA);
 
     [Test]
+    public void APlayerStillInTheHoleDiesToTheLastBoulder()
+        => Negative<UwuWakingTitanScenario>(OffTank)
+            .Overrides<UwuWakingTitanStateOverrides>(o => (o.Landing, o.HoleSide) = (0, 1))
+            .TeleportAt(UwuWakingTitanScenario.HoleBoulderAt, to: UwuWakingTitanScenario.HoleSpot + new System.Numerics.Vector2(2.5f, 0f))
+            .ShouldKill(ActionId.Bury, OffTank);
+
+    [Test]
     public void TheThreeGaolTargetsGetMarkers()
     {
         IReadOnlyDictionary<AnoMech.Core.Native.Interfaces.Sign, AnoMech.Core.SimObjects.SimCharacter>? marks = null;

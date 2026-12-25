@@ -166,6 +166,11 @@ fires no second Landslide set. In Ultima's phase all four bosses spawn with Woke
 Not shown by any recording: whether a three-stack Super Cyclone counts for Garuda (the sim says yes), the exact reach of the sludge (the sim uses a 5 y radius plus
 Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns (the sim keeps the charges and restarts the 3 s).
 
+### The boulder in the hole
+
+Bury (11113) hits 3 y around a boulder 0.5 to 0.7 s after it appears, with no ground marker. It dealt 21,800 to 35,800 to players with 15,000 to 19,000 HP:
+11 of the 90 boulders in the network log of 2026-11-28 caught somebody. The simulator's boulder has the same reach and hits 0.57 s after it appears.
+
 ### Sludge and players
 
 From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.

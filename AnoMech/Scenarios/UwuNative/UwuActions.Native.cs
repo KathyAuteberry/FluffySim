@@ -194,6 +194,10 @@ public static partial class UwuActions
     public static EnemyAction BurstSparesGaoled => burstSparesGaoled ??= Burst with { Area = SparesGaoledNative };
     private static EnemyAction? burstSparesGaoled;
 
+    // The hit is decided the moment the boulder lands, about half a second after it appears.
+    public static EnemyAction BuryNative => buryNative ??= Bury with { DeathExplanation = "stood where a boulder dropped" };
+    private static EnemyAction? buryNative;
+
     public static readonly EnemyAction FreefireNative = new(ActionId.Freefire)
     {
         Cast = new() { AnimationLock = 0.1f },
