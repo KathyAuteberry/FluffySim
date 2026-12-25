@@ -12,7 +12,7 @@ public sealed class FruDarklitCheck : IMechanicCheck
 {
     private const string Mechanic = "Darklit Dragonsong";
     private const uint Start = 40239, Chained = 2255, Chain = 110, ChainBroke = 40215, Tower = 40213, TowerFailed = 40214, Cone = 40190, Water = 40271, HasWater = 2461,
-        DanceFar = 40284, DanceNear = 40285, WingsLeft = 40227, WingsRight = 40228;
+        DanceFar = 40284, DanceNear = 40285, WingsLeft = 40227, WingsRight = 40228, AkhRhai = 40238;
     // Chains held at 9.2y and broke at 8.2y.
     private const float TooShort = 9;
     // Nobody belongs this close to the line between the two groups.
@@ -23,6 +23,7 @@ public sealed class FruDarklitCheck : IMechanicCheck
     public IEnumerable<Finding> Check(PullContext ctx)
     {
         var pull = ctx.Pull;
+        if (FruLog.Struck(pull, pull.HitsOf(AkhRhai), "Akh Rhai", "Akh Rhai", "It lands where everyone stood when its cast began and keeps going off there. Move away as soon as it appears.") is { } stayed) yield return stayed;
         if (pull.HitsOf(Start).FirstOrDefault(h => Pull.IsPlayer(h.Target)) is not { } start) yield break;
         var (from, to) = (start.T, start.T + 35);
         var chained = pull.Tethers.Where(x => x.Id == Chain && x.T > from - 1 && x.T < from + 3 && pull.Get(x.Target) != null && pull.Get(x.Source) != null).ToList();

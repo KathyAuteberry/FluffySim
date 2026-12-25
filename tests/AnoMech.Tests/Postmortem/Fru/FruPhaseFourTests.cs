@@ -10,6 +10,7 @@ public sealed class FruPhaseFourTests
     [TestCase("fru-darklit-same-side", "Darklit Dragonsong", "stood on the same side of the boss, so one cone hit both", 2)]
     [TestCase("fru-darklit-waters-together", "Darklit Dragonsong", "both took their Dark Water to the north group", 1)]
     [TestCase("fru-darklit-waters", "Darklit Dragonsong", "was still in the middle with their Dark Water, so the south group", 1)]
+    [TestCase("fru-akh-rhai", "Akh Rhai", "stood in Akh Rhai", 1)]
     [TestCase("fru-darklit-dance", "Somber Dance", "was not the closest for the second hit", 1)]
     [TestCase("fru-crystallize-near-head", "Crystallize Time", "stood too close to the dragon head", 1)]
     [TestCase("fru-crystallize-late-head", "Crystallize Time", "took their dragon head too late and too close to", 1)]
