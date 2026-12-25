@@ -23,6 +23,7 @@ public sealed class PlayerGuidance
     private readonly Func<float> clock;
     private readonly Func<SimCharacter?> player;
     private readonly Func<Vector3?> position;
+    private readonly Func<uint, bool> inEffect;
     private readonly List<GuidanceStep> steps = [];
     private readonly List<GuidanceStep> planned = [];
     private readonly List<GuidanceCue> cues = [];
@@ -32,8 +33,9 @@ public sealed class PlayerGuidance
 
     public PlayerGuidance(Func<float> clock, Func<SimCharacter?> player, IReadOnlyList<LearnMarker>? timeline = null,
         ILearnTexts? texts = null, Func<Vector3?>? position = null, ObstacleField? obstacles = null,
-        float reachTolerance = DefaultReachTolerance)
+        float reachTolerance = DefaultReachTolerance, Func<uint, bool>? inEffect = null)
     {
+        this.inEffect = inEffect ?? (_ => false);
         this.reachTolerance = reachTolerance;
         this.obstacles = obstacles ?? ObstacleField.Empty;
         this.clock = clock;
@@ -57,7 +59,10 @@ public sealed class PlayerGuidance
     public bool Cleared => Finished && !PlayerDown;
 
     public GuidanceStep? CurrentMove => steps.LastOrDefault(s => s.IsMove) is { IsOpen: true } step ? step : null;
-    public IEnumerable<GuidanceStep> OpenActions => steps.Where(s => s.Kind == GuidanceKind.Action && s.IsOpen);
+    // What the player still has to press, for as long as pressing it helps.
+    public IEnumerable<GuidanceStep> OpenActions => UngradedActions.Where(s => !s.Reached && !(s.Deadline < Now));
+
+    private IEnumerable<GuidanceStep> UngradedActions => steps.Where(s => s.Kind == GuidanceKind.Action && s.IsOpen);
 
     // Steps shown ahead of their order, soonest first.
     public IReadOnlyList<GuidanceStep> Upcoming => planned;
@@ -144,14 +149,14 @@ public sealed class PlayerGuidance
 
     internal void ActionOrdered(uint actionId, SimCharacter? target)
     {
-        if (actionId == 0 || OpenActions.Any(s => s.ActionId == actionId)) return;
+        if (actionId == 0 || UngradedActions.Any(s => s.ActionId == actionId)) return;
         var (label, deadline) = context ?? ("UseAction", null);
-        steps.Add(new GuidanceStep(label, GuidanceKind.Action, clock(), deadline) { ActionId = actionId, Target = target });
+        steps.Add(new GuidanceStep(label, GuidanceKind.Action, clock(), deadline) { ActionId = actionId, Target = target, Reached = inEffect(actionId) });
     }
 
     public void ActionUsed(uint actionId)
     {
-        if (OpenActions.FirstOrDefault(s => s.ActionId == actionId) is { } step) step.Reached = true;
+        if (UngradedActions.FirstOrDefault(s => s.ActionId == actionId) is { } step) step.Reached = true;
     }
 
     private void Record(GuidanceKind kind, Action<GuidanceStep> apply)
@@ -269,7 +274,7 @@ public sealed class PlayerGuidance
                 step.Aim = held ? here : GrabPoint(source.Position, tether.B?.Position, here);
                 return held;
             default:
-                return step.Reached;
+                return step.Reached || inEffect(step.ActionId);
         }
     }
 
