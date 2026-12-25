@@ -21,10 +21,10 @@ public sealed class KetudukeRoarAi : IScenarioAi<KetudukeRoarState>
     public void Run(KetudukeRoarState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(-2f, -7f)), (PhysRangedDps, new(2f, -9f)), (RegenHealer, new(-2f, 9f)), (MeleeDpsA, new(2f, 7f))), jitter: 0.3f);
         ai.Move(29f, SpreadOnTheTileClockwiseOfYourZaratan, jitter: 0f);
-        ai.Move(40.15f, BehindYourZaratan, jitter: 0f);
+        ai.Move(40.15f, BehindYourZaratan, jitter: 0f, reaction: BotReaction.Prepared);
     }
 
     private Vector2 HandlerSpot(PartyRole role) => KetudukeRoarState.Zaratans[state.ZaratanOf(role)] * BehindTheZaratan;

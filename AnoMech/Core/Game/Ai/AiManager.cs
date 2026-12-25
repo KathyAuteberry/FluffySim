@@ -27,10 +27,12 @@ public sealed class AiManager
     private const float MoveDeadlineSafetyMargin = 0.25f;
 
     private readonly SimWorld world;
+    private readonly BotReaction defaultReaction;
 
-    public AiManager(SimWorld world)
+    public AiManager(SimWorld world, BotReaction reaction = default)
     {
         this.world = world;
+        defaultReaction = reaction;
     }
 
     /// <summary>Schedule bots movement</summary> 
@@ -39,8 +41,9 @@ public sealed class AiManager
     /// <param name="deadline">When the player must be there, for Learn Mode; arrivalTime or hardArrivalTime stand in for it</param>
     /// <param name="previewAt">Learn Mode only: when to show the player this step ahead of its order. positions runs then too, so it must not depend on state that changes in between</param>
     /// <param name="facing">Rotation the bots turn to on arrival</param>
+    /// <param name="reaction">How long the bots take to react, instead of the manager's own; cut short where deadline would be missed</param>
     public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false, float? hardArrivalTime = null,
-        float? deadline = null, float? previewAt = null, float? facing = null, [CallerArgumentExpression(nameof(positions))] string order = "",
+        float? deadline = null, float? previewAt = null, float? facing = null, BotReaction? reaction = null, [CallerArgumentExpression(nameof(positions))] string order = "",
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         var label = GuidanceText.Label(order);
@@ -77,9 +80,29 @@ public sealed class AiManager
                     world.BotMovement.Move(member, target, hardDeadline, speed);
                     continue;
                 }
-                if (sprinting) partyMember?.UseSprint(dist / SprintSpeed + 1f);
+                var reacts = reaction ?? defaultReaction;
+                var waits = reacts != BotReaction.None && arrivalTime is null;
+                if (waits)
+                {
+                    delay = world.BotMovement.RollReaction(member, reacts);
+                    if (deadline is { } mustArrive) delay = Math.Clamp(mustArrive - time - MoveDeadlineSafetyMargin - dist / speed, 0f, delay);
+                }
+                else if (reacts != BotReaction.None && delay > 0f && world.Party.IsBotDriven(member))
+                    delay = world.BotMovement.LeaveInTime(member, delay, reacts);
                 // `for`: the spot before the jitter, which each client rolls on its own stream.
                 AnoMech.Core.DiagnosticLog.Info($"[AiManager] Move@{time:F1}: {role} ({member.Position.X:F1},{member.Position.Z:F1}) -> ({target.X:F1},{target.Z:F1}) for ({local.X:F2},{local.Y:F2}) {dist:F1}y{(sprinting ? " sprinting" : "")}{(delay > 0f ? $", leaving in {delay:F2}s" : "")}.");
+                if (waits)
+                {
+                    if (delay > 0f && member is SimPlayer) world.Guidance?.Moved(target);
+                    world.BotMovement.Depart(member, target, delay, speed, deadline, () =>
+                    {
+                        using var later = world.Guidance?.Order(label, due);
+                        if (sprinting) partyMember?.UseSprint(dist / SprintSpeed + 1f);
+                        member.MoveTo(target, speed, facing);
+                    });
+                    continue;
+                }
+                if (sprinting) partyMember?.UseSprint(dist / SprintSpeed + 1f);
                 if (delay > 0f && member is SimPlayer) world.Guidance?.Moved(target);
                 if (delay > 0f) world.Events.Add(delay, () =>
                 {
@@ -170,6 +193,23 @@ public sealed class AiManager
     {
         if (world.Guidance is null) return;
         world.Events.Add(showAt, () => world.Guidance?.Cue(new GuidanceCue(lookAway ? CueKind.LookAway : CueKind.LookAt, showAt, resolvesAt, sources)), file, line);
+    }
+
+    // Learn Mode: the player's seat has to hold `spot` turned towards `direction` when the mechanic
+    // resolves. The arrow shows from `showAt`; the step is ordered at `time` and graded on
+    // `doesTheJob`, so any facing that works counts. Other seats and runs ignore it.
+    public void Face(float showAt, float time, float resolvesAt, PartyRole role, Vector3 spot, Vector3 direction, Func<Placement, bool> doesTheJob,
+        string label, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    {
+        if (world.Guidance is null || world.Party.PlayerRole != role) return;
+        var cue = new GuidanceCue(CueKind.Face, showAt, resolvesAt) { Direction = Vector3.Normalize(direction), DoesTheJob = doesTheJob };
+        world.Events.Add(showAt, () => world.Guidance?.Cue(cue), file, line);
+        world.Events.Add(time, () =>
+        {
+            if (world.Guidance is not { } guidance) return;
+            using var learn = guidance.Order(label, resolvesAt);
+            guidance.Faced(spot, cue);
+        }, file, line);
     }
 
     // Learn Mode: the player's seat has to stand still (or keep moving) when the mechanic resolves.

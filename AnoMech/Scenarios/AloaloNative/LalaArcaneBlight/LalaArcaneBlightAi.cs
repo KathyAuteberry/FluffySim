@@ -15,7 +15,7 @@ public sealed class LalaArcaneBlightAi : IScenarioAi<LalaArcaneBlightState>
 
     public void Run(LalaArcaneBlightState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => AiMove.ByRole((MainTank, new(0f, -4f)), (PhysRangedDps, new(3f, 6f)), (RegenHealer, new(-3f, 6f)), (MeleeDpsA, new(0f, 4f))), jitter: 0.3f);
         ai.Move(16.6f, () =>
         {

@@ -70,6 +70,10 @@ public class DsrNidhoggTests
                 {
                     checks++;
                     Assert.That(p.Member(PartyRole.MainTank)!.Position.X, Is.LessThan(-5));
+                }
+                if (p.Crossed(72f))
+                {
+                    checks++;
                     foreach (var role in Enum.GetValues<PartyRole>().Where(r => r != PartyRole.MainTank))
                     {
                         Assert.That(Math.Abs(p.Member(role)!.Position.X), Is.LessThan(1));
@@ -93,7 +97,7 @@ public class DsrNidhoggTests
             },
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(checks, Is.EqualTo(3));
+        Assert.That(checks, Is.EqualTo(4));
     }
 
     [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]

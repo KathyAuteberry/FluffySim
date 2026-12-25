@@ -276,4 +276,24 @@ public class DsrEyesTests
         });
         Assert.That(checks, Is.EqualTo(3));
     }
+
+    [TestCase(BotDifficulty.Easy)] [TestCase(BotDifficulty.Hard)]
+    public void BothGroupsLineUpDpsTankHealerDpsFromNorthToSouth(BotDifficulty difficulty)
+    {
+        var checks = 0;
+        var run = ScenarioRun.Execute(typeof(DsrEyesScenario), 0, 7, new()
+        {
+            StopAt = 27f, BotDifficulty = difficulty,
+            Probe = p =>
+            {
+                if (!p.Crossed(26f)) return;
+                checks++;
+                PartyRole[] NorthToSouth(bool west) => Enum.GetValues<PartyRole>()
+                    .Where(r => p.Member(r)!.Position.X < 0 == west).OrderBy(r => p.Member(r)!.Position.Z).ToArray();
+                Assert.That(NorthToSouth(west: true), Is.EqualTo(new[] { PartyRole.MeleeDpsA, PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsB }));
+                Assert.That(NorthToSouth(west: false), Is.EqualTo(new[] { PartyRole.CasterDps, PartyRole.OffTank, PartyRole.ShieldHealer, PartyRole.PhysRangedDps }));
+            },
+        });
+        Assert.That(checks, Is.EqualTo(1), run.ToString);
+    }
 }

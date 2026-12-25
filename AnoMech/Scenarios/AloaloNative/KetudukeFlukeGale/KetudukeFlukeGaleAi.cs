@@ -22,7 +22,7 @@ public sealed class KetudukeFlukeGaleAi : IScenarioAi<KetudukeFlukeGaleState>
     public void Run(KetudukeFlukeGaleState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, TankAndRangedNorthHealerAndMeleeSouth, jitter: 0.3f);
         ai.Move(33.8f, CrystalSpots, jitter: 0f, arrivalTime: 46f);
     }

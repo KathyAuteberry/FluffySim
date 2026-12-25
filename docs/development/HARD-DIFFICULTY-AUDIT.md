@@ -1,6 +1,76 @@
-# Hard difficulty audit — FluffySim 1.0
+# Easy and Hard bots
 
-Easy keeps the existing requests, routes, speeds, assignments and resolution schedule. Hard uses the same requests with eligible absolute arrival deadlines: `departure = deadline - distance/current speed - 0.45s`. Requested movement starts immediately when there is insufficient slack, a route is already in progress, movement is locked, or an active obstacle makes a straight-line travel estimate unsafe. These guards are safety exemptions, not proof that a delayed route through hazards is possible. No RNG, extra movement speed, immunity, teleport or soak exemption is introduced.
+Every native scenario plays the same fight on both difficulties: the same state, spots, order of steps and resolution times.
+Only the moment a bot starts to move differs.
+
+## How it works
+
+- A bot that has something to react to waits first (`Core/Game/Ai/BotReaction.cs`). Hard waits longer and varies more.
+
+| Preset | Easy (s) | Hard (s) | Used for |
+|---|---|---|---|
+| `Read` | 0.6 to 1.2 | 1.0 to 1.7 | something to read first: a debuff, a marker, a safe spot |
+| `Prepared` | 0.3 to 0.8 | 0.6 to 1.2 | a dodge or follow-up the bot is ready for |
+| `Tight` | 0.15 to 0.35 | 0.3 to 0.6 | a step with too little time for more |
+| `Quick` | 0.1 to 0.2 | 0.2 to 0.3 | a dodge with a second or so to spare |
+| `None` | 0 | 0 | the next leg of a route already being walked |
+
+- Retail players who stand still and then move start a median of 1.0 to 1.1 s after the hit they waited for; half of them take 0.5 to 1.7 s.
+- `new AiManager(world, BotReaction.Read)` sets a scenario's default. A single order overrides it with `reaction:`.
+- With a `deadline`, the wait is cut short where the bot would arrive late.
+- With an `arrivalTime`, bots leave as late as they can. Easy leaves 0.6 to 1.4 s before that moment, Hard up to 0.4 s, and never before they have reacted.
+- A bot already walking turns at once, and a new order does not restart a reaction. The seat a human plays never waits.
+- `BotMovement.Move`, `React` and `LeaveInTime` do the same for strats that move bots without `AiManager`.
+- Reactions come from their own random stream, so the fight's own rolls are the same on both difficulties.
+
+## Where bots do not differ
+
+| Scenario | Why |
+|---|---|
+| FRU Fall of Faith | Mana needs tether sorting and swaps at once (owner's correction, 2026-10-15) |
+
+Single orders that stay at `None`, in scenarios that otherwise differ:
+
+| Order | Why |
+|---|---|
+| FRU Crystallize Time, walk to the Rewind spot | 25 m with no time to spare |
+| FRU Apocalypse, out of the burnt corridor to the second Water | next leg of the same route |
+| FRU Apocalypse, tank baiting Darkest Dance | the tank sprints to the edge with no time to spare |
+| DSR Wrath of the Heavens, later Eruption drops | next leg of the same route |
+| DSR Nidhogg, main tank to the north-west and the stack collapse once under way | next leg of the same route |
+| DSR Dragon King, tanks going round the side after the Exaflares | the walk is longer than for the rest, and Trinity follows |
+| Aloalo Angry Seas, step after the line | the bots know the push is coming, and the half stacks follow at once |
+| Aloalo Present Box, later legs of the route | next leg of the same route |
+| TEA Living Liquid, tank feeding a doll or moving it off a boss | the tank is already steering that doll |
+| TOP Pantokrator, rotating with the stack | a leg every 2 s, and each already starts 0.6 s after the drop |
+| TOP Sigma, Hello World spots | leaving early runs into Rear Lasers, so they keep their arrival time |
+| TOP Wave Cannon 2, second split when the first ring is out | 2 s between the rings |
+| DMU Black Hole, tether holders returning to the middle | the next hit lands 2 s after the tether is taken over; they sprint |
+| DMU Black Hole, back to the middle before the first two tether sets (`Quick`, not `None`) | a bot still walking through the group loses its tether to it |
+| TEA Perfect Alexander, shuffles through Ordained Motion | the shuffle is timed to the check |
+| UWU Annihilation, Mesohigh holder and Eye of the Storm | the hits leave no time for the walk |
+| UWU Suppression, leaving the second Eruption and the Light Pillar's last step | next leg of the same route |
+| UCoB Twintania, tank pulls and Liquid Hell legs | the Neurolink drops where the tank has pulled her, and the runner never stops |
+| UCoB Nael divebombs, bait to the Hypernova spot | next leg of the bait's route |
+| UCoB Grand Octet, first run to the towers | the dive follows at once |
+| UCoB Blackfire, out of the towers | the puddle appears under them |
+
+FRU Diamond Dust's ice slides follow 11 recorded retail slide pairs: players start the first one a median of 1.3 s after Twin Stillness or
+Silence begins, and slide back a median of 0.4 s after the first hit. Bots react to the cast like any other cue. For the slide back only 2 s
+are left, 1 s of it sliding, so Easy starts 0.2 to 0.4 s after the hit and Hard 0.6 to 0.95 s.
+
+UWU's Feather Rain is dodged from the moment its spots are fixed, 1.5 s before the puddles show: after they show, only 0.7 s is left.
+
+## Tests
+
+`NativeBotDifficultyTests` plays every native strat on both difficulties, requires both to clear and requires Hard bots to wait longer.
+`HardAuditTests` checks that assignments stay the same and that Easy bots are already walking while Hard ones still stand.
+
+The sections below describe the older rule that Hard bots leave as late as a deadline allows (`arriveBy`). It still applies on top of the reactions.
+
+## Deadlines from FluffySim 1.0
+
+Easy kept the existing requests, routes, speeds, assignments and resolution schedule. Hard uses the same requests with eligible absolute arrival deadlines: `departure = deadline - distance/current speed - 0.45s`. Requested movement starts immediately when there is insufficient slack, a route is already in progress, movement is locked, or an active obstacle makes a straight-line travel estimate unsafe. These guards are safety exemptions, not proof that a delayed route through hazards is possible. No RNG, extra movement speed, immunity, teleport or soak exemption is introduced.
 
 Every movement path in the eight AI classes was traced. Shared helper calls without a deadline intentionally remain immediate. Direct MoveTo bypasses are listed explicitly below. The paused Diamond Dust scenario is outside this audit.
 
@@ -19,13 +89,13 @@ Scenario-level position changes were also inspected: they belong to bosses/helpe
 
 These exemptions preserve communication and validated continuous movement; Hard is not intended to obscure a required mechanic cue or intentionally make bots late.
 
-## Automated evidence
+### Automated evidence
 
 `HardAuditTests` compares full Easy/Hard runs using identical seeds and human seats across all eight scenarios. It asserts identical authoritative state, observes a specific Hard actor still waiting while the Easy counterpart has actually walked toward the same destination, and requires both executions to finish without deaths. Movement telemetry includes source, destination and the actual actor to distinguish real movement from passing a setting flag.
 
 `SharedPracticeTests` covers all seats/seeds in Hard with invisible bots and checks speed/deadline limits. `HardPatternTests` covers all 1,152 Darklit assignment graphs and 810 Meteor outer patterns without God Mode. Existing scenario tests retain damage/failure, communication and cleanup coverage. Native animation and human cue readability still require manual testing; passing these tests is not a native rendering claim.
 
 
-## P1 Fall of Faith exception (2026-10-15)
+### P1 Fall of Faith exception (2026-10-15)
 
 The ninth scenario intentionally has identical Easy/Hard movement. Mana requires prompt tether sorting, element adjustments and first/third + second/fourth swaps once Fetters expires. Delaying these would teach the wrong strategy. Every movement still uses BotMovement at normal speed, without late-departure deadlines. Dedicated tests compare complete departure requests across all eight seats and all sixteen elements; existing late-movement assertions remain intact for the original eight scenarios.

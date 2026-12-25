@@ -21,7 +21,7 @@ namespace AnoMech.Windows.Learn;
 // - an arrow from the player along the way round the obstacles, which are drawn as danger rings;
 // - the actions to press as big icons in the middle of the screen, each with a countdown ring;
 // - body cues on the ring: an arrow with an eye where to face for a gaze, a hand to stand still,
-//   a runner to keep moving, green once the player is doing it.
+//   a runner to keep moving, an arrow to face along (a monitor), green once the player is doing it.
 // Ring, arc and arrow follow AsuMech's GuidanceOverlay (see THIRD-PARTY-NOTICES.md).
 internal static class LearnOverlay
 {
@@ -109,7 +109,7 @@ internal static class LearnOverlay
     {
         var centre = ground(anchor);
         if (noRing) Countdown(draw, centre, cue.ResolvesAt - now, ImGui.GetColorU32(LearnColors.Go), scale);
-        if (cue.IsGaze)
+        if (cue.IsFacing)
         {
             if (cue.FacingFrom(player.Position) is not { } facing) return;
             var right = cue.IsFacingRight(player.Placement());
@@ -120,8 +120,8 @@ internal static class LearnOverlay
             var dir = to - from;
             var away = dir.LengthSquared() > 1e-3f ? Vector2.Normalize(dir) : Vector2.UnitY;
             var icon = to + away * 26f * scale;
-            Text(draw, icon, FontAwesomeIcon.Eye.ToIconString(), 2.2f, color, scale);
-            Text(draw, icon + new Vector2(0f, 34f * scale), cue.Kind == CueKind.LookAway ? "LOOK AWAY" : "LOOK AT IT", 1.2f, color, scale);
+            Text(draw, icon, (cue.IsGaze ? FontAwesomeIcon.Eye : FontAwesomeIcon.LocationArrow).ToIconString(), 2.2f, color, scale);
+            Text(draw, icon + new Vector2(0f, 34f * scale), cue.Kind switch { CueKind.LookAway => "LOOK AWAY", CueKind.LookAt => "LOOK AT IT", _ => "FACE THIS WAY" }, 1.2f, color, scale);
             return;
         }
         var acting = player is SimPlayer self && self.IsActing;

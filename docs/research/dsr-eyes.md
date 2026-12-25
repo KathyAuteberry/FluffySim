@@ -13,6 +13,7 @@ Adapted AsuMech's actual live source at `b7a31b630ebae5e1076f65ed069f3a50dda6427
 - Native left/right eyes, Estinien, Alphinaud and the two soul ghosts, appearance timelines, soul lockons/tethers/buffs, eye separation and targetability.
 - Eight delayed-spawn-safe hidden native Nidhogg divers. Random valid initial 4/4 colours and two-red-holder choices per Mirage pair.
 - Actual proximity colour transfers, 3s Bound and Determined lockout. Fixed a reference-loop defect that could reconsider a new red holder during the same update.
+- Spread after the soul buffs, north to south (Tuufless macro and `eyes_02.jpg`): west D1, MT, H1, D2; east D4, ST, H2, D3.
 - T/H obtain red at Estinien. Yellow west MT/H1, east ST/H2; DPS swap after yellow and take blue at D1 NW, D4 NE, D2 SW, D3 SE. Yellow requires two soakers; early, missing, blue-tether and repeated-fire-vulnerability failures resolve through EnemyActions.
 - Mirage baits around the west eye. H1 ccw/H2 cw from true North first; MT ccw/ST cw second; first-hit DPS in D1>D2>D3>D4 priority third. Actual red holders determine random targets, with 4y splash and piercing vulnerability.
 - Colour damage events track red-eye damage and blue-eye healing. Eye HP/DPS is a practice model, not a combat rotation simulator. Blue starts half HP and scripted DPS is offset by erroneous blue hits; both eyes alive at Steep in Rage wipes.

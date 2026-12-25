@@ -22,10 +22,10 @@ public sealed class KetudukeStrewnBubblesAi : IScenarioAi<KetudukeStrewnBubblesS
     public void Run(KetudukeStrewnBubblesState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => PairsOnTheirSide(0f, 7f), jitter: 0f);
         ai.Move(12f, () => PairsOnTheirSide(-1f, state.CircleFirst ? OutsideTheCircle : InsideTheDonut), jitter: 0f);
-        ai.Move(23.37f, () => PairsOnTheirSide(1f, state.CircleFirst ? InsideTheDonut : FarOutsideTheCircle), jitter: 0f);
+        ai.Move(23.37f, () => PairsOnTheirSide(1f, state.CircleFirst ? InsideTheDonut : FarOutsideTheCircle), jitter: 0f, sprint: true, reaction: BotReaction.Tight);
     }
 
     private static float Side(PartyRole role) => KetudukeStrewnBubblesState.NorthPair.Contains(role) ? -1f : 1f;

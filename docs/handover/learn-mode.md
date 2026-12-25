@@ -85,6 +85,9 @@ What exists:
   An order issued outside any strat order (retries, `HoldOnTo`, polling) refines the open step.
 - **Grading** at the deadline, 2 y tolerance, 1.5 s grace: OnTime / Late / WrongPlace / Failed
   (player died, god mode included); a step replaced before its deadline is Skipped.
+- **Facing** (2026-12-24, TOP Oversampled Wave Cannon): `AiManager.Face` orders a step that needs the spot and
+  the right facing. An arrow shows the strat's facing, any facing that does the job counts, and a miss is
+  graded WrongFacing the moment the mechanic goes off. Gazes (`AiManager.Gaze`) still only show an arrow.
 - **Text**: generated (`GuidanceText`), overridden per label through `ILearnTexts` on the `*Ai`.
 - **UI** (`Windows/Learn/`): ground ring + arrow + countdown arc and number, the instruction panel
   (action icons from the Action sheet), the timeline bar (`IScenario.LearnTimeline`, next two

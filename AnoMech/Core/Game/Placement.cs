@@ -49,6 +49,10 @@ public readonly record struct Placement(Vector3 Position, float Rotation)
     // `point` within 45° of straight behind (the back 90° arc). False when it coincides with Position.
     public bool IsLookingAwayFrom(Vector3 point) => FacingCos(point) <= -CosHalfArc;
 
+    // `point` on the right-hand side of someone facing this way, rather than the left.
+    public bool IsOnRight(Vector3 point)
+        => (point.X - Position.X) * -MathF.Cos(Rotation) + (point.Z - Position.Z) * MathF.Sin(Rotation) > 0f;
+
     private const float CosHalfArc = 0.70710677f;
 
     // NaN on top of Position, so both arc tests fail.

@@ -19,7 +19,7 @@ public sealed class LalaSymmetricSurgeAi : IScenarioAi<LalaSymmetricSurgeState>
     public void Run(LalaSymmetricSurgeState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.3f, () => Spots(new(-6f, 6f), new(2f, 6f), new(-6f, -6f), new(2f, -6f)), jitter: 0f);
         ai.Move(24f, () => Spots(new(-8f, 8f), new(0f, 8f), new(-8f, -8f), new(0f, -8f)), jitter: 0f);
         ai.Move(LalaSymmetricSurgeScenario.PowerfulLightAt + 0.2f, () => Spots(new(-11f, 3f), new(3f, 3f), new(-11f, -19f), new(3f, -19f)), jitter: 0f);

@@ -32,6 +32,7 @@ public sealed class DsrWrathOfTheHeavensAi : IScenarioAi<DsrWrathOfTheHeavensSta
     private const float LiquidHeavenWalkStep = 20f;
     private const float LiquidHeavenWalkRadius = 17f;
     private const float EruptionWalkStep = 20f;
+    private const float EmptyDimensionResolves = W + 28.9f;
     private const float WallRadius = 19f;
     private const float CentreHuddleRadius = 1.2f;
     private static readonly Vector2[] Huddle = [new(5f, -2.5f), new(5f, 0f), new(5f, 2.5f), new(6f, -1.25f), new(6f, 1.25f), new(4f, 0f)];
@@ -49,7 +50,7 @@ public sealed class DsrWrathOfTheHeavensAi : IScenarioAi<DsrWrathOfTheHeavensSta
         proteanAngle.Clear();
         routeVersions.Clear();
         AssignProteanAngles();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0.3f, () => AiMove.Create(MainTankSouthPartyNorth()).NaturalOrder());
         ai.Move(W + 0.3f, () => AiMove.Create(Stacked(new Vector2(0f, -2f))).NaturalOrder());
@@ -59,20 +60,20 @@ public sealed class DsrWrathOfTheHeavensAi : IScenarioAi<DsrWrathOfTheHeavensSta
         world.Events.Add(W + 16.95f, () => NavigateTwisters(ClockwiseMarkedSpots(2)));
         world.Events.Add(W + 17.85f, () => NavigateTwisters(ClockwiseMarkedSpots(3)));
         ai.Move(W + 22.3f, () => AiMove.Create(UnbaitedToCentre()).NaturalOrder(), jitter: 0f);
-        ai.Move(DsrWrathOfTheHeavensScenario.CauterizeCast + 0.15f, () => AiMove.Create(DivebombToCentre()).NaturalOrder(), jitter: 0f);
+        ai.Move(DsrWrathOfTheHeavensScenario.CauterizeCast + 0.15f, () => AiMove.Create(DivebombToCentre()).NaturalOrder(), jitter: 0f, reaction: BotReaction.Tight);
         var eruption = EruptionDrops();
         for (var i = 0; i < DsrWrathOfTheHeavensScenario.EruptionCasts.Length; i++)
         {
             var next = i + 1 < eruption.Count ? eruption[i + 1] : FinalSpot(state.Eruptions);
-            ai.Move(MathF.Max(DsrWrathOfTheHeavensScenario.EruptionCasts[i] + 0.05f, state.Eruptions == state.Divebomb ? DsrWrathOfTheHeavensScenario.CauterizeCast + .15f : 0), () => AiMove.Create(Only(state.Eruptions, next)).NaturalOrder(), jitter: 0f, sprint: true);
+            ai.Move(MathF.Max(DsrWrathOfTheHeavensScenario.EruptionCasts[i] + 0.05f, state.Eruptions == state.Divebomb ? DsrWrathOfTheHeavensScenario.CauterizeCast + .15f : 0), () => AiMove.Create(Only(state.Eruptions, next)).NaturalOrder(), jitter: 0f, sprint: true, deadline: EmptyDimensionResolves, reaction: i == 0 && state.Eruptions != state.Divebomb ? BotReaction.Tight : BotReaction.None);
         }
         var liquid = LiquidHeavenDrops();
         for (var i = 0; i < DsrWrathOfTheHeavensScenario.LiquidHeavenDrops.Length; i++)
         {
             var next = i + 1 < liquid.Count ? liquid[i + 1] : FinalSpot(state.LiquidHeaven);
-            ai.Move(DsrWrathOfTheHeavensScenario.LiquidHeavenDrops[i] + 0.05f, () => AiMove.Create(Only(state.LiquidHeaven, next)).NaturalOrder(), jitter: 0f, sprint: true);
+            ai.Move(DsrWrathOfTheHeavensScenario.LiquidHeavenDrops[i] + 0.05f, () => AiMove.Create(Only(state.LiquidHeaven, next)).NaturalOrder(), jitter: 0f, sprint: true, deadline: EmptyDimensionResolves, reaction: BotReaction.Tight);
         }
-        ai.Move(W + 27.0f, () => AiMove.Create(UnbaitedUnderWarrior()).NaturalOrder(), jitter: 0f, sprint: true);
+        ai.Move(W + 27.0f, () => AiMove.Create(UnbaitedUnderWarrior()).NaturalOrder(), jitter: 0f, sprint: true, deadline: EmptyDimensionResolves, reaction: BotReaction.Prepared);
         ai.Move(DsrWrathOfTheHeavensScenario.ThunderstruckEnds + 0.3f, () => AiMove.Create(LightningBackUnderWarrior()).NaturalOrder(), jitter: 0f);
         ai.Move(W + 37.0f, () => AiMove.Create(TankbusterPositions(false)).NaturalOrder(), jitter: 0, sprint: true);
         ai.Move(77.6f, () => AiMove.Create(TankbusterPositions(true)).NaturalOrder(), jitter: 0, sprint: true);

@@ -180,16 +180,16 @@ public class FruLightRampantTests
     {
         var graceChecked = false;
         var takeovers = new List<Takeover> { new(15.9f, null) };
-        if (escape) takeovers.Add(new(17.2f, new(19f, 0f)));
+        if (escape) takeovers.Add(new(16.8f, new(19f, 0f)));
         var run = ScenarioRun.Execute(typeof(FruLightRampantScenario), 0, 0, new ScenarioRunOptions
         {
             Overrides = o => ((FruLightRampantStateOverrides)o).PuddlePair = 0,
             PlayerRole = AnoMech.Core.Game.Party.PartyRole.MainTank,
-            StopAt = 17.43f,
+            StopAt = 18.43f,
             Takeovers = takeovers,
             Probe = p =>
             {
-                if (!p.Crossed(16.9f)) return;
+                if (!p.Crossed(18.3f)) return;
                 Assert.That(p.World.Party.Player!.IsAlive(), Is.True);
                 Assert.That(p.World.Children.OfType<SimEventObject>(), Is.Not.Empty);
                 graceChecked = true;
@@ -201,7 +201,7 @@ public class FruLightRampantTests
         {
             var death = run.Deaths.Single(d => d.Role == AnoMech.Core.Game.Party.PartyRole.MainTank);
             Assert.That(death.Cause, Does.Contain("persistent puddle"));
-            Assert.That(death.Time, Is.InRange(17.38f, 17.43f));
+            Assert.That(death.Time, Is.InRange(18.38f, 18.43f));
         }
     }
 
