@@ -15,14 +15,20 @@ public sealed class FruStrategyTests
 
     [TestCase("fru-p1-clean", Mana)]
     [TestCase("fru-elemental-akh-morn", null)]
-    public void A_pull_shows_its_strategy_only_by_the_mana_opening(string fixture, string? strategy)
+    public void A_pull_shows_its_strategy_only_by_its_opening(string fixture, string? strategy)
         => Assert.That(Analyzer.Context(FruFixtures.Load(fixture)).Strategy, Is.EqualTo(strategy));
 
     [Test]
-    public void The_opening_with_the_second_tank_in_the_east_says_nothing()
+    public void The_opening_shows_which_strategy_the_party_plays([Values(Mana, Elemental)] string strategy)
+        => Assert.That(Analyzer.Context(Party(strategy), new(LastPicked: strategy == Mana ? Elemental : Mana)), Has.Property("Strategy").EqualTo(strategy).And.Property("StrategyIsGuess").False);
+
+    [Test]
+    public void An_opening_with_two_players_swapped_shows_neither([Values(Mana, Elemental)] string strategy, [Values(0, 2, 4, 6)] int spot)
     {
-        Assert.That(Analyzer.Context(Party(Mana)).Strategy, Is.EqualTo(Mana));
-        Assert.That(Analyzer.Context(Party(Elemental)).Strategy, Is.Null);
+        var pull = Party(strategy);
+        (pull.Tracks[At(spot)], pull.Tracks[At(1)]) = (pull.Tracks[At(1)], pull.Tracks[At(spot)]);
+        Assert.That(Analyzer.Context(pull).Strategy, Is.Null);
+        Assert.That(Analyzer.Context(pull, new(LastPicked: strategy)), Has.Property("Strategy").EqualTo(strategy).And.Property("StrategyIsGuess").True);
     }
 
     [Test]

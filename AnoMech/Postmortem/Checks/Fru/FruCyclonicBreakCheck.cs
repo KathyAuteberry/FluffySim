@@ -16,7 +16,8 @@ public sealed class FruCyclonicBreakCheck : IMechanicCheck
 
     public uint Territory => FruLog.Territory;
 
-    public string? Strategy(Pull pull) => FruLog.Spots(pull) is { } spots && FruLog.OpensAsMana(spots) ? PullContext.ManaGroup : null;
+    public string? Strategy(Pull pull) => FruLog.Spots(pull) is not { } spots ? null
+        : FruLog.OpensAsMana(spots) ? PullContext.ManaGroup : FruLog.OpensAsElemental(spots) ? PullContext.ElementalGroup : null;
 
     public IEnumerable<Finding> Check(PullContext ctx)
     {

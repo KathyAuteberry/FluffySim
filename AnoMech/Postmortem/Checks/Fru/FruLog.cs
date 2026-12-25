@@ -205,11 +205,11 @@ internal static class FruLog
         return spots;
     }
 
-    // Tanks north and south with the healers between them is how Mana opens. Any other opening only says that it
-    // isn't Mana, as more than one strategy puts the second tank in the east.
+    // Mana opens with the tanks north and south and the healers between them, Elemental with the tanks north and
+    // east. An opening that is neither is more likely somebody out of place than another strategy.
     public static bool OpensAsMana(Dictionary<int, Member> spots) => spots[0].IsTank && spots[4].IsTank && spots[2].IsHealer && spots[6].IsHealer;
 
-    private static bool OpensAsElemental(Dictionary<int, Member> spots) => spots[0].IsTank && spots[2].IsTank && spots[4].IsHealer && spots[6].IsHealer;
+    public static bool OpensAsElemental(Dictionary<int, Member> spots) => spots[0].IsTank && spots[2].IsTank && spots[4].IsHealer && spots[6].IsHealer;
 
     // The same spots, but only when they are the ones the party's strategy gives out.
     public static Dictionary<int, Member>? KnownSpots(PullContext ctx)
