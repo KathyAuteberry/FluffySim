@@ -23,6 +23,7 @@ public sealed class TopOversampledWaveCannonScenario : IMultiplayerReplayable
 
     public string Name => "Oversampled Wave Cannon";
     public IPhase Phase => TopNativeZone.P3;
+    public float BgmSecondsAtStart => 141.25f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new TopOversampledWaveCannonAi()];

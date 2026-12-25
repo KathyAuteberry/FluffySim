@@ -23,6 +23,7 @@ public sealed class DmuExaflaresScenario : IMultiplayerReplayable
 {
     public string Name => "Exaflares";
     public IPhase Phase => DmuZone.P5;
+    public float BgmSecondsAtStart => 116.87f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
 

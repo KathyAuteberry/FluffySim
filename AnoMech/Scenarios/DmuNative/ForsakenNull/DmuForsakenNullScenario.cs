@@ -16,6 +16,7 @@ public sealed class DmuForsakenNullScenario : IScenario
 {
     public string Name => "Forsaken Null";
     public IPhase Phase => DmuZone.P5;
+    public float BgmSecondsAtStart => 168.03f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuForsakenNullAi()];

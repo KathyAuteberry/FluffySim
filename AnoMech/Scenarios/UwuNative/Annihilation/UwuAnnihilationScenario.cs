@@ -49,6 +49,7 @@ public sealed class UwuAnnihilationScenario : IScenario
 
     public string Name => "Ultimate Annihilation";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 146.38f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuAnnihilationAi()];
     public void DrawSettings() => settings.Draw();
@@ -76,12 +77,12 @@ public sealed class UwuAnnihilationScenario : IScenario
         var party = world.Party;
 
         UwuArena.SpawnUltimaFloor(world);
-        ultima = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
+        ultima = world.SpawnEnemy(UwuSpawn.Woken(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
             LayoutId: BNpcLayoutId.UltimaWeapon, Level: 70, Targetable: true, EnemyList: EnemyListMode.Always,
-            Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11));
-        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))), targetable: false);
-        ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown);
-        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)), targetable: false);
+            Visibility: SpawnVisibility.Visible, Placement: new Placement(UltimaNorth, 0), InitialModeAttributeFlags: 0x11)));
+        titan = UwuSpawn.Titan(world, new Placement(TitanCorner(state), UwuSpawn.FacingCentre(TitanCorner(state))), targetable: false, woken: true);
+        ifrit = UwuSpawn.Ifrit(world, new Placement(IfritCorner(state), UwuSpawn.FacingCentre(IfritCorner(state))), SpawnVisibility.HiddenUntilShown, woken: true);
+        garuda = UwuSpawn.Garuda(world, new Placement(GarudaSouth, UwuSpawn.FacingCentre(GarudaSouth)), targetable: false, woken: true);
         helpers = UwuSpawn.Helpers(world, 13);
         var utils = new UwuNativeUtils(world);
         var ifritMechanics = new UwuIfritMechanics(world);
@@ -92,13 +93,6 @@ public sealed class UwuAnnihilationScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuAnnihilationState>)AiStrats[idx]).Run(state, world);
 
-        world.Events.Add(0.5f, () =>
-        {
-            utils.Awaken(ultima, true);
-            utils.Awaken(titan, false);
-            utils.Awaken(ifrit, false);
-            utils.Awaken(garuda, false);
-        });
         world.Events.Add(AnnihilationAt, () => ultima?.Cast(ActionId.UltimateAnnihilation, animationLock: 3.1f));
         world.Events.Add(0.6f, () => ultima?.SetTarget(party.Get(ultimaTank), follow: false));
 

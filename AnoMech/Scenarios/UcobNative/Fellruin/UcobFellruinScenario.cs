@@ -23,6 +23,7 @@ public sealed class UcobFellruinScenario : IScenario
 
     public string Name => "Fellruin Trio";
     public IPhase Phase => UcobNativeZone.Bahamut;
+    public float BgmSecondsAtStart => 122.95f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobFellruinAi()];
     public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
@@ -38,7 +39,7 @@ public sealed class UcobFellruinScenario : IScenario
     public void Run(SimWorld world, int? selectedAi)
     {
         var state = new UcobFellruinState(world.Rng, settings.Overrides);
-        var run = trio = new UcobTrio(world, ActionId.FellruinTrio, bahamut, 8);
+        var run = trio = new UcobTrio(world, ActionId.FellruinTrio, bahamut, 8, meteors: true);
         if (selectedAi is { } idx && idx < AiStrats.Count) ((IScenarioAi<UcobFellruinState>)AiStrats[idx]).Run(state, world);
 
         run.AppearAt(BossesAppearAt, run.Bahamut, () => UcobNativeSpawn.FacingCentre(UcobNativeSpawn.Polar(state.BahamutBearing, BossDistance)));

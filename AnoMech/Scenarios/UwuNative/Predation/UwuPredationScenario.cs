@@ -18,6 +18,7 @@ public sealed class UwuPredationScenario : IScenario
 {
     public string Name => "Ultimate Predation";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 67.97f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuPredationAi()];
     public void DrawSettings() => settingsWindow.Draw();
@@ -78,7 +79,7 @@ public sealed class UwuPredationScenario : IScenario
         world.Events.Add(0, () =>
         {
             ultima = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.UltimaWeapon,
                     NameId: BNpcNameId.UltimaWeapon,
                     LayoutId: BNpcLayoutId.UltimaWeapon,
@@ -89,11 +90,11 @@ public sealed class UwuPredationScenario : IScenario
                     Placement: new Placement(
                         new Vector3(0, 0, -10),
                         0),
-                    InitialModeAttributeFlags: 0x11)
+                    InitialModeAttributeFlags: 0x11))
                 );
 
             garuda = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Garuda,
                     NameId: BNpcNameId.Garuda,
                     LayoutId: BNpcLayoutId.Garuda,
@@ -103,11 +104,11 @@ public sealed class UwuPredationScenario : IScenario
                     Visibility: SpawnVisibility.HiddenUntilShown,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
                 );
 
             ifrit = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Ifrit,
                     NameId: BNpcNameId.Ifrit,
                     LayoutId: BNpcLayoutId.Ifrit,
@@ -118,11 +119,11 @@ public sealed class UwuPredationScenario : IScenario
                     DisplayFlags: 0x60008,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
                 );
 
             var titan = world.SpawnEnemy(
-                new EnemySpawnConfig(
+                UwuSpawn.Woken(new EnemySpawnConfig(
                     BNpcBaseId: BNpcBaseId.Titan,
                     NameId: BNpcNameId.Titan,
                     LayoutId: BNpcLayoutId.Titan,
@@ -133,7 +134,7 @@ public sealed class UwuPredationScenario : IScenario
                     DisplayFlags: 0x60008,
                     Placement: new Placement(
                         new Vector3(0, 0, 0),
-                        0))
+                        0)))
             );
 
             state.ScenarioObjects.Titan = titan;
@@ -156,15 +157,6 @@ public sealed class UwuPredationScenario : IScenario
                     )
                 );
             }
-        });
-
-        // Once the engine has created the actors; an ActorControl sent before that is dropped.
-        world.Events.Add(0.5f, () =>
-        {
-            utils.Awaken(ultima, true);
-            utils.Awaken(garuda, false);
-            utils.Awaken(ifrit, false);
-            utils.Awaken(titan, false);
         });
     }
 

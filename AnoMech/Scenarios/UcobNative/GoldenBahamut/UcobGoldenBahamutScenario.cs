@@ -40,6 +40,8 @@ public sealed class UcobGoldenBahamutScenario : IScenario
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.GoldenBahamut;
+    public ushort? Bgm => UcobNativeZone.GoldenBahamutTransitionBgm;
+    public float BgmSecondsAtStart => 22.0f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobGoldenBahamutAi()];
     public UcobGoldenBahamutState? LastState { get; private set; }
@@ -57,6 +59,8 @@ public sealed class UcobGoldenBahamutScenario : IScenario
     private SimWorld world = null!;
     private UcobHazards hazards = null!;
     private SimEnemy? bahamut;
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(13.1f, () => world.SwitchBgm(UcobNativeZone.GoldenBahamut.Bgm));
 
     public void RunLeadIn(SimWorld worldParam) => bahamut = UcobGoldenBahamutSpawn.Golden(worldParam, golden: false);
 

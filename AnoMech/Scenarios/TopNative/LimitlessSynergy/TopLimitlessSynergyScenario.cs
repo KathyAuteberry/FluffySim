@@ -35,6 +35,7 @@ public sealed class TopLimitlessSynergyScenario : IMultiplayerReplayable
 
     public string Name => "Limitless Synergy";
     public IPhase Phase => TopNativeZone.P2;
+    public float BgmSecondsAtStart => 71.06f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new TopLimitlessSynergyAi()];

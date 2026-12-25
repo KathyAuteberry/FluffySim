@@ -43,7 +43,6 @@ public sealed class UwuWakingGarudaScenario : IScenario
     private readonly SimTether?[] mesohighs = new SimTether?[2];
     private readonly List<SimEnemy?> satinPlumes = [];
     private SimEnemy?[] helpers = [];
-    private bool woken;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -57,10 +56,9 @@ public sealed class UwuWakingGarudaScenario : IScenario
         thermalLow = new UwuThermalLow(world, helpers[5..7]);
         thermalLow.Cleansed += (_, stacks) =>
         {
-            if (stacks >= 2) woken |= utils.Charge(garuda);
+            if (stacks >= 2) utils.ChargeAfterHit(garuda);
         };
         satinPlumes.Clear();
-        woken = false;
         foreach (var (role, stacks) in UwuFrictionState.ThermalLowAfterFriction)
             if (world.Party.Get(role) is { } member) thermalLow.SetStacks(member, stacks);
 
@@ -78,10 +76,6 @@ public sealed class UwuWakingGarudaScenario : IScenario
         world.Events.Add(12.44f, () => helpers[7]?.Cast(Actions.EyeOfTheStormNative));
         world.Events.Add(MesohighAt, Mesohigh);
         world.Events.Add(DownburstAt, () => garuda?.Cast(Actions.Downburst, world.Party.Get(PartyRole.MainTank)));
-        world.Events.Add(19.00f, () =>
-        {
-            if (woken) utils.Awaken(garuda, false);
-        });
         world.Events.Add(19.54f, () => Sisters(s => s.PlayActionTimeline(ActionTimelineId.WarpStart2)));
         utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], 19.54f, FeatherRainAt);
         foreach (var (at, i) in new[] { 21.46f, 21.55f, 22.98f, 24.86f }.Select((t, i) => (t, i)))
@@ -90,7 +84,7 @@ public sealed class UwuWakingGarudaScenario : IScenario
         world.Events.Add(WickedWheelAt, () => garuda?.Cast(Actions.WickedWheelAwaken));
         world.Events.Add(WickedTornadoAt, () =>
         {
-            if (!woken || garuda == null) return;
+            if (garuda?.HasStatus(StatusId.Woken) != true) return;
             helpers[7]?.SetPosition(garuda.Position);
             helpers[7]?.Cast(Actions.WickedTornado);
         });

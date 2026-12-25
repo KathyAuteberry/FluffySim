@@ -64,6 +64,7 @@ public sealed class UwuPrimalRouletteScenario : IScenario
 
     public string Name => "Primal Roulette";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 251.4f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuPrimalRouletteAi()];
     public void DrawSettings() => settings.Draw();
@@ -91,9 +92,9 @@ public sealed class UwuPrimalRouletteScenario : IScenario
         orbs.Clear();
 
         UwuArena.SpawnUltimaFloor(world);
-        ultima = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
+        ultima = world.SpawnEnemy(UwuSpawn.Woken(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.UltimaWeapon, NameId: BNpcNameId.UltimaWeapon,
             LayoutId: BNpcLayoutId.UltimaWeapon, Level: 70, Targetable: false, EnemyList: EnemyListMode.Always,
-            Visibility: SpawnVisibility.HiddenUntilShown, Placement: new Placement(Vector3.Zero, 0), InitialModeAttributeFlags: 0x11));
+            Visibility: SpawnVisibility.HiddenUntilShown, Placement: new Placement(Vector3.Zero, 0), InitialModeAttributeFlags: 0x11)));
         garuda = Primal(BNpcBaseId.Garuda, BNpcNameId.Garuda, BNpcLayoutId.Garuda);
         ifrit = Primal(BNpcBaseId.Ifrit, BNpcNameId.Ifrit, BNpcLayoutId.Ifrit);
         titan = Primal(BNpcBaseId.Titan, BNpcNameId.Titan, BNpcLayoutId.Titan);
@@ -103,14 +104,6 @@ public sealed class UwuPrimalRouletteScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuPrimalRouletteState>)AiStrats[idx]).Run(state, world);
 
-        // Once the engine has created the actors; an ActorControl sent before that is dropped.
-        world.Events.Add(0.5f, () =>
-        {
-            utils.Awaken(ultima, true);
-            utils.Awaken(garuda, false);
-            utils.Awaken(ifrit, false);
-            utils.Awaken(titan, false);
-        });
         world.Events.Add(1.27f, () => ultima?.PlayActionTimeline(ActionTimelineId.WarpEnd));
         world.Events.Add(3.37f, () => ultima?.SetTargetable(true));
         world.Events.Add(UltimaAt, () => ultima?.Cast(Actions.UltimaRaidwide));
@@ -200,9 +193,9 @@ public sealed class UwuPrimalRouletteScenario : IScenario
         }
     }
 
-    private SimEnemy? Primal(uint baseId, uint nameId, uint layoutId) => world.SpawnEnemy(new EnemySpawnConfig(
+    private SimEnemy? Primal(uint baseId, uint nameId, uint layoutId) => world.SpawnEnemy(UwuSpawn.Woken(new EnemySpawnConfig(
         BNpcBaseId: baseId, NameId: nameId, LayoutId: layoutId, Level: 70, Targetable: false, EnemyList: EnemyListMode.Never,
-        Visibility: SpawnVisibility.HiddenUntilShown, Placement: new Placement(Vector3.Zero, 0)));
+        Visibility: SpawnVisibility.HiddenUntilShown, Placement: new Placement(Vector3.Zero, 0))));
 
     private bool Touched(SimEnemy orb)
         => party.ActiveMembers().Any(m => m.IsAlive() && Vector3.Distance(m.Position, orb.Position) <= OrbContact + orb.HitboxRadius);

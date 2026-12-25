@@ -140,6 +140,33 @@ within 0.4 s (see `falenas-batch-3.md`). Only the bots changed.
 - Crimson Cyclone (11103) is a 3 s cast, a 44 x 18 y line from Ifrit, with Omen 0: retail draws nothing on the ground. The warning is
   Ifrit standing at the edge and his cast bar. The cross (11104) has no cast time and no omen either.
 
+## Awakening: Aetherially Charged and Woken (2026-12-25)
+
+Measured in five retail traces of 2026-11-27, 2026-11-28 and 2026-12-20 (two hold a clear). Aetherially Charged is status 1528, Woken 1529.
+
+| | Garuda | Ifrit | Titan | Ultima |
+| --- | --- | --- | --- | --- |
+| A stack comes from | a Super Cyclone from a cleanse of two Thermal Lows (11189); the one-stack 11079 gives none | an Infernal Surge (11096) of a nail | a gaol's sludge (EObj 2009480) reaching him | none |
+| Delay | about 0.53 s (0.4 to 0.8) after the action | about 0.5 s (0.25 to 0.85) after the action | first 4.6 to 5.2 s after the sludge appears, then every 3.0 s | |
+| Usual times from the pull | 46.5, 61.5, 65, Woken 127.05 | first about 193 to 206, Woken 196 to 216 | Woken 13.6 to 14.2 s after the near sludge | Woken 454 to 478, as its phase starts |
+| Line spoken (4 s) | 19304 | 19309 | 19314 | none |
+| Woken param | 0 | 0 | 0 | 97 |
+
+- Stacks 1, 2 and 3 have no duration. The fourth charge removes them and gives Woken at the same instant, with ActorControl 62 (0, 1), the
+  woken look. Woken has no duration either, and no recording shows it lost. The same actors return in Ultima's phase.
+- No boss spawns with either status. A pull whose Garuda got too few two-stack cleanses kept 2 stacks and never woke.
+- In all 14 of Titan's awakenings the nearest sludge lay 6.3 to 9.2 y from his centre. Sludge 11.2 y away or more never charged him. A sludge lasts 18.0 s
+  (17.6 to 18.2). He follows the off tank again about 8.7 s after the near sludge appears, mostly by less than 1.5 y.
+- Titan's first woken Weights of the Land start 12.5 to 13.1 s after the near sludge appears, before the fourth charge: he wakes during that cast.
+  Woken Titan therefore starts with two charges and the sludge on the floor, not awake.
+
+In the sim, the charges come from the same events. Titan is charged while a sludge reaches him, so an off tank who drags him out in time keeps him asleep, and he then
+fires no second Landslide set. In Ultima's phase all four bosses spawn with Woken and its look.
+
+Not shown by any recording: whether a three-stack Super Cyclone counts for Garuda (the sim says yes), the exact reach of the sludge (the sim uses a 5 y radius plus
+Titan's hitbox, 9.55 y), and what happens when Titan leaves a sludge and returns (the sim keeps the charges and restarts the 3 s). The sludge does not hurt players in the sim;
+in retail it gives them Sludge (287).
+
 ## Primal Roulette
 
 Built 2026-12-23 from one clear (`20261220-144017-duty539.rtrace`, last pull, Garuda first) and checked on 2026-12-24 against a
@@ -181,7 +208,6 @@ Ultima falls at the recorded time whatever the party did. Its enrage is not play
 - Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones
   depend on the party's damage. Woken Titan's gaol break at 38.0 s is a choice, not a measurement.
 - Which players the Weight of the Land sets target, and that the second Waking set is the other four.
-- Titan woken check is not modelled in Waking Titan; Woken Titan starts woken.
 - Titan's arena shrink to 16 y and 12 y (BossMod, open issue C17). The ring EObj (layout 7372736) gets
   PlayBeat (0x19D) 1/2 as the first jumping Geocrush starts and 16/32 at the second, as in retail;
   4/8 resets it at a wipe.
@@ -197,8 +223,7 @@ Ultima falls at the recorded time whatever the party did. Its enrage is not play
 - Director data byte 0 is 64 at zone-in; the Ultima scenarios change it, so the primal phases reset it.
 - Infernal Nails: an Eruption gives a nail a stack of Damage Up (1544) and Vulnerability Down (1545), up
   to two, as in retail; their effect on damage is not modelled. Each nail with both stacks charges Ifrit
-  1.2 s after its Infernal Surge (retail 0.3-0.9 s after the hit is received), and the fourth charge wakes
-  him (Tuufless; 4 of 4 retail pulls). With each stack the server resizes the nail (ModelScale row 6, then
+  0.53 s after its Infernal Surge, and the fourth charge wakes him. With each stack the server resizes the nail (ModelScale row 6, then
   8: 1.5× and 2×), and the sim scales its model the same way.
 - Garuda gains Aetherially Charged (1528) whenever someone cleanses two or more Thermal Lows and wakes on
   the fourth (Tuufless). Friction kills anyone who ends it without the stacks Waking Garuda starts from.

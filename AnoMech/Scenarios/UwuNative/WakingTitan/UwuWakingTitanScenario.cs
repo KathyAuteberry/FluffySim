@@ -45,6 +45,7 @@ public sealed class UwuWakingTitanScenario : IScenario
 
     public string Name => "Waking Titan";
     public IPhase Phase => UwuNativeZone.Titan;
+    public float BgmSecondsAtStart => 2.9f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWakingTitanAi()];
     public void DrawSettings() => settings.Draw();
@@ -55,6 +56,7 @@ public sealed class UwuWakingTitanScenario : IScenario
     private SimWorld world = null!;
     private UwuWakingTitanState state = null!;
     private SimEnemy? titan;
+    private UwuGaolSludge? sludge;
     private SimEnemy?[] helpers = [];
     private readonly List<SimEnemy?> boulders = [];
     private SimEnemy? holeBoulder;
@@ -72,6 +74,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         world = worldParam;
         state = LastState = new UwuWakingTitanState(world.Rng, settings.Overrides);
         titan = UwuSpawn.Titan(world, new Placement(Vector3.Zero, 0));
+        sludge = new UwuGaolSludge(world, new UwuNativeUtils(world), titan);
         helpers = UwuSpawn.Helpers(world, 13);
         boulders.Clear();
         holeBoulder = null;
@@ -127,12 +130,16 @@ public sealed class UwuWakingTitanScenario : IScenario
             foreach (var gaol in gaols) gaol?.Cast(Actions.GraniteImpactLongNative);
         });
         for (var k = 0; k < 8; k++) world.Events.Add(TumultAt + 1.1f * k, () => titan?.Cast(Actions.Tumult));
+        // The off tank has taken Titan during the Tumults.
+        world.Events.Add(49.90f, () => titan?.Follow(world.Party.Get(PartyRole.OffTank), Geometry.BossFollowSpeed, Geometry.BossFollowReach));
         world.Events.Add(GraniteImpactAt, () =>
         {
             if (gaols.Where((g, i) => g != null && !exploded[i]).Any())
                 world.Party.WipeAllPlayers(ActionId.GraniteImpactLong, "A gaol never exploded");
         });
     }
+
+    public void Tick(float delta, float elapsed) => sludge?.Advance(delta);
 
     private void WeightOfTheLand(float at, IReadOnlyList<PartyRole> targets, int firstHelper) => world.Events.Add(at, () =>
     {
@@ -197,7 +204,7 @@ public sealed class UwuWakingTitanScenario : IScenario
         DiagnosticLog.Info($"[UwuWakingTitan] Gaol {index + 1} explodes.");
         gaol.CancelCast(CastCancelReason.Cancelled);
         gaol.Cast(Actions.FreefireNative);
-        world.Events.Add(0.7f, () => UwuSpawn.Puddle(world, EObjId.GaolSludge, gaol.Position));
+        world.Events.Add(0.7f, () => sludge?.Add(gaol.Position));
         world.Events.Add(3.0f, () =>
         {
             gaol.Defeat();

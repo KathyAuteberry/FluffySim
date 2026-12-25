@@ -27,6 +27,7 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
 
     public string Name => "Forsaken";
     public IPhase Phase => DmuZone.P2;
+    public float BgmSecondsAtStart => 26f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuForsakenAi()];

@@ -34,6 +34,10 @@ public sealed class DsrDragonKingScenario : IScenario
     public DsrDragonKingState? LastState { get; private set; }
     public bool Completed { get; private set; }
     public IPhase Phase => DsrZone.P7;
+    private float PracticeStart => DsrDragonKingPractice.Of(overrides.Practice).Start;
+    public ushort? Bgm => PracticeStart > 0f ? null : DsrZone.P6.Bgm;
+    public float BgmSecondsAtStart => PracticeStart > 0f ? System.MathF.Max(0f, PracticeStart - MusicAt) : 208.4f;
+    private const float MusicAt = 15f;
 
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrDragonKingAi()];
 
@@ -188,6 +192,11 @@ public sealed class DsrDragonKingScenario : IScenario
 
     public void RunInstanceEvents(SimWorld world)
     {
+        if (PracticeStart <= 0f)
+        {
+            world.Events.Add(1.77f, world.SilenceBgm);
+            world.Events.Add(MusicAt, () => world.SwitchBgm(DsrZone.P7.Bgm));
+        }
         world.Events.Add(3.84f, () => world.Map.DirectorUpdate(0x8000001F, 765));
         world.Events.Add(11.99f, () => world.Map.DirectorUpdate(0x80000016, 1, 0x50));
     }

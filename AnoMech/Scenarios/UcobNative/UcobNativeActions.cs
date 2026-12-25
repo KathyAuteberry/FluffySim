@@ -160,7 +160,7 @@ public static class UcobNativeActions
     public static readonly EnemyAction TempestWingExplosion = Instant(ActionId.TempestWingExplosion, AreaTankBuster);
     public static readonly EnemyAction EarthShakerCast = Visual(ActionId.EarthShakerCast);
     public static readonly EnemyAction MegaflareSpread = Instant(ActionId.MegaflareSpread, Spread);
-    public static readonly EnemyAction MegaflarePuddle = Lock(ActionId.MegaflarePuddle, 0.6f, Damage());
+    public static readonly EnemyAction MegaflarePuddle = Lock(ActionId.MegaflarePuddle, 0.6f, Damage(TankBuster));
     public static readonly EnemyAction MegaflareDive = Dive(ActionId.MegaflareDive);
     public static readonly EnemyAction MegaflareStrike = Instant(ActionId.MegaflareStrike, Damage(), Resolve(ctx =>
     {

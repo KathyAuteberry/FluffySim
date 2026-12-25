@@ -21,6 +21,7 @@ public sealed class DmuGodKefkaScenario : IScenario
 {
     public string Name => "Full Phase";
     public IPhase Phase => DmuZone.P5;
+    public float BgmSecondsAtStart => 21.4f;
     public bool SupportsSolo => true;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGodKefkaAi()];

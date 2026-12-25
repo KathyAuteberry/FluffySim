@@ -23,6 +23,7 @@ public sealed class DsrNidhoggScenario : IScenario
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IPhase Phase => DsrZone.P3;
+    public ushort? Bgm => PhaseMusic.Silence;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrNidhoggAi()];
     public bool SupportsLearnMode => true;
     public LearnSheet? LearnSheet { get; private set; }
@@ -59,6 +60,8 @@ public sealed class DsrNidhoggScenario : IScenario
     private readonly List<SimEnemy>[] divers = [[], [], []];
     private readonly List<SimEnemy> fourTowers = [];
     private readonly SimTether?[] tethers = new SimTether?[2];
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(3.15f, () => world.SwitchBgm(DsrZone.P3.Bgm));
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

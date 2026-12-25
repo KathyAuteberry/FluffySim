@@ -66,6 +66,13 @@ public partial class UwuConstants
         public const ushort VulnerabilityDown = 1545;
     }
 
+    public class AwakeningLineId
+    {
+        public const uint GarudaWakes = 19304;
+        public const uint IfritWakes = 19309;
+        public const uint TitanWakes = 19314;
+    }
+
     public partial class TetherId
     {
         public const ushort SpinyPlume = 17;

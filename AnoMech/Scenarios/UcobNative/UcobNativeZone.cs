@@ -20,6 +20,8 @@ public sealed class UcobNativeZone : IZone
     public static readonly Phase GoldenBahamut = new(Instance, "P5 Golden Bahamut", 32, 499,
         init: world => world.Events.Add(DeathWallBeatAt, () => Instance.goldenFloor?.PlayBeat(4, 8)));
 
+    public const ushort GoldenBahamutTransitionBgm = 517;
+
     // A beat only lands once the SharedGroup has attached, about 1s after the spawn.
     private const float DeathWallBeatAt = 1f;
 

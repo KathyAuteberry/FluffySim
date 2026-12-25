@@ -22,6 +22,7 @@ public sealed class UwuUltimaScenario : IScenario
 
     public string Name => "Full Phase";
     public IPhase Phase => UwuNativeZone.Ultima;
+    public float BgmSecondsAtStart => 67.97f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuUltimaAi()];
 

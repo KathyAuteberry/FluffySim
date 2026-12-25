@@ -45,6 +45,7 @@ public sealed class UcobAddsScenario : IScenario
 
     public string Name => "Full Phase";
     public IPhase Phase => UcobNativeZone.Adds;
+    public float BgmSecondsAtStart => 354.0f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UcobAddsAi()];
     public bool SupportsLearnMode => true;

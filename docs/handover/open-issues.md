@@ -147,6 +147,15 @@ Resolved from the 2026-11-11/12/13 FRU captures (2026-11-13, `docs/research/fru-
 
 - **FRU phase music.** Codex chose 800/230/802/801 by track name. Retail's director sends the FRU
   arrangements 20134/20135/20105/20137 (plus 20136 for the intermission and 1 for silence before P4/P5).
+- **Where phase music starts.** From retail recordings, every native scenario against its track: `docs/research/native-music-timing.md`
+  (2026-12-25). Still open:
+  - The track starts at the reset, so retail has no fixed second: DSR Strength and Sanctity, TOP Program Loop and Pantokrator, UWU
+    Garuda, FRU Fall of Faith, TEA Living Liquid, and the first track of UWU Infernal Nails and TEA Limit Cut and BJ/CC. Ours
+    start from the top, except TEA's.
+  - No recording: DSR P1. Nothing to line up: FRU Pandora's Box.
+  - TEA Temporal Stasis starts 193.87 s in, the slowest kill; the five recorded pulls had 151 to 181 s.
+  - Follow a kill, set to the middle of the recordings: DMU Kefka Says, TOP Transition and Blue Screen, DSR P7's opening.
+  - From one pull each: TOP Sigma, Omega and Wave Cannon 2. Music was checked against packets, not by ear.
 - **FRU P3 weather and stage.** Time-stop (weather 106, stage slot 40 `0x00200010`) lasts only from the
   Ultimate Relativity cast to 61.25 s after it; Apocalypse runs in weather 105 with the normal stage.
 - **Darklit water head marker.** A Codex test asserted none; retail shows head marker 62 on both water
@@ -420,6 +429,20 @@ presentation detail added since October still awaits an in-game check. The highe
     stack icons go on one tank, one healer and two DPS and the stack lands on one of them. Twintania's dive goes on
     the one player without a dive. Bahamut comes back untargetable at the north edge. The recorded party used
     tank LB3 as the towers appeared in most pulls; without it the stack did about 48,000 to one player.
+    The run (12 traced pulls, 2026-12-15 to 12-22): the party leaves the middle for the rim as Nael's dive starts, circles
+    20 y out at about 6 y/s from about 1 s after her dive hits, Sprints once near Bahamut (median 26 s after the trio cast) and
+    turns into the middle with his marker, about 220 degrees on. Trace times count from the trio's action effect, about 3.9 s after its
+    cast begins; the simulator counts from the cast.
+  - Megaflare puddles (Quickmarch, Heavensfall Trio; 79 hits): 6 y, and the only two players caught, both DPS with about 15,900 HP,
+    took 21,680 and 20,157 and died. The sim kills anyone but a tank; whether a tank lives is UNVERIFIED.
+  - Tenstrike opening: recorded parties go round the middle on their own side. In one pull a player stood in the middle, took
+    all three Hatches as the orbs began to move, and the party wiped.
+  - Meteor Stream is cast by four Nael Geminus helpers, and Earth Shaker by four Bahamut ones turned 0.1 s ahead.
+  - Music, from the director's BGM commands in five traces (2026-12-15 to 12-22; 44 P2s, 42 P3s, 12 P4s, 2 P5s): 173 from the reset
+    through P1, 199 from 3.1 s before Heavensfall, 238 from 4.1 s before Seventh Umbral Era to the end of P4, 517 as P4 ends, and
+    499 35.1 s later, 7.5 s before the first Morn Afah. From 199 to Nael's divebombs and from 238 to the end of P4 the fight is on
+    a fixed clock, so each scenario starts its track where retail has reached: 238 is 354 s in at P4. Nael's death is not on that
+    clock; Seventh Umbral Era takes the median (199 ran 121 to 192 s). P1's position depends on when the party pulls.
   - P4 Adds (one ACT pull through the second rotation's last Twister, five shorter ones, two traced, four replays
     with quotes): times count from Bahamut's Favor reaching both bosses; they spawn at (-5.5, -11) and (5.5, -11)
     and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
@@ -458,8 +481,9 @@ presentation detail added since October still awaits an in-game check. The highe
     still unknown. Nael's slot looks random.
   - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
     Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
-    bait, which the owner accepted. Bots bait Nael from wherever their run starts, which can be well inside
-    the rim spot the guide shows.
+    bait, which the owner accepted.
+  - Earth Shaker cones: that Meteor Stream's animation hides its caster, and with it the cones the same helper casts later, is inferred
+    from which cones went missing (owner, 2026-12-24). Meteor Stream now has its own casters; not yet seen in game.
   - Tenstrike, source conflict (2026-12-20): the 2026-12-10 log was read as giving the 25.35 s Earth Shaker icons
     to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
     players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's

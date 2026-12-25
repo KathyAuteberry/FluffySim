@@ -23,6 +23,8 @@ public sealed class DsrDoubleDragonsScenario : IScenario
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IPhase Phase => DsrZone.P6;
+    public ushort? Bgm => PhaseMusic.Silence;
+    public const float MusicAt = 3.08f;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrDoubleDragonsAi()];
     private readonly DsrDoubleDragonsStateOverrides overrides = new();
     public object SettingsOverrides => overrides;
@@ -95,6 +97,8 @@ public sealed class DsrDoubleDragonsScenario : IScenario
     // UNVERIFIED: breath tether threshold and cone half-angle require native measurements.
     public const float BreathTautDistance = 21f;
     private const float BreathHalfAngle = MathF.PI / 30f;
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(MusicAt, () => world.SwitchBgm(DsrZone.P6.Bgm));
 
     public void Run(SimWorld value, int? selectedAi)
     {

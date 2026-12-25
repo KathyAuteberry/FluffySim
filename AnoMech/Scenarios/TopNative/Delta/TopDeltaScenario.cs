@@ -21,6 +21,7 @@ public sealed class TopDeltaScenario : IMultiplayerReplayable
 {
     public string Name => "Delta";
     public IPhase Phase => TopNativeZone.P5;
+    public float BgmSecondsAtStart => 17.74f;
     public bool SupportsMultiplayer => true;
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;

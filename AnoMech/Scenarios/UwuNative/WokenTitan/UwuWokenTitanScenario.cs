@@ -7,13 +7,18 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
 using Actions = AnoMech.Scenarios.Uwu.UwuActions;
 using AnoMech.Scenarios.Uwu;
+using AnoMech.Scenarios.UwuNative.WakingTitan;
 
 namespace AnoMech.Scenarios.UwuNative.WokenTitan;
 
-// Fight time 0 is 63.0s after Titan's landing Geocrush, after the Tumults; the off tank holds Titan.
+// Fight time 0 is 63.0s after Titan's landing Geocrush, after the Tumults; the off tank holds Titan,
+// who stands in the sludge of the first gaols with two charges and wakes during the first Weights.
 public sealed class UwuWokenTitanScenario : IScenario
 {
     public static readonly float[] WeightOfTheLandAt = [4.84f, 7.86f];
+    public const int ChargesFromTheTumults = 2;
+    // The gaol nearest Titan bursts last.
+    private static readonly float[] SludgeAge = [8.0f, 8.75f, 9.5f];
     public const float FirstLandslideAt = 10.72f;
     public const float JumpAt = 21.68f;
     public const float JumpLandsAt = 24.67f;
@@ -31,6 +36,7 @@ public sealed class UwuWokenTitanScenario : IScenario
 
     public string Name => "Woken Titan";
     public IPhase Phase => UwuNativeZone.Titan;
+    public float BgmSecondsAtStart => 52f;
     public bool SupportsMultiplayer => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UwuWokenTitanAi()];
     public void DrawSettings() => settings.Draw();
@@ -41,6 +47,7 @@ public sealed class UwuWokenTitanScenario : IScenario
     private SimWorld world = null!;
     private UwuWokenTitanState state = null!;
     private SimEnemy? titan;
+    private UwuGaolSludge? sludge;
     private SimEnemy? gaol;
     private SimEnemy?[] helpers = [];
 
@@ -51,20 +58,27 @@ public sealed class UwuWokenTitanScenario : IScenario
         world = worldParam;
         state = LastState = new UwuWokenTitanState(world.Rng, settings.Overrides);
         var spot = state.Frame.Titan;
-        titan = UwuSpawn.Titan(world, new Placement(spot, UwuSpawn.FacingCentre(spot)));
-        titan?.AddStatus(StatusId.Woken, statusParam: 0);
+        titan = UwuSpawn.Titan(world, new Placement(spot, UwuSpawn.FacingCentre(spot)), charges: ChargesFromTheTumults);
+        sludge = new UwuGaolSludge(world, new UwuNativeUtils(world), titan);
+        for (var i = 0; i < 3; i++)
+        {
+            var gaolAt = UwuWakingTitanScenario.GaolSlot(i);
+            sludge.Add(state.Frame.World(gaolAt.X, gaolAt.Y), SludgeAge[i]);
+        }
         helpers = UwuSpawn.Helpers(world, 9);
         gaol = null;
         UwuArena.ShrinkArenaTo16(world);
-        world.EnforceArenaBoundary(UwuNative.WakingTitan.UwuWakingTitanScenario.ShrunkArenaRadius, "Stood outside the shrunken arena");
+        world.EnforceArenaBoundary(UwuWakingTitanScenario.ShrunkArenaRadius, "Stood outside the shrunken arena");
         var tank = world.Party.Get(PartyRole.OffTank);
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UwuWokenTitanState>)AiStrats[idx]).Run(state, world);
 
+        world.Events.Add(0.72f, () => titan?.Follow(tank, Geometry.BossFollowSpeed, Geometry.BossFollowReach));
+        world.Events.Add(WeightOfTheLandAt[0], () => titan?.StopMoving());
         WeightOfTheLand(WeightOfTheLandAt[0], state.FirstWeights, 5);
         WeightOfTheLand(WeightOfTheLandAt[1], state.SecondWeights, 7);
-        world.Events.Add(FirstLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: true));
+        world.Events.Add(FirstLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: Woken));
         world.Events.Add(JumpAt - 2.24f, () =>
         {
             titan?.SetTargetable(false);
@@ -83,12 +97,16 @@ public sealed class UwuWokenTitanScenario : IScenario
         world.Events.Add(28.0f, () => titan?.MoveTo(Vector3.Zero));
         world.Events.Add(GaolAt, Gaol);
         world.Events.Add(GaolAt + 0.80f, () => gaol?.Cast(Actions.GraniteImpact));
-        world.Events.Add(SecondLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: true));
+        world.Events.Add(SecondLandslideAt, () => UwuTitanLandslides.Cast(world, titan, tank, helpers, woken: Woken));
         world.Events.Add(GaolBrokenAt, BreakGaol);
         for (var k = 0; k < 8; k++) world.Events.Add(TumultAt + 1.1f * k, () => titan?.Cast(Actions.Tumult));
         world.Events.Add(RockBusterAt, () => titan?.Cast(Actions.RockBuster, tank));
         world.Events.Add(MountainBusterAt, () => titan?.Cast(Actions.MountainBuster, tank));
     }
+
+    public void Tick(float delta, float elapsed) => sludge?.Advance(delta);
+
+    private bool Woken => titan?.HasStatus(StatusId.Woken) == true;
 
     private void WeightOfTheLand(float at, IReadOnlyList<PartyRole> targets, int firstHelper) => world.Events.Add(at, () =>
     {

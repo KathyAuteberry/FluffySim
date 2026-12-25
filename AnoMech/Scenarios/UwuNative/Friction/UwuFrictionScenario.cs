@@ -57,7 +57,7 @@ public sealed class UwuFrictionScenario : IScenario
         thermalLow = new UwuThermalLow(world, helpers[6..9]);
         thermalLow.Cleansed += (_, stacks) =>
         {
-            if (stacks >= 2) utils.Charge(garuda);
+            if (stacks >= 2) utils.ChargeAfterHit(garuda);
         };
         satinPlumes.Clear();
         spinyPlume = null;

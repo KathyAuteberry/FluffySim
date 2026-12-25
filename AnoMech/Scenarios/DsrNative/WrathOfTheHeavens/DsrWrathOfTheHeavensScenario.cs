@@ -18,6 +18,7 @@ public sealed class DsrWrathOfTheHeavensScenario : IScenario
     public bool SupportsMultiplayer => true;
     public string Name => "Wrath of the Heavens (Elemental)";
     public IPhase Phase => DsrZone.P5;
+    public ushort? Bgm => PhaseMusic.Silence;
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrWrathOfTheHeavensAi()];
@@ -60,6 +61,8 @@ public sealed class DsrWrathOfTheHeavensScenario : IScenario
     private readonly List<SimEnemy> mercyHelpers = [];
     private readonly Queue<SimEnemy> liquidHelpers = [];
     private bool twistersArmed;
+
+    public void RunInstanceEvents(SimWorld world) => world.Events.Add(3.08f, () => world.SwitchBgm(DsrZone.P5.Bgm));
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {

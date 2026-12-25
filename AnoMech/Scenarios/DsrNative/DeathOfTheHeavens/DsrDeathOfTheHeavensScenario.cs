@@ -18,6 +18,7 @@ public sealed class DsrDeathOfTheHeavensScenario : IScenario
     public bool SupportsMultiplayer => true;
     public string Name => "Death of the Heavens (Elemental)";
     public IPhase Phase => DsrZone.P5;
+    public float BgmSecondsAtStart => 83.35f;
     public bool IsIncomplete => true;
     public bool EnablePhaseBgm => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrDeathOfTheHeavensAi()];
