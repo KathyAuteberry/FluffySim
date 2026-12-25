@@ -32,7 +32,7 @@ public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
         ai.Move(19.0f, OffTankTakesNorth, deadline: 29.9f);
         ai.Move(30.0f, BeforeMysteryMagic, deadline: 32.45f);
         ai.Move(32.4f, MysteryMagicApproach, arrivalTime: 34.7f, deadline: 34.8f);
-        ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f);
+        ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f, previewAt: 32.6f);
         ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f, deadline: 42.15f);
         ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f, deadline: 45.5f);
         ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f, deadline: 49.4f);

@@ -18,7 +18,20 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
 
-    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["PickUpTheBossesWhileD3WaitsToBaitLiquidHell"] = "Tanks pick up the bosses, D3 waits at the south-west edge, everyone else gathers ({where})",
+        ["D3WalksOutToBaitLiquidHell"] = "Walk out to bait Liquid Hell ({where})",
+        ["D3BaitsLiquidHellAlongTheSouthEdge"] = "Bait Liquid Hell along the south edge, then come back in ({where})",
+        ["TakeTheNeurolinksForTheHatches"] = "Hatch marks take the Neurolinks, everyone else keeps clear ({where})",
+        ["FrontLinksLeaveOnceTheirHatchesHit"] = "Your Hatch has hit: leave the Neurolink ({where})",
+        ["StepOffTheTwistersWhileTheSouthLinkTakesItsHatch"] = "Step off the Twisters, the last Hatch takes the south Neurolink ({where})",
+        ["GatherForNaelsLine"] = "Gather for Nael's line ({where})",
+        ["ResolveNaelsLine"] = "Follow Nael's line ({where})",
+        ["SpreadForTheTwisters"] = "Spread for the Twisters ({where})",
+        ["GatherForMegaflareAndTheTankBusters"] = "Step off the Twisters: tanks to their bosses, everyone else stacks ({where})",
+        ["TanksSwapPlacesAfterTheBusters"] = "Swap bosses with the other tank ({where})",
+    };
 
     public float ReachFor(string label) => label switch
     {
@@ -35,6 +48,7 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
     private const float TwisterSpreadRadius = 12f;
     private const float FrontHatchTakenAfter = 6.35f;
     private const float GatherAfterTwisterHit = 1.9f;
+    private const float TooShortToGrade = 1.5f;
 
     private static readonly Vector2 Gather = new(0f, -4f);
     private static readonly Vector2 Stack = new(0f, 0f);
@@ -100,8 +114,10 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
         foreach (var order in orders.OrderBy(o => o.At))
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(EndsAt).Min();
-            var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            var deadline = next - order.At > TooShortToGrade ? next - 0.1f : next + 0.05f;
+            var previous = orders.Where(o => o.At < order.At && (o.Role is null || o.Role == player)).Select(o => (float?)o.At).Max();
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label,
+                previewAt: order.Label is nameof(GatherForNaelsLine) or nameof(D3BaitsLiquidHellAlongTheSouthEdge) ? previous + 0.1f : null, reaction: order.Label switch
             {
                 nameof(D3BaitsLiquidHellAlongTheSouthEdge) => BotReaction.Tight,
                 nameof(StepOffTheTwistersWhileTheSouthLinkTakesItsHatch) or nameof(GatherForMegaflareAndTheTankBusters) => BotReaction.Quick,

@@ -19,7 +19,7 @@ the defaults except the ones named below, and how anything looks in the game.
 | Where | Who | What happens | Status |
 |---|---|---|---|
 | DSR Nidhogg, Soul Tethers (91.1 s) | Both tanks | Only an invulnerability survives the tether, and nothing asked for one | Fixed: asked 4.9 s before the hit |
-| FRU Apocalypse, jump bait | The baiting tank | No Sprint hint, bait spot shown 2 s ahead with 13 y to run; no invulnerability hint | The FRU session's change `nqyqvm` |
+| FRU Apocalypse, jump bait | The baiting tank | No Sprint hint, bait spot shown 2 s ahead with 13 y to run; no invulnerability hint | Sprint and spot: the FRU session's change `nqyqvm`. Invulnerability: fixed, asked 5 s before the hit |
 | DMU Limit Cut, invulnerability plans (a setting) | The tank who invulns | Asked 0.7 s before the hit, with no text | Fixed: asked 5 s before |
 | TOP Hello, World, loops 1-3 | Remote tether, now and then Local | On the shown path the player brushes a Nisi carrier and picks up a second Nisi, which later kills others. 16 of 24 runs. Bots only take the one they are meant to; a player takes any | Text now says to touch nobody with a Nisi. Decision 1 |
 | TOP Program Loop | Anyone waiting | A player takes any tether they cross; bots only their own. 6 of 24 runs ended in a double explosion | Texts now say not to cross a tether. Decision 1 |
@@ -78,9 +78,11 @@ Left, a decision or more work:
 
 - **UCoB Adds, D3 after Liquid Hell and the gather before Nael's line:** marked "wrong place" even for a player who did
   exactly as told, because the time allowed was shorter than the walk. Fixed: such short legs are no longer graded.
-- **No text of their own**, only the automatic title and position: UCoB Adds and Nael Lines (left empty on purpose),
-  FRU Crystallize Time, TEA Wormhole and the tank swap after the second spears. Decision 5.
-- **Sprint is only written in the panel.** The circles in the arena never show it. Decision 6.
+- **No text of their own**, only the automatic title and position: UCoB Adds and Nael Lines, FRU Crystallize Time, TEA
+  Wormhole and the tank swap after the second spears. Fixed: every step to stand on now has its own text.
+- **Sprint is only written in the panel.** The owner likes it there: no icon in the arena.
+- **Buttons to press stayed on screen** until their deadline after the press, and DMU Elements asked for the
+  invulnerability until 0.3 s after the hit. Fixed: they go away once pressed or too late.
 
 ## 4. Short warnings that still work (listed only)
 
@@ -96,7 +98,7 @@ Left, a decision or more work:
    higher numbers were never observed in retail.
 3. **Reprisal:** should it count in the mitigation check? With it, everything Limit Cut asks for passes on every tank.
 4. **Sanctity 2:** start players at their quadrant, start later, or leave it?
-5. **Own texts** for the steps in section 3?
-6. **Sprint icon** in the arena beside the circle?
+5. **Own texts** for the steps in section 3? Answered: yes, done.
+6. **Sprint icon** in the arena beside the circle? Answered: no. Invulnerability reminders show with the mitigations to press.
 
 No pause was added, moved or removed.

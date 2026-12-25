@@ -55,7 +55,7 @@ public sealed class TopHelloWorldAi : IScenarioAi<TopHelloWorldState>, ILearnTex
         ["SpreadAroundTheMiddle"] = "Spread around the middle: {where}",
         ["OverflowGoesOut"] = "Overflow: take your defamation out past your tower: {where}",
         ["SynchronizationStacksInside"] = "Synchronization: stack inside beside the tower: {where}",
-        ["RemoteStretchesBetween"] = "Remote tether: stretch it between the towers: {where}",
+        ["RemoteStretchesBetween"] = "Remote tether: stretch it between the towers, touching nobody who has a Nisi: {where}",
         ["LocalWaitsBesideTheTower"] = "Local tether: wait beside your tower: {where}",
         ["LocalWaitsInsideForTheLastLoop"] = "Local tether: wait inside for the last loop: {where}",
         ["OverflowStepsIntoTheTower"] = "Step into the tower: {where}",
