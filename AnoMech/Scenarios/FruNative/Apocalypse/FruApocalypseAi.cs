@@ -7,6 +7,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Core.UserActions;
 
 namespace AnoMech.Scenarios.FruNative.Apocalypse;
 
@@ -83,9 +84,16 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ai.Order(26f, 31f, () => SpreadInTheSafeLane());
         ai.Order(36.12f, 41.8f, () => ThroughTheBurntCorridorToTheSecondWaterStack());
         world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack, reaction: BotReaction.None)));
+        ai.Preview(38.7f, state.BaitTank, BaitOrder, assignments.DanceBait);
+        if (world.Guidance is not null && world.Party.PlayerRole == state.BaitTank)
+            ai.UseAction(41f, state.BaitTank, JobActions.Sprint, warning: 2.3f, label: "SprintForTheBait");
+        world.Events.Add(41.87f, () => ai.Under(BaitOrder, () => ai.Announce(world.Party.Get(state.BaitTank), assignments.DanceBait())));
         ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
+        ai.Order(39.1f, 44f, () => RemindTheBaiterToInvuln());
         world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
+        ai.Preview(44.15f, state.BaitTank, TuckOrder, () => TuckSpot(state.BaitTank));
         ai.Order(44.65f, 46.8f, () => TuckBehindTheBossForTheKnockback());
+        world.Events.Add(45.2f, () => ai.Under(TuckOrder, () => BaitTankTucksInOnceTheBossHasLanded()));
         ai.Order(47.7f, 50.8f, () => SpreadBehindTheBossForTheThirdWater());
     }
 
@@ -97,7 +105,9 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ["BackToYourBoxForSpiritTaker"] = "Spread back into your box for Spirit Taker ({where})",
         ["SpreadInTheSafeLane"] = "Spread on the lane the lights leave safe ({where})",
         ["ThroughTheBurntCorridorToTheSecondWaterStack"] = "Cut through the lane the first lights burnt, then stack with your group for the second Water ({where})",
-        ["TankBaitsDarkestDance"] = "Run out alone and invuln to bait Darkest Dance ({where})",
+        ["SprintForTheBait"] = "Press Sprint now: you bait the jump",
+        ["RemindTheBaiterToInvuln"] = "Invuln the jump: use {action}",
+        ["TankBaitsDarkestDance"] = "Sprint out alone and invuln: you bait the jump ({where})",
         ["TuckBehindTheBossForTheKnockback"] = "Tuck in behind the boss, on your group's side ({where})",
         ["SpreadBehindTheBossForTheThirdWater"] = "Ride the knockback, then stack with your group for the third Water ({where})",
     };
@@ -124,12 +134,16 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
     private static readonly GuidedOrder SecondStackOrder = new("ThroughTheBurntCorridorToTheSecondWaterStack", 41.8f);
     private void ThroughTheBurntCorridorToTheSecondWaterStack() => Move(assignments.Corridor, reaction: BotReaction.Quick, speed: AiManager.SprintSpeed);
 
+    private static readonly GuidedOrder BaitOrder = new(nameof(TankBaitsDarkestDance), 44f);
+
     private void TankBaitsDarkestDance()
     {
         var member = world.Party.Get(state.BaitTank)!;
         ((ISimPartyMember)member).UseSprint(10);
         world.BotMovement.Move(member, assignments.DanceBait(), speed: 7.8f, reaction: BotReaction.None);
     }
+
+    private void RemindTheBaiterToInvuln() => BotActions.ExpectInvulnerability(world, state.BaitTank);
 
     private void BaitTankGoesInvulnerable()
     {
@@ -142,6 +156,20 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
     }
 
     private Vector3 Boss => ((FruApocalypseScenario)Plugin.Game.ActiveScenario!).BossPosition;
-    private void TuckBehindTheBossForTheKnockback() => Move(r => assignments.BehindBoss(r, Boss, 4.65f), 46.8f, BotReaction.Tight);
+    private static readonly GuidedOrder TuckOrder = new("TuckBehindTheBossForTheKnockback", 46.8f);
+
+    private void TuckBehindTheBossForTheKnockback()
+    {
+        foreach (var role in FruApocalypseState.Roles)
+            if (role != state.BaitTank) Tuck(role, 6f);
+    }
+
+    private void BaitTankTucksInOnceTheBossHasLanded() => Tuck(state.BaitTank, 7.8f);
+
+    private Vector3 TuckSpot(PartyRole role) => assignments.BehindBoss(role, Boss, 4.65f);
+
+    private void Tuck(PartyRole role, float speed) =>
+        world.BotMovement.Move(world.Party.Get(role), TuckSpot(role), 46.8f, speed, reaction: BotReaction.Tight);
+
     private void SpreadBehindTheBossForTheThirdWater() => Move(r => assignments.BehindBoss(r, Boss, 10.6f), reaction: BotReaction.Tight);
 }

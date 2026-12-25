@@ -9,15 +9,13 @@ using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
-using AnoMech.Multiplayer;
 using Dalamud.Bindings.ImGui;
 
 namespace AnoMech.Scenarios.FruNative.Apocalypse;
 
-public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
+public sealed class FruApocalypseScenario : IScenario
 {
     private static readonly float[] WaveTimes = [33.28f, 35.29f, 37.3f, 39.31f, 41.32f, 43.33f];
-    private const float ExplosionShownSeconds = .3f;
     public bool SupportsMultiplayer => true;
     public string Name => "Apocalypse";
     public string DisplayNameOverride => "P3 Apocalypse";
@@ -36,49 +34,34 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         new(41.86f, "Water 2"), new(44.1f, "Darkest Dance"), new(46.9f, "Knockback"), new(50.86f, "Water 3"),
     ];
     public LearnSheet? LearnSheet { get; private set; }
-    public FruApocalypseLights? Lights { get; private set; }
     public bool Completed { get; private set; }
     public int ResolvedWaves { get; private set; }
     public int ResolvedWaters { get; private set; }
     public PartyRole? DanceTarget { get; private set; }
-    public Vector3 BossPosition => boss?.Position ?? Vector3.Zero;
-    private const float UnverifiedDanceLandingOffset = 6.35f;
+    // Where she is, or will land while she is in the air for Darkest Dance.
+    public Vector3 BossPosition => danceLanding ?? boss?.Position ?? Vector3.Zero;
+    private Vector3? danceLanding;
     private SimWorld world = null!;
     private SimEnemy boss = null!;
     private FruApocalypseState state = null!;
     private readonly List<SimEnemy> actors = [];
     private readonly SimEnemy[] helpers = new SimEnemy[64];
     private int helperIndex;
-    public bool UsePracticeLightOverlay { get; set; } = true;
-    private bool practiceLightOverlay = true;
+    private readonly List<SimEventObject?> centerLights = [];
+    private readonly SimEventObject?[] spokeLights = new SimEventObject?[8];
+    private static readonly float[] LightBeatTimes = [22.1f, 24.11f, 26.12f, 28.12f, 30.13f];
+    private const uint LightBeatState = 4;
+    // Bit n plays the light's timeline n; a spoke light curls toward its own right or left.
+    private const uint CenterLightMask = 0x1;
+    private const uint ClockwiseLightMask = 0x10;
+    private const uint ClockwiseLastLightMask = 0x20;
+    private const uint CounterclockwiseLightMask = 0x40;
+    private const uint CounterclockwiseLastLightMask = 0x80;
     private readonly List<(float Time, uint Action)> resolutions = [];
     public IReadOnlyList<(float Time, uint Action)> Resolutions => resolutions;
-    public IReadOnlyList<Vector3> CurrentPulse { get; private set; } = [];
-    public float LightElapsed { get; private set; } = -1;
-    public IReadOnlyList<Vector3> LightPositions
-    {
-        get
-        {
-            if (!HasLightTelegraphs || Lights is not { } pattern) return [];
-            var lights = new List<Vector3>();
-            for (var pair = 0; pair < 3; pair++)
-            {
-                var elapsed = LightElapsed - (pair == 2 ? 2 : 0);
-                if (elapsed < 0) continue;
-                var outward = pair == 0 ? 1 : Math.Clamp(elapsed / 2, 0, 1);
-                var travel = pair == 0 ? elapsed : MathF.Max(0, elapsed - 2);
-                var p = FruApocalypseState.Direction((pattern.Axis + (pattern.Clockwise ? 1 : -1) * travel / 2) * MathF.PI / 4) * 14 * outward;
-                lights.Add(p); lights.Add(-p);
-            }
-            return lights;
-        }
-    }
-    public bool HasLightTelegraphs => LightElapsed >= 0 && LightElapsed < 10;
-    public IReadOnlyList<Vector3> CurrentExplosion { get; private set; } = [];
     public void DrawSettings()
     {
         ImGui.TextWrapped("Mana Permaswap / Coloured Apocalypse. Read the initial exterior lights and follow their rotation; swaps remain permanent. Use Practice invulnerability when baiting Darkest Dance.");
-        if (ImGui.Checkbox("Local Apocalypse light/trail overlay", ref practiceLightOverlay)) UsePracticeLightOverlay = practiceLightOverlay;
         ImGui.Checkbox("Advanced / Exact Pattern Overrides", ref advanced); Overrides.Advanced = advanced;
         if (!advanced)
         {
@@ -102,10 +85,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     public IReadOnlyList<string> SettingsConflicts => !Overrides.Advanced && Overrides.SwapPractice == ApocalypseSwapPractice.Swap && (Plugin.MainWindow?.SelectedRoleOverride ?? Plugin.Game.World.Party.PlayerRole) is PartyRole.ShieldHealer or PartyRole.CasterDps ? ["H2 and D4 are lowest priority and never swap."] : [];
     public void Run(SimWorld worldParam, int? selectedAi)
     {
-        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; actors.Clear(); resolutions.Clear(); CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
+        world = worldParam; world.PracticeInvulnerability.Start(); Completed = false; ResolvedWaters = 0; ResolvedWaves = 0; DanceTarget = null; danceLanding = null; actors.Clear(); resolutions.Clear();
         var paladin = world.Party.ActiveMembers().FirstOrDefault(m => m.Proxy?.ClassJob == 19);
         state = LastState = new(world.Rng, Overrides, world.Party.PlayerRole, paladin is ISimPartyMember pm ? pm.Role : PartyRole.OffTank);
-        Lights = state.Lights;
         LearnSheet = BuildLearnSheet(world.Party.PlayerRole);
         helperIndex = 0;
         world.Events.Add(0, () =>
@@ -126,10 +108,15 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         });
         world.Events.Add(12.8f, AssignWater);
         world.Events.Add(15.36f, () => boss.Cast(FruApocalypseActions.Apocalypse));
+        world.Events.Add(15.6f, SpawnLights);
         world.Events.Add(17.78f, () => ShowStack(1));
         world.Events.Add(20.11f, () => world.Map.AddEffect(0x00200010, 0x29));
         world.Events.Add(21.5f, () => boss.Cast(FruApocalypseActions.SpiritCast));
-        world.Events.Add(22, () => LightElapsed = 0);
+        for (var beat = 0; beat < LightBeatTimes.Length; beat++)
+        {
+            var lit = beat;
+            world.Events.Add(LightBeatTimes[beat], () => BeatLights(lit));
+        }
         world.Events.Add(22.87f, () => ResolveWater(1));
         world.Events.Add(24.95f, ResolveSpirit);
         world.Events.Add(26, () => boss.MoveTo(Vector3.Zero, 12));
@@ -148,7 +135,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.Events.Add(38.65f, () => boss.Cast(FruApocalypseActions.DanceCast));
         world.Events.Add(41.86f, () => ResolveWater(2));
         world.Events.Add(44.1f, ResolveDance);
+        world.Events.Add(45.18f, () => danceLanding = null);
         world.Events.Add(45.23f, () => world.Map.AddEffect(0x00080001, 0x29));
+        world.Events.Add(45.43f, RemoveLights);
         world.Events.Add(45.78f, () => ShowStack(3));
         world.Events.Add(46.9f, () => { resolutions.Add((world.Events.Elapsed, 40183)); boss.Cast(FruApocalypseActions.Knockback); });
         world.Events.Add(50.86f, () => ResolveWater(3));
@@ -166,9 +155,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         };
         if (state.Order(role) is var order and > 0)
             rows.Add(new(12.8f, WaterAt[order - 1], 2461, [$"Water {order}", "Spell-in-Waiting: Dark Water III", "A four-player stack on you: your group stacks on you"]));
-        rows.Add(new(30.95f, 36.03f, 0, ["Dark Eruption", "Everyone", "Spread on the safe lane"]));
+        rows.Add(new(30.95f, 36.03f, 0, ["Dark Eruption", "Everyone", "Spread on the safe lane"], Pauses: false));
         if (role == state.BaitTank)
-            rows.Add(new(38.65f, 44.1f, 0, ["Darkest Dance", "You bait", "Run out farthest from the boss and invuln"]));
+            rows.Add(new(38.65f, 44.1f, 0, ["Darkest Dance", "You bait", "Sprint out farthest from the boss and invuln"], Pauses: false));
         return new LearnSheet(["Mechanic", "Your part", "Means"], rows.OrderBy(r => r.ResolvesAt).ToList());
     }
     private SimEnemy Spawn(uint id, Vector3 position, bool visible = false)
@@ -216,7 +205,7 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
     private void ResolveSpirit()
     {
         var target = world.Party.Get(state.SpiritTarget)!;
-        boss.SetPosition(target.Position); boss.Cast(FruApocalypseActions.Spirit, target);
+        boss.LeapAt(world, FruApocalypseActions.Spirit, target, FruOracleLeaps.SpiritTaker);
         resolutions.Add((world.Events.Elapsed, 40289));
     }
     private void ResolveSpreads()
@@ -224,10 +213,48 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         foreach (var member in world.Party.ActiveMembers()) Helper(member.Position).Cast(FruApocalypseActions.Eruption, member);
         resolutions.Add((world.Events.Elapsed, 40274));
     }
+    // Center lights face the first spokes.
+    private void SpawnLights()
+    {
+        var centerRotation = -state.Axis * MathF.PI / 4;
+        centerLights.Clear();
+        centerLights.Add(SpawnLight(0, new(Vector3.Zero, centerRotation)));
+        centerLights.Add(SpawnLight(1, new(Vector3.Zero, centerRotation + MathF.PI)));
+        var spokeTangent = state.Clockwise ? MathF.PI / 2 : -MathF.PI / 2;
+        for (var spoke = 0; spoke < spokeLights.Length; spoke++)
+            spokeLights[spoke] = SpawnLight(2 + spoke, new(FruApocalypseState.SpokePosition(spoke), spokeTangent - spoke * MathF.PI / 4));
+    }
+    private SimEventObject? SpawnLight(int index, Placement placement) => world.SpawnEventObject(new EventObjectSpawnConfig
+    {
+        EObjId = FruConstants.ApocalypseLightEObjId,
+        Placement = placement,
+        EventId = FruConstants.DirectorEventId,
+        TargetableStatus = 5,
+        TimelineState = 4,
+        Arg2 = (0x40 + (uint)index) << 16 | 3,
+    });
+    private void BeatLights(int beat)
+    {
+        if (beat < 2) foreach (var light in centerLights) light?.PlayBeat(LightBeatState, CenterLightMask);
+        var last = beat == LightBeatTimes.Length - 1;
+        var mask = state.Clockwise
+            ? last ? ClockwiseLastLightMask : ClockwiseLightMask
+            : last ? CounterclockwiseLastLightMask : CounterclockwiseLightMask;
+        foreach (var step in FruApocalypseState.LitSteps(beat))
+        {
+            spokeLights[state.Spoke(step)]?.PlayBeat(LightBeatState, mask);
+            spokeLights[(state.Spoke(step) + 4) % 8]?.PlayBeat(LightBeatState, mask);
+        }
+    }
+    private void RemoveLights()
+    {
+        foreach (var light in centerLights.Concat(spokeLights)) light?.Despawn();
+        centerLights.Clear();
+        Array.Clear(spokeLights);
+    }
     private void ResolveWave(int wave)
     {
-        CurrentExplosion = state.Wave(wave);
-        foreach (var p in CurrentExplosion) Helper(p).Cast(FruApocalypseActions.Explosion);
+        foreach (var p in state.Wave(wave)) Helper(p).Cast(FruApocalypseActions.Explosion);
         ++ResolvedWaves; resolutions.Add((world.Events.Elapsed, 40297));
     }
     private void ResolveDance()
@@ -237,26 +264,9 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         var position = target.Position;
         foreach (var hit in world.Party.Find.InsideCircle(position, 8))
             if (hit != target || !((ISimPartyMember)target).Role.IsTank() || !(target == world.Party.Player && world.PracticeInvulnerability.Active) && !new ushort[] { 82, 409, 810, 1836 }.Any(target.HasStatus)) hit.Die(40182, "Darkest Dance requires an isolated invulnerable tank");
-        var direction = Vector3.Normalize(position); boss.SetPosition(direction * MathF.Max(0, position.Length() - UnverifiedDanceLandingOffset)); boss.Face(target);
-        boss.Cast(FruApocalypseActions.Dance, target);
+        danceLanding = FruOracleLeaps.Dance.Landing(boss.Position, position);
+        boss.LeapAt(world, FruApocalypseActions.Dance, target, FruOracleLeaps.Dance);
         resolutions.Add((world.Events.Elapsed, 40182));
-    }
-    public void Tick(float delta, float elapsed)
-    {
-        if (!Completed) TickOverlay(elapsed);
-    }
-    public MpMessage? BuildOverlayMessage() => Lights is { } lights ? new FruApocalypseOverlayMessage(lights.Axis, lights.Clockwise) : null;
-    public void ApplyOverlayMessage(MpMessage message)
-    {
-        if (message is FruApocalypseOverlayMessage overlay) Lights = new(((overlay.Axis % 4) + 4) % 4, overlay.Clockwise);
-    }
-    public void TickOverlay(float elapsed)
-    {
-        var lightsShown = Lights != null && elapsed >= 22 && elapsed < 32;
-        LightElapsed = lightsShown ? elapsed - 22 : -1;
-        CurrentPulse = lightsShown ? Lights!.Wave(Math.Clamp((int)(LightElapsed / 2), 0, 5)) : [];
-        var wave = Array.FindLastIndex(WaveTimes, time => elapsed >= time);
-        CurrentExplosion = Lights != null && wave >= 0 && elapsed - WaveTimes[wave] <= ExplosionShownSeconds ? Lights.Wave(wave) : [];
     }
     private sealed class ResolveEffect(Action<EnemyActionContext> effect) : IEnemyActionEffect
     { public void Apply(EnemyActionContext context, System.Collections.Generic.IReadOnlyList<SimCharacter> hits) => effect(context); }
@@ -265,6 +275,5 @@ public sealed class FruApocalypseScenario : IScenario, IMultiplayerOverlay
         world.PracticeInvulnerability.Clear();
         foreach (var actor in actors) actor.Despawn(); actors.Clear();
         foreach (var member in world.Party.ActiveMembers()) member.RemoveStatus(2461);
-        CurrentPulse = []; CurrentExplosion = []; LightElapsed = -1;
     }
 }

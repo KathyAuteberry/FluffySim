@@ -72,8 +72,6 @@ public sealed class FruDarklitScenario : IScenario
     private FruDarklitState state = null!;
     private PartyRole spiritTarget;
     private Vector3 spiritSnapshot;
-    // UNVERIFIED jump displacement offset, scaled from the offline simulator.
-    private const float JumpLandingBuffer = 6.35f;
 
     public void Run(SimWorld worldParam, int? selectedAi)
     {
@@ -259,23 +257,17 @@ public sealed class FruDarklitScenario : IScenario
     private void ResolveSpirit()
     {
         SpiritLanding = spiritSnapshot;
-        JumpTo(spiritSnapshot);
-        oracle.Cast(FruDarklitActions.Spirit with
+        oracle.LeapAt(world, FruDarklitActions.Spirit with
         {
             Area = new() { AdjustTargets = Targets.Custom((_, _) => world.Party.Find.InsideCircle(spiritSnapshot, FruDarklitRules.SpiritRadius)) },
             Effects = [OnTarget(Damage()), new ResolveEffect(ctx =>
             {
                 foreach (var hit in ctx.Hits.Where(h => h != world.Party.Get(spiritTarget)))
-                    ctx.Knockback(hit, 40, 40, 0);
+                    ctx.Knockback(hit, 40, 40, 0, knockbackRow: 173u);
             })],
-        }, world.Party.Get(spiritTarget));
+        }, world.Party.Get(spiritTarget)!, FruOracleLeaps.SpiritTaker);
         if (FruDarklitRules.SpiritHitsFragment(spiritSnapshot, FragmentPosition)) DamageFragment(40289);
         resolutions.Add((world.Events.Elapsed, 40289));
-    }
-    private void JumpTo(Vector3 target)
-    {
-        var vector = target - oracle.Position;
-        if (vector.Length() > .001f) oracle.SetPosition(oracle.Position + Vector3.Normalize(vector) * MathF.Max(0, vector.Length() - JumpLandingBuffer));
     }
     private void DamageFragment(uint action)
     {
@@ -324,7 +316,7 @@ public sealed class FruDarklitScenario : IScenario
                 hit.Die(id, "Somber Dance requires an isolated invulnerable tank");
         somberVulnerable.Add(((ISimPartyMember)target).Role);
         if (Vector3.Distance(impact, FragmentPosition) <= Natives.Data.Action(id)!.EffectRange + FruDarklitRules.FragmentHitbox) DamageFragment(id);
-        JumpTo(impact); oracle.Cast(second ? FruDarklitActions.SomberSecond : FruDarklitActions.SomberFirst, target);
+        oracle.LeapAt(world, second ? FruDarklitActions.SomberSecond : FruDarklitActions.SomberFirst, target, FruOracleLeaps.Dance);
         ++ResolvedSomberHits; resolutions.Add((world.Events.Elapsed, id));
     }
     public void Tick(float delta, float elapsed)

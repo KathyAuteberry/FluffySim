@@ -205,7 +205,17 @@ presentation detail added since October still awaits an in-game check. The highe
       The lower limit is the next hourglass's own baiter, hit by the last shot; the upper one is the next Fire
       runners, hit by the first. Players in the logs stand 2.0 y out (median) at about 77°; the bots use 2 y at 75°.
     - The mid-Fire support saves Return 0.8 y inside their hourglass (it was 0.5), clear of its own laser after the rewind.
-  - Apocalypse: lights/trails are a local overlay; jump and landing offset are unverified.
+  - Apocalypse: the lights are the game's own ten objects (EObj 0x1EB0FF), driven by ActorControl 413 as in retail: five beats,
+    22.1 to 30.1 s. Their positions, headings, times, beat pattern and turning-direction masks match 40 recorded sequences,
+    all four first axes included. In game they still need the owner's look. ACT's source position for the explosions (40297)
+    lags a wave or two in about half the pulls, because the helpers are reused: don't read the axis from it.
+    - Darkest Dance's jump (and Spirit Taker's, and both of Darklit's): the sim used to put the boss on her landing spot
+      at the hit and then play the jump from there, so she jumped twice. In retail the server sends only the action; the
+      client plays the leap from where she stands, homing in on the target, and her position changes once, as she lands:
+      1.07 s after the hit for Darkest Dance (40) and Somber Dance's first (32), 0.71 s for Spirit Taker (89), 7.54 y
+      short of where the target then is. She stays put for a target already within that reach, as at Somber Dance's
+      second hit. Receive times. How the leap looks in our client is not checked in game.
+    - Native Crystallize Time's Spirit Taker leaps the same way; it used to end on the target.
     - Darkest Dance's knockback uses its sheet row (201: 21 y at speed 40), as the hit packets do, and slides everyone
       0.75 s after the hit (39 retail hits on the recording player; receive times). It ignores Arm's Length and
       Surecast because BossMod does; no logged player had either up in 309 hits.

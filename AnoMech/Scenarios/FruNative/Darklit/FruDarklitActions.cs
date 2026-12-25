@@ -11,7 +11,7 @@ public static class FruDarklitActions
     public static readonly EnemyAction SpiritCast = new(40288);
     public static readonly EnemyAction Spirit = new(40289)
     {
-        Effects = [OnTarget(Damage()), OnOthers(Push(40f, 40f))],
+        Effects = [OnTarget(Damage()), OnOthers(EnemyActionEffects.Knockback(173u))],
         Timing = new() { ImpactDelay = 0 },
     };
     public static readonly EnemyAction Water = new(40271)
