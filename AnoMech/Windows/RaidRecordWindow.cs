@@ -26,12 +26,16 @@ internal sealed class RaidRecordWindow : Window
     }
 
     // What the view was read for. Duty filters every list; the rest only the pulls.
-    private sealed record Question(int Revision, PullFilter Filter, (DateTimeOffset Start, uint Territory)? Pull, bool HideNames);
-    private sealed record View(List<PersonRow> People, PersonStats? Person, List<PullRow> Pulls, int Matching, int AllPulls, int AllPeople, List<uint> Duties, List<string> Mechanics, PullDetail? Detail);
+    private sealed record Question(int Revision, PullFilter Filter, (DateTimeOffset Start, uint Territory)? Pull, bool HideNames, string? DmuStrategy, string? FruStrategy)
+    {
+        public string? Strategy(uint duty) => duty == ReviewDuties.DancingMad ? DmuStrategy : duty == ReviewDuties.FuturesRewritten ? FruStrategy : null;
+    }
+
+    private sealed record View(List<PersonRow> People, PersonStats? Person, List<PullRow> Pulls, int Matching, int AllPulls, int AllPeople, List<uint> Duties, List<string> Mechanics, PullDetail? Detail, Practice? Practice);
 
     private readonly RaidRecord record;
     private readonly Action hide;
-    private View view = new([], null, [], 0, 0, 0, [], [], null);
+    private View view = new([], null, [], 0, 0, 0, [], [], null, null);
     private Question? answered;
     private PullFilter filter = new();
     private (DateTimeOffset Start, uint Territory)? open;
@@ -79,7 +83,8 @@ internal sealed class RaidRecordWindow : Window
 
     private void Refresh()
     {
-        var now = new Question(record.Store.Revision, filter, open, Plugin.Config.PostmortemHideNames);
+        var now = new Question(record.Store.Revision, filter, open, Plugin.Config.PostmortemHideNames,
+            record.Settings.Saved(ReviewDuties.DancingMad), record.Settings.Saved(ReviewDuties.FuturesRewritten));
         if (now != answered && record.Store.TryRead(b => Read(b, now), out var next)) (view, answered) = (next, now);
     }
 
@@ -96,7 +101,7 @@ internal sealed class RaidRecordWindow : Window
         return new(PersonRow.All(book, filter.Duty), person == null ? null : PersonStats.Of(book, person), rows, matching.Count, book.Pulls.Count, book.People.Count(p => !p.Me),
             theirs.Select(p => p.Territory).Distinct().Order().ToList(),
             theirs.Where(p => p.End == PullEnd.Wipe && p.Mechanic != "" && (filter.Duty == null || p.Territory == filter.Duty)).GroupBy(p => p.Mechanic).OrderByDescending(g => g.Count()).Select(g => g.Key).ToList(),
-            detail);
+            detail, Practice.For(book, asked.Strategy, PracticeTip.Practisable));
     }
 
     private void Show(int? person)
@@ -140,6 +145,7 @@ internal sealed class RaidRecordWindow : Window
     private void DrawPeople()
     {
         FluffinessNote.Draw();
+        if (view.Practice is { Pulls: > 0 } practice) PracticeTip.Draw(practice, record.Settings.Role);
         DrawDutyFilter(ImGui.GetContentRegionAvail().X * 0.4f);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);

@@ -17,7 +17,7 @@ public class RaidRecordStaysLocalTests
     private const string File = "raid-record.json";
 
     private static readonly string[] Windows =
-        ["RaidRecordWindow", "PartyFinderRecordWindow", "FluffinessCard", "FluffinessColors", "FluffinessNote"];
+        ["RaidRecordWindow", "PartyFinderRecordWindow", "FluffinessCard", "FluffinessColors", "FluffinessNote", "PracticeTip"];
 
     private static readonly string[] Allowed =
     [

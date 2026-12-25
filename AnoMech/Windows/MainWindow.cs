@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
@@ -521,6 +522,45 @@ public unsafe class MainWindow : Window, IDisposable
             Plugin.Config.LastSelectedScenario = scenario.FullName();
             Plugin.Config.Save();
         }
+    }
+
+    // Null when a scenario may be picked from another window right now.
+    internal string? PractiseBlockedReason()
+    {
+        var c = Plugin.Condition;
+        if (InSession) return "You are in a multiplayer session.";
+        if (RunActive) return "A scenario is running. Stop it first.";
+        // Another zone's scenario would run in the arena that is still loaded.
+        if (Plugin.Game.World.Map.IsInInstance) return "You are still in an arena. Leave it first.";
+        if (c[ConditionFlag.BoundByDuty] || c[ConditionFlag.BoundByDuty56] || c[ConditionFlag.BoundByDuty95]) return "You are in a duty.";
+        return null;
+    }
+
+    // Only opens the window and picks: starting stays with the player and everything that guards it.
+    internal void Practise(IScenario scenario, string? strategyGroup, PartyRole? role)
+    {
+        if (PractiseBlockedReason() != null) return;
+        SelectScenario(scenario);
+        if (StrategyFor(scenario.AiStrats, _selectedStrat, strategyGroup) is var strat && strat != _selectedStrat)
+        {
+            _selectedStrat = strat;
+            _selectedStratGroup = scenario.AiStrats[strat].Region;
+            ReconcileStrat();
+        }
+        if (role != null) _roleOverride = role;
+        _showMultiplayerSetup = false;
+        IsOpen = true;
+        RequestCollapsed(false);
+        BringToFront();
+    }
+
+    // Keeps the player's own pick when it is of that group already.
+    internal static int StrategyFor(IReadOnlyList<IScenarioAi> strats, int picked, string? group)
+    {
+        if (group == null || (picked >= 0 && picked < strats.Count && strats[picked].Group == group)) return picked;
+        for (var i = 0; i < strats.Count; i++)
+            if (strats[i].Group == group) return i;
+        return picked;
     }
 
     private static string StrategyKey(IScenarioAi ai) => Postmortem.Live.SelectedStrategies.Key(ai);

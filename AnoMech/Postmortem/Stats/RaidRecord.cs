@@ -38,6 +38,7 @@ internal sealed class RaidRecord : IDisposable
 
     public RecordStore Store { get; }
     public LogImport Import { get; }
+    public ReviewSettings Settings => review.Settings;
 
     public void Dispose()
     {

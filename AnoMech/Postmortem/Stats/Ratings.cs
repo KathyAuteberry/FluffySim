@@ -36,9 +36,14 @@ public sealed class Ratings
 
     private readonly List<(SavedPull Pull, double Expected)> newestFirst;
     private readonly Dictionary<uint, Dictionary<int, Rating>> known = [];
+    private readonly Func<SavedPull, bool> about;
 
-    public Ratings(IEnumerable<SavedPull> pulls)
-        => newestFirst = pulls.OrderBy(p => p.Start).GroupBy(p => p.Territory).SelectMany(Expect).OrderByDescending(x => x.Pull.Start).ThenBy(x => x.Pull.Territory).ToList();
+    // `about` narrows it to the blame of some pulls. The others still show who got past those.
+    public Ratings(IEnumerable<SavedPull> pulls, Func<SavedPull, bool>? about = null)
+    {
+        this.about = about ?? (_ => true);
+        newestFirst = pulls.OrderBy(p => p.Start).GroupBy(p => p.Territory).SelectMany(Expect).OrderByDescending(x => x.Pull.Start).ThenBy(x => x.Pull.Territory).ToList();
+    }
 
     // Without a duty, over all of them together.
     public Rating Of(int person, uint? duty = null)
@@ -64,7 +69,7 @@ public sealed class Ratings
         return all;
     }
 
-    private static IEnumerable<(SavedPull Pull, double Expected)> Expect(IEnumerable<SavedPull> duty)
+    private IEnumerable<(SavedPull Pull, double Expected)> Expect(IEnumerable<SavedPull> duty)
     {
         var ends = duty.GroupBy(Reached).OrderBy(g => g.Key).ToList();
         var seats = ends.Sum(g => g.Sum(p => p.Party.Count));
@@ -77,12 +82,12 @@ public sealed class Ratings
         }
     }
 
-    private static double Blame(SavedPull pull, int person)
-        => pull.End != PullEnd.Wipe || !pull.Fault.People.Contains(person) ? 0
+    private double Blame(SavedPull pull, int person)
+        => pull.End != PullEnd.Wipe || !about(pull) || !pull.Fault.People.Contains(person) ? 0
             : (pull.Correction != null || pull.Certain ? 1 : Likely) / Math.Max(1, pull.Fault.Sharers);
 
     // How far into the pull people still had a fair chance: up to its cause, or the first death when none was found.
-    private static double Reached(SavedPull pull)
+    internal static double Reached(SavedPull pull)
     {
         // A fast clear may be shorter than another party's late wipe.
         if (pull.End == PullEnd.Clear) return double.PositiveInfinity;
