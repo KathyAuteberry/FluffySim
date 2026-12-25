@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 
 namespace AnoMech.Scenarios.DsrNative.Sanctity2;
@@ -110,6 +111,12 @@ public sealed class DsrSanctity2State
     public static Vector3 TowerPosition(int index) => index < 12
         ? Direction((index/3*90+(index%3-1)*30)*MathF.PI/180)*18f
         : Direction(((index-12)*90+45)*MathF.PI/180)*6f;
+    // The pair side by side at the spot they return to, facing the centre.
+    public static Placement StartPlacement(PartyRole role)
+    {
+        var position = Direction(BaseQuadrants[(int)role]*MathF.PI/2+(role.IsDps() ? .08f : -.08f))*10;
+        return new(position,MathF.Atan2(-position.X,-position.Z));
+    }
     public Vector3 PairPosition(PartyRole role) => Direction(Quadrant(role)*MathF.PI/2)*10;
     public Vector3 FirstPosition(PartyRole role)
     {

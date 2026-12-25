@@ -69,7 +69,6 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
     {
-        ["TakeBaseQuadrants"] = "Take your base quadrant: {where}",
         ["PairUp"] = "Pair up: {where}",
         ["SwapCallsInTheMiddle"] = "Read the debuffs and towers: {where}",
         ["BackToYourPair"] = "Back to your pair: {where}",
@@ -103,8 +102,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ai = new AiManager(world);
         var player = world.Party.PlayerRole;
 
-        ai.Order(.1f, 1.65f, () => TakeBaseQuadrants());
-        ai.Order(1.6f, 3.75f, () => PairUp());
+        ai.Order(.1f, 3.75f, () => PairUp());
         ai.Order(3.7f, 5.95f, () => SwapCallsInTheMiddle());
         ai.Order(5.9f, 8.1f, () => BackToYourPair());
         ai.Order(8.05f, TakesSideTower(state, player) ? 12f : 9.75f, () => HeadForTheFirstTowers());
@@ -150,8 +148,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ai.Order(23f, DsrSanctity2Timing.SecondTowers-.1f, () => KnockbackTakersTakeTheSecondTowers());
     }
 
-    private void TakeBaseQuadrants() => Each(role => Move(role,DsrSanctity2State.Direction(DsrSanctity2State.BaseQuadrants[(int)role]*MathF.PI/2)*10,reaction:BotReaction.Tight));
-    private void PairUp() => Each(role => Move(role,state.PairPosition(role),3.4f,reaction:BotReaction.Prepared));
+    private void PairUp() => Each(role => Move(role,state.PairPosition(role),3.4f,reaction:BotReaction.Read));
     private void SwapCallsInTheMiddle() => Each(role => Move(role,state.CommunicationPosition(role),reaction:BotReaction.Prepared));
     private void BackToYourPair() => Each(role => Move(role,state.PairPosition(role),7.5f,reaction:BotReaction.Prepared));
 

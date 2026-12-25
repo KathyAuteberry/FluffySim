@@ -60,7 +60,7 @@ Choose the role you want to learn; bots fill the remaining seats. Easy and Hard 
 
 Assignments normally randomize each run. Some encounters offer preferences for a particular debuff, marker or responsibility. These constrain valid assignments; the available choices depend on the mechanic. Your preferences persist across retries.
 
-**God Mode** helps you inspect mechanics without ordinary lethal failures ending your practice. **Pause/Resume** freezes simulation progression, statuses and movement/actions; native client animations may continue. **Restart** resets the attempt and restores supported local practice cooldowns. Cooldowns still matter within an attempt, and connected sequences can preserve cooldown planning between segments.
+**God Mode** helps you inspect mechanics without ordinary lethal failures ending your practice. If the whole party would be down within ten seconds, the run still stops five seconds later (not in Solo). **Pause/Resume** freezes simulation progression, statuses and movement/actions; native client animations may continue. **Stop** ends the run but keeps you in the arena. **Restart** resets the attempt and restores supported local practice cooldowns. Cooldowns still matter within an attempt, and connected sequences can preserve cooldown planning between segments.
 
 The local action model supports selected defensive and mechanic-relevant actions, including tank invulnerability, mitigation, anti-knockback and supported interrupts/LB practice. It does not reproduce every job action or interaction. Use the scenario's instructions and settings for its specific requirements.
 

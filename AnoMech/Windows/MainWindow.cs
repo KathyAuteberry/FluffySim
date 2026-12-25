@@ -878,49 +878,45 @@ public unsafe class MainWindow : Window, IDisposable
                 ImGui.TextWrapped("Arm's Length / Surecast locked? Use /fluffysim antikb for a local six-second substitute (once per run).");
         }
         var uiScale = ImGuiHelpers.GlobalScale;
-        var actionSize = new Vector2(140f * uiScale, 32f * uiScale);
-        var actionsRight = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
-        void ContinueActionRow()
+        var row = ScenarioRunControls.Evaluate(game, inSession, RunActive);
+        var actionSize = new Vector2(
+            ScenarioRunControls.ButtonWidth(ImGui.GetContentRegionAvail().X, ImGui.GetStyle().ItemSpacing.X, row.Count, 140f * uiScale),
+            32f * uiScale);
+        if (row.Stop)
         {
-            if (ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X + actionSize.X <= actionsRight)
-                ImGui.SameLine();
-        }
-        if (inSession ? RunActive || game.IsPreparingScenario : RunLive(game) || game.IsPreparingScenario)
-        {
+            ImGui.BeginDisabled(!row.StopEnabled);
             if (DrawSemanticButton("Stop", actionSize, StopColor))
                 plugin.Runs.Reset();
-            if (game.WatchedRole is not null)
-            {
-                ContinueActionRow();
-                if (DrawSemanticButton("Restart", actionSize, StartColor)) game.Restart();
-            }
-            var pause = ScenarioPauseControls.Evaluate(game, inSession);
-            if (pause.Visible)
-            {
-                ContinueActionRow();
-                ImGui.BeginDisabled(!pause.Enabled);
-                if (DrawSemanticButton(pause.Label, actionSize, SelectionColor))
-                    ScenarioPauseControls.Press(game, inSession);
-                ImGui.EndDisabled();
-                if (inSession && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                    ImGui.SetTooltip("Pause is available for local practice; multiplayer pause is not synchronized.");
-            }
+            ImGui.EndDisabled();
         }
-        else if (inSession)
-            multiplayerUi.DrawStartButton(actionSize, Selection);
-        else
-            DrawStartButton(game, actionSize);
-
-        // A local run still playing has its Stop; Leave is for a run frozen, finished or not started.
-        if (game.World.Map.IsInInstance && (inSession || !RunLive(game) && !game.IsPreparingScenario))
+        if (row.Start)
         {
-            ContinueActionRow();
+            if (row.Stop) ImGui.SameLine();
+            if (inSession) multiplayerUi.DrawStartButton(actionSize, Selection);
+            else DrawStartButton(game, actionSize);
+        }
+        if (row.Leave)
+        {
+            ImGui.SameLine();
+            ImGui.BeginDisabled(!row.LeaveEnabled);
             if (DrawSemanticButton(inSession ? "Return to inn###leave-instance" : "Leave###leave-instance", actionSize, StopColor))
                 plugin.Runs.Leave();
+            ImGui.EndDisabled();
             if (inSession && ImGui.IsItemHovered())
                 ImGui.SetTooltip("Takes the whole party back to the inn. Everyone stays in the session.");
         }
-        else if (!inSession && !RunActive && !game.World.Map.IsInInstance)
+        if (row.Pause)
+        {
+            var pause = ScenarioPauseControls.Evaluate(game, inSession);
+            ImGui.SameLine();
+            ImGui.BeginDisabled(!pause.Enabled);
+            if (DrawSemanticButton(pause.Label, actionSize, SelectionColor))
+                ScenarioPauseControls.Press(game, inSession);
+            ImGui.EndDisabled();
+            if (inSession && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                ImGui.SetTooltip("Pause is available for local practice; multiplayer pause is not synchronized.");
+        }
+        if (!inSession && !RunActive && !game.World.Map.IsInInstance && !game.IsPreparingScenario)
         {
             DrawMultiplayerButton(actionSize);
         }
@@ -1089,7 +1085,7 @@ public unsafe class MainWindow : Window, IDisposable
         var selection = Selection;
         var refusal = plugin.Runs.StartRefusal(selection, solo);
         var restart = game.ActiveScenario is { } active && active == _selectedScenario;
-        var label = plugin.Runs.StartWaitingOn != null ? "Waiting to start..." : restart ? "Restart" : "Start";
+        var label = plugin.Runs.StartWaitingOn != null ? "Waiting..." : restart ? "Restart" : "Start";
         ImGui.BeginDisabled(refusal != null);
         if (DrawSemanticButton($"{label}###start", size, StartColor))
             plugin.Runs.Start(selection, solo);

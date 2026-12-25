@@ -44,6 +44,10 @@ public interface IScenario : IWorldEventListener
     float LeadInSeconds => 0f;
     const float OpeningLeadInSeconds = 3f;
 
+    // Where a seat stands when the run is started, before the lead-in; null leaves a bot on the
+    // spawn ring and the player where they are. Asked on every client, so it must not read the run's rolls.
+    Placement? StartPlacement(PartyRole role) => null;
+
     // What already stands in the arena during the lead-in, e.g. bosses whose spot the tanks
     // must read. Host only, before Run.
     void RunLeadIn(SimWorld world) { }

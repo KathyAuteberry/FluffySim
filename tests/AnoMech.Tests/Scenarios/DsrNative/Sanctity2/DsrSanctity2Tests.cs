@@ -48,6 +48,80 @@ public class DsrSanctity2Tests
     }
 
     [Test]
+    public void EverySeatStartsInItsOwnQuadrantAndIsInItsPairInTime([Values] PartyRole role, [Values] BotDifficulty difficulty, [Range(0, 11)] int targetPair)
+    {
+        var scenario = new DsrSanctity2Scenario();
+        var checks = 0;
+        var run = ScenarioRun.Execute(typeof(DsrSanctity2Scenario), 0, targetPair, new()
+        {
+            ScenarioFactory = () => scenario, PlayerRole = role, BotDifficulty = difficulty, StopAt = 4f, WriteArtifactsOnFailure = false,
+            Overrides = o => { var s = (DsrSanctity2StateOverrides)o; s.AdvancedMode = true; s.TargetPair = targetPair; },
+            Probe = p =>
+            {
+                if (p.Crossed(.05f))
+                {
+                    checks++;
+                    foreach (var seat in DsrSanctity2State.Roles)
+                    {
+                        var quadrant = DsrSanctity2State.Direction(DsrSanctity2State.BaseQuadrants[(int)seat] * MathF.PI / 2) * 10;
+                        Assert.That(Vector3.Distance(p.Member(seat)!.Position, quadrant), Is.LessThan(1f), $"{seat}");
+                    }
+                }
+                if (p.Crossed(3.7f))
+                {
+                    checks++;
+                    foreach (var seat in DsrSanctity2State.Roles)
+                    {
+                        Assert.That(Vector3.Distance(p.Member(seat)!.Position, scenario.LastState!.PairPosition(seat)), Is.LessThan(.5f), $"{seat}");
+                        Assert.That(p.Member(seat)!.HasStatus(50), Is.False, $"{seat} sprinted");
+                    }
+                }
+            },
+        });
+        Assert.That(run.Deaths, Is.Empty, run.ToString);
+        Assert.That(checks, Is.EqualTo(2), run.ToString);
+    }
+
+    [Test]
+    public void TheFirstMoveLeavesTimeToReadTheMarkersAtAWalkForEveryPatternAndSeat()
+    {
+        const float given = .1f, due = 3.75f, slowestReading = 1.2f, walk = 6f;
+        for (var pattern = 0; pattern < 810; ++pattern)
+        for (var pair = 0; pair < 12; ++pair)
+        {
+            var state = State(pattern, pair);
+            foreach (var role in DsrSanctity2State.Roles)
+                Assert.That(given + slowestReading + Vector3.Distance(DsrSanctity2State.StartPlacement(role).Position, state.PairPosition(role)) / walk, Is.LessThan(due), $"pattern {pattern}, pair {pair}, {role}");
+        }
+    }
+
+    [Test]
+    public void ARestartPutsThePlayerBackInTheirQuadrant()
+    {
+        var restarted = false;
+        var before = Vector3.Zero;
+        var after = Vector3.Zero;
+        ScenarioRun.Execute(typeof(DsrSanctity2Scenario), 0, 1, new()
+        {
+            ScenarioFactory = () => new DsrSanctity2Scenario(), PlayerRole = PartyRole.ShieldHealer, WriteArtifactsOnFailure = false,
+            StopWhen = _ => after != Vector3.Zero,
+            Probe = p =>
+            {
+                var player = p.Member(PartyRole.ShieldHealer)!;
+                if (!restarted && p.Time > 2f)
+                {
+                    player.SetPosition(before = new(-3, 0, 5));
+                    p.Game.Restart();
+                    restarted = true;
+                }
+                else if (restarted && p.Time < 1f) after = player.Position;
+            },
+        });
+        Assert.That(Vector3.Distance(before, DsrSanctity2State.StartPlacement(PartyRole.ShieldHealer).Position), Is.GreaterThan(5f));
+        Assert.That(Vector3.Distance(after, DsrSanctity2State.StartPlacement(PartyRole.ShieldHealer).Position), Is.LessThan(.1f));
+    }
+
+    [Test]
     public void OuterPatternsExhaustivelyMatchTheGuideConstraints()
     {
         var patterns=DsrSanctity2State.Patterns;
