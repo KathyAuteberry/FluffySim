@@ -30,11 +30,13 @@ internal static class MarkedDamage
         var who = alone.Count > 0 ? alone : lost.Sum(l => l.Damage) >= missing ? lost.Where(l => l.Damage >= missing * 0.25).ToList() : [];
         if (who.Count == 0) return null;
         var first = who.MinBy(l => l.Mark.Gained)!;
+        var close = who.Sum(l => l.Damage) < missing * Clear;
+        var down = close ? pull.Party.Where(m => who.All(l => l.Who != m) && Enumerable.Range(3, 27).Count(s => pull.IsDead(m.Id, enrage - s)) >= 3).ToList() : [];
         return new(first.Mark.Gained, GivingUp.SourceOf(pull, first.Mark) ?? "Damage Down", $"{P1Log.Names(who.Select(l => l.Who))} got Damage Down, and the damage that cost let Kefka reach his enrage")
         {
-            Detail = $"It cost about {Millions(who.Sum(l => l.Damage))} damage, and only {Millions(missing)} was missing. Damage Down takes away 90% of a player's damage, so dying early to lose it costs less than waiting it out.",
+            Detail = $"It cost about {Millions(who.Sum(l => l.Damage))} damage, and only {Millions(missing)} was missing. Damage Down takes away 90% of a player's damage, so dying early to lose it costs less than waiting it out.{(down.Count > 0 ? $" It was close, and {P1Log.Names(down)} being dead near the end cost damage too." : "")}",
             AtFault = who.Where(l => !GivingUp.Shared(pull, l.Mark)).Select(l => l.Who).ToList(), Victims = pull.Party.Select(m => m.Id).ToList(),
-            Confidence = who.Sum(l => l.Damage) >= missing * Clear ? Confidence.Certain : Confidence.Likely, Impact = Impact.Wipes, Until = enrage + 15, LeadsTo = [key],
+            Confidence = close ? Confidence.Likely : Confidence.Certain, Impact = Impact.Wipes, Until = enrage + 15, LeadsTo = [key],
             Evidence = who.Select(l => new Evidence(l.Mark.Gained, FormattableString.Invariant($"{l.Who.Name} had Damage Down for {(l.Mark.Lost is { } gone && gone < enrage ? gone : enrage) - l.Mark.Gained:F0} s, worth about {l.Damage / 1e6:F1}M damage."))).ToList(),
         };
     }

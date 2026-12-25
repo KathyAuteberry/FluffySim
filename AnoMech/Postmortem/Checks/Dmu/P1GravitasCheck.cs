@@ -15,6 +15,8 @@ public sealed class P1GravitasCheck : IMechanicCheck
     // The puddles settle this long after Gravitas lands; until then the party is still walking out.
     private const double Settles = 2.4;
     private const float PuddleReach = 6f;
+    // How far from the strategy's spot people stand when it goes well.
+    private const float SpreadPlay = 6f, MiddlePlay = 2f;
 
     public uint Territory => 1363;
 
@@ -84,7 +86,8 @@ public sealed class P1GravitasCheck : IMechanicCheck
         var tethered = pull.Tethers.Where(x => x.Id == TetherId.GravenImage && x.T > t - 14 && x.T < t && P1Log.At(pull, x.Source, x.T) is { X: > 15 }).Select(x => x.Target).ToHashSet();
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
         var atFault = ctx.YanOpening && involved.All(m => m.Role != null)
-            ? P1Log.MostOff(involved.Select(m => (m, P1Log.OffSpot(P1Log.At(pull, m.Id, t)!.Value, tethered.Contains(m.Id) ? DmuGravenImage2Ai.SpreadSlot(m.Role!.Value, set) : Vector2.Zero))))
+            ? P1Log.MostOff(involved.Select(m => (m, tethered.Contains(m.Id)
+                ? P1Log.OffSpot(P1Log.At(pull, m.Id, t)!.Value, DmuGravenImage2Ai.SpreadSlot(m.Role!.Value, set)) - SpreadPlay : P1Log.At(pull, m.Id, t)!.Value.Length() - MiddlePlay)), 1f)
             : involved;
         var others = involved.Except(atFault).ToList();
         return new(t, Vitrophyre, $"{P1Log.Names(atFault)} stood too close {(others.Count > 0 ? $"to {P1Log.Names(others)}" : "together")} when Vitrophyre hit")

@@ -8,6 +8,10 @@ namespace AnoMech.Tests.Postmortem;
 public sealed class GivingUpTests
 {
     [Test]
+    public void Damage_down_comes_from_the_attack_that_spared_everyone_without_it()
+        => Assert.That(P1Fixtures.Cause("blizzard-beside-gravitas").Mechanic, Is.EqualTo("Blizzard III Blowout"));
+
+    [Test]
     public void APartyThatRestartsOverADamageDownNamesWhoGotItAndFromWhat()
     {
         var verdict = P1Fixtures.Run("p1-restart-after-damage-down");

@@ -8,6 +8,10 @@ namespace AnoMech.Tests.Postmortem;
 public sealed class TeleTrouncingCheckTests
 {
     [Test]
+    public void Two_arrows_about_equally_misplaced_name_both_players()
+        => Assert.That(P1Fixtures.Cause("tele-arrows-both-off").AtFault, Has.Count.EqualTo(2));
+
+    [Test]
     public void Sleep_reaching_a_confused_player_blames_only_the_one_off_their_spot()
     {
         var cause = Cause("tele-sleep-overlap");

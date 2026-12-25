@@ -8,6 +8,26 @@ namespace AnoMech.Tests.Postmortem;
 
 public sealed class ForsakenCheckTests
 {
+    [TestCase("forsaken-empty-tower-filled", "went to the left tower instead of the right one", "RegenHealer")]
+    [TestCase("forsaken-baiter-away", "was out of place, so ", "RegenHealer")]
+    [TestCase("forsaken-stack-holder-away", "had the stack and was too far from", "CasterDps")]
+    public void The_one_out_of_place_is_named_and_not_who_it_happened_to(string fixture, string says, string role)
+    {
+        var cause = Cause(fixture);
+
+        Assert.That(cause.AtFault.Select(m => m.Role.ToString()), Is.EqualTo(new[] { role }));
+        Assert.That(cause.Summary, Does.Contain(says).And.Contain(cause.AtFault[0].Name));
+    }
+
+    [Test]
+    public void A_double_hit_with_everyone_in_place_names_nobody()
+    {
+        var cause = Cause("forsaken-close-call");
+
+        Assert.That(cause.AtFault, Is.Empty);
+        Assert.That(cause.Detail, Does.Contain("close call"));
+    }
+
     [Test]
     public void An_exploded_tower_names_the_player_who_was_due_in_it()
     {

@@ -12,6 +12,13 @@ namespace AnoMech.Tests.Postmortem;
 public sealed class TrineCheckTests
 {
     [Test]
+    public void A_burst_that_hits_someone_running_for_the_edge_is_no_mistake()
+    {
+        var verdict = P1Fixtures.Run("trine-while-leaving");
+        Assert.That(verdict.Others.Append(verdict.Cause).Where(f => f?.Mechanic == "Trine"), Is.Empty);
+    }
+
+    [Test]
     public void A_player_away_from_the_party_who_dies_to_a_wing_buster_is_named()
     {
         var finding = Findings("trine-away-from-party").Single();

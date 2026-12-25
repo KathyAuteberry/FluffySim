@@ -4,6 +4,15 @@ namespace AnoMech.Tests.Postmortem;
 
 public sealed class P1MysteryMagicCheckTests
 {
+    [TestCase("fire-one-between-two")]
+    [TestCase("fire-stale-blizzard-heading")]
+    public void Only_the_player_out_of_place_is_named_for_overlapping_fire(string fixture)
+    {
+        var cause = P1Fixtures.Cause(fixture);
+
+        Assert.That(cause.Summary, Does.StartWith($"{cause.AtFault.Single().Name} stood too close to "));
+    }
+
     [Test]
     public void Overlapping_fire_blames_the_one_off_their_spread_spot()
     {

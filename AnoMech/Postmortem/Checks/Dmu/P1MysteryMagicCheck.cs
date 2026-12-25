@@ -66,8 +66,8 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
         if (overlap.Count == 0) return null;
         var t = hits[0][0].T;
         var involved = P1Log.Members(pull, overlap.SelectMany(r => r).Select(h => h.Target));
-        var atFault = ctx.YanOpening && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice
-            ? P1Log.MostOff(involved.Select(m => (m, Off(pull, m, t, ice))))
+        var atFault = Between(overlap, involved) is { } middle ? [middle]
+            : ctx.YanOpening && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } ice ? P1Log.MostOff(involved.Select(m => (m, Off(pull, m, t, ice))), 1f)
             : involved;
         var others = involved.Except(atFault).ToList();
         var wrongQuadrant = atFault.Where(m => pull.Hits.Any(h => h.Target == m.Id && Ice.Contains(h.Action) && h.T > t - 3 && h.T < t)).ToList();
@@ -84,6 +84,14 @@ public sealed class P1MysteryMagicCheck : IMechanicCheck
 
         string Belongs(Member m) => ctx.YanOpening && m.Role is { } role && P1Log.IceSouthwestNortheast(pull, 28, 36) is { } i
             ? $"; their spread spot is at {P1Log.Place(DmuGravenImage1Ai.FinalSpot(role, i, stacks: false))}" : "";
+    }
+
+    // With three or more, whoever was too close to all of the others while those kept clear of each other.
+    private static Member? Between(List<List<Hit>> overlap, List<Member> involved)
+    {
+        if (involved.Count < 3) return null;
+        var close = overlap.SelectMany(r => r.Where(h => h.TargetIndex != r.Min(x => x.TargetIndex)).Select(h => (Owner: r.MinBy(x => x.TargetIndex)!.Target, h.Target))).ToList();
+        return involved.Where(m => close.All(p => p.Owner == m.Id || p.Target == m.Id)).ToList() is [var one] ? one : null;
     }
 
     private static float Off(Pull pull, Member member, double t, bool ice)

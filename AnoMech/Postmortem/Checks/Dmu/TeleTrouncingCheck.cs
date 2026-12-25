@@ -15,6 +15,8 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
 {
     private const string Mechanic = "Tele-trouncing";
     private const float SleepRadius = 5f;
+    // Nearer than this to their spots is how everyone plays it.
+    private const float Loose = 1.5f;
 
     public uint Territory => 1363;
 
@@ -104,6 +106,7 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
 
             var own = first.Who == second.Who;
             var atFault = own ? [first.Who] : !facts.Mana ? [] : Blame.Culprits(Blame.Split([(first.Who, first.At, first.Spot), (second.Who, second.At, second.Spot)], at => -Vector2.Distance(at[0], at[1])));
+            if (atFault.Count == 1 && !own && new[] { first, second }.All(a => a.Off >= Loose) && MathF.Min(first.Off, second.Off) >= 0.6f * MathF.Max(first.Off, second.Off)) atFault = [first.Who, second.Who];
             var summary = own ? $"{first.Who.Name} dropped both arrows too close together, so they cancelled each other"
                 : atFault.Count == 1 ? $"{atFault[0].Name} dropped an arrow next to {(atFault[0] == first.Who ? second : first).Who.Name}'s, so both arrows vanished"
                 : $"{first.Who.Name} and {second.Who.Name} dropped their arrows too close together, so both arrows vanished";
@@ -115,7 +118,8 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
                 Confidence = atFault.Count == 0 ? Confidence.Possible : Confidence.Certain,
                 Impact = cost.Impact,
                 Until = second.T + 40,
-                Evidence = [new(second.T, Invariant($"The two arrows were {gap:F1}y apart; under {DmuGravenImage3Scenario.ArrowsCollide:F0}y they cancel."))],
+                Evidence = [new(second.T, gap < DmuGravenImage3Scenario.ArrowsCollide ? Invariant($"The two arrows were {gap:F1}y apart; under {DmuGravenImage3Scenario.ArrowsCollide:F0}y they cancel.")
+                    : Invariant($"The two arrows landed within about {DmuGravenImage3Scenario.ArrowsCollide:F0}y of each other, close enough to cancel."))],
             };
         }
     }
@@ -142,6 +146,9 @@ public sealed class TeleTrouncingCheck : IMechanicCheck
                     var (sa, sb) = (DmuGravenImage3Ai.SpreadSpot(ra), DmuGravenImage3Ai.SpreadSpot(rb));
                     var named = Blame.Culprits(Blame.Split([(victim, a, sa), (sleeper, b, sb)], at => -Vector2.Distance(at[0], at[1])));
                     if (named.Count > 0) atFault = named;
+                    // The one further off counts as well, even where stepping back alone would not have been enough.
+                    var (offA, offB) = (Vector2.Distance(a, sa), Vector2.Distance(b, sb));
+                    if (atFault.Count == 1 && (atFault[0] == victim ? offB >= Loose && offB > offA : offA >= Loose && offA > offB)) atFault = offA > offB ? [victim, sleeper] : [sleeper, victim];
                     detail = " " + string.Join(" ", atFault.Select(m => m == victim ? OffSpot(m, a, sa, "towards " + sleeper.Name) : OffSpot(m, b, sb, "towards " + victim.Name)));
                 }
                 var gap = stood is [{ At: { } p }, { At: { } q }] ? Vector2.Distance(p, q) : (float?)null;

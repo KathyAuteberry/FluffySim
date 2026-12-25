@@ -45,6 +45,7 @@ public sealed class TrineCheck : IMechanicCheck
             if (fatal.Count == 0 || fatal.Any(h => h.Action == ActionId.WingsOfDestructionBuster)) continue;
             var name = pull.NameOf(death.Victim);
             var hit = fatal[^1];
+            if (Leaving(pull, death.Victim, hit.T)) continue;
             var burst = hit.Action == ActionId.TrineBurst;
             yield return new(hit.T, "Trine", burst ? $"{name} was standing in a Trine burst" : $"{name} was on the side Wings of Destruction cleaved")
             {
@@ -194,6 +195,11 @@ public sealed class TrineCheck : IMechanicCheck
             Evidence = [.. lost.Select(l => new Evidence(cast.T, FormattableString.Invariant($"{l.Name} was down for {l.Seconds:F0} s, worth about {100 * l.Damage / left.Max:F1}%.")))],
         };
     }
+
+    // Running for the edge while others go over it is a restart, whatever hits on the way.
+    private static bool Leaving(Pull pull, uint member, double t)
+        => P1Log.At(pull, member, t) is { } now && now.Length() > 13 && P1Log.At(pull, member, t - 2) is { } before && now.Length() > before.Length() + 3
+           && pull.Deaths.Count(d => d.Victim != member && P1Log.Fell(d) && d.T > t - 3 && d.T < t + 4) >= 2;
 
     // Whether the damage lost to these deaths is what kept Kefka alive.
     private static bool Decided(Pull pull, Finding finding, double enrageAt)

@@ -56,7 +56,12 @@ public static class GivingUp
 
     private static Hit? HitBehind(Pull pull, StatusSpan status)
         => pull.Hits.Where(h => h.Target == status.Target && pull.IsEnemy(h.Source) && h.T <= status.Gained + 0.05 && h.T > status.Gained - 1.6 && h.Name != "" && !h.Name.StartsWith("unknown_", StringComparison.Ordinal))
-            .OrderBy(h => h.Damage > 0).LastOrDefault();
+            .OrderBy(h => !HitsUnmarked(pull, h, status)).ThenBy(h => h.Damage > 0).LastOrDefault();
+
+    // Of two attacks at once, the one that spared everybody without a mark is what gave it.
+    private static bool HitsUnmarked(Pull pull, Hit hit, StatusSpan status)
+        => pull.Hits.Any(h => h.Action == hit.Action && Math.Abs(h.T - hit.T) < 0.3 && pull.Get(h.Target) != null
+            && !pull.Statuses.Any(s => IsDamageDown(s) && s.Target == h.Target && Math.Abs(s.Gained - status.Gained) < 0.7));
 
     private static string Names(IReadOnlyList<Member> members)
         => members.Count == 1 ? members[0].Name : $"{string.Join(", ", members.Take(members.Count - 1).Select(m => m.Name))} and {members[^1].Name}";

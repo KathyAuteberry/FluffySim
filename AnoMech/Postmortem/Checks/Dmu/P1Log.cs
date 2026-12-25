@@ -52,9 +52,12 @@ internal static class P1Log
 
     // True when the damaging Blizzard cones cast in this window cover south-west and north-east.
     public static bool? IceSouthwestNortheast(Pull pull, double from, double to)
-        => pull.Casts.FirstOrDefault(c => c.Action is ActionId.BlizzardShown or ActionId.BlizzardHidden && c.T >= from && c.T <= to) is { } cast
-            ? MathF.Sin(cast.Heading) * MathF.Cos(cast.Heading) < 0
-            : null;
+    {
+        if (pull.Casts.FirstOrDefault(c => c.Action is ActionId.BlizzardShown or ActionId.BlizzardHidden && c.T >= from && c.T <= to) is not { } cast) return null;
+        // As the cast starts, its caster may still be logged facing the way it last did.
+        var heading = pull.Hits.FirstOrDefault(h => h.Action == cast.Action && h.T > cast.T && h.T < cast.T + cast.Duration + 1.5) is { } hit ? hit.SourceHeading : cast.Heading;
+        return MathF.Sin(heading) * MathF.Cos(heading) < 0;
+    }
 
     // Parties stand further in than the strategy's diagram, on the same line from the middle.
     public static float OffSpot(Vector2 at, Vector2 spot)

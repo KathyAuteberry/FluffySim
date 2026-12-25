@@ -16,6 +16,8 @@ public sealed class ForsakenCheck : IMechanicCheck
     private const float SpellRadius = 5f;
     // Closer than this to their own spot, a player did their part; the others' drift decides.
     private const float OnSpot = 0.8f;
+    // Up to here is how loosely the spots are played when everything goes well.
+    private static float Usual(ForsakenJob job) => job switch { ForsakenJob.StackHelp => 2f, ForsakenJob.StackSoak or ForsakenJob.CircleSoak => 1.5f, _ => 1.3f };
     // From the hit that kills to the client's death line.
     private const double DeathLag = 4.5;
     private const float BarelyInside = 0.5f;
@@ -109,15 +111,16 @@ public sealed class ForsakenCheck : IMechanicCheck
 
         var absent = wave.Jobs.Keys.Where(id => wave.Soaks(id) && !wave.Soakers.Contains(id)).ToList();
         var extra = wave.Soakers.Where(id => wave.Jobs.Count == 8 && !wave.Soaks(id)).ToList();
-        if (wave.Jobs.Count < 8 || absent.Count + extra.Count == 0)
+        // Everybody due was in a tower, so two of them chose the same one, even if somebody ran to fill the other.
+        var crowd = wave.Towers.FirstOrDefault(t => t.Soakers.Count > 2 && !t.Soakers.Any(extra.Contains));
+        if (wave.Jobs.Count < 8 || absent.Count == 0 && (extra.Count == 0 || crowd != null))
         {
-            // Everybody due was in a tower, so two of them chose the same one.
-            var crowd = wave.Towers.FirstOrDefault(t => t.Soakers.Count > 2);
+            if (crowd != null && tower == crowd) where = wave.Side(wave.Towers.First(t => t != crowd).At);
             var strays = crowd == null ? [] : crowd.Soakers.Where(id => wave.BySeat.TryGetValue(id, out var spot) && Vector2.Distance(spot, crowd.At) > ForsakenTower.Radius + 1).ToList();
             if (crowd != null && strays.Count == 1)
                 return new Finding(wave.T, Mechanic, $"{Set(wave)}: {Names(pull, strays)} went to the {wave.Side(crowd.At)} tower instead of the {where} one, so the {where} tower exploded")
                 {
-                    Detail = $"{Names(pull, strays)} had {ShapeName(wave.Shapes[strays[0]])}, and by seat the {where} tower was theirs.",
+                    Detail = $"{Names(pull, strays)} had {ShapeName(wave.Shapes[strays[0]])}, and by seat the {where} tower was theirs.{(extra.Count > 0 ? $" {Names(pull, extra)} tried to fill it." : "")}",
                     AtFault = [pull.Get(strays[0])!], Victims = victims, Confidence = Confidence.Likely, Impact = Impact.Wipes, Until = wave.T + 8,
                     Evidence = [new(wave.T, $"{Names(pull, crowd.Soakers)} were all in the {wave.Side(crowd.At)} tower.")], LeadsTo = LaterSets(wave.Index),
                 };
@@ -168,6 +171,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         // Whoever could have prevented it just by standing on their own spot.
         var withEnd = victims.Any(v => s.HitsOn(v).Any(h => EndHits.Contains(h.Action)));
         float Off(uint id) => s.Off(id, withEnd);
+        bool Astray(uint id) => !wave.Jobs.TryGetValue(id, out var job) || Off(id) > Usual(job);
         var swap = victims.Select(v => (Victim: v, Other: s.SwappedWith(v))).FirstOrDefault(p => p.Other is { } o && s.Count(p.Victim, s.OnOwnSpot(p.Victim, o)) <= 1);
         List<uint> off;
         if (swap.Other is { } partner) off = [swap.Victim, partner];
@@ -177,7 +181,11 @@ public sealed class ForsakenCheck : IMechanicCheck
                     .Where(id => Off(id) >= OnSpot && s.Count(v, s.Plain) >= 2 && s.Count(v, s.OnOwnSpot(id)) <= 1))
                 .Distinct().OrderByDescending(Off).ToList();
             off = off.Where(id => Off(id) * 2 >= Off(off[0])).ToList();
+            if (off.Where(Astray).ToList() is { Count: > 0 } astray) off = astray;
         }
+        // Others who took two hits for a reason of their own.
+        var also = swap.Other == null ? [] : pull.Party.Select(m => m.Id).Where(id => !off.Contains(id) && Off(id) >= 3
+            && victims.Any(v => s.Count(v, s.OnOwnSpot([.. off])) >= 2 && s.Count(v, s.OnOwnSpot([.. off, id])) <= 1)).ToList();
         // Both near enough to their spots, yet too near each other: the gap was theirs to keep.
         var close = off.Count == 0 ? victims.Select(s.TooCloseTo).FirstOrDefault(p => p != null) : null;
         if (close is { } gap) off = [gap.Victim, gap.Owner];
@@ -189,11 +197,14 @@ public sealed class ForsakenCheck : IMechanicCheck
             evidence.Add(new(wave.SpellT, FormattableString.Invariant($"{pull.NameOf(id)} was {Off(id):F1}y from their spot.")));
         if (swap.Other is { } second && s.SettledFirst(swap.Victim, second) is { } first)
             evidence.Add(new(first.T, $"{pull.NameOf(first.Id)} was in {pull.NameOf(first.Id == second ? swap.Victim : second)}'s place first."));
+        foreach (var id in also) evidence.Add(new(wave.SpellT, FormattableString.Invariant($"{pull.NameOf(id)} was {Off(id):F1}y from their spot.")));
         var clean = s.Gone.Count == 0;
-        return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {(close is { } c ? $"{pull.NameOf(c.Owner)} and {pull.NameOf(c.Victim)} stood too close together, so {(victims.Count == 2 && victims.Contains(c.Owner) ? "both" : Names(pull, victims))} took two hits" : Explain(s, victims, victim, off))}")
+        // Nobody stood worse than people do when it works, so naming someone would be picking at random.
+        var hair = swap.Other == null && close == null && off.Count > 0 && !off.Any(Astray);
+        return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {(close is { } c ? $"{pull.NameOf(c.Owner)} and {pull.NameOf(c.Victim)} stood too close together, so {(victims.Count == 2 && victims.Contains(c.Owner) ? "both" : Names(pull, victims))} took two hits" : Explain(s, victims, victim, hair ? [] : off, hair))}{(also.Count > 0 ? $"; {Names(pull, also)} {(also.Count == 1 ? "was" : "were")} in the wrong place too" : "")}")
         {
-            Detail = off.Count > 0 ? string.Join(" ", off.Where(wave.Jobs.ContainsKey).Select(id => Should(s, id))) : s.Mana ? "Nobody was clearly off their spot." : "An End or a spell makes the next one lethal, so everyone may take only one.",
-            AtFault = off.Select(id => pull.Get(id)!).ToList(),
+            Detail = hair ? "Everyone was about where they usually stand, so it was a close call and nobody is named." : off.Count > 0 ? string.Join(" ", off.Concat(also).Where(wave.Jobs.ContainsKey).Select(id => Should(s, id))) : s.Mana ? "Nobody was clearly off their spot." : "An End or a spell makes the next one lethal, so everyone may take only one.",
+            AtFault = hair ? [] : off.Concat(also).Select(id => pull.Get(id)!).ToList(),
             Victims = victims,
             Confidence = clean && off.Count is 1 or 2 ? Confidence.Likely : Confidence.Possible,
             Impact = Impact.Kills,
@@ -203,7 +214,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         };
     }
 
-    private static string Explain(Scene s, List<uint> victims, uint victim, List<uint> off)
+    private static string Explain(Scene s, List<uint> victims, uint victim, List<uint> off, bool hair)
     {
         var (pull, wave) = (s.Pull, s.Wave);
         if (!s.Mana) return $"{Names(pull, victims)} took two hits";
@@ -215,19 +226,30 @@ public sealed class ForsakenCheck : IMechanicCheck
             return $"{N(off[0])} took the {wave.Side(taken.At)} tower instead of the {wave.Side(wave.Towers.First(t => t != taken).At)} one, and {Names(pull, victims)} took two hits";
         var spots = s.Plain;
         var job = wave.Jobs.TryGetValue(victim, out var j) ? j : (ForsakenJob?)null;
-        foreach (var attack in s.Attacks(spots).Where(a => a.Hits(spots.Spell[victim]) || a.IsEnd && a.Hits(spots.End[victim])))
+        // The victim did their part, so the sentence is about whoever didn't.
+        var others = off.Count > 0 && !off.Contains(victim);
+        var astray = $"{Names(pull, off)} {(off.Count == 1 ? "was" : "were")} out of place";
+        string Theirs(uint owner) => off.Count == 1 && off[0] == owner ? "their" : $"{N(owner)}'s";
+        var logged = s.HitsOn(victim).Select(h => h.Action).ToHashSet();
+        foreach (var attack in s.Attacks(spots).Where(a => a.IsEnd ? logged.Overlaps(EndHits) : logged.Contains(SpellOf(a.Shape))).Where(a => a.Hits(spots.Spell[victim]) || a.IsEnd && a.Hits(spots.End[victim])))
         {
             if (attack.IsEnd && job is not (ForsakenJob.EndBait or ForsakenJob.ConeSoak))
-                return attack.Owner == victim ? $"{N(victim)} stood too close to Kefka and drew an End on top of the spell"
+                return others ? $"{astray}, and the End aimed at {(off.Count == 1 && off[0] == attack.Owner ? "them" : N(attack.Owner))} hit {N(victim)} as well"
+                    : hair && attack.Owner != victim ? $"the End aimed at {N(attack.Owner)} just reached {N(victim)} as well"
+                    : attack.Owner == victim ? $"{N(victim)} stood too close to Kefka and drew an End on top of the spell"
                     : $"{N(victim)} stood too close to {N(attack.Owner)} and was hit by the End aimed at them";
             if (attack.Shape == ForsakenShape.Cone && job != ForsakenJob.ConeBait)
-                return attack.Aim is { } aim && aim != victim ? $"{N(attack.Owner)}'s cone went towards {N(aim)} and also hit {N(victim)}"
+                return others ? $"{astray}, so {Theirs(attack.Owner)} cone {(attack.Aim == victim ? "went into" : "also hit")} {N(victim)}"
+                    : off.Count > 0 && attack.Aim == victim && attack.Owner != victim ? $"{N(victim)} was out of place and took {N(attack.Owner)}'s cone, which was meant for someone else"
+                    : off.Count > 0 && attack.Aim != victim ? $"{N(victim)} stood in {N(attack.Owner)}'s cone, which went towards {N(attack.Aim!.Value)}"
+                    : attack.Aim is { } aim && aim != victim ? $"{N(attack.Owner)}'s cone went towards {N(aim)} and also hit {N(victim)}"
                     : $"{N(attack.Owner)}'s cone went into {N(victim)}, who was nearer than the player meant to take it";
-            if (attack.Shape == ForsakenShape.Circle && attack.Owner != victim) return $"{N(attack.Owner)}'s circle also hit {N(victim)}";
+            if (attack.Shape == ForsakenShape.Circle && attack.Owner != victim) return $"{(others ? $"{astray}, and {Theirs(attack.Owner)}" : $"{N(attack.Owner)}'s")} circle also hit {N(victim)}";
             if (attack.Shape == ForsakenShape.Stack && attack.Owner != victim && job is ForsakenJob.StackSoak or ForsakenJob.CircleSoak or ForsakenJob.ConeBait)
-                return $"{N(attack.Owner)}'s stack also hit {N(victim)}";
+                return $"{(others ? $"{astray}, and {Theirs(attack.Owner)}" : $"{N(attack.Owner)}'s")} stack also hit {N(victim)}";
         }
-        if (job == ForsakenJob.StackHelp && s.Attacks(spots).Count(a => a.Shape == ForsakenShape.Stack && a.Hits(spots.Spell[victim])) > 1) return $"{N(victim)} stood inside both stacks";
+        if (job == ForsakenJob.StackHelp && s.Attacks(spots).Count(a => a.Shape == ForsakenShape.Stack && a.Hits(spots.Spell[victim])) > 1)
+            return others ? $"{astray}, so both stacks reached {N(victim)}" : $"{N(victim)} stood inside both stacks";
         return $"{Names(pull, victims)} took two hits";
     }
 
@@ -294,6 +316,22 @@ public sealed class ForsakenCheck : IMechanicCheck
             var missing = wave.Jobs.Where(j => (j.Value is ForsakenJob.StackHelp || j.Value is ForsakenJob.ConeSoak && wave.Index % 2 == 0) && !stacked.Contains(j.Key)).Select(j => j.Key).ToList();
             if (missing.Count == 0) continue;
             var alone = P1Log.Alone(pull, stack.ToList(), P1Log.Members(pull, missing), 3);
+            var holder = stack.MinBy(h => h.TargetIndex)!.Target;
+            if (alone == null && missing.Count == 1 && s.OffAround(holder) <= Usual(wave.Jobs.GetValueOrDefault(holder)) && s.OffAround(missing[0]) <= Usual(wave.Jobs[missing[0]]))
+                return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {pull.NameOf(missing[0])} was just out of reach of {pull.NameOf(holder)}'s stack, so only {stack.Count()} shared it")
+                {
+                    Detail = "Each stack needs three players. Both were about where people usually stand, so nobody is named.", Victims = victims,
+                    Confidence = Confidence.Likely, Impact = Impact.Kills, Until = wave.SpellT + 6, Evidence = evidence, LeadsTo = LaterSets(wave.Index),
+                };
+            if (alone == null && missing.Count == 1 && s.OffAround(holder) is var strayed && strayed > s.OffAround(missing[0]) + 0.3f)
+            {
+                evidence.Add(new(wave.SpellT, FormattableString.Invariant($"{pull.NameOf(holder)} was {strayed:F1}y from their spot, {pull.NameOf(missing[0])} {s.OffAround(missing[0]):F1}y.")));
+                return new Finding(wave.SpellT, Mechanic, $"{Set(wave)}: {pull.NameOf(holder)} had the stack and was too far from {pull.NameOf(missing[0])}, so only {stack.Count()} shared it")
+                {
+                    Detail = $"Each stack needs three players. {Should(s, holder)}", AtFault = [pull.Get(holder)!], Victims = victims,
+                    Confidence = Confidence.Likely, Impact = Impact.Kills, Until = wave.SpellT + 6, Evidence = evidence, LeadsTo = LaterSets(wave.Index),
+                };
+            }
             return new Finding(wave.SpellT, Mechanic, alone != null ? $"{Set(wave)}: {alone.Name} had a stack and wasn't with {Names(pull, missing)}, who share it" : $"{Set(wave)}: {Names(pull, missing)} missed the stack, and {Names(pull, victims)} died in it")
             {
                 Detail = "Each stack needs three players.", AtFault = alone != null ? [alone] : missing.Select(id => pull.Get(id)!).ToList(), Victims = victims,
@@ -344,6 +382,11 @@ public sealed class ForsakenCheck : IMechanicCheck
     private static string ShapeName(ForsakenShape shape) => shape switch
     {
         ForsakenShape.Stack => "the stack", ForsakenShape.Circle => "the circle", ForsakenShape.Cone => "the cone", _ => "no spell",
+    };
+
+    private static uint SpellOf(ForsakenShape shape) => shape switch
+    {
+        ForsakenShape.Stack => ActionId.Spelldriver, ForsakenShape.Circle => ActionId.Spellscatter, _ => ActionId.Spellwave,
     };
 
     private static string AttackName(uint action) => action switch
@@ -434,6 +477,10 @@ public sealed class ForsakenCheck : IMechanicCheck
             float Gap(Dictionary<uint, Vector2> at) => at.TryGetValue(id, out var p) ? Vector2.Distance(p, spot) : 0;
             return withEnd ? MathF.Max(Gap(Plain.End), Gap(Plain.Spell)) : Gap(Plain.Spell);
         }
+
+        // Logged positions trail behind someone who is still running, so just before the hit counts as well.
+        public float OffAround(uint id) => Wave.Spots.TryGetValue(id, out var spot)
+            ? new[] { Wave.SpellT, Wave.SpellT - 0.6 }.Max(t => Pull.At(id, t) is { } at ? Vector2.Distance(at.At, spot) : 0) : 0;
 
         public Spots OnOwnSpot(params uint[] ids)
         {
