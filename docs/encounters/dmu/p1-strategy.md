@@ -458,7 +458,9 @@ Read on 2026-12-25. No log or replay of a party playing Megabin exists, so nothi
 - **[Megabin]** The author's own sheet, V1.4 (`pastebin.com/8HN6chgM`). Its whole P1 section is a link to Yan Flash's P1, plus the box plan below under "Extra resources". It also gives the waymarks.
 - **[Box plan]** "Filipino Box Graven 3" (`raidplan.io/plan/5rf2uhud5ztsbud5`), linked from Megabin.
 - **[Kitten]** The three P1 pages already cited above, which show both data centres.
-- **Not read:** Megabin's cheat sheet image (`imgur.com/a/gZpLZds`). The site needs the owner's go-ahead.
+- **[Sheet]** Megabin's cheat sheet image, V1.4 (`imgur.com/a/gZpLZds`). For P1 it covers the trap sides, the Wave
+  Cannon row, GI2 and the GI3 box. It shows nothing for either Mystery Magic. Its figures are schematic, so
+  positions read from them are approximate.
 
 ### Waymarks
 
@@ -473,15 +475,15 @@ Read on 2026-12-25. No log or replay of a party playing Megabin exists, so nothi
 |---|---|---|---|---|
 | Revolting Ruin III #1 and #2 | One tank takes both hits, the other provokes | Same | [Megabin] → Yan; [Kitten] | High |
 | GI1 Mystery Magic 1 | Supports west, DPS east; Yan's spots | Same | [Megabin] → Yan; [Kitten] shows one figure for both data centres | High |
-| GI1 Wave Cannon and towers | One row H2 H1 ST MT D1 D2 D3 D4; unbeamed players soak their own side | Same | Same | High |
+| GI1 Wave Cannon and towers | One row H2 H1 ST MT D1 D2 D3 D4; unbeamed players soak their own side | Same | Same; [Sheet] draws the same row | High |
 | GI1 trap pass and Mystery Magic 2 | Knocked east/west through the middle, then nearest safe tile | Same | Same | High |
-| GI2 sets 1 and 2, half-room cleaves | South set, then north set | Same | Same | High |
+| GI2 sets 1 and 2, half-room cleaves | South set, then north set | Same. [Sheet] has the same roles on the same sides, but draws the healers and ranged about 13–15 y out sideways and 7–10 y north or south, against Yan's 10 and 16. Yan's spots are built | Same; [Sheet] | High for the roles, medium for the outer spots |
 | GI2 trap pass into the puddles | Supports west, DPS east; knocked into the north and south puddles | Same. [Kitten] labels this version "Yan & Megabin". North/south is Lisbin's | [Megabin] → Yan; [Kitten] | High |
 | GI3 arrows: who goes where | Same arrows red box, different arrows blue box | Same quadrants and same order | [Box plan]; [Kitten] | High |
-| GI3 arrows: drop spots | 6–7 y apart, about 6 and 13 y off the axes | On a grid of 6 and 12 y: inner arrows on waymarks 1–4, the others level with the cardinal waymarks | [Box plan] text, with [Megabin]'s waymarks | High for the rule. The exact yards follow from the waymarks: UNVERIFIED |
-| GI3 trap pass | Supports west, DPS east | **Sources disagree**, see C25. Built west/east | Yan and [Kitten] against [Box plan] | Medium |
-| GI3 sleep and confusion spread | MT/D3 NW, ST/D4 NE, D1/H1 SW, D2/H2 SE; melee and tanks inside, ranged outside | Same. The plan's extra slide 9 has an alternative, not built. The bots sprint there, because the tighter arrow grid can force a detour | [Box plan] slide 8; the sprint and the exact yards are ours, UNVERIFIED | High for the assignment |
-| GI3 last Mystery Magic | Stack: supports at 3, DPS at 1. Spread: struck inner spots shift outward | **Sources disagree**, see C26. Both versions are built | [Megabin] → Yan against [Kitten] | Medium |
+| GI3 arrows: drop spots | 6–7 y apart, about 6 and 13 y off the axes | On a grid of 6 and 12 y: inner arrows on waymarks 1–4, the others level with the cardinal waymarks | [Box plan] text, with [Megabin]'s waymarks; [Sheet] draws the same grid, within about 0.7 y | High |
+| GI3 trap pass | Supports west, DPS east | Same | [Sheet] says so for every trap pass; Yan, [Kitten]; owner's decision, 2026-12-25. Only [Box plan] has north/south | High |
+| GI3 sleep and confusion spread | MT/D3 NW, ST/D4 NE, D1/H1 SW, D2/H2 SE; melee and tanks inside, ranged outside | Same. The plan's extra slide 9 has an alternative, not built. The bots sprint there, because the tighter arrow grid can force a detour | [Box plan] slide 8; [Sheet] has the same fixed spots, within about 0.8 y of ours. The sprint is ours, UNVERIFIED | High |
+| GI3 last Mystery Magic | Stack: supports at 3, DPS at 1. Spread: struck inner spots shift outward | **Sources disagree**, see C26. Both versions can be picked: owner's decision, 2026-12-25 | [Megabin] → Yan against [Kitten] | Medium |
 
 ### The Elemental uptime version of the last Mystery Magic
 
@@ -494,4 +496,4 @@ Read on 2026-12-25. No log or replay of a party playing Megabin exists, so nothi
 | Spread, lane NW–SE, D2's spot struck | D2 moves outward | D2 stands on Kefka, about (0, 1.5) |
 | Spread, lane NE–SW, ST's spot struck | ST moves outward | ST stands on Kefka, about (0, 0) |
 
-**Inferred, UNVERIFIED:** in the two patterns Kitten doesn't draw, the mirrored spot is the struck one. There MT or D1 stands on Kefka by the same rule. H1, H2, D3 and D4 keep Yan's edge spots.
+**Inferred, UNVERIFIED:** in the two patterns Kitten doesn't draw, the mirrored spot is the struck one. There MT or D1 stands on Kefka by the same rule. [Sheet] doesn't cover this mechanic, so it settles neither. H1, H2, D3 and D4 keep Yan's edge spots.
