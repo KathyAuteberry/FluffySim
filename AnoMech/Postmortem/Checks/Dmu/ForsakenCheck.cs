@@ -76,9 +76,9 @@ public sealed class ForsakenCheck : IMechanicCheck
             var consequence = finding.Key != "";
             if (consequence && !explained || explained && finding.Confidence == Confidence.Possible) continue;
             yield return finding;
-            // Past an exploded tower or a set lost to an earlier death there is nothing left to learn.
-            if (consequence || finding.Impact == Impact.Wipes) yield break;
             explained |= finding.Confidence >= Confidence.Likely;
+            // Past an exploded tower or a set lost to an earlier death there is nothing left to learn but what it left behind.
+            if (consequence || finding.Impact == Impact.Wipes) break;
         }
         if (explained && LeftoverSpells(pull) is { } leftover) yield return leftover;
     }
@@ -319,7 +319,7 @@ public sealed class ForsakenCheck : IMechanicCheck
         var victims = hits.Select(h => h.Target).Distinct().ToList();
         return new(hits[0].T, Mechanic, $"{Names(pull, victims)} still held spells when Forsaken ended and died to them")
         {
-            Detail = "The earlier death cost them a tower, so a spell was left over.",
+            Detail = "Every tower uses up a spell. After the earlier mistake some went unused, and Kefka kills whoever still has one at the end.",
             Victims = victims, Confidence = Confidence.Likely, Impact = Impact.Kills, Until = hits[0].T + 6, Key = LeftoverKey,
         };
     }

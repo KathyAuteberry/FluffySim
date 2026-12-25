@@ -41,6 +41,15 @@ public sealed class ForsakenCheckTests
     }
 
     [Test]
+    public void Spells_left_over_at_the_end_lead_back_to_the_set_that_failed()
+    {
+        var verdict = Analyzer.Run(Load("forsaken-leftover"), new("Mana"));
+
+        Assert.That(verdict.Cause!.Summary, Does.Contain("All Things Ending"));
+        Assert.That(verdict.Chain[^1].Summary, Does.Contain("still held spells when Forsaken ended"));
+    }
+
+    [Test]
     public void The_left_tower_is_the_one_that_takes_the_cone_in_odd_sets()
     {
         foreach (var wave in ForsakenWaves.Read(Load("forsaken-clean"), mana: true).Where(w => w.Index % 2 == 0))
