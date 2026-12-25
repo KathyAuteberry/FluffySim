@@ -17,7 +17,22 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>, ILearnTex
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
 
-    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["OpenAroundNael"] = "Main tank north, everyone else behind Nael ({where})",
+        ["ThundersLeftAndRightInsideTheFirstDynamo"] = "Stay close for Dynamo, Thunders step out left and right ({where})",
+        ["ResolveTheFirstLine"] = "Follow the rest of Nael's line with the party ({where})",
+        ["StackForTheFirstFireWhileDodgingWings"] = "Stack for the first Fireball and leave the Wings, Dooms cleanse in the puddles they leave ({where})",
+        ["TakeTheSecondFireAlone"] = "Second Fireball: its target goes north alone, everyone else stacks ({where})",
+        ["ThundersLeaveTheSecondStack"] = "Thunders leave the stack left and right ({where})",
+        ["StackForTheBeamThenResolveTheSecondLine"] = "Stack for the beam, then follow the rest of the line ({where})",
+        ["DodgeThreeWingsAndCleanseTheSecondDooms"] = "Leave all three Wings together, Dooms cleanse in the puddles they leave ({where})",
+        ["StackForTheThirdFireWithoutTheSecondFirePlayer"] = "Back under Nael, main tank north ({where})",
+        ["SpreadForRavenDive"] = "Spread around Nael for Raven Dive ({where})",
+        ["ResolveTheThirdLine"] = "Follow the rest of Nael's line with the party ({where})",
+        ["DodgeThreeWingsAndCleanseTheThirdDooms"] = "Leave all three Wings together, Dooms cleanse in the puddles they leave ({where})",
+        ["RecentreNaelForRavensbeak"] = "Back around Nael for Ravensbeak, main tank north ({where})",
+    };
 
     public float ReachFor(string label) => label switch
     {

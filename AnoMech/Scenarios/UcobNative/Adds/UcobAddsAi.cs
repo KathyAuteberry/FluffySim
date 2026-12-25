@@ -18,7 +18,20 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
 
-    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
+    {
+        ["PickUpTheBossesWhileD3WaitsToBaitLiquidHell"] = "Tanks pick up the bosses, D3 waits at the south-west edge, everyone else gathers ({where})",
+        ["D3WalksOutToBaitLiquidHell"] = "Walk out to bait Liquid Hell ({where})",
+        ["D3BaitsLiquidHellAlongTheSouthEdge"] = "Bait Liquid Hell along the south edge, then come back in ({where})",
+        ["TakeTheNeurolinksForTheHatches"] = "Hatch marks take the Neurolinks, everyone else keeps clear ({where})",
+        ["FrontLinksLeaveOnceTheirHatchesHit"] = "Your Hatch has hit: leave the Neurolink ({where})",
+        ["StepOffTheTwistersWhileTheSouthLinkTakesItsHatch"] = "Step off the Twisters, the last Hatch takes the south Neurolink ({where})",
+        ["GatherForNaelsLine"] = "Gather for Nael's line ({where})",
+        ["ResolveNaelsLine"] = "Follow Nael's line ({where})",
+        ["SpreadForTheTwisters"] = "Spread for the Twisters ({where})",
+        ["GatherForMegaflareAndTheTankBusters"] = "Step off the Twisters: tanks to their bosses, everyone else stacks ({where})",
+        ["TanksSwapPlacesAfterTheBusters"] = "Swap bosses with the other tank ({where})",
+    };
 
     public float ReachFor(string label) => label switch
     {
