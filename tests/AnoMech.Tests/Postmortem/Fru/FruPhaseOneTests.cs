@@ -41,6 +41,10 @@ public sealed class FruPhaseOneTests
     }
 
     [Test]
+    public void A_dash_over_the_edge_is_named()
+        => Assert.That(FruFixtures.Cause("fru-dashed-off").Summary, Does.EndWith("went over the edge of the arena with En Avant"));
+
+    [Test]
     public void Standing_in_the_line_during_utopian_sky_is_named()
     {
         var cause = FruFixtures.Cause("fru-blasting-zone");
