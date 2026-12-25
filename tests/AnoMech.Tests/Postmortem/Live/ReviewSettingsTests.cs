@@ -57,12 +57,10 @@ public class ReviewSettingsTests
     [Test]
     public void ADescriptionSwitchesTheSavedStrategyForItsDutyOnly()
     {
-        var said = SetupChanges.Joined(settings, Party(Dmu, "ヤーン P2")).ToList();
-        Assert.That(said, Has.Count.EqualTo(1));
-        Assert.That(said[0], Does.Contain("Yan").And.Contain("Dancing Mad"));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン P2")), Is.EqualTo("Wipe review now assumes Yan (Mana) in Dancing Mad (Ultimate), going by the party's description."));
         Assert.That(config.PostmortemStrategies, Is.EqualTo(new Dictionary<uint, string> { [Dmu] = "Mana" }));
         Assert.That(saves, Is.EqualTo(1));
-        Assert.That(SetupChanges.Left(settings), Is.Empty);
+        Assert.That(SetupChanges.Left(settings), Is.Null);
         Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
 
@@ -72,11 +70,11 @@ public class ReviewSettingsTests
     [TestCase(Fru, "リリド")]
     public void ADetectedTrineEndsWithTheNextParty(uint duty, string next)
     {
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン 旧トライン")).Single(), Does.Contain("Yan (Mana), old Trine"));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン 旧トライン")), Does.Contain("Yan (Mana), old Trine"));
         Assert.That(settings.At(Dmu, now).Trine, Is.EqualTo(TrineVersion.Old));
         Assert.That(settings.At(Fru, now).Trine, Is.Null);
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧")), Is.Empty);
-        Assert.That(SetupChanges.Joined(settings, Party(duty, next)).Last(), Does.Contain("no longer assumes the old Trine"));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧")), Is.EqualTo("Wipe review stays on old Trine in Dancing Mad (Ultimate): the party's description says so too."));
+        Assert.That(SetupChanges.Joined(settings, Party(duty, next)), Does.Contain("no longer assumes the old Trine"));
         Assert.That(settings.Trine, Is.Null);
         Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
@@ -84,12 +82,12 @@ public class ReviewSettingsTests
     [Test]
     public void ADetectedTrineEndsOnLeavingEvenAfterAReload()
     {
-        _ = SetupChanges.Joined(settings, Party(Dmu, "旧")).ToList();
+        _ = SetupChanges.Joined(settings, Party(Dmu, "旧"));
         settings = new(config, _ => null, () => saves++, () => now);
         Assert.That(settings.Trine, Is.EqualTo(TrineVersion.Old));
-        Assert.That(SetupChanges.Left(settings).Single(), Does.Contain("no longer assumes the old Trine"));
+        Assert.That(SetupChanges.Left(settings), Does.Contain("no longer assumes the old Trine"));
         Assert.That(settings.Trine, Is.Null);
-        Assert.That(SetupChanges.Left(settings), Is.Empty);
+        Assert.That(SetupChanges.Left(settings), Is.Null);
     }
 
     [TestCase(TrineVersion.New)]
@@ -98,10 +96,10 @@ public class ReviewSettingsTests
     {
         settings.SetStrategy(Dmu, "Mana");
         settings.PickTrine(chosen);
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン P2")), Is.Empty);
-        Assert.That(SetupChanges.Left(settings), Is.Empty);
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン P2")), Does.Contain("stays on Yan (Mana) in").And.Contain($"keeps the {chosen.ToString().ToLowerInvariant()} Trine you chose"));
+        Assert.That(SetupChanges.Left(settings), Is.Null);
         Assert.That(settings.Trine, Is.EqualTo(chosen));
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン 旧")).Count(), Is.EqualTo(chosen == TrineVersion.New ? 1 : 0));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン 旧")), Does.Contain(chosen == TrineVersion.New ? "now assumes Yan (Mana), old Trine" : "stays on Yan (Mana), old Trine"));
         Assert.That(settings.Trine, Is.EqualTo(TrineVersion.Old));
     }
 
@@ -109,14 +107,14 @@ public class ReviewSettingsTests
     public void OldAloneKeepsTheStrategy()
     {
         settings.SetStrategy(Dmu, "Mana");
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧 P2")).Single(), Does.Contain("Yan (Mana), old Trine"));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "旧 P2")), Does.Contain("Yan (Mana), old Trine"));
         Assert.That(settings.Saved(Dmu), Is.EqualTo("Mana"));
     }
 
     [Test]
     public void ADescriptionNeverSetsTheRole()
     {
-        _ = SetupChanges.Joined(settings, Party(Dmu, "ヤーン D1〆")).ToList();
+        _ = SetupChanges.Joined(settings, Party(Dmu, "ヤーン D1〆"));
         Assert.That(settings.Role, Is.Null);
     }
 
@@ -128,15 +126,39 @@ public class ReviewSettingsTests
         Assert.That(settings.Trine, Is.Null);
     }
 
-    [Test]
-    public void SaysNothingWhenNothingChanges()
+    [TestCase(Fru, "Mana", "いつもの", "Wipe review stays on Mana in Futures Rewritten (Ultimate): the party's description says so too.")]
+    [TestCase(Fru, "Mana", "P2から", "The party's description names no strategy wipe review recognises, so it stays on Mana in Futures Rewritten (Ultimate).")]
+    [TestCase(Fru, null, "", "The party's description names no strategy wipe review recognises, so it tells the strategy from each pull in Futures Rewritten (Ultimate).")]
+    [TestCase(Fru, "Mana", "リリド kanabin", "The party's description is unclear about the strategy, so wipe review stays on Mana in Futures Rewritten (Ultimate).")]
+    [TestCase(Dmu, null, "ヤーン以外", "The party's description is unclear about the strategy, so wipe review tells the strategy from each pull in Dancing Mad (Ultimate).")]
+    [TestCase(Dmu, "Elemental", "旧", "The party's description names the old Trine, which doesn't go with Megabin (Elemental), so wipe review stays on Megabin (Elemental) in Dancing Mad (Ultimate).")]
+    public void SaysWhatStaysInUse(uint duty, string? chosen, string description, string line)
     {
-        settings.SetStrategy(Dmu, "Mana");
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "ヤーン")), Is.Empty);
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "P2")), Is.Empty);
-        Assert.That(SetupChanges.Left(settings), Is.Empty);
+        settings.SetStrategy(duty, chosen);
+        Assert.That(SetupChanges.Joined(settings, Party(duty, description)), Is.EqualTo(line));
+        Assert.That(settings.Saved(duty), Is.EqualTo(chosen));
+    }
+
+    [Test]
+    public void ConfirmsEveryRoleCall()
+    {
+        const string same = "Wipe review stays with you as MT in this party: your chat message says so too.";
         settings.PickRole(PartyRole.MainTank);
-        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 21), Is.Null);
+        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 19), Is.EqualTo(same));
+        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 19), Is.EqualTo(same));
+        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 24), Is.EqualTo(same + " Your current job can't be MT, so it counts once you change job."));
+        Assert.That(SetupChanges.Called(settings, PartyRole.OffTank, 19), Is.EqualTo("Wipe review now assumes you are ST in this party, going by your chat message."));
+    }
+
+    [Test]
+    public void SaysALineForEachOfTwoPartiesInARow()
+    {
+        settings.PickRole(PartyRole.MainTank);
+        Assert.That(SetupChanges.Joined(settings, Party(Fru, "１周 いつもの ST〆")), Does.StartWith("Wipe review now assumes Mana"));
+        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 19), Does.StartWith("Wipe review stays with you as MT"));
+        Assert.That(SetupChanges.Left(settings), Is.Null);
+        Assert.That(SetupChanges.Joined(settings, Party(Fru, "1周さくっと いつもの D2〆")), Does.StartWith("Wipe review stays on Mana"));
+        Assert.That(SetupChanges.Called(settings, PartyRole.MainTank, 19), Does.StartWith("Wipe review stays with you as MT"));
     }
 
     [Test]
@@ -146,7 +168,7 @@ public class ReviewSettingsTests
         Assert.That(SetupChanges.Called(settings, PartyRole.MeleeDpsA, 34), Does.Contain("D1"));
         Assert.That(settings.Role, Is.EqualTo(PartyRole.MeleeDpsA));
         Assert.That(config.PostmortemRole, Is.EqualTo(PartyRole.CasterDps));
-        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "")).Single(), Does.Contain("D4"));
+        Assert.That(SetupChanges.Joined(settings, Party(Dmu, "")), Does.Contain("D4"));
         Assert.That(settings.Role, Is.EqualTo(PartyRole.CasterDps));
     }
 

@@ -41,7 +41,12 @@ public class RoleCallTests
 
     [TestCase("\uE090Test Player", true)]
     [TestCase("Test Player", true)]
+    [TestCase("\uE0E1PLD Test Player", true)]
+    [TestCase("\uE0E1Test Player\uE05DZeromus", true)]
+    [TestCase("\uE0E1PLD Test Players", false)]
+    [TestCase("\uE0E1Latest Player", false)]
+    [TestCase("\uE0E1PLD Contest Player", false)]
     [TestCase("\uE091Other Player", false)]
     [TestCase("", false)]
-    public void RecognisesTheOwnNameBehindThePartyNumber(string sender, bool own) => Assert.That(RoleCall.IsOwnName(sender, "Test Player"), Is.EqualTo(own));
+    public void RecognisesTheOwnNameWhateverStandsAroundIt(string sender, bool own) => Assert.That(RoleCall.IsOwnName(sender, "Test Player"), Is.EqualTo(own));
 }

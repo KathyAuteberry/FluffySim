@@ -7,8 +7,9 @@ namespace AnoMech.Postmortem.Live;
 
 public sealed record StrategyTerm(uint Territory, string Group, string Text);
 
-// What a description says for certain; null where it says nothing.
-public readonly record struct Described(string? Group, TrineVersion? Trine);
+// What a description says for certain; null where it says nothing. Unclear when it names a strategy but
+// contradicts itself or rules it out.
+public readonly record struct Described(string? Group, TrineVersion? Trine, bool Unclear = false);
 
 // What Party Finder descriptions call each strategy. Add a term here only when it is known to be used.
 public static class StrategyTerms
@@ -30,7 +31,9 @@ public static class StrategyTerms
     // Right after a term these say that it is not the one being played.
     private static readonly string[] Denials = ["以外", "不可", "NG", "禁止", "デハナ", "ジャナ", "×"];
 
-    // A description that contradicts itself says nothing at all.
+    private static readonly Described Contradiction = new(null, null, true);
+
+    // Nothing is taken from a description that contradicts itself.
     public static Described Read(uint territory, string description)
     {
         var text = Plain(description);
@@ -38,10 +41,10 @@ public static class StrategyTerms
         foreach (var term in All.Where(t => t.Territory == territory))
         foreach (var end in Ends(text, Plain(term.Text)))
         {
-            if (Denied(text[end..])) return default;
+            if (Denied(text[end..])) return Contradiction;
             groups.Add(term.Group);
         }
-        if (groups.Count > 1) return default;
+        if (groups.Count > 1) return Contradiction;
         var group = groups.FirstOrDefault();
         TrineVersion? trine = null;
         if (territory == ReviewDuties.DancingMad)
@@ -50,7 +53,7 @@ public static class StrategyTerms
                 var rest = text[end..];
                 if (rest.StartsWith("トライン", StringComparison.Ordinal)) rest = rest["トライン".Length..];
                 var both = end > Old.Length && text[end - Old.Length - 1] == '新' || rest.TrimStart(' ', '/', '・', 'カ').StartsWith('新');
-                if (group == "Elemental" || both || Denied(rest)) return default;
+                if (group == "Elemental" || both || Denied(rest)) return Contradiction;
                 trine = TrineVersion.Old;
             }
         return new(group, trine);

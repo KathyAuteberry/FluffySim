@@ -24,7 +24,7 @@ internal sealed class SetupDetector : IDisposable
     private readonly Action<string> say;
     private PartyJoin join = new();
     private DateTimeOffset next;
-    private bool listening, failed;
+    private bool listening, failed, heard;
 
     public SetupDetector(ReviewSettings settings, Func<bool> enabled, Action<string> say)
     {
@@ -61,8 +61,7 @@ internal sealed class SetupDetector : IDisposable
         if (!enabled())
         {
             // Also true for a moment after loading, before the log folder is found.
-            if (join.Joined != null)
-                foreach (var line in SetupChanges.Left(settings)) say(line);
+            if (join.Joined != null) Left();
             join = new();
             Listen(false);
             return;
@@ -73,14 +72,30 @@ internal sealed class SetupDetector : IDisposable
         {
             case PartyChange.Joined:
                 Listen(true);
-                foreach (var line in SetupChanges.Joined(settings, join.Joined!)) say(line);
+                heard = false;
+                Log($"Joined the party of the listing last on screen, duty {join.Joined!.Territory}. Reading own party chat for a role.");
+                say(SetupChanges.Joined(settings, join.Joined));
                 break;
             case PartyChange.Left:
                 Listen(false);
-                foreach (var line in SetupChanges.Left(settings)) say(line);
+                Log(join.InParty
+                    ? $"A new party formed, {(join.Waiting ? "waiting for the listing's recruiter to appear in it" : "not matched: no listing for a supported duty was on screen in the last minute")}."
+                    : "The party is over.");
+                Left();
+                break;
+            case PartyChange.NotTheListings:
+                Log("New party not matched: the recruiter of the listing last on screen is not in it.");
                 break;
         }
     }
+
+    private void Left()
+    {
+        if (SetupChanges.Left(settings) is { } line) say(line);
+    }
+
+    // Decisions only: never a name, a message or a description.
+    private static void Log(string decision) => DiagnosticLog.Info($"[Postmortem] {decision}");
 
     private void Listen(bool on)
     {
@@ -93,22 +108,20 @@ internal sealed class SetupDetector : IDisposable
     private void OnChat(IHandleableChatMessage message)
     {
         if (message.LogKind is not (XivChatType.Party or XivChatType.CrossParty) || Natives.Zone.IsActive || !IsMine(message)) return;
-        if (RoleCall.Read(message.Message.TextValue) is { } role)
-            Tell(SetupChanges.Called(settings, role, Plugin.ObjectTable.LocalPlayer?.ClassJob.RowId ?? 0));
+        if (!heard) Log("Own party chat recognised.");
+        heard = true;
+        if (RoleCall.Read(message.Message.TextValue) is not { } role) return;
+        Log($"Role read from own party chat: {RoleCall.Label(role)}.");
+        say(SetupChanges.Called(settings, role, Plugin.ObjectTable.LocalPlayer?.ClassJob.RowId ?? 0));
     }
 
-    // Other people's names carry a link with their world; the player's own is plain text behind a party number.
+    // Other people's names carry a link with their world; the player's own is plain text.
     private static bool IsMine(IChatMessage message)
     {
         var me = Plugin.PlayerState;
         if (message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault() is { } link)
             return link.PlayerName == me.CharacterName && link.World.RowId == me.HomeWorld.RowId;
         return message.SourceKind == XivChatRelationKind.LocalPlayer || RoleCall.IsOwnName(message.Sender.TextValue, me.CharacterName);
-    }
-
-    private void Tell(string? line)
-    {
-        if (line != null) say(line);
     }
 
     private static uint Territory(uint duty) => Plugin.DataManager.GetExcelSheet<ContentFinderCondition>()?.GetRowOrDefault(duty)?.TerritoryType.RowId ?? 0;

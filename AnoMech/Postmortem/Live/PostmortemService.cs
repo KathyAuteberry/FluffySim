@@ -106,7 +106,7 @@ internal sealed class PostmortemService : IDisposable
         }
     }
 
-    // Said even with the cause lines turned off: a setting changed without the player touching it.
+    // Said even with the cause lines turned off: what was detected can change a setting without the player touching it.
     private void SayChange(string text)
     {
         var message = new SeStringBuilder().AddText($"[FluffySim] {text} ").Add(settingsLink).AddUiForeground("[Change]", LinkColor).Add(RawPayload.LinkTerminator);

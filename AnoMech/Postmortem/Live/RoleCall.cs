@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -25,9 +26,18 @@ public static partial class RoleCall
 
     public static bool Fits(PartyRole role, uint job) => SeatResolver.Fits(new() { Id = 0, Name = "", Job = job }, role);
 
-    // The game puts its own symbols, such as the party number, in front of a sender's name.
+    // For a sender without a link, which only the player's own messages have. The game puts symbols such as the
+    // party number around the name, and other plugins add text of their own, such as the job.
     public static bool IsOwnName(string sender, string me)
-        => me.Length > 0 && string.Concat(sender.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.PrivateUse)).Trim() == me;
+    {
+        if (me.Length == 0) return false;
+        var text = string.Concat(sender.Select(c => char.GetUnicodeCategory(c) == UnicodeCategory.PrivateUse ? ' ' : c));
+        for (var at = text.IndexOf(me, StringComparison.Ordinal); at >= 0; at = text.IndexOf(me, at + 1, StringComparison.Ordinal))
+            if ((at == 0 || !InName(text[at - 1])) && (at + me.Length == text.Length || !InName(text[at + me.Length]))) return true;
+        return false;
+    }
+
+    private static bool InName(char c) => char.IsLetter(c) || c is '\'' or '-';
 
     // Katakana only, since Plain has turned hiragana into it.
     [GeneratedRegex(@"^(MT|ST|OT|H[12]|D[1-4])\s*(?:デス|デオ願イシマス|オ願イシマス|デイキマス|デ行キマス|イキマス|行キマス|ヤリマス|デ)?[\s、。!]*(?:ヨロシクオ願イシマス|ヨロシク)?[\s。.!~]*$", RegexOptions.CultureInvariant)]

@@ -42,6 +42,10 @@ public class PartyJoinTests
     {
         See(1, [Me], Opened);
         Assert.That(See(2, [Me, OtherLeader]), Is.EqualTo(PartyChange.Left));
+        Assert.That(join.Waiting, Is.True);
+        Assert.That(See(5, [Me, OtherLeader]), Is.EqualTo(PartyChange.None));
+        Assert.That(See(8, [Me, OtherLeader]), Is.EqualTo(PartyChange.NotTheListings));
+        Assert.That(See(9, [Me, OtherLeader]), Is.EqualTo(PartyChange.None));
         Assert.That(See(60, [Me, OtherLeader, Leader]), Is.EqualTo(PartyChange.None));
     }
 
@@ -99,6 +103,19 @@ public class PartyJoinTests
         See(3, [Me], Another);
         Assert.That(See(5, [Me, OtherLeader]), Is.EqualTo(PartyChange.Joined));
         Assert.That(join.Joined, Is.EqualTo(Another));
+    }
+
+    [Test]
+    public void JoinsASecondPartyAMinuteAfterLeavingTheFirst()
+    {
+        See(1, [Me], Opened);
+        Assert.That(See(2, [Me, Leader]), Is.EqualTo(PartyChange.Joined));
+        See(300, []);
+        Assert.That(See(311, []), Is.EqualTo(PartyChange.Left));
+        See(360, [], Another);
+        Assert.That(See(372, [Me, 11, OtherLeader]), Is.EqualTo(PartyChange.Joined));
+        Assert.That(join.Joined, Is.EqualTo(Another));
+        Assert.That(See(373, [Me, 11, OtherLeader]), Is.EqualTo(PartyChange.None));
     }
 
     [Test]

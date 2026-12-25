@@ -74,12 +74,13 @@ public sealed class ReviewSettings
         Refresh();
     }
 
+    // False when the review went by that role already.
     public bool CallRole(PartyRole role)
     {
-        if (Role == role) return false;
+        var before = Role;
         PartyRole = role;
         Refresh();
-        return true;
+        return Role != before;
     }
 
     // True when the review goes by a different role from now on.
