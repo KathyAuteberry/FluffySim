@@ -115,10 +115,12 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
         foreach (var order in orders)
         {
             var next = orders.Where(o => o.Role == order.Role && o.At > order.At).Select(o => o.At).DefaultIfEmpty(FirstWaveCannon).Min();
+            var previous = orders.Where(o => o.Role == order.Role && o.At < order.At).Select(o => (float?)o.At).Max();
             var passingThrough = order.Label == nameof(StepOutAheadOfTheFlames);
             var deadline = order.Role == player && next - order.At > 1f && !passingThrough ? next - 0.1f : next + 0.05f;
             var (role, to) = (order.Role, order.To);
             ai.Move(order.At, () => AiMove.Single(role, to), jitter: 0f, deadline: deadline, order: order.Label,
+                previewAt: order.Label is nameof(StepOutAheadOfTheFlames) or nameof(RejoinTheStack) ? previous + 0.1f : null,
                 reaction: order.Label switch
                 {
                     nameof(RotateWithTheStack) => BotReaction.None,

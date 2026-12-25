@@ -88,8 +88,9 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
             var due = MathF.Min(next - 0.1f, resolve - 0.2f);
             var deadline = arrival + 0.3f <= due ? due : next + 0.05f;
             var role = order.Role;
+            float? markersShown = order.Label is nameof(GatherAtStacks) or nameof(GatherInsideTheRings) ? MarkersAt.Last(t => t < order.At) + 0.3f : null;
             foreach (var (time, point) in order.Path)
-                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label);
+                ai.Move(time, () => AiMove.Single(role, point), jitter: 0f, deadline: deadline, order: order.Label, previewAt: point == order.Path[^1].Point ? markersShown : null);
         }
     }
 

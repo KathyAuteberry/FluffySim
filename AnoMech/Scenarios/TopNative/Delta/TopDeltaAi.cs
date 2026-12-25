@@ -54,10 +54,10 @@ public sealed class TopDeltaAi : ILearnTexts, IScenarioAi<TopDeltaState>
         ai.Move(0.5f, InitialPositions, deadline: 12.9f);
         ai.Move(13f, TetherPrePosition, deadline: 20.9f);
         ai.Move(21f, FistResolveSlots, deadline: 28.7f);
-        ai.Move(28.8f, TetherResolveStep, deadline: 30.05f, reaction: BotReaction.Tight);
+        ai.Move(28.8f, TetherResolveStep, deadline: 30.05f, previewAt: 24f, reaction: BotReaction.Tight);
         ai.Move(31.2f, HyperPulseBaitArms, jitter: 0f, deadline: 35.5f, reaction: BotReaction.Quick);
         ai.Move(36.2f, HyperPulseDodge, 0, deadline: 39.7f, reaction: BotReaction.Tight);
-        ai.Move(38.4f, MonitorPositions, deadline: 39.9f);
+        ai.Move(38.4f, MonitorPositions, deadline: 39.9f, previewAt: 36.4f);
         ai.Move(40, MonitorAdjustment, 0, deadline: 40.45f, facing: PlayerMonitorRotation());
         ai.Move(46f, HelloWorldSpots, deadline: 53.9f);
         ai.Move(56f, ReturnToMiddle, deadline: 61.9f);

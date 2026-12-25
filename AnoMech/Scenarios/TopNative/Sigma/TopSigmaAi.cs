@@ -66,7 +66,7 @@ public sealed class TopSigmaAi : ILearnTexts, IScenarioAi<TopSigmaState>
         ai.Move(44f, InitialPositions, jitter: 3f, deadline: 49.9f);
         ai.Move(50f, RearLasersPrePosition, arrivalTime: 56.5f);
         ai.Move(58f, AdjustForLegs, arrivalTime: 60.5f);
-        ai.Move(62f, HelloWorldPositions, arrivalTime: 67f, reaction: BotReaction.None);
+        ai.Move(62f, HelloWorldPositions, arrivalTime: 67f, previewAt: 59f, reaction: BotReaction.None);
         ai.Move(73f, InitialPositions, deadline: 78f);
     }
 

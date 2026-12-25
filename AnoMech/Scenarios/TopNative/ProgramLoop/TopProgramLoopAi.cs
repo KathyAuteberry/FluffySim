@@ -60,8 +60,8 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>, ILearnT
         ["GatherSouth"] = "Gather south: {where}",
         ["ThreesStepInFront"] = "Threes step in front for the first tethers: {where}",
         ["TakeYourTower"] = "Soak your tower: {where}",
-        ["WaitForYourTurn"] = "Wait clear of the towers: {where}",
-        ["WaitToGrabTheTether"] = "Wait to grab a tether: {where}",
+        ["WaitForYourTurn"] = "Wait clear of the towers, without crossing a tether: {where}",
+        ["WaitToGrabTheTether"] = "Wait to grab a tether, but don't cross one yet: {where}",
         ["CarryTheTetherOut"] = "Carry your tether out to the empty side: {where}",
         ["GrabTheTetherAndCarryItOut"] = "Grab the tether and carry it out: {where}",
     };
@@ -76,7 +76,7 @@ public sealed class TopProgramLoopAi : IScenarioAi<TopProgramLoopState>, ILearnT
                 .DefaultIfEmpty(TowerTimes[^1] + 1f).Min();
             var deadline = order.Due ?? (order.Role == player && next - order.At > 1f ? next - 0.1f : next + 0.05f);
             var (role, to) = (order.Role, order.To);
-            ai.Move(order.At, () => AiMove.Single(role, to()), jitter: 0f, arrivalTime: order.ArriveJustInTime ? deadline - 0.4f : null, deadline: deadline, order: order.Label,
+            ai.Move(order.At, () => AiMove.Single(role, to()), jitter: 0f, arrivalTime: order.ArriveJustInTime ? deadline - 0.4f : null, deadline: deadline, order: order.Label, previewAt: order.Label == nameof(CarryTheTetherOut) ? TowerSpawnTimes[0] + 0.4f : null,
                 reaction: order.Label switch
                 {
                     nameof(GrabTheTetherAndCarryItOut) => BotReaction.Quick,

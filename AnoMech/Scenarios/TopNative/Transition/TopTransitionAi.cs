@@ -39,7 +39,7 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTex
         ai.Move(FirstRingHit(0, 2) - 1.5f, () => DuckInsideTheLastRing(), jitter: 0f, deadline: FirstRingHit(0, 2) - 0.2f);
         ai.Move(FirstRingHit(0, 2) + 0.25f, () => BackOutToTheEdge(), jitter: 0f, deadline: HelloWorldCast - 13.6f);
         ai.Move(HelloWorldCast - 13.5f, () => StandBesideTheSecondArms(), jitter: 0f, deadline: FirstRingHit(1, 1));
-        ai.Move(FirstRingHit(1, 1) + 0.15f, () => DuckInsideTheFirstArms(), jitter: 0f, deadline: DebuffsAt + DebuffDuration - 0.1f);
+        ai.Move(FirstRingHit(1, 1) + 0.15f, () => DuckInsideTheFirstArms(), jitter: 0f, deadline: DebuffsAt + DebuffDuration - 0.1f, previewAt: HelloWorldCast - 13.4f);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
