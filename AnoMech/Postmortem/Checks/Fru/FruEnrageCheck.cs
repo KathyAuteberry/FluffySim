@@ -27,6 +27,8 @@ public sealed class FruEnrageCheck : IMechanicCheck
         [40328] = ("Paradise Lost", 40328, "Pandora was", 280),
     };
 
+    internal static bool IsEnrage(uint cast) => Enrages.ContainsKey(cast);
+
     public uint Territory => FruLog.Territory;
 
     public IEnumerable<Finding> Check(PullContext ctx)

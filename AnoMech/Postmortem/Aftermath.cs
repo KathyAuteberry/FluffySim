@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Postmortem.Checks.Fru;
+using static AnoMech.Scenarios.DmuNative.DmuConstants;
 
 namespace AnoMech.Postmortem;
 
@@ -9,13 +11,13 @@ public static class Aftermath
 {
     // Sooner than this the wipe needs no explaining.
     private const double Later = 15;
-    private const double SameMoment = 3, LongCast = 3, CastBefore = 10;
+    private const double SameMoment = 3, LongCast = 3, CastBefore = 10, AsItLands = 1.5;
     private const int MostSteps = 2, Half = 4;
 
     public static string Tell(Verdict v)
     {
         var pull = v.Pull;
-        if (pull.Outcome != Outcome.Wipe || v.Cause is not { Key: not Judge.ResetKey } cause || v.FirstDeath is not { } first || v.Chain.Any(f => f != cause && f.Key != Judge.ResetKey)) return "";
+        if (pull.Outcome != Outcome.Wipe || v.Cause is not { Key: not Judge.ResetKey } cause || v.FirstDeath is not { } first || IsEnrage(pull, cause) || v.Chain.Any(f => f != cause && f.Key != Judge.ResetKey)) return "";
         var moments = new List<List<(Death Death, double Fatal, string Attack)>>();
         foreach (var (death, fatal) in Judge.InOrder(pull).Where(x => x.Death.T >= first.T - 0.05))
         {
@@ -28,12 +30,17 @@ public static class Aftermath
         if (moments.Count < 2 || moments[^1][0].Fatal - moments[0][0].Fatal < Later || !moments[0].Any(x => cause.Victims.Contains(x.Death.Victim))) return "";
 
         var end = moments[^1][0];
-        if (Ending(pull, moments[^2][^1].Fatal, end.Fatal, end.Attack) is not { } ending) return "";
+        if (Ending(pull, moments[^2][^1].Fatal, end.Fatal, end.Attack, DeathCause.Fatal(pull, end.Death).Hit!.SourceName) is not { } ending) return "";
         var between = moments.Skip(1).SkipLast(1).ToList();
         var steps = between.Count > MostSteps ? [$"{between.Sum(m => m.Count)} more deaths followed"] : between.Select(m => Step(v, m)).ToList();
         steps.Add(ending);
         return $"It never recovered: {(steps.Count == 1 ? steps[0] : $"{string.Join(", ", steps.SkipLast(1))}{(steps.Count > 2 ? "," : "")} and {steps[^1]}")}.";
     }
+
+    // An enrage explains itself, and the deaths before it only say what it cost.
+    private static bool IsEnrage(Pull pull, Finding cause) => pull.Casts.Any(c => IsEnrage(c) && Math.Abs(c.T - cause.T) < 0.1);
+
+    private static bool IsEnrage(Cast cast) => FruEnrageCheck.IsEnrage(cast.Action) || cast.Action is ActionId.KefkaEnrage or ActionId.LightOfJudgmentEnrage;
 
     private static string Step(Verdict v, List<(Death Death, double Fatal, string Attack)> moment)
     {
@@ -46,10 +53,12 @@ public static class Aftermath
     }
 
     // Null when all eight were there at the end.
-    private static string? Ending(Pull pull, double before, double t, string attack)
+    private static string? Ending(Pull pull, double before, double t, string attack, string killer)
     {
-        var cast = pull.Casts.LastOrDefault(c => pull.IsEnemy(c.Source) && c.Duration >= LongCast && c.T > before && c.T + c.Duration <= t + 0.5 && c.T + c.Duration > t - CastBefore && !c.Name.StartsWith("unknown_", StringComparison.Ordinal));
-        if (cast != null && Up(pull, cast.T) is < 8 and var few) return $"{cast.Name} started with only {Players(few)} at {ReportText.Clock(cast.T)}";
+        var casts = pull.Casts.Where(c => pull.IsEnemy(c.Source) && c.Duration >= LongCast && c.T > before && c.T + c.Duration <= t + 0.5 && c.T + c.Duration > t - CastBefore && !c.Name.StartsWith("unknown_", StringComparison.Ordinal)).ToList();
+        // With several enemies at it, the one whose cast ends as somebody dies is the one that matters.
+        var cast = casts.LastOrDefault(c => c.SourceName == killer && c.T + c.Duration > t - AsItLands) ?? casts.LastOrDefault();
+        if (cast != null && Up(pull, cast.T) is < 8 and var few) return $"{(pull.Casts.Any(c => IsEnrage(c) && Math.Abs(c.T - cast.T) < 0.5) ? $"the enrage ({cast.Name})" : cast.Name)} started with only {Players(few)} at {ReportText.Clock(cast.T)}";
         return Up(pull, t - 0.1) is < 8 and var left ? $"{attack} came with only {Players(left)} up at {ReportText.Clock(t)}" : null;
     }
 

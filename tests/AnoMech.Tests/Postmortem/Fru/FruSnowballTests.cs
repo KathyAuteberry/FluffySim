@@ -29,6 +29,18 @@ public sealed class FruSnowballTests
     }
 
     [Test]
+    public void An_enrage_is_called_one_when_the_pull_ends_in_it()
+        => Assert.That(Verdict("fru-snowball-to-enrage").Aftermath, Is.EqualTo("It never recovered: the enrage (Paradise Lost) started with only 6 players at 18:26."));
+
+    [Test]
+    public void An_enrage_needs_no_story_after_it()
+    {
+        var verdict = Verdict("fru-ice-veil-enrage");
+        Assert.That(verdict.Cause!.Mechanic, Is.EqualTo("Enrage"));
+        Assert.That(verdict.Aftermath, Is.Empty);
+    }
+
+    [Test]
     public void Taking_a_short_stack_alone_is_told_as_a_favour_and_never_held_against_anyone()
     {
         var verdict = Verdict(Snowball);
