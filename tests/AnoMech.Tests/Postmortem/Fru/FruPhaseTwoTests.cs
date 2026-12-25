@@ -4,11 +4,11 @@ namespace AnoMech.Tests.Postmortem.Fru;
 
 public sealed class FruPhaseTwoTests
 {
-    [TestCase("fru-ice-cone-and-star", "Diamond Dust", "took a cone meant for", 2)]
+    [TestCase("fru-ice-cone-and-star", "Diamond Dust", "stood too far out to take their cone", 1)]
     [TestCase("fru-ice-healers-together", "Sinbound Holy", "were in the same group, so it took both stacks", 2)]
     [TestCase("fru-ice-slide-kick", "Diamond Dust", "after the slide on the ice", 3)]
     [TestCase("fru-star-with-cones", "Diamond Dust", "was hit by a cone and by a star", 1)]
-    [TestCase("fru-sinbound-apart", "Sinbound Holy", "was left alone in the stack", 1)]
+    [TestCase("fru-sinbound-apart", "Sinbound Holy", "moved away from the rest of their group and was alone in the stack", 1)]
     [TestCase("fru-mirror-kick", "Mirror, Mirror", "stood in the first kick", 4)]
     [TestCase("fru-mirror-cone-across", "Mirror, Mirror", "'s cone went through the other group", 1)]
     [TestCase("fru-rampant-swapped", "Light Rampant", "were at each other's towers", 2)]

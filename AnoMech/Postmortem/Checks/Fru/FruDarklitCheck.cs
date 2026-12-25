@@ -16,7 +16,7 @@ public sealed class FruDarklitCheck : IMechanicCheck
     // Chains held at 9.2y and broke at 8.2y.
     private const float TooShort = 9;
     // Nobody belongs this close to the line between the two groups.
-    private const float Between = 3;
+    private const float Between = 3, BesideBoss = 4, AtTower = 6;
 
     public uint Territory => FruLog.Territory;
 
@@ -85,6 +85,8 @@ public sealed class FruDarklitCheck : IMechanicCheck
         if (tooShort.Count == 0) return null;
         var common = tooShort.Count > 1 ? tooShort.Select(x => new[] { x.A, x.B }).Aggregate((a, b) => a.Intersect(b).ToArray()) : [];
         var who = P1Log.Members(pull, common.Length == 1 ? common : tooShort.Count == 1 ? [tooShort[0].A, tooShort[0].B] : []);
+        // They wait at the towers in the north and the south, and nobody with a chain belongs beside the boss.
+        if (who.Count == 2 && who.Where(m => P1Log.At(pull, m.Id, t) is { } at && at.Length() < BesideBoss).ToList() is [var inside] && P1Log.At(pull, who.First(m => m != inside).Id, t)?.Length() > AtTower) who = [inside];
         var others = tooShort.SelectMany(x => new[] { x.A, x.B }).Except(who.Select(m => m.Id));
         var lengths = string.Join(" and ", tooShort.Select(x => $"{P1Log.Names(pull, [x.A, x.B])} were {P1Log.Yalms(x.Length)} apart"));
         return FruLog.Report(pull, t, Mechanic, who.Count == 1 ? $"{who[0].Name} came too close to {P1Log.Names(pull, others)}, so the chains broke" : $"The chains were too short and broke: {lengths}",

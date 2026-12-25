@@ -13,6 +13,9 @@ public sealed class FruDiamondDustCheck : IMechanicCheck
     private const uint DiamondDust = 40197, Cone = 40206, Star = 40199, StarMark = 345, Icicle = 40198, StarCross = 40201, StarCircle = 40200,
         Knockback = 40207, Stack = 40209;
 
+    // With the kick far out the stars go to the edge and the cones stay inside of this.
+    private const float StarsOut = 17, ConesIn = 18.5f;
+
     private static readonly Dictionary<uint, string> Cleaves = new() { [40193] = "Twin Stillness", [40196] = "Twin Stillness", [40194] = "Twin Silence", [40195] = "Twin Silence" };
 
     public uint Territory => FruLog.Territory;
@@ -46,6 +49,14 @@ public sealed class FruDiamondDustCheck : IMechanicCheck
         var left = pull.Party.Where(m => !marked.Contains(m.Id) && cones.All(c => c.All(h => h.Target != m.Id))).ToList();
         if (marked.Count == 4 && aimed.Count == 1 && left.Count == 1)
         {
+            float Out(Member m) => P1Log.At(pull, m.Id, t)?.Length() ?? 0;
+            if (Out(left[0]) > ConesIn && Out(aimed[0]) > StarsOut)
+            {
+                if (FruLog.Report(pull, t, Mechanic, $"{left[0].Name} stood too far out to take their cone, so it went for {aimed[0].Name}, who had a star as well",
+                        $"The cones go at the four players closest to the kick, and those hit by one can't take a star too. {left[0].Name} had no star and stood out at the edge like the ones who did{Distances(pull, t, left[0], aimed[0])}.",
+                        cones.SelectMany(c => c).Concat(stars), [left[0]], Confidence.Likely) is { } late) yield return late with { Until = t + 6 };
+                yield break;
+            }
             if (FruLog.Report(pull, t, Mechanic, $"{aimed[0].Name} took a cone meant for {left[0].Name}, and then their own star as well",
                     $"The cones go at the four players closest to the kick, and those hit by one can't take a star too. {aimed[0].Name} had a star and was closer{Distances(pull, t, aimed[0], left[0])}.",
                     cones.SelectMany(c => c).Concat(stars), [aimed[0], left[0]], Confidence.Certain) is { } swapped) yield return swapped with { Until = t + 6 };
@@ -91,7 +102,8 @@ public sealed class FruDiamondDustCheck : IMechanicCheck
                 var missing = pull.Party.Where(m => wave.All(w => w.All(h => h.Target != m.Id))).ToList();
                 // The other three of the four are still together.
                 var apart = few.Count == 1 && missing.Count == 3 && missing.All(m => missing.All(o => Apart(pull, m, o, t) < 6)) ? P1Log.Members(pull, few.Select(h => h.Target)) : [];
-                return FruLog.Report(pull, t, "Sinbound Holy", $"{P1Log.Names(pull, few.Select(h => h.Target))} {(few.Count == 1 ? "was" : "were")} left alone in the stack", $"The group has to stay together while the stack moves. {P1Log.Names(missing)} {P1Log.Were(missing)} outside it.{(apart.Count == 0 ? " Nobody is named, because the log doesn't show who went the wrong way." : "")}", few, apart, apart.Count == 0 ? Confidence.Certain : Confidence.Likely);
+                return FruLog.Report(pull, t, "Sinbound Holy", apart.Count > 0 ? $"{P1Log.Names(apart)} moved away from the rest of their group and was alone in the stack" : $"{P1Log.Names(pull, few.Select(h => h.Target))} {(few.Count == 1 ? "was" : "were")} left alone in the stack",
+                    $"The group has to stay together while the stack moves. {(apart.Count > 0 ? $"{P1Log.Names(missing)} were still together." : $"{P1Log.Names(missing)} {P1Log.Were(missing)} outside it.")}{(apart.Count == 0 ? " Nobody is named, because the log doesn't show who went the wrong way." : "")}", few, apart, apart.Count == 0 ? Confidence.Certain : Confidence.Likely);
             }
             var healers = P1Log.Members(pull, twice).Where(m => m.IsHealer).ToList();
             var hits = wave.SelectMany(w => w).ToList();

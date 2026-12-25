@@ -163,7 +163,8 @@ int Fixture(Pull pull, string output)
         if (line.Type == 1 || t < from || t > to || (line.Type == 260 && t < 1)) continue;
         // The last field is a checksum of the original line.
         var fields = raw.Split('|')[..^1];
-        if (fields.Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
+        // An action's effects, in fields 8 to 23, can look like a stranger's id.
+        if (fields.Where((_, i) => line.Type is not (21 or 22) || i is < 8 or > 23).Any(f => f.Length == 8 && f.StartsWith("10") && f.All(Uri.IsHexDigit) && !alias.ContainsKey(Convert.ToUInt32(f, 16)))) continue;
         clean.Add(string.Join('|', fields.Select(f => f.Length == 8 && f.All(Uri.IsHexDigit) && alias.TryGetValue(Convert.ToUInt32(f, 16), out var a) ? a.Id : names.GetValueOrDefault(f, f))) + "|");
     }
     File.WriteAllLines(output, clean, new UTF8Encoding(false));

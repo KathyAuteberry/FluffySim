@@ -14,6 +14,8 @@ public sealed class FruPowderMarkCheck : IMechanicCheck
     private const uint Buster = 40168, Explosion = 40169, AutoAttack = 40116, Provoke = 0x1D6D;
     private const float ExplosionRadius = 10f;
     private const double MarkTime = 15;
+    // Nobody but a tank stands this close to the marked one in a clean pull, and further out the other tank is only narrowly closer.
+    private const float TooClose = 11.5f;
 
     public uint Territory => FruLog.Territory;
 
@@ -70,6 +72,12 @@ public sealed class FruPowderMarkCheck : IMechanicCheck
         var secondLeft = secondAway && Vector2.Distance(near!.Value, P1Log.At(pull, second!.Id, t)!.Value) > ExplosionRadius;
         var inFirst = near is { } n && others.All(m => P1Log.At(pull, m.Id, t) is { } c && Vector2.Distance(n, c) < ExplosionRadius);
         var who = P1Log.Names(others);
+        // The other tank and whoever got hit were both about where they always stand, so it came down to a step.
+        if (others.Count <= 2 && !secondLeft && near is { } from && second != null && others.All(m => P1Log.At(pull, m.Id, t) is { } at && Vector2.Distance(from, at) > TooClose)
+            && others.MinBy(m => Vector2.Distance(from, P1Log.At(pull, m.Id, t)!.Value)) is { } nearest && P1Log.At(pull, second.Id, t) is { } partner)
+            return FruLog.Report(pull, t, "Burn Mark", $"{second.Name} and {nearest.Name} were about equally far from {tank.Name}, and the second explosion went off on {nearest.Name}",
+                $"It goes to the player closest to the marked tank, which has to be the other tank. {second.Name} was {P1Log.Yalms(Vector2.Distance(from, partner))} away and {nearest.Name} {P1Log.Yalms(Vector2.Distance(from, P1Log.At(pull, nearest.Id, t)!.Value))}. Nobody is named, because both were about where they usually stand.",
+                hits, [], Confidence.Likely);
         return FruLog.Report(pull, t, "Burn Mark", secondAway
                 ? $"{who} {P1Log.Were(others)} closer to {tank.Name} than {second!.Name} was, so the second explosion went off on them"
                 : $"{who} stood too close to {(inFirst ? tank.Name : "the tanks")} when the mark exploded",

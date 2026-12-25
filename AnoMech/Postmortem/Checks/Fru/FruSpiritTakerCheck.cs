@@ -21,7 +21,7 @@ public sealed class FruSpiritTakerCheck : IMechanicCheck
         if (gone.Count == 0) return null;
         var close = P1Log.Members(pull, jump.Select(h => h.Target));
         return FruLog.Report(pull, t, "Spirit Taker", $"{P1Log.Names(close)} stood too close together, so {P1Log.Names(pull, gone)} {(gone.Count == 1 ? "was" : "were")} thrown off the arena",
-            "Spirit Taker jumps at one player and throws anyone within 5y of them off. Everyone needs their own spot.", [], close, Confidence.Likely, alsoKilled: gone) is { } found
+            $"Spirit Taker jumps at one player and throws anyone within 5y of them off. Everyone needs their own spot.{(close.Count == 2 ? " The log doesn't show which of the two was out of place." : "")}", [], close, Confidence.Likely, alsoKilled: gone) is { } found
             ? found with { Until = t + 6 } : null;
     }
 }

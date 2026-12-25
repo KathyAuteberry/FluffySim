@@ -15,10 +15,10 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
     private const string Mechanic = "Fall of Faith";
     internal const uint FireCone = 40156;
     private const uint LightningCone = 40143, Prey = 1051;
-    private const float FireHalfAngle = 45f, Between = 2f;
+    private const float FireHalfAngle = 45f, Between = 2f, InPlace = 25, OutOf = 45, Leaning = 20;
     private const double DiesNext = 8;
     // How far from the boss tethered players stand, and what nobody with a clean lightning tether stands inside of.
-    private const float UsualOut = 5, LeastOut = 2.9f;
+    private const float UsualOut = 5, LeastOut = 2.9f, MostOut = 6.5f;
 
     public uint Territory => FruLog.Territory;
 
@@ -143,7 +143,9 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         var missed = wave.Side.Where(s => !hit.Contains(s.Who.Id)).ToList();
         if (missed.Count == 0) return null;
         var off = OffLine(wave, origin, missed);
-        return FruLog.Report(pull, wave.T, Mechanic, $"The fire cone on tether {wave.Order + 1} missed {P1Log.Names(missed.Select(m => m.Who))}, so only {cone.Count} shared it",
+        return FruLog.Report(pull, wave.T, Mechanic, off.Contains(closest.Who)
+                ? $"{P1Log.Names(off)} stood beside {wave.Holder.Name} and not behind them, so only {cone.Count} were in the fire cone"
+                : $"The fire cone on tether {wave.Order + 1} missed {P1Log.Names(missed.Select(m => m.Who))}, so only {cone.Count} shared it",
             $"The cone goes from {wave.Holder.Name} at the closest player, who was {closest.Who.Name}. All three others stand in one line behind {wave.Holder.Name}, away from the boss.",
             cone, off, Confidence.Likely, failed: true, alsoKilled: wave.Later);
     }
@@ -173,6 +175,19 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
 
     private static bool Inward(Vector2 at, Vector2 origin) => Vector2.Dot(at - origin, Vector2.Normalize(origin)) < -0.3f;
 
+    // The three belong north, south and outside of the tethered player. With each given the place that suits all
+    // three best, the one of the two who isn't in theirs while the other is. Both squarely in one place leaves it open who belonged there.
+    private static Member? OutOfPlace(Wave wave, Vector2 origin, List<Member> close)
+    {
+        if (wave.Side.Count != 3) return null;
+        Vector2[] places = [new(0, -1), new(0, 1), new(MathF.Sign(origin.X), 0)];
+        float Off(int player, int place) => FruLog.Degrees(wave.Side[player].At - origin, places[place]);
+        int[][] orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        var best = orders.MinBy(o => Off(0, o[0]) + Off(1, o[1]) + Off(2, o[2]))!;
+        var pair = Enumerable.Range(0, 3).Where(i => close.Contains(wave.Side[i].Who)).Select(i => (Player: i, Place: best[i], Off: Off(i, best[i]))).OrderBy(x => x.Off).ToList();
+        return pair is [var kept, var lost] && kept.Off < InPlace && lost.Off > OutOf && Off(lost.Player, kept.Place) > Leaning ? wave.Side[lost.Player].Who : null;
+    }
+
     private static Finding? SharedLightning(Pull pull, Wave wave)
     {
         var shared = wave.Cones.Where(c => c.Count > 1).ToList();
@@ -184,6 +199,10 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
             var hits = through.SelectMany(c => c).ToList();
             var aimed = through.Select(c => wave.Side.Where(s => c.Any(h => h.Target == s.Who.Id)).ToList())
                 .SelectMany(near => near.Count == 1 ? near : near.Where(s => Inward(s.At, origin))).Select(s => s.Who).Distinct().ToList();
+            // Somebody who would have been beside or behind a holder in the usual place is only inside of one too far out.
+            if (aimed.Count > 0 && origin.Length() > MostOut && Vector2.Normalize(origin) * UsualOut is var usual && wave.Side.Where(s => aimed.Contains(s.Who)).All(s => !Inward(s.At, usual)))
+                return FruLog.Report(pull, wave.T, Mechanic, $"{wave.Holder.Name} stood too far out, which left {P1Log.Names(aimed)} on the inside, and a lightning cone went through the other group",
+                    $"{wave.Holder.Name} was {P1Log.Yalms(origin.Length())} from the middle instead of about {UsualOut:0}y.", hits, [wave.Holder], Confidence.Likely, alsoKilled: wave.Later);
             return FruLog.Report(pull, wave.T, Mechanic, aimed.Count > 0
                     ? $"{P1Log.Names(aimed)} stood on the inside of {wave.Holder.Name}, so a lightning cone went through the other group"
                     : $"A lightning cone from {wave.Holder.Name} went through the other group",
@@ -192,8 +211,11 @@ public sealed class FruFallOfFaithCheck : IMechanicCheck
         }
         if (shared.Count == 0) return null;
         var close = P1Log.Members(pull, shared.SelectMany(c => c).Select(h => h.Target));
+        if (close.Count == 2 && OutOfPlace(wave, origin, close) is { } lost)
+            return FruLog.Report(pull, wave.T, Mechanic, $"{lost.Name} stood on the same side of {wave.Holder.Name} as {close.First(m => m != lost).Name}, so the lightning cones on tether {wave.Order + 1} overlapped",
+                $"One cone goes at each of the three closest to {wave.Holder.Name}: one stands to the north, one to the south and one behind them.", shared.SelectMany(c => c), [lost], Confidence.Likely, alsoKilled: wave.Later);
         return FruLog.Report(pull, wave.T, Mechanic, $"{P1Log.Names(close)} stood too close together, so the lightning cones on tether {wave.Order + 1} overlapped",
-            $"One cone goes at each of the three closest to {wave.Holder.Name}; they need to stand on different sides of them.", shared.SelectMany(c => c), close,
+            $"One cone goes at each of the three closest to {wave.Holder.Name}; they need to stand on different sides of them.{(close.Count == 2 ? " The log doesn't show which of the two belonged elsewhere." : "")}", shared.SelectMany(c => c), close,
             close.Count == 2 ? Confidence.Certain : Confidence.Likely, alsoKilled: wave.Later);
     }
 }

@@ -54,7 +54,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
             var end = landed ? "went off" : "was about to go off";
             yield return new(cast.T, "Enrage", enough == null
                 ? $"The party ran out of time: {boss} still up when {name} {end}"
-                : $"{Blame(enough)}, and the damage that cost let {boss[..boss.LastIndexOf(' ')]} reach {name}")
+                : $"{Blame(pull, enough)}, and the damage that cost let {boss[..boss.LastIndexOf(' ')]} reach {name}")
             {
                 Detail = string.Join(" ", new[]
                 {
@@ -73,11 +73,18 @@ public sealed class FruEnrageCheck : IMechanicCheck
         }
     }
 
-    private static string Blame(List<Loss> losses)
+    private static string Blame(Pull pull, List<Loss> losses)
     {
         var died = losses.Where(c => c.MostlyDown).Select(c => c.Who).ToList();
-        var marked = losses.Where(c => !c.MostlyDown).Select(c => c.Who).ToList();
-        return string.Join(" and ", new[] { died.Count > 0 ? $"{P1Log.Names(died)} died in this phase" : "", marked.Count > 0 ? $"{P1Log.Names(marked)} had {Mark(losses.Where(c => !c.MostlyDown))}" : "" }.Where(x => x != ""));
+        var (mortal, own) = (new List<Loss>(), new List<Loss>());
+        foreach (var loss in losses.Where(c => !c.MostlyDown)) (loss.Marked!.Status == FruLog.MarkOfMortality ? mortal : own).Add(loss);
+        var caused = mortal.SelectMany(c => FruLog.Earned(pull, c.Marked!)).Distinct().ToList();
+        return string.Join(", ", new[]
+        {
+            died.Count > 0 ? $"the party lost {P1Log.Names(died)} in this phase" : "",
+            own.Count > 0 ? $"{P1Log.Names(own.Select(c => c.Who).ToList())} had Damage Down" : "",
+            mortal.Count == 0 ? "" : $"a stack that was a player short{(caused.Count > 0 ? $" because of {P1Log.Names(caused)}" : "")} left Mark of Mortality on {P1Log.Names(mortal.Select(c => c.Who).ToList())}",
+        }.Where(x => x != "")) is var all ? char.ToUpperInvariant(all[0]) + all[1..] : "";
     }
 
     // Mark of Mortality isn't the doing of the players who have it.
@@ -85,7 +92,7 @@ public sealed class FruEnrageCheck : IMechanicCheck
     {
         if (!losses.Any(c => c.Marked?.Status == FruLog.MarkOfMortality)) return "";
         var caused = losses.Where(c => c.Marked?.Status == FruLog.MarkOfMortality).SelectMany(c => FruLog.Earned(pull, c.Marked!)).Distinct().ToList();
-        return $"Mark of Mortality comes from a stack that is a player short{(caused.Count > 0 ? $", caused here by {P1Log.Names(caused)}." : ". The log doesn't show whose mistake that was.")}";
+        return $"Mark of Mortality comes from a stack that is a player short{(caused.Count > 0 ? "." : ". The log doesn't show whose mistake that was.")}";
     }
 
     private static string Mark(IEnumerable<Loss> losses)

@@ -8,15 +8,42 @@ public sealed class FruPhaseOneTests
     public void An_enrage_over_mark_of_mortality_blames_who_left_the_stack_short_and_not_who_has_it()
     {
         var cause = FruFixtures.Cause("fru-p1-enrage-mark");
-        Assert.That(cause.Summary, Does.Contain("had Mark of Mortality, and the damage that cost let the Fatebreaker reach Burnished Glory"));
+        Assert.That(cause.Summary, Does.Match("^A stack that was a player short because of .* left Mark of Mortality on .*, and the damage that cost let the Fatebreaker reach Burnished Glory$"));
         Assert.That(cause.AtFault, Has.Count.EqualTo(1));
-        Assert.That(cause.Summary, Does.Not.Contain(cause.AtFault[0].Name));
+        Assert.That(cause.Summary, Does.Contain($"because of {cause.AtFault[0].Name} left"));
     }
 
     [Test]
-    public void Two_players_in_each_others_circle_are_both_named()
+    public void Of_two_overlapping_circles_the_one_out_of_place_is_named()
     {
         var cause = FruFixtures.Cause("fru-circles-overlap");
+        Assert.That(cause.Mechanic, Is.EqualTo("Cyclonic Break"));
+        Assert.That(cause.Summary, Does.StartWith($"{cause.AtFault.Single().Name} stood too close to "));
+    }
+
+    [Test]
+    public void Another_tank_only_a_step_closer_than_a_bystander_is_nobodys_mistake()
+    {
+        var cause = FruFixtures.Cause("fru-burn-mark-a-step");
+        Assert.That(cause.Summary, Does.Contain("were about equally far from"));
+        Assert.That(cause.AtFault, Is.Empty);
+    }
+
+    [TestCase("fru-lightning-holder-far-out", "stood too far out, which left", 1)]
+    [TestCase("fru-lightning-leaning", "stood on the same side of", 1)]
+    [TestCase("fru-lightning-same-side", "stood too close together, so the lightning cones", 2)]
+    public void A_shared_lightning_cone_names_who_was_out_of_place(string fixture, string says, int named)
+    {
+        var cause = FruFixtures.Cause(fixture);
+        Assert.That(cause.Summary, Does.Contain(says));
+        Assert.That(cause.AtFault, Has.Count.EqualTo(named));
+        Assert.That(cause.Summary, Does.StartWith(cause.AtFault[0].Name));
+    }
+
+    [Test]
+    public void Two_players_in_each_others_circle_who_were_both_in_place_are_both_named()
+    {
+        var cause = FruFixtures.Cause("fru-circles-both-in-place");
         Assert.That(cause.Mechanic, Is.EqualTo("Cyclonic Break"));
         Assert.That(cause.AtFault, Has.Count.EqualTo(2));
         Assert.That(cause.Confidence, Is.EqualTo(Confidence.Certain));

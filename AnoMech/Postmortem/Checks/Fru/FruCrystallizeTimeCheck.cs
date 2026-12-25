@@ -112,7 +112,7 @@ public sealed class FruCrystallizeTimeCheck : IMechanicCheck
         if (holder.At is not { } at) return null;
         var spot = claws.Any(s => s.Target == holder.Member.Id) ? new Vector2(12.5f, 0) : new Vector2(9, 15);
         return Vector2.Distance(new(MathF.Abs(at.X), at.Y), spot) > 5
-            ? FruLog.Report(pull, t, Mechanic, $"{holder.Member.Name} was out of position with Dark Blizzard III and hit {P1Log.Names(struck)}", $"They were in the {P1Log.Place(at)}. {rule}", hits, [holder.Member], Confidence.Likely)
+            ? FruLog.Report(pull, t, Mechanic, $"{holder.Member.Name} was out of position with Dark Blizzard III and hit {P1Log.Names(struck)}", $"They were {(P1Log.Place(at).EndsWith("edge") ? "at" : "in")} {P1Log.Place(at)}. {rule}", hits, [holder.Member], Confidence.Likely)
             : FruLog.Report(pull, t, Mechanic, $"{P1Log.Names(struck)} stood in {holder.Member.Name}'s Dark Blizzard III", rule, hits, struck.Count <= 2 ? struck : [], Confidence.Likely);
     }
 

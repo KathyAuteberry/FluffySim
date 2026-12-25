@@ -106,9 +106,12 @@ public sealed class FruParadiseRegainedCheck : IMechanicCheck
             return dark ? track.Min() : track.Max();
         }
         var tanks = pull.Party.Where(m => m.IsTank && !pull.IsDead(m.Id, t)).ToList();
+        // With a tank dying to the cleave just before, the buster had nobody else to go to.
+        if (tanks.Any(m => pull.Hits.Any(h => h.Target == m.Id && !Pull.IsPlayer(h.Source) && h.T < t - 0.05 && h.T > t - 4 && P1Log.Killed(pull, h)))) return null;
         if ((dark ? tanks.MinBy(Out) : tanks.MaxBy(Out)) is not { } tank) return null;
         var tankWrong = dark ? Out(tank) > Near : Out(tank) < Far;
-        return FruLog.Report(pull, t, Mechanic, $"{bait.Name} was {(dark ? "closer to" : "further from")} Pandora than {tank.Name}, so the {kind} tank buster went for them",
+        return FruLog.Report(pull, t, Mechanic, tankWrong ? $"{tank.Name} was too {(dark ? "far from" : "close to")} Pandora to take the {kind} tank buster, so it went for {bait.Name}"
+            : $"{bait.Name} was {(dark ? "closer to" : "further from")} Pandora than {tank.Name}, so the {kind} tank buster went for them",
             $"{tank.Name} was {P1Log.Yalms(Out(tank))} away and {bait.Name} {P1Log.Yalms(Out(bait))}. {rule}", hits, [tankWrong ? tank : bait], Confidence.Likely);
     }
 }

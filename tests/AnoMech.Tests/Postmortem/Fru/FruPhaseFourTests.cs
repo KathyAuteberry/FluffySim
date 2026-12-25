@@ -6,6 +6,7 @@ public sealed class FruPhaseFourTests
 {
     [TestCase("fru-darklit-tower", "Darklit Dragonsong", "was not in a tower, so it exploded", 1)]
     [TestCase("fru-darklit-chains", "Darklit Dragonsong", "came too close to", 1)]
+    [TestCase("fru-chain-beside-boss", "Darklit Dragonsong", "came too close to", 1)]
     [TestCase("fru-darklit-far-cone", "Darklit Dragonsong", "was too far from the boss to take their cone", 1)]
     [TestCase("fru-darklit-same-side", "Darklit Dragonsong", "stood on the same side of the boss, so one cone hit both", 2)]
     [TestCase("fru-darklit-waters-together", "Darklit Dragonsong", "both took their Dark Water to the north group", 1)]

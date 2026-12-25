@@ -8,6 +8,7 @@ public sealed class FruPhaseFiveTests
     [TestCase("fru-wings-stood", "Wings Dark and Light", "stood in Pandora's first cleave", 1)]
     [TestCase("fru-wings-tank-spot", "Wings Dark and Light", "was not in the right spot for Pandora's second cleave", 1)]
     [TestCase("fru-wings-buster", "Wings Dark and Light", "so the dark tank buster went for them", 1)]
+    [TestCase("fru-dark-buster-tank-too-far", "Wings Dark and Light", "was too far from Pandora to take the dark tank buster", 1)]
     [TestCase("fru-polarizing-one-side", "Polarizing Strikes", "drew the dark line into the light group, so 5 players took both lines", 1)]
     [TestCase("fru-akh-morn-one-side", "Akh Morn", "stood on the other half's side of Pandora", 1)]
     [TestCase("fru-polarizing-weak", "Polarizing Strikes", "took a light line while still weak to light", 2)]
