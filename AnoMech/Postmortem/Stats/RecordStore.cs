@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Channels;
@@ -36,6 +37,31 @@ public sealed class RecordStore : IDisposable
     public void Change(Action<RecordBook> change) => changes.Writer.TryWrite((change, true));
 
     public Task<T> Change<T>(Func<RecordBook, T> change) => Queue(change, true);
+
+    // The copies set aside hold names too, and so does a file this version won't write to.
+    public Task ForgetEveryone() => Change(b =>
+    {
+        b.ForgetEveryone();
+        var folder = Path.GetDirectoryName(path)!;
+        if (!Directory.Exists(folder)) return true;
+        foreach (var copy in Directory.GetFiles(folder, Path.GetFileName(path) + ".broken-*").Append(path + ".new")) Delete(copy);
+        if (readOnly && Delete(path)) (readOnly, problem) = (false, "");
+        return true;
+    });
+
+    private bool Delete(string file)
+    {
+        try
+        {
+            File.Delete(file);
+            return true;
+        }
+        catch (Exception e)
+        {
+            warn($"{Path.GetFileName(file)} could not be deleted: {e.Message}");
+            return false;
+        }
+    }
 
     // After everything queued so far, on the store's own task.
     public Task<T> Ask<T>(Func<RecordBook, T> read) => Queue(read, false);

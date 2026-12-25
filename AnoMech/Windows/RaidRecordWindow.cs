@@ -372,6 +372,7 @@ internal sealed class RaidRecordWindow : Window
         if (ImGui.Button("Forget everyone...")) ImGui.OpenPopup("##everyone");
         if (!ImGui.BeginPopup("##everyone")) return;
         ImGui.TextUnformatted("Deletes the whole record and all your corrections. This cannot be undone.");
+        ImGui.TextUnformatted("Copies of the record that were set aside because they could not be read are deleted too.");
         ImGui.TextUnformatted("Reading older logs afterwards would bring the people in them back.");
         if (ImGui.Button("Forget everyone"))
         {

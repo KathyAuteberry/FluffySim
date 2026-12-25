@@ -49,6 +49,23 @@ public class RecordStoreTests
         Assert.That(System.IO.File.ReadAllText(File), Is.EqualTo(newer));
     }
 
+    [TestCase("{ \"People\": [ \"Alex Example\"")]
+    [TestCase("{\"Version\":99,\"People\":\"Alex Example\"}")]
+    public async Task ForgettingEveryoneLeavesNoNamesInAnyCopy(string unreadable)
+    {
+        var other = Path.Combine(folder, "FluffySim.json");
+        System.IO.File.WriteAllText(other, "kept");
+        System.IO.File.WriteAllText(File, unreadable);
+        using (var store = Open())
+        {
+            await store.ForgetEveryone();
+            await store.Change(b => b.IAm(new(1, "My Self", "Atomos")));
+            Assert.That(store.Problem, Is.Empty);
+        }
+        Assert.That(Directory.GetFiles(folder), Is.EquivalentTo(new[] { File, other }));
+        Assert.That(System.IO.File.ReadAllText(File), Does.Contain("My Self").And.Not.Contain("Alex Example"));
+    }
+
     [Test]
     public async Task ARecordFromBeforeDetailsIsKeptAndGainsThem()
     {

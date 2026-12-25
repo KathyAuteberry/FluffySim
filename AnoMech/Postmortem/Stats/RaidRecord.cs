@@ -70,7 +70,7 @@ internal sealed class RaidRecord : IDisposable
     public void ForgetEveryone()
     {
         Import.Cancel();
-        Import.Completion.ContinueWith(_ => Store.Change(b => b.ForgetEveryone()), TaskScheduler.Default);
+        Import.Completion.ContinueWith(_ => Store.ForgetEveryone(), TaskScheduler.Default);
     }
 
     // "Name@World" as the import listed it.
