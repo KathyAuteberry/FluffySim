@@ -85,8 +85,9 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ai.Order(36.12f, 41.8f, () => ThroughTheBurntCorridorToTheSecondWaterStack());
         world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack, reaction: BotReaction.None)));
         ai.Preview(38.7f, state.BaitTank, BaitOrder, assignments.DanceBait);
+        world.Events.Add(39f, () => BaitTankSprintsAheadInTheStack());
         if (world.Guidance is not null && world.Party.PlayerRole == state.BaitTank)
-            ai.UseAction(41f, state.BaitTank, JobActions.Sprint, warning: 2.3f, label: "SprintForTheBait");
+            ai.UseAction(40.86f, state.BaitTank, JobActions.Sprint, warning: 3.86f, label: "SprintForTheBait");
         world.Events.Add(41.87f, () => ai.Under(BaitOrder, () => ai.Announce(world.Party.Get(state.BaitTank), assignments.DanceBait())));
         ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
         world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
@@ -104,8 +105,8 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ["BackToYourBoxForSpiritTaker"] = "Spread back into your box for Spirit Taker ({where})",
         ["SpreadInTheSafeLane"] = "Spread on the lane the lights leave safe ({where})",
         ["ThroughTheBurntCorridorToTheSecondWaterStack"] = "Cut through the lane the first lights burnt, then stack with your group for the second Water ({where})",
-        ["SprintForTheBait"] = "Press Sprint now: you bait the jump",
-        ["TankBaitsDarkestDance"] = "Sprint out alone and invuln: you bait the jump ({where})",
+        ["SprintForTheBait"] = "Press Sprint now, in the stack: you bait the jump next",
+        ["TankBaitsDarkestDance"] = "Run out alone and invuln: you bait the jump ({where})",
         ["TuckBehindTheBossForTheKnockback"] = "Tuck in behind the boss, on your group's side ({where})",
         ["SpreadBehindTheBossForTheThirdWater"] = "Ride the knockback, then stack with your group for the third Water ({where})",
     };
@@ -134,10 +135,15 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
 
     private static readonly GuidedOrder BaitOrder = new(nameof(TankBaitsDarkestDance), 44f);
 
+    private void BaitTankSprintsAheadInTheStack()
+    {
+        var member = world.Party.Get(state.BaitTank)!;
+        if (world.Party.IsBotDriven(member)) ((ISimPartyMember)member).UseSprint(10);
+    }
+
     private void TankBaitsDarkestDance()
     {
         var member = world.Party.Get(state.BaitTank)!;
-        ((ISimPartyMember)member).UseSprint(10);
         world.BotMovement.Move(member, assignments.DanceBait(), speed: 7.8f, reaction: BotReaction.None);
     }
 

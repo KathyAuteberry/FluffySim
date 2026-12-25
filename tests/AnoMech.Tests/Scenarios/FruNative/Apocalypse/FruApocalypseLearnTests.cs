@@ -1,6 +1,7 @@
 using System.Linq;
 using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.UserActions;
 using AnoMech.Scenarios.FruNative.Apocalypse;
 
 namespace AnoMech.Tests;
@@ -90,50 +91,101 @@ public class FruApocalypseLearnTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(previewed, Is.EqualTo(38.7f).Within(0.05f));
-        Assert.That(sprintShown, Is.EqualTo(38.7f).Within(0.05f));
+        Assert.That(sprintShown, Is.EqualTo(37f).Within(0.05f));
         Assert.That(ordered, Is.EqualTo(41.87f).Within(0.05f));
         Assert.That(backShown, Is.EqualTo(44.15f).Within(0.05f));
         Assert.That(orderedAt, Is.EqualTo(shownAt));
         Assert.That((shownAt!.Value - stood!.Value).Length(), Is.LessThan((44.1f - ordered!.Value) * sprintSpeed + PlayerGuidance.DefaultReachTolerance));
     }
 
-    [TestCase(PartyRole.MainTank, Paladin, true)]
-    [TestCase(PartyRole.MainTank, Warrior, false)]
-    [TestCase(PartyRole.MainTank, DarkKnight, false)]
-    [TestCase(PartyRole.MainTank, Gunbreaker, false)]
-    [TestCase(PartyRole.OffTank, Paladin, true)]
-    [TestCase(PartyRole.OffTank, Warrior, true)]
-    [TestCase(PartyRole.OffTank, DarkKnight, true)]
-    [TestCase(PartyRole.OffTank, Gunbreaker, true)]
-    [TestCase(PartyRole.MeleeDpsA, (byte)22, false)]
-    public void OnlyTheTankWhoBaitsGetsTheBaitHints(PartyRole seat, byte job, bool baits)
+    [Test]
+    public void SprintPressedInTheStackCoversTheWholeRunToTheBait([Values(0, 1)] int strat, [Values(0f, 1f, 2f)] float pressedLate)
     {
-        foreach (var strat in new[] { 0, 1 })
+        const float runsOut = 41.87f, jump = 44.1f, margin = 2f;
+        float? shown = null, pressedAt = null, endsAt = null;
+        var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 5, new()
         {
-            PlayerGuidance? guidance = null;
-            var scenario = new FruApocalypseScenario();
-            var previews = new System.Collections.Generic.HashSet<string>();
-            var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 6, new()
+            Learn = true,
+            PlayerRole = PartyRole.OffTank,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                var player = p.World.Party.Player!;
+                if (p.World.Guidance!.OpenActions.Any(s => s.Label == Sprint)) shown ??= p.Time;
+                if (pressedAt is not null || shown is not { } from || p.Time < from + pressedLate) return;
+                pressedAt = p.Time;
+                player.RemoveStatus(JobActions.SprintStatus);
+                player.UseAction(JobActions.Sprint);
+                endsAt = p.Time + player.FindStatus(JobActions.SprintStatus)!.RemainingTime;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(endsAt - pressedAt, Is.EqualTo(10f).Within(0.05f));
+        Assert.That(pressedAt, Is.LessThan(runsOut));
+        Assert.That(endsAt, Is.GreaterThan(jump + margin));
+    }
+
+    [Test]
+    public void ABotBaiterSprintsInTheStackAndKeepsItUntilItIsBack([Values(0, 1)] int strat)
+    {
+        var sprinting = new System.Collections.Generic.List<float>();
+        FruApocalypseScenario scenario = new();
+        var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 5, new()
+        {
+            PlayerRole = PartyRole.MeleeDpsA,
+            ScenarioFactory = () => scenario,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (scenario.LastState is { } state && p.Member(state.BaitTank)!.HasStatus(JobActions.SprintStatus)) sprinting.Add(p.Time);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(sprinting.Min(), Is.EqualTo(39f).Within(0.05f));
+        Assert.That(sprinting.Max(), Is.GreaterThan(46.8f));
+    }
+
+    private static readonly byte[] TankJobs = [Paladin, Warrior, DarkKnight, Gunbreaker];
+
+    [Test]
+    public void ThePaladinBaitsInEitherSeatAndOtherwiseTheOffTankDoes([Values(0, 1)] int strat,
+        [ValueSource(nameof(TankJobs))] byte mainTank, [ValueSource(nameof(TankJobs))] byte offTank,
+        [Values(PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA)] PartyRole seat)
+    {
+        var baiter = mainTank == Paladin ? PartyRole.MainTank : PartyRole.OffTank;
+        var baits = seat == baiter;
+        var standard = (PartyMemberPreset[])PartyPresets.Standard.Clone();
+        PlayerGuidance? guidance = null;
+        var scenario = new FruApocalypseScenario();
+        var previews = new System.Collections.Generic.HashSet<string>();
+        ScenarioRun run;
+        try
+        {
+            PartyPresets.Standard[0] = standard[0] with { ClassJob = mainTank };
+            PartyPresets.Standard[1] = standard[1] with { ClassJob = offTank };
+            run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 6, new()
             {
                 Learn = true,
                 PlayerRole = seat,
                 ScenarioFactory = () => scenario,
-                BeforeStart = (_, fake) => fake.BattleCharas.Player.ClassJob = job,
                 WriteArtifactsOnFailure = false,
                 Probe = p =>
                 {
                     guidance ??= p.World.Guidance;
                     foreach (var step in p.World.Guidance?.Upcoming ?? []) previews.Add(step.Label);
+                    if (p.Crossed(40f))
+                        Assert.That(new[] { PartyRole.MainTank, PartyRole.OffTank }.Select(r => p.Member(r)!.Proxy!.ClassJob), Is.EqualTo(new[] { mainTank, offTank }));
                 },
             });
-            Assert.That(run.Passed, run.ToString);
-            Assert.That(scenario.LastState!.BaitTank == seat, Is.EqualTo(baits));
-            Assert.That(scenario.DanceTarget, Is.EqualTo(scenario.LastState.BaitTank));
-            Assert.That(guidance!.Steps.Count(s => s.Label == Bait), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
-            Assert.That(guidance.Steps.Count(s => s.Label == Sprint), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
-            Assert.That(previews, Is.EquivalentTo(baits ? new[] { Bait, Tuck } : []));
-            Assert.That(guidance.Steps.Where(s => s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
         }
+        finally { standard.CopyTo(PartyPresets.Standard, 0); }
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(scenario.LastState!.BaitTank, Is.EqualTo(baiter));
+        Assert.That(scenario.DanceTarget, Is.EqualTo(baiter));
+        Assert.That(guidance!.Steps.Count(s => s.Label == Bait), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
+        Assert.That(guidance.Steps.Count(s => s.Label == Sprint), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
+        Assert.That(previews, Is.EquivalentTo(baits ? new[] { Bait, Tuck } : []));
+        Assert.That(guidance.Steps.Where(s => s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
     }
 
     [Test]

@@ -234,6 +234,13 @@ presentation detail added since October still awaits an in-game check. The highe
       Resolved: the owner checked the new timing and Arm's Length/Surecast in game the same day; both look correct.
     - Same comparison elsewhere, not changed: native Death of the Heavens' Faith Unmoving slides bots about 0.24 s
       before the player, going by upstream's delay (no retail sample).
+    - Darkest Dance bait, **sources disagree** (2026-12-25): the Evansith Apocalypse deck sends "T1" out, with a
+      second line about "T2". The bots use Mana's PLD > ST (Tuufless) for both strategies, the owner's rule.
+      Retail (46 pulls with a readable baiter, strategies not separated): the PLD baited 39 of the 40 with a PLD/DRK
+      pair (the other hit a DPS) and the GNB all 5 with a GNB/DRK pair. In the one PLD/WAR pull the WAR baited.
+    - Somber Dance bait: Tuufless gives it to the MT, or the ST if the MT is a PLD. The Evansith deck gives it to
+      T1 and never to a PLD alone, who would lack Hallowed Ground in P5. In 35 of 36 retail pulls it was the tank
+      who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules.
   - Mirror: colours and orb tells are unverified.
   - Crystallize Time (timeline checked against retail on 2026-11-22, see §1):
     - The Wings mitigation model approximates the Mana plan.
