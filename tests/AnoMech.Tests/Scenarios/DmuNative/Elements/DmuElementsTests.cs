@@ -116,7 +116,7 @@ public class DmuElementsTests
     public void ExdeathTankWithoutAnInvulnDiesToTheBuster()
         => Negative<DmuElementsScenario>(MainTank)
             .WithMitigationChecks()
-            .FreezeAt(59.5f)
+            .FreezeAt(59f)
             .ShouldKill(DmuConstants.ActionId.ThunderIIIBuster, MainTank);
 
     [TestCase(1)]

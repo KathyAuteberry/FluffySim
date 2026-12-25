@@ -38,7 +38,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f, previewAt: 41f);
         ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f, reaction: BotReaction.Prepared);
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
-        ai.UseAction(59.6f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
+        ai.UseAction(59.1f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
         ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f, previewAt: 60.5f);
         ai.Move(67.0f, ExdeathTankBackToTheStack, arrivalTime: 68.6f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
