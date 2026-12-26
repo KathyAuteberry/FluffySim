@@ -115,11 +115,24 @@ public class ElementalBjCcTests
         Assert.That(run.Passed, run.ToString);
     }
 
+    // Two of the three walking up from the last Water stack used to round the line the same way and touch.
+    [TestCase(1886349459, MeleeDpsA, MeleeDpsB, 1)]
+    [TestCase(7300125, MeleeDpsB, null, null)]
+    public void NobodyTouchesOnTheWayFromTheLastWaterToTheLine(int seed, PartyRole seat, PartyRole? lightning, int? axis)
+    {
+        var run = Execute(new TeaBjCcScenario(), null, o =>
+        {
+            if (axis is { } a) o.ChakramAxis = a;
+            if (lightning is { } dps) o.FirstLightning[dps] = true;
+        }, seat, seed);
+        Assert.That(run.Passed, run.ToString);
+    }
+
     private static PartyRole? Holder(ScenarioProbe p, ushort status)
         => PerRole.All.Where(r => p.Member(r)!.HasStatus(status)).Cast<PartyRole?>().SingleOrDefault();
 
-    private static ScenarioRun Execute(TeaBjCcScenario scenario, Action<ScenarioProbe>? probe, Action<TeaBjCcStateOverrides>? overrides = null, PartyRole seat = MainTank)
-        => ScenarioRun.Execute(typeof(TeaBjCcScenario), Elemental, Random.Shared.Next(), new ScenarioRunOptions
+    private static ScenarioRun Execute(TeaBjCcScenario scenario, Action<ScenarioProbe>? probe, Action<TeaBjCcStateOverrides>? overrides = null, PartyRole seat = MainTank, int? seed = null)
+        => ScenarioRun.Execute(typeof(TeaBjCcScenario), Elemental, seed ?? Random.Shared.Next(), new ScenarioRunOptions
         {
             ScenarioFactory = () => scenario,
             PlayerRole = seat,

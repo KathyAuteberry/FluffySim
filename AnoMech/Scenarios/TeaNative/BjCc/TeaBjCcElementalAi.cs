@@ -33,6 +33,8 @@ public sealed class TeaBjCcElementalAi : TeaBjCcPartyAi, IAssignsTheRobots
         [82f, 240f, 268f, 58f, 214f, 188f, 12f, 35f],
     ];
 
+    private const float OwnLaneIntoTheLineup = 3f;
+
     private PartyRole westMelee;
     private PartyRole eastMelee;
     private readonly List<PartyRole> thirdPassOrder = [];
@@ -125,8 +127,8 @@ public sealed class TeaBjCcElementalAi : TeaBjCcPartyAi, IAssignsTheRobots
         world.Events.Add(104.8f, ShareThirdLightning);
         world.Events.Add(113.2f, LineUpBehindTheIce);
         world.Events.Add(113.3f, PullCruiseChaserPastTheIce);
-        world.Events.Add(113.3f, () => StageJoiners(fromTheWest: true));
-        world.Events.Add(114.5f, () => StageJoiners(fromTheWest: false));
+        world.Events.Add(113.3f, StageJoinersFromTheWest);
+        world.Events.Add(114.5f, StageJoinersFromTheSouthEast);
         foreach (var (at, slot) in new[] { (121.2f, 3), (122.2f, 2), (123.2f, 1), (124.2f, 0) })
             world.Events.Add(at, () => JoinSlot(slot));
         world.Events.Add(125.3f, () => Go(MainTank, SlotApproach(MainTank), LineSlot(MainTank)));
@@ -326,10 +328,16 @@ public sealed class TeaBjCcElementalAi : TeaBjCcPartyAi, IAssignsTheRobots
         foreach (var role in new[] { RegenHealer, OffTank, ShieldHealer }) Go(role, SlotApproach(role), LineSlot(role));
     }
 
-    private void StageJoiners(bool fromTheWest)
+    private void StageJoinersFromTheWest()
     {
         foreach (var dps in Dps)
-            if (At(dps).X < -4f == fromTheWest) Go(dps, SlotStaging(dps));
+            if (At(dps).X < -4f) Go(dps, SlotStaging(dps));
+    }
+
+    private void StageJoinersFromTheSouthEast()
+    {
+        foreach (var dps in Dps)
+            if (At(dps).X >= -4f) Go(dps, SlotStaging(dps) + LineupSide * OwnLaneIntoTheLineup, SlotStaging(dps));
     }
 
     private void PullCruiseChaserPastTheIce()
