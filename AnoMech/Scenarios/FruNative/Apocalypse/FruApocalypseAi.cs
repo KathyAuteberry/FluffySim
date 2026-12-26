@@ -43,15 +43,11 @@ public class ApocalypseManaAssignments
     public Vector3 SpiritTakerSpot(PartyRole role) => Vector3.Lerp(FirstStack(role), Box(role), SpiritTakerSpread);
     public Vector3 FirstStack(PartyRole role) => Planar.Rotate(new Vector3(-3.5f, 0, -8), HomeRotation) * (Group(role) == 0 ? 1 : -1);
     public Vector3 Corridor(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * (Position(role) < 2 ? 4.2f : 14f);
-    public Vector3 SecondStack(PartyRole role)
-    {
-        var angle = state.Clockwise ? Safe : (state.Axis - 3) * MathF.PI / 4;
-        return FruApocalypseState.Direction(angle + Group(role) * MathF.PI) * 4.3f;
-    }
+    public Vector3 SecondStack(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * 4.3f;
     public Vector3 DanceBait()
     {
-        var angle = (state.Clockwise ? (state.Axis < 2 ? state.Axis : state.Axis + 4) - 2 : state.Axis - 2) * MathF.PI / 4;
-        return FruApocalypseState.Direction(angle + (Swapped(state.BaitTank) ? MathF.PI : 0)) * 18f;
+        var againstTheLights = (state.Clockwise ? -1 : 1) * MathF.PI / 4;
+        return FruApocalypseState.Direction(Safe + againstTheLights + Group(state.BaitTank) * MathF.PI) * 18f;
     }
     public Vector3 BehindBoss(PartyRole role, Vector3 boss, float distance)
     {

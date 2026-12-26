@@ -188,6 +188,68 @@ public class FruApocalypseLearnTests
         Assert.That(guidance.Steps.Where(s => s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
     }
 
+    // Neither tank swaps, only the main tank, only the off tank, or both.
+    private static readonly (bool MainTank, bool OffTank)[] TankSwaps = [(false, false), (true, false), (false, true), (true, true)];
+
+    [Test]
+    public void TheBaitIsBesideTheBaitersOwnGroupInEveryRotationAndSwap([Values(0, 1)] int strat, [Values(0, 1, 2, 3)] int axis,
+        [Values] bool clockwise, [Values(0, 1, 2, 3)] int swaps, [Values(PartyRole.MainTank, PartyRole.OffTank)] PartyRole baiter,
+        [Values] bool baiterIsPlayer)
+    {
+        var (mainSwaps, offSwaps) = TankSwaps[swaps];
+        var water = System.Array.FindIndex(FruApocalypseState.Distributions, d => FruApocalypseState.Swappers(d) is var s && s[0] == mainSwaps && s[1] == offSwaps);
+        Assert.That(water, Is.Not.Negative);
+        var scenario = new FruApocalypseScenario();
+        System.Numerics.Vector3? preview = null, arrow = null;
+        System.Numerics.Vector3 stood = default, baited = default, spreadCenter = default, ownStack = default, otherStack = default;
+        var standard = (PartyMemberPreset[])PartyPresets.Standard.Clone();
+        ScenarioRun run;
+        try
+        {
+            PartyPresets.Standard[0] = standard[0] with { ClassJob = baiter == PartyRole.MainTank ? Paladin : Warrior };
+            PartyPresets.Standard[1] = standard[1] with { ClassJob = DarkKnight };
+            run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 5, new()
+            {
+                Learn = baiterIsPlayer,
+                PlayerRole = baiterIsPlayer ? baiter : PartyRole.CasterDps,
+                ScenarioFactory = () => scenario,
+                WriteArtifactsOnFailure = false,
+                Overrides = o => { var x = (FruApocalypseStateOverrides)o; x.Advanced = true; x.InitialAxis = axis; x.Clockwise = clockwise; x.WaterPermutation = water; },
+                Probe = p =>
+                {
+                    if (p.World.Guidance is { } guidance)
+                    {
+                        preview ??= guidance.Upcoming.FirstOrDefault(s => s.Label == Bait)?.Spot;
+                        if (guidance.CurrentMove is { Label: Bait } step) arrow ??= step.Spot;
+                    }
+                    var groups = new ApocalypseManaAssignments(scenario.LastState!);
+                    System.Numerics.Vector3 Center(bool own)
+                    {
+                        var members = AllSeats.Where(r => groups.Group(r) == groups.Group(baiter) == own).Select(r => p.Member(r)!.Position).ToArray();
+                        return members.Aggregate((a, b) => a + b) / members.Length;
+                    }
+                    if (p.Crossed(36f)) spreadCenter = Center(true);
+                    if (p.Crossed(41.84f)) { ownStack = Center(true); otherStack = Center(false); stood = p.Member(baiter)!.Position; }
+                    if (p.Crossed(44.08f)) baited = p.Member(baiter)!.Position;
+                },
+            });
+        }
+        finally { standard.CopyTo(PartyPresets.Standard, 0); }
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(scenario.DanceTarget, Is.EqualTo(baiter));
+        Assert.That((stood - ownStack).Length(), Is.LessThan(1.5f));
+        Assert.That(System.Numerics.Vector3.Dot(spreadCenter, ownStack), Is.Positive);
+        Assert.That(System.Numerics.Vector3.Dot(spreadCenter, otherStack), Is.Negative);
+        Assert.That(DegreesBetween(baited, ownStack), Is.EqualTo(45f).Within(12f));
+        Assert.That((baited - ownStack).Length(), Is.LessThan((baited - otherStack).Length()));
+        if (!baiterIsPlayer) return;
+        Assert.That(DegreesBetween(preview!.Value, ownStack), Is.EqualTo(45f).Within(8f));
+        Assert.That(arrow, Is.EqualTo(preview));
+    }
+
+    private static float DegreesBetween(System.Numerics.Vector3 a, System.Numerics.Vector3 b)
+        => System.MathF.Acos(System.Math.Clamp(System.Numerics.Vector3.Dot(a, b) / (a.Length() * b.Length()), -1f, 1f)) * 180f / System.MathF.PI;
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {

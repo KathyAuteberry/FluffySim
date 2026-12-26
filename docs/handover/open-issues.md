@@ -234,10 +234,17 @@ presentation detail added since October still awaits an in-game check. The highe
       Resolved: the owner checked the new timing and Arm's Length/Surecast in game the same day; both look correct.
     - Same comparison elsewhere, not changed: native Death of the Heavens' Faith Unmoving slides bots about 0.24 s
       before the player, going by upstream's delay (no retail sample).
-    - Darkest Dance bait, **sources disagree** (2026-12-25): the Evansith Apocalypse deck sends "T1" out, with a
-      second line about "T2". The bots use Mana's PLD > ST (Tuufless) for both strategies, the owner's rule.
+    - Darkest Dance bait, who: PLD > ST in both strategies (Tuufless; for Elemental settled by the owner,
+      2026-12-26). The Evansith Apocalypse deck names "T1" on one line and "T2" on two others, never Paladin.
       Retail (46 pulls with a readable baiter, strategies not separated): the PLD baited 39 of the 40 with a PLD/DRK
       pair (the other hit a DPS) and the GNB all 5 with a GNB/DRK pair. In the one PLD/WAR pull the WAR baited.
+    - Darkest Dance bait, where: next to the baiter's own second Water stack, an eighth of a turn further against the
+      lights. The owner, Tuufless ("nearest position 2") and the Evansith deck ("Bait Closest always") agree, and so do
+      all 37 retail pulls with readable positions; the second stack is on the side the group spread on in all of them.
+    - Elemental safe spots, **deck and bots differ** in two of eight patterns (2026-12-26, not changed): the deck gives
+      T/H the *starting light* on A/1/D/4 and turns against the lights, the bots give T/H the *safe spot* on that side.
+      So with NE/SW clockwise the deck sends T/H south and the bots north, and with N/S counterclockwise the
+      deck sends T/H north-east and the bots south-west. The deck's changelog says a "locked colors" change was reverted.
     - Somber Dance bait: Tuufless gives it to the MT, or the ST if the MT is a PLD. The Evansith deck gives it to
       T1 and never to a PLD alone, who would lack Hallowed Ground in P5. In 35 of 36 retail pulls it was the tank
       who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules
