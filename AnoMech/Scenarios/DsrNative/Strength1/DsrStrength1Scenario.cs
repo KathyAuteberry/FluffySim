@@ -16,7 +16,7 @@ public sealed class DsrStrength1Scenario : IScenario
     public string Name => "Strength of the Ward — Part 1 (Elemental)";
     public string DisplayNameOverride => "P2 Strength of the Ward 1";
     public IPhase Phase => DsrZone.P2;
-    public float LeadInSeconds => IScenario.OpeningLeadInSeconds;
+    public Placement? StartPlacement(PartyRole role) => PartyCreator.RingPlacement(role);
     public IReadOnlyList<IScenarioAi> AiStrats => [new DsrStrength1Ai()];
     public DsrStrength1StateOverrides Overrides { get; } = new();
     public object SettingsOverrides => Overrides;

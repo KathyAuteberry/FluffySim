@@ -1,4 +1,5 @@
 #pragma warning disable CA1416
+using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Scenarios;
@@ -37,5 +38,36 @@ public class DsrPracticeLifecycleTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(native!.BattleCharas.OccupiedSlots, Is.Zero);
+    }
+
+    [TestCase(typeof(DsrStrength1Scenario), 0f)]
+    [TestCase(typeof(DsrStrength2Scenario), 0f)]
+    [TestCase(typeof(DsrSanctity1Scenario), 0f)]
+    [TestCase(typeof(DsrSanctity2Scenario), 1.5f)]
+    public void EveryStartAndRestartPutsThePlayerWhereTheMechanicBeginsSoTheWaitIsShort(Type type, float wait)
+    {
+        const PartyRole seat = PartyRole.ShieldHealer;
+        var scenario = (IScenario)Activator.CreateInstance(type)!;
+        var start = scenario.StartPlacement(seat)!.Value.Position;
+        Vector3? first = null, wandered = null, after = null;
+        ScenarioRun.Execute(type, 0, 1, new()
+        {
+            ScenarioFactory = () => scenario, PlayerRole = seat, WriteArtifactsOnFailure = false, StopWhen = _ => after is not null,
+            Probe = p =>
+            {
+                var player = p.Member(seat)!;
+                first ??= player.Position;
+                if (wandered is null && p.Time > 2f)
+                {
+                    player.SetPosition((wandered = new(-12, 0, 5)).Value);
+                    p.Game.Restart();
+                }
+                else if (wandered is not null && p.Time < 1f) after ??= player.Position;
+            },
+        });
+
+        Assert.That(scenario.LeadInSeconds, Is.EqualTo(wait));
+        Assert.That(Vector3.Distance(first!.Value, start), Is.LessThan(.1f));
+        Assert.That(Vector3.Distance(after!.Value, start), Is.LessThan(.1f));
     }
 }
