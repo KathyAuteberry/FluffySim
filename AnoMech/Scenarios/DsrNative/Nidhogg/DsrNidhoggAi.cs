@@ -28,6 +28,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         ["MainTankNorthWest"] = "Main tank north-west: {where}",
         ["PartyNorthBehindMainTank"] = "Once the tank has been hit, party north: {where}",
         ["PrepareDrachenlance"] = "Line up for Drachenlance: {where}",
+        ["SidestepDrachenlance"] = "Side-step Drachenlance, stay in melee range: {where}",
         ["DodgeDrachenlance"] = "Dodge Drachenlance: {where}",
         ["SoakFourTowers"] = "Soak your tower: {where}",
         ["BaitFourTowerGeirskoguls"] = "Bait Geirskogul from your tower: {where}",
@@ -42,7 +43,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         "WaitOnTowerBearingsForFirstWheel" or "PartyNorthBehindMainTank" => 1f,
         "MainTankNorthWest" => 0.8f,
         "BaitFourTowerGeirskoguls" => 0.6f,
-        "SoakDiveTowers" or "DiveSpotsAndNorthStack" or "OddDiveSpots" => 0.5f,
+        "SoakDiveTowers" or "DiveSpotsAndNorthStack" or "OddDiveSpots" or "SidestepDrachenlance" => 0.5f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };
 
@@ -64,8 +65,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
     private static readonly Vector2 NorthStack = new(0f, -8f);
     private static readonly Vector2 SouthStack = new(0f, 6f);
     private static readonly Vector2 NorthWestHold = new(-6f, -6f);
-    private static readonly Vector2 NorthWestOutOfDrachenlanceRange = new(-9.9f, -9.9f);
-    private const float DrachenlanceHalfAngleWithMargin = MathF.PI / 3f;
+    private const float DrachenlanceEdgeMargin = 0.8f;
     private static readonly float[] OddDiveBearings = [270f, 180f, 90f];
     private static readonly float[] EvenDiveBearings = [315f, 45f];
     private static readonly (PartyRole Anchor, PartyRole Partner)[] FourTowerPairs =
@@ -111,6 +111,7 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         ai.Move(69.75f, () => AiMove.Create(PartyNorthBehindMainTank()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 72f, previewAt: 67.6f, reaction: BotReaction.Prepared);
         ai.Move(72.9f, () => AiMove.Create(PrepareDrachenlance()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 74f, previewAt: 70f);
 
+        ai.Move(74.1f, () => AiMove.Create(SidestepDrachenlance()).NaturalOrder(), jitter: 0f, deadline: 76.9f);
         ai.Move(74.3f, () => AiMove.Create(DodgeDrachenlance()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 76.9f);
         ai.Move(77.8f, () => AiMove.Create(SoakFourTowers()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 84f, previewAt: 74.3f);
         ai.Move(84.2f, () => AiMove.Create(BaitFourTowerGeirskoguls()).NaturalOrder(), jitter: 0f, sprint: true, deadline: 86.65f, previewAt: 78f);
@@ -125,14 +126,35 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
 
     private Vector2?[] DodgeDrachenlance()
     {
-        var boss = world.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == 12605);
-        var spots = Stacked(new Vector2(MathF.Cos(boss.Rotation), -MathF.Sin(boss.Rotation)) * 7f);
-        spots[(int)PartyRole.MainTank] = DrachenlanceReaches(boss, NorthWestHold) ? NorthWestOutOfDrachenlanceRange : null;
+        var spots = Stacked(SidewaysFrom(DrachenlanceFacing()) * 7f);
+        spots[(int)PartyRole.MainTank] = null;
         return spots;
     }
 
-    private static bool DrachenlanceReaches(SimEnemy boss, Vector2 spot) =>
-        Vector2.Dot(new Vector2(MathF.Sin(boss.Rotation), MathF.Cos(boss.Rotation)), Vector2.Normalize(spot)) > MathF.Cos(DrachenlanceHalfAngleWithMargin);
+    private Vector2?[] SidestepDrachenlance()
+    {
+        var spots = new Vector2?[8];
+        if (world.Party.Get(PartyRole.MainTank) is { } tank)
+            spots[(int)PartyRole.MainTank] = ShortestStepClearOfDrachenlance(Flat(tank.Position), DrachenlanceFacing());
+        return spots;
+    }
+
+    public static Vector2? ShortestStepClearOfDrachenlance(Vector2 from, Vector2 facing)
+    {
+        var sideways = SidewaysFrom(facing);
+        var side = Vector2.Dot(from, sideways) < -1f ? -sideways : sideways;
+        var outOfTheCone = Vector2.Normalize(side - facing);
+        var clearance = Vector2.Dot(from, outOfTheCone);
+        return clearance >= DrachenlanceEdgeMargin ? null : from + outOfTheCone * (DrachenlanceEdgeMargin - clearance);
+    }
+
+    private Vector2 DrachenlanceFacing()
+    {
+        var boss = world.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == 12605);
+        return new Vector2(MathF.Sin(boss.Rotation), MathF.Cos(boss.Rotation));
+    }
+
+    private static Vector2 SidewaysFrom(Vector2 facing) => new(facing.Y, -facing.X);
 
     private Vector2?[] PrepareDrachenlance()
     {

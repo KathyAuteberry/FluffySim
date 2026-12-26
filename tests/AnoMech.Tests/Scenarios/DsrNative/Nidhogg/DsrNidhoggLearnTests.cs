@@ -71,8 +71,27 @@ public class DsrNidhoggLearnTests
 
         Assert.That(run.Passed, run.ToString);
         Assert.That(guidance!.Steps.Where(s => s.Label == "PrepareDrachenlance"), Is.Empty, Describe(guidance));
-        foreach (var step in guidance.Steps.Where(s => s.Label == "DodgeDrachenlance"))
-            Assert.That(System.Numerics.Vector3.Distance(step.Spot, new(-9.9f, 0, -9.9f)), Is.LessThan(.1f), Describe(guidance));
+        Assert.That(guidance.Steps.Where(s => s.Label == "DodgeDrachenlance"), Is.Empty, Describe(guidance));
+        var sidesteps = guidance.Steps.Where(s => s.Label == "SidestepDrachenlance").ToList();
+        Assert.That(sidesteps, Has.Count.LessThanOrEqualTo(1), Describe(guidance));
+        foreach (var step in sidesteps)
+            Assert.That(System.Numerics.Vector3.Distance(step.Spot, new(-6f, 0, -6f)), Is.LessThan(7f), Describe(guidance));
+    }
+
+    [Test]
+    public void StoppingAnywhereTheSidestepCountsAsReachedIsOutOfTheLance([Values(-2.36f, -2.6f, -2.1f, 3.14f, -1.57f)] float lance)
+    {
+        var scenario = new DsrNidhoggScenario();
+        var reach = ((ILearnTexts)scenario.AiStrats[0]).ReachFor("SidestepDrachenlance");
+        var facing = new System.Numerics.Vector2(System.MathF.Sin(lance), System.MathF.Cos(lance));
+        var step = DsrNidhoggAi.ShortestStepClearOfDrachenlance(new(-6f, -6f), facing) ?? new(-6f, -6f);
+
+        for (var i = 0; i < 16; i++)
+        {
+            var (sin, cos) = System.MathF.SinCos(i * System.MathF.Tau / 16);
+            var stopped = step + new System.Numerics.Vector2(sin, cos) * reach;
+            Assert.That(System.Numerics.Vector2.Dot(System.Numerics.Vector2.Normalize(stopped), facing), Is.LessThan(System.MathF.Cos(System.MathF.PI / 4)), $"{stopped}");
+        }
     }
 
     [TestCaseSource(nameof(AllSeats))]

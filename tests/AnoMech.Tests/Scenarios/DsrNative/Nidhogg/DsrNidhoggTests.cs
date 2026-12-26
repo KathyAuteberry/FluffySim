@@ -101,26 +101,38 @@ public class DsrNidhoggTests
     }
 
     [Test]
-    public void MainTankHoldsNorthWestThroughDrachenlance([Range(0, 7)] int target, [Values] BotDifficulty difficulty)
+    public void TheMainTankOnlySidestepsDrachenlanceAndStaysInMeleeRange([Range(0, 7)] int target, [Values] BotDifficulty difficulty)
     {
+        const float longestStep = 7.5f, meleeReach = 8f + 3f, lanceResolves = 77.3f;
         var seed = Enumerable.Range(0, 1000).First(s => (int)new DsrNidhoggState(new Rng(s), new(), PartyRole.MeleeDpsA).DrachenlanceTarget == target);
         var scenario = new DsrNidhoggScenario();
-        var samples = 0;
+        System.Numerics.Vector3 held = default;
+        var facing = 0f;
+        var resolved = false;
         var run = ScenarioRun.Execute(typeof(DsrNidhoggScenario), 0, seed, new()
         {
             ScenarioFactory = () => scenario, BotDifficulty = difficulty, PlayerRole = PartyRole.MeleeDpsA,
             Probe = p =>
             {
-                if (p.Time is < 72f or > 77.7f) return;
-                samples++;
                 var at = p.Member(PartyRole.MainTank)!.Position;
-                Assert.That(System.Numerics.Vector3.Distance(at, new(-8f, 0, -8f)), Is.LessThan(3.2f), $"t={p.Time}, {at}");
+                if (p.Crossed(74f)) held = at;
+                if (p.Time is < 74.2f or > 77.7f) return;
+                facing = p.Game.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == 12605).Rotation;
+                Assert.That(System.Numerics.Vector3.Distance(at, held), Is.LessThan(longestStep), $"t={p.Time}, {at}");
+                Assert.That(at.Length(), Is.LessThan(meleeReach), $"t={p.Time}, {at}");
+                if (!p.Crossed(lanceResolves)) return;
+                resolved = true;
+                if (OffCentre(held, facing) > 60f) Assert.That(System.Numerics.Vector3.Distance(at, held), Is.LessThan(.1f), "moved for a lance aimed elsewhere");
+                Assert.That(OffCentre(at, facing), Is.GreaterThan(47f), $"{at}, lance {facing}");
             },
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That((int)scenario.LastState!.DrachenlanceTarget, Is.EqualTo(target));
-        Assert.That(samples, Is.GreaterThan(50));
+        Assert.That(resolved, Is.True);
     }
+
+    private static float OffCentre(System.Numerics.Vector3 at, float facing) =>
+        MathF.Abs(MathF.IEEERemainder(MathF.Atan2(at.X, at.Z) - facing, MathF.Tau)) * 180f / MathF.PI;
 
     [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
     public void EasthoggClears(int seed)
