@@ -37,7 +37,7 @@ public sealed class DmuFloodAi : IScenarioAi<DmuFloodState>
     public void Run(DmuFloodState state, SimWorld world)
     {
         var firstWave = DmuFloodScenario.FirstTelegraphAt + DmuFloodScenario.ResolveDelayAfterTelegraph;
-        new AiManager(world).Move(DmuFloodScenario.FirstTelegraphAt, () => ClumpAt(QuadrantAt(state, 0)), jitter: 0f,
+        new AiManager(world, BotReaction.Read).Move(DmuFloodScenario.FirstTelegraphAt, () => ClumpAt(QuadrantAt(state, 0)), jitter: 0f,
             arrivalTime: firstWave - ArriveBeforeFirstWave);
 
         for (var tick = 1; tick < DmuFloodScenario.TickCount; tick++)
@@ -67,7 +67,7 @@ public sealed class DmuFloodAi : IScenarioAi<DmuFloodState>
         {
             var bot = world.Party.Get(slot);
             if (bot is null || !bot.IsAlive()) continue;
-            bot.MoveTo(ClumpSpot(quadrant, slot), MoveSpeed);
+            world.BotMovement.Move(bot, ClumpSpot(quadrant, slot), speed: MoveSpeed, reaction: BotReaction.Quick);
         }
     }
 

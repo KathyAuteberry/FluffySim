@@ -129,7 +129,7 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
 
         At(36.8f, TakeOrbAndCrystalSpots);
         if (CrossTethersFirstAt is not null) At(44.3f, SpreadOrbsToTheirDots);
-        At(49.25f, RunCrystalHoldersTowardAlexanderPrime);
+        At(49.05f, RunCrystalHoldersTowardAlexanderPrime);
         At(50.5f, WaitForEveryOrbThenWaitOutTheShatters);
         PlanFlareWithdrawals();
         At(72.4f, NoteWhereTheHeartStopped);
@@ -161,8 +161,8 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
 
     private void PlanFlareWithdrawals()
     {
-        At(61.25f, () => Go(MainTank, InceptionSide(AfterFirstFlame)));
-        At(62.7f, () => Go(OffTank, InceptionSide(AfterSecondFlame)));
+        At(61.25f, () => SprintAtOnce(MainTank, InceptionSide(AfterFirstFlame)));
+        At(62.7f, () => SprintAtOnce(OffTank, InceptionSide(AfterSecondFlame)));
         At(66.1f, () => GoAll(role => InceptionSide(InceptionWaitSpot(role))));
     }
 
@@ -280,8 +280,8 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
         {
             var spot = CrystalSpot(role);
             var wait = InceptionSide(ShatterWaitSpot(role));
-            if (spot.Y < -12f) Sprint(role, InceptionSide(new Vector2(MathF.Sign(spot.X) * 1.6f, -12f)), wait);
-            else Sprint(role, wait);
+            if (spot.Y < -12f) SprintAtOnce(role, InceptionSide(new Vector2(MathF.Sign(spot.X) * 1.6f, -12f)), wait);
+            else SprintAtOnce(role, wait);
         }
     }
 
@@ -321,7 +321,7 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
     }
 
     private void GoToFlarethrowerSpot(PartyRole role)
-        => SprintIfFar(role, InceptionSide(FlameSpot(role)));
+        => SprintIfFar(role, InceptionSide(FlameSpot(role)), BotReaction.Tight);
 
     private void NoteWhereTheHeartStopped()
     {
@@ -380,14 +380,14 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
     {
         var clear = new[] { new Vector2(6.6f, 4.2f), new Vector2(7.6f, 3.6f), new Vector2(5.8f, 3.4f), new Vector2(7.0f, 5.0f) };
         var stack = SwordStack();
-        for (var k = 0; k < stack.Count; k++) Go(stack[k], clear[k]);
+        for (var k = 0; k < stack.Count; k++) SprintAtOnce(stack[k], clear[k]);
     }
 
-    private void SprintIfFar(PartyRole role, Vector2 spot)
+    private void SprintIfFar(PartyRole role, Vector2 spot, BotReaction? reaction = null)
     {
         if (Member(role) is not { } member) return;
-        if (Vector2.Distance(Flat(member.Position), spot) > 15f) Sprint(role, spot);
-        else Go(role, spot);
+        if (Vector2.Distance(Flat(member.Position), spot) > 15f) Walk(role, AiManager.SprintSpeed, null, [spot], reaction);
+        else Walk(role, AiManager.RunSpeed, null, [spot], reaction);
     }
 
     private PartyRole Number(int number) => state.Numbers[number - 1];
@@ -430,7 +430,7 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
         At(152.0f, 155.9f, () => FiveAndSixGatherForIncineratingHeat());
         At(152.3f, 154.9f, () => OneAndTwoSoakTheThirdWormholes());
         At(155.1f, 159f, () => OneAndTwoGatherForIncineratingHeat());
-        At(156.25f, 159f, () => EveryoneElseGatherForIncineratingHeat());
+        At(156.25f, 160.4f, () => EveryoneElseGatherForIncineratingHeat());
     }
 
     private void TakeSecondSetSpots() => GoAll(SecondSetSpot);
@@ -484,7 +484,7 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
 
     private void EveryoneElseGatherForIncineratingHeat()
     {
-        foreach (var number in new[] { 3, 4, 7, 8 }) Go(Number(number), HeatStackSpot(Number(number)));
+        foreach (var number in new[] { 3, 4, 7, 8 }) Walk(Number(number), AiManager.RunSpeed, null, [HeatStackSpot(Number(number))], BotReaction.Quick);
     }
 
     private void StepThirdAndFourthAfterJump()
@@ -601,18 +601,21 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
 
     private void Sprint(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.SprintSpeed, null, stops);
 
-    private void GoFacing(PartyRole role, Vector2 facing, bool sprint, params Vector2[] stops)
-        => Walk(role, sprint ? AiManager.SprintSpeed : AiManager.RunSpeed, facing, stops);
+    private void SprintAtOnce(PartyRole role, params Vector2[] stops) => Walk(role, AiManager.SprintSpeed, null, stops, BotReaction.Quick);
 
-    private void Walk(PartyRole role, float speed, Vector2? facing, Vector2[] stops)
+    private void GoFacing(PartyRole role, Vector2 facing, bool sprint, params Vector2[] stops)
+        => Walk(role, sprint ? AiManager.SprintSpeed : AiManager.RunSpeed, facing, stops, sprint ? BotReaction.Quick : null);
+
+    private void Walk(PartyRole role, float speed, Vector2? facing, Vector2[] stops, BotReaction? reaction = null)
     {
         if (Member(role) is not { } member || stops.Length == 0) return;
         var now = world.Events.Elapsed;
         var from = Flat(member.Position);
         var path = Route(from, stops, StandingSpots(role, now), Blockers());
-        var timed = Timed(from, path, now, speed);
+        var leave = world.BotMovement.React(member, reaction ?? BotReaction.Prepared);
+        var timed = Timed(from, path, now + leave, speed);
         var walk = walks[role] = walks.GetValueOrDefault(role) + 1;
-        plans[role] = new Plan(from, now, timed);
+        plans[role] = new Plan(from, now + leave, timed);
         facings[role] = facing;
         if (speed > AiManager.RunSpeed && timed.Count > 0) (member as ISimPartyMember)?.UseSprint(timed[^1].Eta - now + 1f);
         float? finalRotation = facing is { } toward ? MathF.Atan2(toward.X, toward.Y) : null;
@@ -620,10 +623,10 @@ public abstract class TeaAlexanderPrimePartyAi : IScenarioAi<TeaAlexanderPrimeSt
         {
             var to = new Vector3(timed[k].At.X, 0f, timed[k].At.Y);
             var rotation = k == timed.Count - 1 ? finalRotation : null;
-            var legStart = k == 0 ? 0f : timed[k - 1].Eta - now;
+            var legStart = k == 0 ? leave : timed[k - 1].Eta - now;
             if (legStart <= 0f) member.MoveTo(to, speed, rotation);
             else
-                world.Events.Add(legStart, () =>
+                world.BotMovement.Later(legStart, () =>
                 {
                     if (member.IsAlive() && walks.GetValueOrDefault(role) == walk) member.MoveTo(to, speed, rotation);
                 });

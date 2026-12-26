@@ -39,7 +39,7 @@ public class TopHelloWorldTests
             StopAt = until,
             Probe = p =>
             {
-                if (p.Time < 2f) return;
+                if (p.Time < 5f) return;
                 foreach (var role in PerRole.All)
                 {
                     var pos = p.Member(role)!.Position;

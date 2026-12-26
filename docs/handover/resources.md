@@ -18,6 +18,7 @@ transcripts.
 | TEA videos: Fuccdayo P1 (`youtube.com/watch?v=mxy_ZYEYwlE`), Nukemaru (`AMdtMyvbPNs` P1/LC, `yuLjtpm2ti8` P2, `3wtfeXognIY` P3, `9YgDXyUWbiQ`); `fuucdayo.com/battle/3685/` | TEA | Positions from frames. JP auto-subtitles (yt-dlp) need corroboration. Re-downloadable |
 | `https://note.com/s_kzw/n/n2783dab3f9cd` (JP) | DSR P7 | Gigaflare telegraph order (staggered markers) |
 | Kitten's guide, `https://kitten-erp-guides.moe/ultimates/fru/p5/paradise_regained` | FRU P5 | Owner-supplied cross-check for the Paradise cleave ("half-moon cleave"; no angle stated) |
+| Megabin, `https://pastebin.com/8HN6chgM` (V1.4), and the box plan it links, `https://raidplan.io/plan/5rf2uhud5ztsbud5`; Kitten's DMU pages, `https://kitten-erp-guides.moe/ultimates/dmu` | DMU P1, Elemental | The "Elemental – Megabin" strategies and the Elemental waymarks. Lisbin (`https://pastebin.com/uHvTvYu8`) is a separate strategy and is not used |
 | icy-veins FRU P1/P5, naurffxiv FRU P1, materiaraiding FRU, consolegameswiki FRU/DSR | FRU/DSR | Early cross-checks only |
 | **The Last Laugh** (owner's guide site) | — | **Cross-check only, never a source.** Codex did not use it |
 

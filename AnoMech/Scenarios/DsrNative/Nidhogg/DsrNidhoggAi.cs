@@ -35,6 +35,16 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         ["NorthStackForDrachenlance"] = "Stack north for the last Drachenlance: {where}",
     };
 
+    public float ReachFor(string label) => label switch
+    {
+        "BaitGeirskoguls" or "BaitersToNorthStack" or "EvenDiveSpots" or "EvenDiversToNorthStack" => 1.25f,
+        "WaitOnTowerBearingsForFirstWheel" or "PartyNorthBehindMainTank" => 1f,
+        "MainTankNorthWest" => 0.8f,
+        "BaitFourTowerGeirskoguls" => 0.6f,
+        "SoakDiveTowers" or "DiveSpotsAndNorthStack" or "OddDiveSpots" => 0.5f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
+
     public string Name => "Elemental – Easthogg";
     public string Group => "Elemental";
 
@@ -238,10 +248,12 @@ public sealed class DsrNidhoggAi : IScenarioAi<DsrNidhoggState>, ILearnTexts
         return spots;
     }
 
+    private static readonly Vector2 InsideWheelClearOfTheNorthWestCleave = Vector2.Normalize(new Vector2(1f, -2f)) * InsideWheelRadius;
+
     private Vector2?[] SoakDiveTowers(int line, int? wheel)
     {
         var secondWheelInside = wheel is { } w && !state.LashFirst[w];
-        var others = wheel is null ? NorthStack : new Vector2(0f, secondWheelInside ? -InsideWheelRadius : -OutsideWheelRadius);
+        var others = wheel is null ? NorthStack : secondWheelInside ? InsideWheelClearOfTheNorthWestCleave : new Vector2(0f, -OutsideWheelRadius);
         var spots = wheel is null ? new Vector2?[8] : Stacked(others);
         foreach (var (role, tower) in TowerSoakers(line))
         {

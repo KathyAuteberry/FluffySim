@@ -27,7 +27,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, SouthOfKefka, deadline: 7.8f);
         ai.Move(8.0f, HeroSidesBesideTheirBoss, arrivalTime: 11.8f);
         ai.Move(13.0f, TanksHoldBothBossesMid, arrivalTime: 15f);
@@ -36,7 +36,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ai.Move(34.2f, PartyToTlb3Spots, arrivalTime: 43f);
         ai.Move(40.0f, ChaosTankBackToTheStack, arrivalTime: 42.5f);
         ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f);
-        ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f);
+        ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f, reaction: BotReaction.Prepared);
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
         ai.UseAction(59.6f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
         ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f);
@@ -64,7 +64,8 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     public float ReachFor(string label) => label switch
     {
-        "ExdeathTankPullsExdeathToTheEmptyCorner" or "PartyToTlb3Spots" => 1.5f,
+        "PartyToTlb3Spots" or "AllToTlb3Spots" => 1.5f,
+        "ExdeathTankPullsExdeathToTheEmptyCorner" => 1.25f,
         "ImplosionSpots" => 0.6f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };

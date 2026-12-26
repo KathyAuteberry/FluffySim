@@ -8,14 +8,8 @@ public class LearnCircleTests
 {
     private const int Bearings = 8;
 
-    // Their circles are not sized yet.
-    private static readonly string[] Unsized = ["TopOversampledWaveCannon", "Dsr", "Ucob"];
-
-    private static bool IsSized(IScenario scenario) => !Unsized.Any(scenario.GetType().Name.StartsWith);
-
     private static IEnumerable<TestCaseData> Seats()
         => from entry in LearnCircles.Scenarios().Select((scenario, index) => (scenario, index))
-           where IsSized(entry.scenario)
            from strat in Enumerable.Range(0, entry.scenario.AiStrats.Count)
            from seat in PerRole.All
            select new TestCaseData(entry.index, strat, seat).SetName($"{{m}}({entry.scenario.GetType().Name},{strat},{seat})");

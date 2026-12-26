@@ -40,7 +40,7 @@ public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
     // Off until a peer's confused chase holds up: peers reach their spots by movement input and
     // ride the paddles with network delay, and the bots' chase then catches its partner.
     public bool SupportsMultiplayer => false;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage3Ai()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DmuGravenImage3Ai(), new DmuGravenImage3ElementalAi(), new DmuGravenImage3ElementalUptimeAi()];
     public bool SupportsLearnMode => true;
 
     public IReadOnlyList<LearnMarker> LearnTimeline { get; } =

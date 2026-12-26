@@ -24,16 +24,16 @@ public abstract class UcobTrioAi<TState> : IScenarioAi<TState>
     {
         State = state;
         World = world;
-        Ai = new AiManager(world);
+        Ai = new AiManager(world, BotReaction.Read);
         Play();
     }
 
-    protected void Place(float at, Func<PartyRole, Vector2?> spot, float jitter = 0.2f, float? arrival = null, bool sprint = false)
+    protected void Place(float at, Func<PartyRole, Vector2?> spot, float jitter = 0.2f, float? arrival = null, bool sprint = false, BotReaction? reaction = null)
         => Ai.Move(at, () => AiMove.ByRole(PerRole.All.Select(r => (Role: r, Spot: spot(r))).Where(s => s.Spot is not null)
-            .Select(s => (s.Role, s.Spot!.Value)).ToArray()), jitter: jitter, arrivalTime: arrival, sprint: sprint);
+            .Select(s => (s.Role, s.Spot!.Value)).ToArray()), jitter: jitter, arrivalTime: arrival, sprint: sprint, reaction: reaction);
 
-    protected void PlaceOne(float at, PartyRole role, Func<Vector2> spot, bool sprint = false)
-        => Ai.Move(at, () => AiMove.ByRole((role, spot())), jitter: 0f, sprint: sprint);
+    protected void PlaceOne(float at, PartyRole role, Func<Vector2> spot, bool sprint = false, BotReaction? reaction = null)
+        => Ai.Move(at, () => AiMove.ByRole((role, spot())), jitter: 0f, sprint: sprint, reaction: reaction);
 
     protected void TanksTakeTheTethers(float from, float until, Func<PartyRole, Vector2> carryTo)
     {

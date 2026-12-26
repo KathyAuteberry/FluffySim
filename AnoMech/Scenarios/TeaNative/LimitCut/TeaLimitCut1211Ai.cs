@@ -38,8 +38,8 @@ public abstract class TeaLimitCut1211Ai : IScenarioAi<TeaLimitCutState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
-        ai.Move(.3f, () => AiMove.Create(Enumerable.Repeat<Vector2?>(Vector2.Zero, 8).ToArray()).NaturalOrder(), jitter: 0f);
+        var ai = new AiManager(world, BotReaction.Read);
+        ai.Move(.3f, () => AiMove.Create(Enumerable.Repeat<Vector2?>(Vector2.Zero, 8).ToArray()).NaturalOrder(), jitter: 0f, reaction: BotReaction.Prepared);
         for (var i = 0; i < 8; i++)
         {
             var k = i;

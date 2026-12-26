@@ -24,10 +24,12 @@ public sealed class UwuAnnihilationScenario : IScenario
     public const float SuperCycloneAfterMesohigh = 1.0f;
     public static readonly float[] OrbsAt = [A(18.30f), A(24.28f), A(30.29f), A(36.32f)];
     public static readonly float InfernoHowlAt = A(19.07f);
-    // Garuda's shriek marks where the feathers will fall.
-    public static readonly float[] FeatherRainTargetAt = [A(21.13f), A(38.58f)];
+    // Garuda's shriek marks where the feathers will fall. She is still in Mesohigh's animation until just before it.
+    public static readonly float[] FeatherRainTargetAt = [A(22.10f), A(39.55f)];
     public static readonly float[] FeatherRainAt = [A(23.67f), A(41.05f)];
     public static readonly float CrimsonCycloneAt = A(26.29f);
+    // Woken Ifrit's dash leaves a cross through the centre from the two cardinals beside his corner.
+    public static readonly float CrimsonCycloneCrossAt = A(31.35f);
     public static readonly float[] LandslideAt = [A(27.89f), A(30.15f)];
     public static readonly float TankPurgeAt = A(36.32f);
     public static readonly float UltimaToCentreAt = A(48.70f);
@@ -131,6 +133,7 @@ public sealed class UwuAnnihilationScenario : IScenario
             utils.FeatherRain([() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]],
                 FeatherRainTargetAt[k], FeatherRainAt[k]);
         world.Events.Add(CrimsonCycloneAt, () => ifrit?.Cast(Actions.CrimsonCyclone));
+        world.Events.Add(CrimsonCycloneCrossAt, CrimsonCycloneCross);
         world.Events.Add(LandslideAt[0], () => titan?.Cast(ActionId.LandslideTitan, animationLock: 4.1f));
         utils.LandslideLines(() => titan, [() => helpers[5], () => helpers[6], () => helpers[7], () => helpers[8], () => helpers[9]], LandslideAt[0], LandslideType.Normal);
         utils.LandslideLines(() => titan, [() => helpers[0], () => helpers[1], () => helpers[2], () => helpers[3], () => helpers[4]], LandslideAt[1], LandslideType.Awaken);
@@ -174,6 +177,17 @@ public sealed class UwuAnnihilationScenario : IScenario
             orb.Cast(Actions.AetheroplasmBurst);
             world.Events.Add(1.5f, () => orb.Despawn());
             orbs.RemoveAt(i);
+        }
+    }
+
+    private void CrimsonCycloneCross()
+    {
+        const float Edge = 19.37f;
+        Vector3[] from = [new(0f, 0f, Edge), new(Edge * state.Side, 0f, 0f)];
+        for (var i = 0; i < from.Length; i++)
+        {
+            helpers[5 + i]?.SetPosition(new Placement(from[i], UwuSpawn.FacingCentre(from[i])));
+            helpers[5 + i]?.Cast(Actions.CrimsonCycloneCross);
         }
     }
 

@@ -16,6 +16,7 @@ public sealed class UcobHeavensfallTrioScenario : IScenario
     public const float DivesAt = CastAt + 8.40f;
     public const float DivesHitAt = DivesAt + 3.98f;
     public const float TowersAt = CastAt + 14.38f;
+    public const float PuddlesAt = CastAt + 15.37f;
     public const float HeavensfallHitsAt = CastAt + 19.95f;
     public const float FirstBurstAt = CastAt + 23.98f;
     public const float SecondBurstAt = CastAt + 25.99f;
@@ -56,7 +57,7 @@ public sealed class UcobHeavensfallTrioScenario : IScenario
         run.Hazards.Twisters(DivesHitAt + TwisterAfterDive, state.Twisters);
         run.Towers(TowersAt, () => state.Towers.Select(b => UcobNativeSpawn.Polar(b, TowerRadius)).ToArray());
         world.Events.Add(CastAt + 14.88f, () => run.Nael?.Cast(Actions.HeavensfallCast));
-        run.MegaflarePuddles(CastAt + 15.37f, state.Puddles);
+        run.MegaflarePuddles(PuddlesAt, state.Puddles);
         UcobNativeZone.Instance.DropHeavensfallPillar(world, HeavensfallHitsAt);
         run.Hazards.Pillar(HeavensfallHitsAt);
         world.Events.Add(HeavensfallHitsAt, () => run.Hazards.HelperAt(Vector3.Zero)?.Cast(Actions.Heavensfall));

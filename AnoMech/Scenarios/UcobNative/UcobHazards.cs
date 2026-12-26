@@ -12,7 +12,7 @@ using Actions = AnoMech.Scenarios.UcobNative.UcobNativeActions;
 namespace AnoMech.Scenarios.UcobNative;
 
 // What the fight leaves lying on the floor, and the helpers that cast onto it.
-public sealed class UcobHazards(SimWorld world, int helperCount)
+public sealed class UcobHazards(SimWorld world, int helperCount, bool meteors = false)
 {
     // Twisters are placed where their four players stood just after Twintania's hit. They are
     // invisible for a moment after that, and go off under anyone who touches them from then on.
@@ -44,7 +44,10 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
     private sealed record Twister(Vector3 Position, SimEventObject? Object, float ArmsAt, float Until);
     private sealed record Salvation(Vector3 Position, SimEventObject? Object, float Until);
 
+    private const int MeteorHelperCount = 4;
+
     private readonly SimEnemy?[] helpers = UcobNativeSpawn.Helpers(world, helperCount);
+    private readonly SimEnemy?[] meteorHelpers = UcobNativeSpawn.MeteorHelpers(world, meteors ? MeteorHelperCount : 0);
     private readonly List<Puddle> puddles = [];
     private readonly List<Twister> twisters = [];
     private readonly List<Salvation> salvations = [];
@@ -52,6 +55,7 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
     private readonly List<Vector3> neurolinkSpots = [];
     private bool pillar;
     private int nextHelper;
+    private int nextMeteorHelper;
     private int nextTwisterArg;
 
     public IReadOnlyList<Vector3> Neurolinks => neurolinkSpots;
@@ -68,6 +72,13 @@ public sealed class UcobHazards(SimWorld world, int helperCount)
         }
         DiagnosticLog.Info("[UcobHazards] every helper is still casting.");
         return null;
+    }
+
+    public void MeteorStream(SimCharacter target)
+    {
+        var helper = meteorHelpers[nextMeteorHelper++ % meteorHelpers.Length];
+        helper?.SetPosition(new Placement(target.Position with { Y = 0f }, 0f));
+        helper?.Cast(Actions.MeteorStream, target);
     }
 
     public SimCharacter? Living(PartyRole role) => world.Party.Get(role) is { } m && m.IsAlive() ? m : null;

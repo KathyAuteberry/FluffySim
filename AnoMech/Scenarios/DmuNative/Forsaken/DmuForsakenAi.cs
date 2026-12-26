@@ -63,7 +63,7 @@ public sealed class DmuForsakenAi : IScenarioAi<DmuForsakenState>, ILearnTexts
         world = worldParam;
         finalTowerMarks.Clear();
         FormGroupsFromStackColumns();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(1f, LineUpInColumnsSouthOfKefka, deadline: 10.06f);
         ai.Move(10.16f, () => TowerSpots(0), jitter: 0f, arrivalTime: 22.16f, deadline: 22.5f);

@@ -63,7 +63,7 @@ public class FruApocalypseLearnTests
         Assert.That(pauses, Is.EqualTo(expected.Select(t => t + LearnAssist.PauseDelay)).Within(0.05f));
     }
 
-    private const string Bait = "TankBaitsDarkestDance", Sprint = "SprintForTheBait", Tuck = "TuckBehindTheBossForTheKnockback";
+    private const string Bait = "TankBaitsDarkestDance", Turn = "BaitTankTurnsToTheBaitSideInsideTheStack", Sprint = "SprintForTheBait", Tuck = "TuckBehindTheBossForTheKnockback";
     private const byte Paladin = 19, Warrior = 21, DarkKnight = 32, Gunbreaker = 37;
 
     [Test]
@@ -72,6 +72,7 @@ public class FruApocalypseLearnTests
     {
         const float sprintSpeed = 7.8f;
         float? previewed = null, ordered = null, sprintShown = null, backShown = null;
+        float? turned = null, invulnShown = null;
         System.Numerics.Vector3? shownAt = null, orderedAt = null, stood = null;
         var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 5, new()
         {
@@ -84,6 +85,8 @@ public class FruApocalypseLearnTests
                 if (p.World.Guidance is not { } guidance) return;
                 if (guidance.Upcoming.FirstOrDefault(s => s.Label == Bait) is { } plan) { previewed ??= p.Time; shownAt ??= plan.Spot; }
                 if (guidance.OpenActions.Any(s => s.Label == Sprint)) sprintShown ??= p.Time;
+                if (guidance.CurrentMove is { Label: Turn }) turned ??= p.Time;
+                if (guidance.OpenActions.Any(s => s.Label == "RemindTheBaiterToInvuln")) invulnShown ??= p.Time;
                 if (guidance.CurrentMove is { Label: Bait } step) { ordered ??= p.Time; orderedAt ??= step.Spot; }
                 if (guidance.Upcoming.Any(s => s.Label == Tuck)) backShown ??= p.Time;
                 if (p.Crossed(41.86f)) stood = p.World.Party.Player!.Position;
@@ -92,6 +95,8 @@ public class FruApocalypseLearnTests
         Assert.That(run.Passed, run.ToString);
         Assert.That(previewed, Is.EqualTo(38.7f).Within(0.05f));
         Assert.That(sprintShown, Is.EqualTo(37f).Within(0.05f));
+        Assert.That(turned, Is.EqualTo(38.7f).Within(0.05f));
+        Assert.That(invulnShown, Is.EqualTo(39.1f).Within(0.05f));
         Assert.That(ordered, Is.EqualTo(41.87f).Within(0.05f));
         Assert.That(backShown, Is.EqualTo(44.15f).Within(0.05f));
         Assert.That(orderedAt, Is.EqualTo(shownAt));
@@ -184,6 +189,7 @@ public class FruApocalypseLearnTests
         Assert.That(scenario.DanceTarget, Is.EqualTo(baiter));
         Assert.That(guidance!.Steps.Count(s => s.Label == Bait), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
         Assert.That(guidance.Steps.Count(s => s.Label == Sprint), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
+        Assert.That(guidance.Steps.Count(s => s.Label == Turn && s.Grade == StepGrade.OnTime), Is.EqualTo(baits ? 1 : 0), Describe(guidance));
         Assert.That(previews, Is.EquivalentTo(baits ? new[] { Bait, Tuck } : []));
         Assert.That(guidance.Steps.Where(s => s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
     }
@@ -200,7 +206,9 @@ public class FruApocalypseLearnTests
         var water = System.Array.FindIndex(FruApocalypseState.Distributions, d => FruApocalypseState.Swappers(d) is var s && s[0] == mainSwaps && s[1] == offSwaps);
         Assert.That(water, Is.Not.Negative);
         var scenario = new FruApocalypseScenario();
-        System.Numerics.Vector3? preview = null, arrow = null;
+        System.Numerics.Vector3? preview = null, arrow = null, turn = null;
+        var party = new System.Collections.Generic.Dictionary<PartyRole, System.Numerics.Vector3>();
+        System.Numerics.Vector3 stackSpot = default;
         System.Numerics.Vector3 stood = default, baited = default, spreadCenter = default, ownStack = default, otherStack = default;
         var standard = (PartyMemberPreset[])PartyPresets.Standard.Clone();
         ScenarioRun run;
@@ -220,16 +228,19 @@ public class FruApocalypseLearnTests
                     if (p.World.Guidance is { } guidance)
                     {
                         preview ??= guidance.Upcoming.FirstOrDefault(s => s.Label == Bait)?.Spot;
+                        if (guidance.CurrentMove is { Label: Turn } inside) turn ??= inside.Spot;
                         if (guidance.CurrentMove is { Label: Bait } step) arrow ??= step.Spot;
                     }
                     var groups = new ApocalypseManaAssignments(scenario.LastState!);
-                    System.Numerics.Vector3 Center(bool own)
+                    System.Numerics.Vector3 Center(bool own) => Group(r => groups.Group(r) == groups.Group(baiter) == own);
+                    System.Numerics.Vector3 Group(System.Func<PartyRole, bool> isIn)
                     {
-                        var members = AllSeats.Where(r => groups.Group(r) == groups.Group(baiter) == own).Select(r => p.Member(r)!.Position).ToArray();
+                        var members = AllSeats.Where(isIn).Select(r => p.Member(r)!.Position).ToArray();
                         return members.Aggregate((a, b) => a + b) / members.Length;
                     }
                     if (p.Crossed(36f)) spreadCenter = Center(true);
-                    if (p.Crossed(41.84f)) { ownStack = Center(true); otherStack = Center(false); stood = p.Member(baiter)!.Position; }
+                    if (p.Crossed(38.68f)) stackSpot = p.Member(baiter)!.Position;
+                    if (p.Crossed(41.84f)) { foreach (var role in AllSeats) party[role] = p.Member(role)!.Position; ownStack = Group(role => groups.Group(role) == groups.Group(baiter) && role != baiter); otherStack = Center(false); stood = p.Member(baiter)!.Position; }
                     if (p.Crossed(44.08f)) baited = p.Member(baiter)!.Position;
                 },
             });
@@ -237,7 +248,15 @@ public class FruApocalypseLearnTests
         finally { standard.CopyTo(PartyPresets.Standard, 0); }
         Assert.That(run.Passed, run.ToString);
         Assert.That(scenario.DanceTarget, Is.EqualTo(baiter));
-        Assert.That((stood - ownStack).Length(), Is.LessThan(1.5f));
+        const float waterRadius = 6f, explosionRadius = 9f;
+        var state = scenario.LastState!;
+        var assigned = new ApocalypseManaAssignments(state);
+        Assert.That(DegreesBetween(stood, baited), Is.LessThan(3f));
+        foreach (var (role, position) in party)
+            if (role != baiter)
+                Assert.That((position - stood).Length(), assigned.Group(role) == assigned.Group(baiter) ? Is.LessThan(waterRadius - 1.5f) : Is.GreaterThan(waterRadius + 1.5f));
+        Assert.That(ClosestExplosion(stackSpot, stood, state, 2, 3, 4), Is.GreaterThan(explosionRadius + .5f));
+        Assert.That(ClosestExplosion(stood, baited, state, 5), Is.GreaterThan(explosionRadius + .5f));
         Assert.That(System.Numerics.Vector3.Dot(spreadCenter, ownStack), Is.Positive);
         Assert.That(System.Numerics.Vector3.Dot(spreadCenter, otherStack), Is.Negative);
         Assert.That(DegreesBetween(baited, ownStack), Is.EqualTo(45f).Within(12f));
@@ -245,6 +264,32 @@ public class FruApocalypseLearnTests
         if (!baiterIsPlayer) return;
         Assert.That(DegreesBetween(preview!.Value, ownStack), Is.EqualTo(45f).Within(8f));
         Assert.That(arrow, Is.EqualTo(preview));
+        Assert.That((turn!.Value - stood).Length(), Is.LessThan(.5f));
+    }
+
+    private static float ClosestExplosion(System.Numerics.Vector3 from, System.Numerics.Vector3 to, FruApocalypseState state, params int[] waves)
+        => Enumerable.Range(0, 101).Select(i => System.Numerics.Vector3.Lerp(from, to, i / 100f))
+            .Min(at => waves.SelectMany(state.Wave).Min(center => (at - center).Length()));
+
+    [Test]
+    public void ABaiterWhoIsSlowToLeaveIsStillSafeOnTheWayOut([Values(0, 1)] int strat, [Values(0, 1, 2, 3)] int axis, [Values] bool clockwise,
+        [Values(4.3f, 8f, 13f)] float caughtAt)
+    {
+        var scenario = new FruApocalypseScenario();
+        var run = ScenarioRun.Execute(typeof(FruApocalypseScenario), strat, 5, new()
+        {
+            PlayerRole = PartyRole.CasterDps,
+            ScenarioFactory = () => scenario,
+            WriteArtifactsOnFailure = false,
+            Overrides = o => { var x = (FruApocalypseStateOverrides)o; x.Advanced = true; x.InitialAxis = axis; x.Clockwise = clockwise; },
+            Probe = p =>
+            {
+                if (!p.Crossed(43.25f)) return;
+                var baiter = p.Member(scenario.LastState!.BaitTank)!;
+                baiter.SetPosition(System.Numerics.Vector3.Normalize(baiter.Position) * caughtAt);
+            },
+        });
+        Assert.That(run.Deaths.Where(d => d.ActionId == 40297), Is.Empty, run.ToString);
     }
 
     private static float DegreesBetween(System.Numerics.Vector3 a, System.Numerics.Vector3 b)

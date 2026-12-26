@@ -27,7 +27,7 @@ public sealed class DmuTrineAi : IScenarioAi<DmuTrineState>, ILearnTexts
     public void Run(DmuTrineState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, NorthTankSouthParty, deadline: 9.3f);
         ai.Move(9.4f, WingsSafeHalfBesideKefka, arrivalTime: 11.5f, deadline: 12.7f);
         ai.Move(18.95f, FirstTrineSpots, arrivalTime: 22f, deadline: 22.7f, previewAt: 13f);

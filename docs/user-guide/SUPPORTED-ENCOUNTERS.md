@@ -15,13 +15,13 @@
 
 | Ultimate | Elemental | Mana |
 | --- | --- | --- |
-| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
+| [Dancing Mad (Ultimate)](#dancing-mad-ultimate) | ✅ 1 · 🧪 3 / 15 | ✅ 5 · 🟢 3 · 🧪 7 / 15 |
 | [Futures Rewritten (Ultimate)](#futures-rewritten-ultimate) | ✅ 4 · 🧪 8 / 12 | ✅ 12 / 12 |
 | [The Omega Protocol (Ultimate)](#the-omega-protocol-ultimate) | ✅ 8 · 🧪 4 / 17 | — 0 / 17 |
 | [Dragonsong's Reprise (Ultimate)](#dragonsongs-reprise-ultimate) | ✅ 22 · 🧪 1 / 23 | — 0 / 23 |
-| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | 🧪 7 / 12 | ✅ 12 / 12 |
-| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 10 / 11 | — 0 / 11 |
-| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 13 / 15 | — 0 / 15 |
+| [The Epic of Alexander (Ultimate)](#the-epic-of-alexander-ultimate) | 🧪 12 / 12 | ✅ 12 / 12 |
+| [The Weapon's Refrain (Ultimate)](#the-weapons-refrain-ultimate) | 🧪 11 / 11 | — 0 / 11 |
+| [The Unending Coil of Bahamut (Ultimate)](#the-unending-coil-of-bahamut-ultimate) | 🧪 15 / 15 | — 0 / 15 |
 
 | Criterion dungeon | game8 |
 | --- | --- |
@@ -31,9 +31,9 @@
 
 | Phase | Mechanic | Elemental | Mana | Menu entry |
 | --- | --- | --- | --- | --- |
-| **P1** | Graven Image 1 | [⬜ Not implemented][dmu-p1-graven-image-1-e] | ✅ Verified | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
-|  | Graven Image 2 | [⬜ Not implemented][dmu-p1-graven-image-2-e] | ✅ Verified | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
-|  | Graven Image 3 | [⬜ Not implemented][dmu-p1-graven-image-3-e] | ✅ Verified | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
+| **P1** | Graven Image 1 | 🧪 Alpha | ✅ Verified | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
+|  | Graven Image 2 | 🧪 Alpha | ✅ Verified | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
+|  | Graven Image 3 | 🧪 Alpha | ✅ Verified | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | Forsaken | [⬜ Not implemented][dmu-p2-forsaken-e] | ✅ Verified | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | Trine | ✅ Verified | ✅ Verified | P2 › Trine (Normal Practice, Learn Mode) |
 | **P3** | Elements | [⬜ Not implemented][dmu-p3-elements-e] | 🟢 Playable | P3 › Elements (Normal Practice, Learn Mode) |
@@ -47,9 +47,6 @@
 |  | Exaflares | [⬜ Not implemented][dmu-p5-exaflares-e] | 🧪 Alpha | P5 › Exaflares, P5 › Full Phase |
 |  | Forsaken and Forsaken Null | [⬜ Not implemented][dmu-p5-forsaken-null-e] | 🧪 Alpha | P5 › Forsaken Null, P5 › Full Phase |
 
-[dmu-p1-graven-image-1-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%201%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%201&strategy=Elemental%3A%20
-[dmu-p1-graven-image-2-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%202%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%202&strategy=Elemental%3A%20
-[dmu-p1-graven-image-3-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P1%20Graven%20Image%203%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P1%20Graven%20Image%203&strategy=Elemental%3A%20
 [dmu-p2-forsaken-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P2%20Forsaken%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P2%20Forsaken&strategy=Elemental%3A%20
 [dmu-p3-elements-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P3%20Elements%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P3%20Elements&strategy=Elemental%3A%20
 [dmu-p3-limit-cut-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P3%20Limit%20Cut%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P3%20Limit%20Cut&strategy=Elemental%3A%20
@@ -191,17 +188,12 @@
 | **Intermission 2** | Temporal Stasis | 🧪 Alpha | ✅ Verified | I2 › Temporal Stasis |
 | **P3 Alexander Prime** | Inception Formation | 🧪 Alpha | ✅ Verified | P3 › Inception |
 |  | Wormhole Formation | 🧪 Alpha | ✅ Verified | P3 › Wormhole (Normal Practice, Learn Mode) |
-| **P4 Perfect Alexander** | Forced March (Final Word) | [⬜ Not implemented][tea-p4-forced-march-final-word-e] | ✅ Verified | P4 › Full Phase |
-|  | Fate Calibration α | [⬜ Not implemented][tea-p4-fate-calibration-alpha-e] | ✅ Verified | P4 › Fate Calibration α, P4 › Full Phase |
-|  | Fate Calibration β | [⬜ Not implemented][tea-p4-fate-calibration-beta-e] | ✅ Verified | P4 › Fate Calibration β, P4 › Full Phase |
-|  | Exatrines | [⬜ Not implemented][tea-p4-exatrines-e] | ✅ Verified | P4 › Exatrines, P4 › Full Phase |
-|  | Temporal Prison | [⬜ Not implemented][tea-p4-temporal-prison-e] | ✅ Verified | P4 › Full Phase |
+| **P4 Perfect Alexander** | Forced March (Final Word) | 🧪 Alpha | ✅ Verified | P4 › Full Phase |
+|  | Fate Calibration α | 🧪 Alpha | ✅ Verified | P4 › Fate Calibration α, P4 › Full Phase |
+|  | Fate Calibration β | 🧪 Alpha | ✅ Verified | P4 › Fate Calibration β, P4 › Full Phase |
+|  | Exatrines | 🧪 Alpha | ✅ Verified | P4 › Exatrines, P4 › Full Phase |
+|  | Temporal Prison | 🧪 Alpha | ✅ Verified | P4 › Full Phase |
 
-[tea-p4-forced-march-final-word-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Forced%20March%20%28Final%20Word%29%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Forced%20March%20%28Final%20Word%29&strategy=Elemental%3A%20
-[tea-p4-fate-calibration-alpha-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B1%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B1&strategy=Elemental%3A%20
-[tea-p4-fate-calibration-beta-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Fate%20Calibration%20%CE%B2%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Fate%20Calibration%20%CE%B2&strategy=Elemental%3A%20
-[tea-p4-exatrines-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Exatrines%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Exatrines&strategy=Elemental%3A%20
-[tea-p4-temporal-prison-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20TEA%20P4%20Temporal%20Prison%20%28Elemental%29&duty=The%20Epic%20of%20Alexander%20%28Ultimate%29&phases=P4%20Temporal%20Prison&strategy=Elemental%3A%20
 
 ## The Weapon's Refrain (Ultimate)
 
@@ -217,7 +209,7 @@
 | **P4 The Ultima Weapon** | Ultimate Predation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-predation-m] | P4 The Ultima Weapon › Ultimate Predation, P4 The Ultima Weapon › Full Phase |
 |  | Ultimate Annihilation | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-annihilation-m] | P4 The Ultima Weapon › Ultimate Annihilation, P4 The Ultima Weapon › Full Phase |
 |  | Ultimate Suppression | 🧪 Alpha | [⬜ Not implemented][uwu-p4-ultimate-suppression-m] | P4 The Ultima Weapon › Ultimate Suppression, P4 The Ultima Weapon › Full Phase |
-|  | Primal Roulette | [⬜ Not implemented][uwu-p4-primal-roulette-e] | [⬜ Not implemented][uwu-p4-primal-roulette-m] | — |
+|  | Primal Roulette | 🧪 Alpha | [⬜ Not implemented][uwu-p4-primal-roulette-m] | P4 The Ultima Weapon › Primal Roulette, P4 The Ultima Weapon › Full Phase |
 
 [uwu-p1-friction-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Friction%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Spiny%20Plume%20and%20Friction&strategy=Mana%3A%20
 [uwu-p1-midruda-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P1%20Midruda%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P1%20Midruda&strategy=Mana%3A%20
@@ -227,10 +219,8 @@
 [uwu-p3-waking-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Waking%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Waking%20Titan&strategy=Mana%3A%20
 [uwu-p3-woken-titan-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P3%20Woken%20Titan%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P3%20Woken%20Titan%20and%20Mario%20Kart&strategy=Mana%3A%20
 [uwu-p4-ultimate-predation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Predation%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Predation&strategy=Mana%3A%20
-[uwu-p4-ultimate-annihilation-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Annihilation%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Annihilation&strategy=Elemental%3A%20
 [uwu-p4-ultimate-annihilation-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Annihilation%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Annihilation&strategy=Mana%3A%20
 [uwu-p4-ultimate-suppression-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Ultimate%20Suppression%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Ultimate%20Suppression&strategy=Mana%3A%20
-[uwu-p4-primal-roulette-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Primal%20Roulette%20%28Elemental%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Primal%20Roulette&strategy=Elemental%3A%20
 [uwu-p4-primal-roulette-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UWU%20P4%20Primal%20Roulette%20%28Mana%29&duty=The%20Weapon%27s%20Refrain%20%28Ultimate%29&phases=P4%20Primal%20Roulette&strategy=Mana%3A%20
 
 ## The Unending Coil of Bahamut (Ultimate)
@@ -243,7 +233,7 @@
 | **P2 Nael deus Darnus** | Quotes | 🧪 Alpha | [⬜ Not implemented][ucob-p2-quotes-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
 |  | Bahamut's Favor | 🧪 Alpha | [⬜ Not implemented][ucob-p2-bahamut-s-favor-m] | P2 Nael › Lines 1–3 (Normal Practice, Learn Mode) |
 |  | Divebombs | 🧪 Alpha | [⬜ Not implemented][ucob-p2-divebombs-m] | P2 Nael › Divebombs |
-|  | Seventh Umbral Era | [⬜ Not implemented][ucob-p2-seventh-umbral-era-e] | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | — |
+|  | Seventh Umbral Era | 🧪 Alpha | [⬜ Not implemented][ucob-p2-seventh-umbral-era-m] | P2 Nael › Seventh Umbral Era |
 | **P3 Bahamut Prime** | Quickmarch Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-quickmarch-trio-m] | P3 Bahamut › Quickmarch Trio |
 |  | Blackfire Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-blackfire-trio-m] | P3 Bahamut › Blackfire Trio |
 |  | Fellruin Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-fellruin-trio-m] | P3 Bahamut › Fellruin Trio |
@@ -251,7 +241,7 @@
 |  | Tenstrike Trio | 🧪 Alpha | [⬜ Not implemented][ucob-p3-tenstrike-trio-m] | P3 Bahamut › Tenstrike Trio |
 |  | Grand Octet | 🧪 Alpha | [⬜ Not implemented][ucob-p3-grand-octet-m] | P3 Bahamut › Grand Octet |
 | **P4 Adds** | Twintania and Nael | 🧪 Alpha | [⬜ Not implemented][ucob-p4-twintania-and-nael-m] | P4 Adds › Full Phase (Normal Practice, Learn Mode) |
-| **P5 Golden Bahamut** | Exaflares, Akh Morn and Morn Afah | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-e] | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-m] | — |
+| **P5 Golden Bahamut** | Exaflares, Akh Morn and Morn Afah | 🧪 Alpha | [⬜ Not implemented][ucob-p5-exaflares-akh-morn-and-morn-afah-m] | P5 Golden Bahamut › Full Phase, P5 Golden Bahamut › Exaflares |
 
 [ucob-p1-twisters-and-fireball-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Twisters%20and%20Fireball%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Twisters%20and%20Fireball&strategy=Mana%3A%20
 [ucob-p1-liquid-hell-and-hatch-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P1%20Liquid%20Hell%20and%20Hatch%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P1%20Liquid%20Hell%20and%20Hatch&strategy=Mana%3A%20
@@ -259,7 +249,6 @@
 [ucob-p2-quotes-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Quotes%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Quotes&strategy=Mana%3A%20
 [ucob-p2-bahamut-s-favor-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Bahamut%27s%20Favor%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Bahamut%27s%20Favor&strategy=Mana%3A%20
 [ucob-p2-divebombs-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Divebombs%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Divebombs&strategy=Mana%3A%20
-[ucob-p2-seventh-umbral-era-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Elemental%3A%20
 [ucob-p2-seventh-umbral-era-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P2%20Seventh%20Umbral%20Era%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P2%20Seventh%20Umbral%20Era&strategy=Mana%3A%20
 [ucob-p3-quickmarch-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Quickmarch%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Quickmarch%20Trio&strategy=Mana%3A%20
 [ucob-p3-blackfire-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Blackfire%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Blackfire%20Trio&strategy=Mana%3A%20
@@ -268,7 +257,6 @@
 [ucob-p3-tenstrike-trio-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Tenstrike%20Trio%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Tenstrike%20Trio&strategy=Mana%3A%20
 [ucob-p3-grand-octet-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P3%20Grand%20Octet%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P3%20Grand%20Octet&strategy=Mana%3A%20
 [ucob-p4-twintania-and-nael-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P4%20Twintania%20and%20Nael%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P4%20Twintania%20and%20Nael&strategy=Mana%3A%20
-[ucob-p5-exaflares-akh-morn-and-morn-afah-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Elemental%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Elemental%3A%20
 [ucob-p5-exaflares-akh-morn-and-morn-afah-m]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20UCOB%20P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah%20%28Mana%29&duty=The%20Unending%20Coil%20of%20Bahamut%20%28Ultimate%29&phases=P5%20Exaflares%2C%20Akh%20Morn%20and%20Morn%20Afah&strategy=Mana%3A%20
 
 ## Criterion dungeons

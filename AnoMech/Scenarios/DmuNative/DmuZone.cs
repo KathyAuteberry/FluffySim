@@ -45,7 +45,7 @@ public sealed class DmuZone : IZone
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
     [
-        new("Mana (Yan Flash)", [
+        new("Mana", [
             new(WaymarkSlot.A, new(0f, 0f, -13.5f)),
             new(WaymarkSlot.B, new(13.5f, 0f, 0f)),
             new(WaymarkSlot.C, new(0f, 0f, 13.5f)),
@@ -54,6 +54,16 @@ public sealed class DmuZone : IZone
             new(WaymarkSlot.Two, new(9.545f, 0f, -9.546f)),
             new(WaymarkSlot.Three, new(9.545f, 0f, 9.545f)),
             new(WaymarkSlot.Four, new(-9.546f, 0f, 9.545f)),
+        ]),
+        new("Elemental", [
+            new(WaymarkSlot.A, new(0f, 0f, -12f)),
+            new(WaymarkSlot.B, new(12f, 0f, 0f)),
+            new(WaymarkSlot.C, new(0f, 0f, 12f)),
+            new(WaymarkSlot.D, new(-12f, 0f, 0f)),
+            new(WaymarkSlot.One, new(-6f, 0f, -6f)),
+            new(WaymarkSlot.Two, new(6f, 0f, -6f)),
+            new(WaymarkSlot.Three, new(6f, 0f, 6f)),
+            new(WaymarkSlot.Four, new(-6f, 0f, 6f)),
         ]),
     ];
 

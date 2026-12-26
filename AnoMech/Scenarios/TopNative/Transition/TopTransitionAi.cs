@@ -33,7 +33,7 @@ public sealed class TopTransitionAi : IScenarioAi<TopTransitionState>, ILearnTex
     {
         state = stateParam;
         AssignHomes();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, () => LineUpHorizontally(), jitter: 0.2f, deadline: DebuffsAt);
         ai.Move(DebuffsAt + 0.3f, () => TakeYourSpotAtTheEdge(), jitter: 0f, deadline: FirstRingHit(0, 0) - 0.3f);
         ai.Move(FirstRingHit(0, 2) - 1.5f, () => DuckInsideTheLastRing(), jitter: 0f, deadline: FirstRingHit(0, 2) - 0.2f);

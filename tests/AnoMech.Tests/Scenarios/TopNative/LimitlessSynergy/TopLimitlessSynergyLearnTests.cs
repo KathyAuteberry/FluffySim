@@ -50,4 +50,12 @@ public class TopLimitlessSynergyLearnTests
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds
         => AllSeats.SelectMany(seat => new[] { 1, 2, 3 }.Select(seed => new object[] { seat, seed + 10 * (int)seat }));
+
+    [Test]
+    public void ATankWhoCatchesTheOtherTanksTetherKeepsItAndTheOtherTankTakesTheirs([Values(0.5f, 0.75f)] float offTheStack)
+    {
+        var scenario = LearnCircles.Scenarios().Select((s, i) => (s, i)).Single(e => e.s is TopLimitlessSynergyScenario).i;
+        var run = LearnCircles.StandAtTheEdge(scenario, 0, PartyRole.MainTank, seed: 32102, bearing: 90f, step => step.Label == "GatherTrueSouth" ? offTheStack : 0f);
+        Assert.That(run.Passed, run.ToString);
+    }
 }

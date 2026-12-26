@@ -10,10 +10,10 @@ using AnoMech.Core.UserActions;
 using static AnoMech.Core.Game.Party.PartyRole;
 
 namespace AnoMech.Scenarios.DmuNative.GravenImage1;
-public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
+public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
 {
-    public string Name => "Mana – Yan Flash";
-    public string Group => "Mana";
+    public virtual string Name => "Mana – Yan Flash";
+    public virtual string Group => "Mana";
 
     private static readonly Vector2 PulseWaveStatue = new(0f, -44f);
     private const float PulseWaveDistance = 13f;
@@ -26,7 +26,7 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.2f, PullPositions, deadline: 14.7f);
         ai.UseAction(11.84f, OffTank, Enmity.ProvokeActionId, () => state.Objects.Kefka);
         ai.Move(19.0f, OffTankTakesNorth, deadline: 29.9f);
@@ -36,7 +36,7 @@ public sealed class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILear
         ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f, deadline: 42.15f);
         ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f, deadline: 45.5f);
         ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f, deadline: 49.4f);
-        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f);
+        ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f, reaction: BotReaction.Prepared);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

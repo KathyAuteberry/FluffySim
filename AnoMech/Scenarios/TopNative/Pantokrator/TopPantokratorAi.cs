@@ -59,7 +59,7 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
     public void Run(TopPantokratorState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         groupOf.Clear();
         rankInGroup.Clear();
         foreach (var (role, group) in Groups(state.Numbers)) groupOf[role] = group;
@@ -118,7 +118,14 @@ public sealed class TopPantokratorAi : IScenarioAi<TopPantokratorState>, ILearnT
             var passingThrough = order.Label == nameof(StepOutAheadOfTheFlames);
             var deadline = order.Role == player && next - order.At > 1f && !passingThrough ? next - 0.1f : next + 0.05f;
             var (role, to) = (order.Role, order.To);
-            ai.Move(order.At, () => AiMove.Single(role, to), jitter: 0f, deadline: deadline, order: order.Label);
+            ai.Move(order.At, () => AiMove.Single(role, to), jitter: 0f, deadline: deadline, order: order.Label,
+                reaction: order.Label switch
+                {
+                    nameof(RotateWithTheStack) => BotReaction.None,
+                    nameof(KeepAheadOfTheFlames) => BotReaction.Tight,
+                    nameof(TakeYourWaveCannonSpot) => BotReaction.Quick,
+                    _ => null,
+                });
         }
     }
 

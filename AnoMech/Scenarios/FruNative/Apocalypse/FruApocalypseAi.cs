@@ -43,12 +43,11 @@ public class ApocalypseManaAssignments
     public Vector3 SpiritTakerSpot(PartyRole role) => Vector3.Lerp(FirstStack(role), Box(role), SpiritTakerSpread);
     public Vector3 FirstStack(PartyRole role) => Planar.Rotate(new Vector3(-3.5f, 0, -8), HomeRotation) * (Group(role) == 0 ? 1 : -1);
     public Vector3 Corridor(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * (Position(role) < 2 ? 4.2f : 14f);
-    public Vector3 SecondStack(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * 4.3f;
-    public Vector3 DanceBait()
-    {
-        var againstTheLights = (state.Clockwise ? -1 : 1) * MathF.PI / 4;
-        return FruApocalypseState.Direction(Safe + againstTheLights + Group(state.BaitTank) * MathF.PI) * 18f;
-    }
+    private const float SecondStackRadius = 4.3f;
+    public Vector3 SecondStack(PartyRole role) => FruApocalypseState.Direction(Safe + Group(role) * MathF.PI) * SecondStackRadius;
+    public Vector3 BaitSideOfTheStack() => BaitDirection * SecondStackRadius;
+    public Vector3 DanceBait() => BaitDirection * 18f;
+    private Vector3 BaitDirection => FruApocalypseState.Direction(Safe + (state.Clockwise ? -1 : 1) * MathF.PI / 4 + Group(state.BaitTank) * MathF.PI);
     public Vector3 BehindBoss(PartyRole role, Vector3 boss, float distance)
     {
         var axis = MathF.Atan2(boss.X, -boss.Z);
@@ -80,12 +79,13 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ai.Order(26f, 31f, () => SpreadInTheSafeLane());
         ai.Order(36.12f, 41.8f, () => ThroughTheBurntCorridorToTheSecondWaterStack());
         world.Events.Add(37f, () => ai.Under(SecondStackOrder, () => Move(assignments.SecondStack, reaction: BotReaction.None)));
+        ai.Order(38.7f, 41.8f, () => BaitTankTurnsToTheBaitSideInsideTheStack());
         ai.Preview(38.7f, state.BaitTank, BaitOrder, assignments.DanceBait);
         world.Events.Add(39f, () => BaitTankSprintsAheadInTheStack());
         if (world.Guidance is not null && world.Party.PlayerRole == state.BaitTank)
             ai.UseAction(40.86f, state.BaitTank, JobActions.Sprint, warning: 3.86f, label: "SprintForTheBait");
-        world.Events.Add(41.87f, () => ai.Under(BaitOrder, () => ai.Announce(world.Party.Get(state.BaitTank), assignments.DanceBait())));
-        ai.Order(42.04f, 44f, () => TankBaitsDarkestDance());
+        ai.Order(39.1f, 44f, () => RemindTheBaiterToInvuln());
+        ai.Order(41.87f, 44f, () => TankBaitsDarkestDance());
         world.Events.Add(43.7f, () => BaitTankGoesInvulnerable());
         ai.Preview(44.15f, state.BaitTank, TuckOrder, () => TuckSpot(state.BaitTank));
         ai.Order(44.65f, 46.8f, () => TuckBehindTheBossForTheKnockback());
@@ -102,7 +102,9 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         ["SpreadInTheSafeLane"] = "Spread on the lane the lights leave safe ({where})",
         ["ThroughTheBurntCorridorToTheSecondWaterStack"] = "Cut through the lane the first lights burnt, then stack with your group for the second Water ({where})",
         ["SprintForTheBait"] = "Press Sprint now, in the stack: you bait the jump next",
-        ["TankBaitsDarkestDance"] = "Run out alone and invuln: you bait the jump ({where})",
+        ["BaitTankTurnsToTheBaitSideInsideTheStack"] = "Turn towards your bait side, but stay inside the Water stack ({where})",
+        ["RemindTheBaiterToInvuln"] = "Invuln the jump: use {action}",
+        ["TankBaitsDarkestDance"] = "Go straight out alone now and invuln: you bait the jump ({where})",
         ["TuckBehindTheBossForTheKnockback"] = "Tuck in behind the boss, on your group's side ({where})",
         ["SpreadBehindTheBossForTheThirdWater"] = "Ride the knockback, then stack with your group for the third Water ({where})",
     };
@@ -112,7 +114,8 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         "StackForTheFirstWater" or "SpreadBehindTheBossForTheThirdWater" => 1.5f,
         "TuckBehindTheBossForTheKnockback" => 1f,
         "BackToYourBoxForSpiritTaker" => 0.6f,
-        "SpreadInTheSafeLane" or "ThroughTheBurntCorridorToTheSecondWaterStack" => 0.5f,
+        "SpreadInTheSafeLane" or "ThroughTheBurntCorridorToTheSecondWaterStack"
+            or "BaitTankTurnsToTheBaitSideInsideTheStack" => 0.5f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };
 
@@ -137,11 +140,16 @@ public class FruApocalypseAi : IScenarioAi<FruApocalypseState>, ILearnTexts
         if (world.Party.IsBotDriven(member)) ((ISimPartyMember)member).UseSprint(10);
     }
 
+    private void BaitTankTurnsToTheBaitSideInsideTheStack() =>
+        world.BotMovement.Move(world.Party.Get(state.BaitTank), assignments.BaitSideOfTheStack(), speed: 6f, reaction: BotReaction.None);
+
     private void TankBaitsDarkestDance()
     {
         var member = world.Party.Get(state.BaitTank)!;
         world.BotMovement.Move(member, assignments.DanceBait(), speed: 7.8f, reaction: BotReaction.None);
     }
+
+    private void RemindTheBaiterToInvuln() => BotActions.ExpectInvulnerability(world, state.BaitTank);
 
     private void BaitTankGoesInvulnerable()
     {

@@ -22,7 +22,7 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
     {
         var start = state.PairPosition(role);
         var end = state.FirstPosition(role);
-        var control = Vector3.Normalize(start)*20f;
+        var control = Vector3.Normalize(start)*23f;
         return Enumerable.Range(0,9).Select(i =>
         {
             var t = i/8f;
@@ -82,6 +82,14 @@ public sealed class DsrSanctity2Ai : IScenarioAi<DsrSanctity2State>, ILearnTexts
         ["TakeTheSecondTowers"] = "Take your second tower: {where}",
         ["MeteorsTakeTheSecondTowers"] = "Take your second tower: {where}",
         ["KnockbackTakersTakeTheSecondTowers"] = "Ride the knockback into your second tower: {where}",
+    };
+
+    public float ReachFor(string label) => label switch
+    {
+        "HeadForTheFirstTowers" or "MeteorsTakeTheSecondTowers" => 0.6f,
+        "BackToYourPair" or "SpreadForMeteorsAndKnockback" or "CarryTheMeteorRound" or "TakeTheFirstTowers" or "WalkTheRimBehindTheMeteors" => 0.5f,
+        "CurveIntoTheSideTower" => 0.4f,
+        _ => PlayerGuidance.DefaultReachTolerance,
     };
 
     private DsrSanctity2State state = null!;

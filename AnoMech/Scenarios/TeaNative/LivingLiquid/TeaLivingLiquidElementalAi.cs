@@ -24,7 +24,7 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
     private const float HoldClearOfBosses = 9.8f;
     private const float EmbolusLookahead = 6f;
     private const float BossesMayLeaveAt = 41.3f;
-    private const float BossesLeaveBy = 45.5f;
+    private const float BossesLeaveBy = 45.1f;
     private const float LineUpAt = 58f;
     private const float LastDollLook = 65f;
 
@@ -39,7 +39,7 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
     {
         state = stateParam;
         world = worldParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
 
         ai.Move(0f, () => ByRole(
             (MainTank, new(0f, 6f)), (OffTank, new(-3f, 4f)), (RegenHealer, new(-2f, 5f)), (ShieldHealer, new(2f, 5f)),
@@ -63,7 +63,7 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
         ai.Move(27f, () => InFrame(First, (RegenHealer, -16.8f, -8f), (ShieldHealer, 16.6f, 8.2f)));
         ai.UseAction(29.85f, MainTank, Enmity.ProvokeActionId, () => state.Objects.LiquidHand);
         ai.Move(30.2f, () => InFrame(First, (OffTank, 9.6f, -8.7f)));
-        ai.Move(33.5f, () => InFrame(First, (MainTank, 8.3f, -16.2f), (RegenHealer, -12.6f, -7.9f), (ShieldHealer, 12.6f, 7.9f)));
+        ai.Move(33.5f, () => InFrame(First, (MainTank, 8.3f, -16.2f), (RegenHealer, -12.6f, -7.9f), (ShieldHealer, 12.6f, 7.9f)), reaction: BotReaction.Prepared);
         for (var k = 0; k < TeaLivingLiquidState.DollBearings.Length; k++)
         {
             var doll = k;
@@ -96,9 +96,9 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
             world.Events.Add(SecondsBetweenLooks, BringBossesToTheCentreOnceTheFirstDollIsLow);
             return;
         }
-        ai.Move(0f, () => InFrame(First, (MainTank, 5f, -5f), (OffTank, 3f, -3f)));
-        ai.Move(1.3f, () => InFrame(First, (MainTank, -3.6f, 3.6f), (OffTank, -2.9f, 2.9f)), jitter: 0f);
-        ai.Move(5f, () => InFrame(First, (MainTank, -2.8f, -2.4f), (OffTank, 3f, -3f)));
+        ai.Move(0f, () => InFrame(First, (MainTank, 5f, -5f), (OffTank, 3f, -3f)), reaction: BotReaction.Quick);
+        ai.Move(1.3f, () => InFrame(First, (MainTank, -3.6f, 3.6f), (OffTank, -2.9f, 2.9f)), jitter: 0f, reaction: BotReaction.Quick);
+        ai.Move(5f, () => InFrame(First, (MainTank, -2.8f, -2.4f), (OffTank, 3f, -3f)), reaction: BotReaction.Quick);
     }
 
     private void BaitLivingLiquidsFirstProteans()
@@ -132,10 +132,10 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
         ai.Move(106.1f, () => AroundLivingLiquid(Second, (MeleeDpsA, 0f, 3.2f)));
         ai.Move(109.05f, () => AroundLivingLiquid(Second,
             (MainTank, -3.4f, -4.6f), (OffTank, -4.7f, -5.3f), (MeleeDpsA, -5.7f, 1.2f), (MeleeDpsB, 5.9f, 1.2f),
-            (RegenHealer, -1f, 2.8f), (ShieldHealer, 1.3f, 2.7f), (PhysRangedDps, 1.6f, -2.6f), (CasterDps, 2.8f, -1f)));
-        ai.Move(111.25f, () => InFrame(Second, (MainTank, -8.6f, -10f), (OffTank, 15f, -10.3f)), jitter: 0f);
-        ai.Move(112.05f, () => InFrame(Second, (MeleeDpsA, -11.2f, 7.8f), (MeleeDpsB, 11.2f, 7.8f)));
-        ai.Move(112.4f, () => InFrame(Second, (MainTank, -8.1f, -16.4f)), jitter: 0f);
+            (RegenHealer, -1f, 2.8f), (ShieldHealer, 1.3f, 2.7f), (PhysRangedDps, 1.6f, -2.6f), (CasterDps, 2.8f, -1f)), sprint: true, reaction: BotReaction.Quick);
+        ai.Move(111.1f, () => InFrame(Second, (MainTank, -8.6f, -10f), (OffTank, 15f, -10.3f)), jitter: 0f, sprint: true, reaction: BotReaction.Quick);
+        ai.Move(112.05f, () => InFrame(Second, (MeleeDpsA, -11.2f, 7.8f), (MeleeDpsB, 11.2f, 7.8f)), reaction: BotReaction.Quick);
+        ai.Move(112.4f, () => InFrame(Second, (MainTank, -8.1f, -16.4f)), jitter: 0f, reaction: BotReaction.Quick);
     }
 
     private void StackTheBossesForParting()
@@ -143,9 +143,9 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
         ai.Move(115.3f, () => InFrame(Second,
             (MeleeDpsA, -1.5f, 2f), (MeleeDpsB, 1.5f, 2f), (RegenHealer, -1f, 3f), (ShieldHealer, 1f, 3f),
             (PhysRangedDps, 0f, 1f), (CasterDps, 0f, 2f)));
-        ai.Move(118.15f, () => InFrame(Second, (MainTank, -8.6f, -10f), (OffTank, 6.5f, -5f)), jitter: 0f);
-        ai.Move(119.1f, () => InFrame(Second, (MainTank, 3f, 9f)), jitter: 0f);
-        ai.Move(119.7f, () => InFrame(Second, (OffTank, -2f, 8f)), jitter: 0f);
+        ai.Move(118.15f, () => InFrame(Second, (MainTank, -8.6f, -10f), (OffTank, 6.5f, -5f)), jitter: 0f, reaction: BotReaction.Quick);
+        ai.Move(119.1f, () => InFrame(Second, (MainTank, 3f, 9f)), jitter: 0f, reaction: BotReaction.Quick);
+        ai.Move(119.7f, () => InFrame(Second, (OffTank, -2f, 8f)), jitter: 0f, reaction: BotReaction.Quick);
         ai.Move(123.2f, () => InFrame(Second,
             (MeleeDpsA, -1.5f, -0.5f), (MeleeDpsB, -0.5f, -0.5f), (RegenHealer, -1f, 0.5f), (ShieldHealer, 0f, 0.5f),
             (PhysRangedDps, 0.5f, -0.5f), (CasterDps, 1f, 0.5f)));
@@ -233,7 +233,7 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
             }
             carried = true;
             if (now >= feedFrom && dolls.All(d => d.HpFraction < DollFeedHp) && FeedSpot(member) is { } feed)
-                ai.Move(0f, () => AiMove.Single(taker, feed), jitter: 0f);
+                ai.Move(0f, () => AiMove.Single(taker, feed), jitter: 0f, reaction: BotReaction.None);
             else if (!holding && holdSpot is not null)
             {
                 holding = true;
@@ -242,7 +242,7 @@ public sealed class TeaLivingLiquidElementalAi : IScenarioAi<TeaLivingLiquidStat
                 ai.Move(0f, () => AiMove.Single(taker, hold));
             }
             else if (dolls.Any(d => BossClearance(Flat(d.Position)) < DollTooCloseToBoss) && HoldSpotClearOfBosses(member) is { } away)
-                ai.Move(0f, () => AiMove.Single(taker, away), jitter: 0f);
+                ai.Move(0f, () => AiMove.Single(taker, away), jitter: 0f, reaction: BotReaction.None);
             world.Events.Add(SecondsBetweenLooks, Look);
         }
         world.Events.Add(holdFrom, Look);

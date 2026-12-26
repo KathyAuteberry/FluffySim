@@ -33,7 +33,7 @@ public sealed class TopBlueScreenAi : IScenarioAi<TopBlueScreenState>, ILearnTex
 
     public void Run(TopBlueScreenState state, SimWorld world)
     {
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         plan.Clear();
         orders.Clear();
         foreach (var role in EastNorthToSouth.Concat(WestNorthToSouth)) Go(0.5f, role, SpreadSpot(role), "TakeYourSpreadSpot");

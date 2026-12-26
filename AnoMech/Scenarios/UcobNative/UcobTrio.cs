@@ -25,10 +25,10 @@ public sealed class UcobTrio
     public SimEnemy? Nael { get; }
     public SimEnemy? Twintania { get; }
 
-    public UcobTrio(SimWorld world, uint trioActionId, SimEnemy? bahamut, int helpers)
+    public UcobTrio(SimWorld world, uint trioActionId, SimEnemy? bahamut, int helpers, bool meteors = false)
     {
         this.world = world;
-        Hazards = new UcobHazards(world, helpers);
+        Hazards = new UcobHazards(world, helpers, meteors);
         Hazards.AddAllNeurolinks();
         Bahamut = bahamut;
         Nael = UcobNativeSpawn.Nael(world, default, visible: false);
@@ -109,22 +109,27 @@ public sealed class UcobTrio
 
     public void MeteorStreams(float at, IReadOnlyList<PartyRole> roles) => world.Events.Add(at, () =>
     {
-        foreach (var target in Living(roles)) Hazards.HelperAt(Vector3.Zero)?.Cast(Actions.MeteorStream, target);
+        foreach (var target in Living(roles)) Hazards.MeteorStream(target);
     });
 
     public void EarthShakers(float iconsAt, float castAt, IReadOnlyList<PartyRole> roles)
     {
         Icons(iconsAt, roles, LockonId.Earthshaker);
+        List<(SimEnemy? Helper, Vector3 Spot)> cones = [];
+        // The cones are drawn along the helper's model, which a turn reaches only on a later frame.
+        world.Events.Add(castAt - 0.1f, () =>
+        {
+            var centre = Bahamut?.Position ?? Vector3.Zero;
+            foreach (var target in Living(roles))
+                cones.Add((Hazards.HelperAt(centre, new Placement(centre, 0f).Face(target.Position).Rotation), target.Position));
+        });
         world.Events.Add(castAt, () =>
         {
             Bahamut?.Cast(Actions.EarthShakerCast);
             HashSet<SimCharacter> hit = [];
-            var centre = Bahamut?.Position ?? Vector3.Zero;
-            var targets = Living(roles).ToList();
-            foreach (var target in targets)
+            foreach (var (helper, spot) in cones)
             {
-                var spot = target.Position;
-                Hazards.HelperAt(centre, new Placement(centre, 0f).Face(spot).Rotation)?.Cast(Actions.EarthShaker(hit));
+                helper?.Cast(Actions.EarthShaker(hit));
                 world.Events.Add(1.45f, () => Hazards.EarthshakerPuddle(spot));
             }
         });

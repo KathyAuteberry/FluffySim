@@ -9,7 +9,7 @@ namespace AnoMech.Tests;
 public class NativeBotDifficultyTests
 {
     // Duties whose bots react; the others still move the same on both difficulties.
-    private static readonly string[] Duties = ["Aloalo", "Dsr", "Fru"];
+    private static readonly string[] Duties = ["Aloalo", "Dsr", "Fru", "Top", "Dmu", "Tea", "Uwu", "Ucob"];
 
     // Scenarios where both difficulties move alike, and why.
     private static readonly Dictionary<string, string> Alike = new()

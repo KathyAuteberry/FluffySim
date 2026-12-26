@@ -146,9 +146,8 @@ public class TeaPerfectAlexanderScenario : IMultiplayerReplayable
     private readonly P4Practice? fixedPractice;
     public IPhase Phase => TeaZone.P4;
     public bool SupportsMultiplayer => true;
-    private readonly IScenarioAi strategy;
-    public TeaPerfectAlexanderScenario() : this(new TeaPerfectAlexanderAi()) { }
-    protected TeaPerfectAlexanderScenario(IScenarioAi strategy) => this.strategy = strategy;
+    public TeaPerfectAlexanderScenario() : this(new TeaPerfectAlexanderAi(), new TeaPerfectAlexanderElementalAi()) { }
+    protected TeaPerfectAlexanderScenario(params IScenarioAi[] strategies) => AiStrats = strategies;
 
     // Listed in the menu as that one mechanic.
     public TeaPerfectAlexanderScenario(P4Practice practice) : this()
@@ -156,7 +155,7 @@ public class TeaPerfectAlexanderScenario : IMultiplayerReplayable
         fixedPractice = practice;
         settingsWindow.Overrides.Practice = practice;
     }
-    public IReadOnlyList<IScenarioAi> AiStrats => [strategy];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; }
     public void DrawSettings() => settingsWindow.Draw();
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();

@@ -98,8 +98,8 @@ Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT
 ## Ultimate Predation and Ultimate Suppression
 
 Native copies of upstream's NAUR scenarios (`Uwu/UltimatePredation`, `Uwu/UltimateSuppression`, left
-untouched), menu "Ultima". Timeline, spawns and rolls are upstream's: reference-derived, not checked
-against a retail log, because none of the 2026-11-28 pulls got past Titan. Only the bots changed.
+untouched), menu "Ultima". Timeline, spawns and rolls are upstream's. Traces of 2026-12-20 later confirmed both to
+within 0.4 s (see `falenas-batch-3.md`). Only the bots changed.
 
 - Predation follows Tuufless's Method 1, the Japanese standard. The bots go to the cardinal diagonally
   opposite Garuda's quadrant and away from Titan, then sidestep along the rim to dodge Ifrit's dash and
@@ -118,6 +118,45 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   The Elemental AI keeps those coordinates.
 - Ceruleum Vent is an 8 y circle on Ultima plus Ultima's hitbox, so the bots keep 15 y from Ultima.
 
+## Ultimate Annihilation: corrections of 2026-12-24
+
+- Garuda's shriek (timeline 7738) comes at 22.0 to 22.2 and 39.5 to 39.6 after Annihilation's cast (one second set at 37.4). The sim
+  had it 1 s early, inside Mesohigh's animation lock, so players were marked before they could hear it.
+- Fitted over 45 sharp sets of all UWU recordings, the feathers mark players about 0.3 s (median) before the log shows the shriek. The sim marks
+  at the shriek itself.
+- The third orb appears 1.0 s before Crimson Cyclone's cross, whose north-south arm (10 y wide) covers it. The logged main tanks took it 1.6 to
+  4.7 s after the cross. The cross hit tanks for 11,000 to 16,000 (they lived) and others for 19,000 to 25,000.
+- Searing Wind (14 y) pulses at 26.8, 32.9, 38.9, 44.9 and 50.9. For the last orbs the logged healers mostly stood 9 to 12 y south of the centre, 14 to 24 y from the
+  tank. The bot stood at (4, 11), 15.7 y; it now stands at (-2, 11), 16.2 y.
+
+## Primal Roulette
+
+Built 2026-12-23 from one clear (`20261220-144017-duty539.rtrace`, last pull, Garuda first) and checked on 2026-12-24 against a
+second (`20261127-162539-duty539.rtrace`, last pull, Titan first): every slot time agrees within 0.15 s. It runs from the second
+Ultima to the kill, and the Full Phase now ends with it. Times count from the Ultima cast; "+" counts from the
+primal's own Prepare cast (11475 Garuda, 11476 Ifrit, 11477 Titan).
+
+- Ultima hits at 4.87 and needs tank LB3. Aetheric Boom is cast at 11.16 and pushes 10 y from the centre.
+- Four tethered orb pairs appear at 17.43 around (±8, ±8). Each orb sits 0.75 y per soaker of the matching
+  Annihilation orb from the pair's middle (NW first, then NE, SE, SW), so Elemental's 2-2-1-1 gives 1.5 y and
+  0.75 y. They start to close 2.9 s later at 0.6 y/s: the southern pairs meet about 4.5 s and the northern
+  ones about 6.2 s after they appear. Touching one bursts it in 8 y and removes its partner. A burst shares about
+  50,000 damage: a lone tank lived (19,000), a lone caster died (79,000). An orb bursts as early as 0.77 s after it appears if
+  someone stands on it. The two clears took the southern pairs after 0.8 to 1.2 s and the northern ones after 3.8 to 5.3 s.
+- Viscous Aetheroplasm goes on three random players at 36.32 and goes off at 49.16, 69.12 and 89.11.
+  Its damage (11130, Predation's too) is one hit split evenly. Without mitigation seven players took 8,800 to 9,800 each, about
+  62,000 to 69,000 in all, on 17,300 (healers, casters) to 19,300 HP. Five take about 12,400 to 13,700, four 15,500 to 17,200, which
+  leaves a full-health healer or caster 100 to 1,800 HP. The sim asks for five. An invulnerable Warrior took it alone every time.
+- Prepares at 38.36, 58.51 and 78.63. Garuda: Wicked Wheel +6.28, Wicked Tornado +11.42, Aerial Blast +13.25, screech
+  +21.41, Feather Rain +22.86. Ifrit: two clones on neighbouring cardinals dash +6.22, three Eruptions +6.30,
+  Hellfire +14.29. Titan: four Weights of the Land each at +4.11, +7.17 and +10.19, Earthen Fury +13.28.
+- Ultima leaves at 98.70, returns at (0, -12) at 100.93 and starts filling its gauge at 103.15. 1.5 s later it
+  takes ModelState 5 and arena piece 7376536 lights up (state 1). Without the ModelState the sim's Ultima froze. It died 7 to 7.6 s after it started.
+
+UNVERIFIED: the order Ifrit, Garuda, Titan (Tuufless, BossMod), which gets the same slot times; whether the clones ever take
+other cardinals than south and east (both clears had these); the push speed. Simplified: the sim always spaces the orbs for 2-2-1-1, and
+Ultima falls at the recorded time whatever the party did. Its enrage is not played.
+
 ## UNVERIFIED and reference-derived values
 
 - Severities: Slipstream, Feather Rain, Eruption, Weight of the Land, Landslide, Gigastorm, Eye of the
@@ -125,7 +164,7 @@ against a retail log, because none of the 2026-11-28 pulls got past Titan. Only 
   Wind (~97 %), Wicked Tornado and Freefire (up to 2.1×) are close to lethal in retail.
 - Damage delays of most new actions, Vulcan Burst / Upheaval push speeds, Rock/Mountain Buster cone width
   (45°), Slipstream/Downburst half-angle (45°, BossMod's 90° cone).
-- Mistral Song as a 150° cone (open issue C15).
+- Mistral Song's exact width: 150° in the sim, retail between 108° and 172°.
 - Bubble lifetime beyond the logged 22 s; Satin Plume movement (they follow a target at 1.5 y/s and die
   on the logged times; Thermal Tumult is not modelled).
 - Nail, Spiny Plume, gaol (Mario Kart) and Satin Plume deaths are scheduled at logged times; the real ones
@@ -163,6 +202,5 @@ woken Ifrit, omens of Eye of the Storm (donut override) and Mistral Song, Woken 
 
 ## Not built
 
-I2 and I3 by request; Ultimate Annihilation and Primal Roulette until there are logs (upstream has no Annihilation scenario); and Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the
-Land, more Landslides): one woken pull reaches it, with most of the party already dead, so the Weight of
-the Land counts and positions there are not representative.
+I2 and I3 by request; Ultima's extra attacks when the party does not push it in time after Ultimate Annihilation; and
+Titan after Mario Kart's Mountain Buster (centre boulders, three Weights of the Land, more Landslides).

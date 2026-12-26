@@ -29,10 +29,10 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
     {
         state = stateParam;
         world = worldParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         ai.Move(0.5f, () => GatherTrueSouth(), jitter: 0.3f, deadline: TethersAt);
-        TanksTakeTethersClockwise(PartyRole.MainTank, state.TetherSeeds[0], state.BladedanceNorthBearing);
-        TanksTakeTethersClockwise(PartyRole.OffTank, state.TetherSeeds[1], state.BladedanceSouthBearing);
+        TankTakesATetherClockwise(PartyRole.MainTank);
+        TankTakesATetherClockwise(PartyRole.OffTank);
         ai.Move(SagittariusCast + 1.0f, () => StepClearOfTheArrow(), jitter: 0.2f, deadline: BladedanceHit - 0.2f);
         ai.Move(BladedanceHit + 0.6f, () => TanksBaitTheJumpAroundTheMiddle(), jitter: 0.2f, deadline: BeyondDefenseJump - 0.3f);
         world.Events.Add(BeyondDefenseJump + 0.15f, JumpedTankLeavesOtherTankStacks);
@@ -64,25 +64,40 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         return new Vector2(p.X, p.Z);
     }
 
-    private void TanksTakeTethersClockwise(PartyRole tank, PartyRole tethered, float cloneBearing)
+    private void TankTakesATetherClockwise(PartyRole tank)
     {
-        var clone = Polar(cloneBearing, CloneRadius);
-        var spot = TetherSpot(clone, cloneBearing);
-        ai.Move(TethersAt + 0.3f, () => GrabYourBladedanceTether(tank, OnTheTether(tethered, clone)), jitter: 0f, deadline: TetherGrabbedBy);
-        ai.Move(TetherGrabbedBy + 0.05f, () => TakeTheTetherClockwise(tank, spot), jitter: 0f, deadline: BladedanceHit - 0.2f);
+        ai.Move(TethersAt + 0.3f, () => GrabYourBladedanceTether(tank, OnTheTether(TetherFor(tank))), jitter: 0f, deadline: TetherGrabbedBy, reaction: BotReaction.Tight);
+        ai.Move(TetherGrabbedBy + 0.05f, () => TakeTheTetherClockwise(tank, TetherSpot(TetherFor(tank))), jitter: 0f, deadline: BladedanceHit - 0.2f, reaction: BotReaction.Quick);
     }
 
-    private Vector2 OnTheTether(PartyRole tethered, Vector2 clone)
+    private int TetherFor(PartyRole tank)
     {
-        var holder = world.Party.Get(tethered)?.Position is { } p ? new Vector2(p.X, p.Z) : TrueSouthStack;
+        var own = tank == PartyRole.MainTank ? 0 : 1;
+        var otherTank = tank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
+        return Holds(tank, 1 - own) || Holds(otherTank, own) ? 1 - own : own;
+    }
+
+    private bool Holds(PartyRole role, int tether) => HolderOfTheTetherFrom(CloneSpot(tether)) is { } holder && ReferenceEquals(holder, world.Party.Get(role));
+
+    private float CloneBearing(int tether) => tether == 0 ? state.BladedanceNorthBearing : state.BladedanceSouthBearing;
+    private Vector2 CloneSpot(int tether) => Polar(CloneBearing(tether), CloneRadius);
+
+    private Vector2 OnTheTether(int tether)
+    {
+        var clone = CloneSpot(tether);
+        var holder = (HolderOfTheTetherFrom(clone) ?? world.Party.Get(state.TetherSeeds[tether]))?.Position is { } p ? new Vector2(p.X, p.Z) : TrueSouthStack;
         return Vector2.Lerp(holder, clone, TetherGrabShare);
     }
+
+    private SimCharacter? HolderOfTheTetherFrom(Vector2 clone) => world.Children.OfType<SimTether>()
+        .FirstOrDefault(t => t.IsActive && t.A is { } from && Vector2.Distance(new(from.Position.X, from.Position.Z), clone) < 1f)?.B;
 
     private static IAiMove GrabYourBladedanceTether(PartyRole tank, Vector2 grab) => AiMove.Single(tank, grab);
     private static IAiMove TakeTheTetherClockwise(PartyRole tank, Vector2 spot) => AiMove.Single(tank, spot);
 
-    private Vector2 TetherSpot(Vector2 clone, float cloneBearing)
+    private Vector2 TetherSpot(int tether)
     {
+        var (clone, cloneBearing) = (CloneSpot(tether), CloneBearing(tether));
         var party = ClearOfArrow();
         foreach (var lead in new[] { TetherLead, 46f, 66f, 40f, 72f, 34f, 78f })
         foreach (var radius in new[] { 19f, 17f })
@@ -144,7 +159,7 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
             var hit = member.HasStatus(TopNativeConstants.StatusId.TwiceComeRuin);
             var side = tank == PartyRole.MainTank ? -1f : 1f;
             var to = hit ? Polar(state.BeyondDefenseBearing + side * 100f, 10f) : Vector2.Zero;
-            ai.Move(0.05f, () => JumpedTankLeavesTheStack(tank, to), jitter: 0f, deadline: PilePitchAt - 0.3f);
+            ai.Move(0.05f, () => JumpedTankLeavesTheStack(tank, to), jitter: 0f, deadline: PilePitchAt - 0.3f, reaction: BotReaction.Quick);
         }
     }
 }

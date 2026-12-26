@@ -95,3 +95,20 @@ Positions below are for Alexander Prime south in Inception; north, everything is
 
 Both recorded pulls agree with the scenario's casts and hits within 0.3 s, and their parties stand in these places. In the
 clear the ST took the first Flarethrower and was burnt again by the MT's.
+
+## Perfect Alexander
+
+| Step | What the bots do |
+| --- | --- |
+| Forced march | Light Beacon west, Dark Beacon east, everyone else just west of the Dark Beacon |
+| Spread | D3, MT, D4 north, H1 and H2 west and east, D1, ST, D2 south |
+| Stacks | West H1, D3, D1, MT, east H2, D4, D2, ST. With both markers on one side, the lower priority of the two switches, 5–3 |
+| Fate Calibration α | Defamation in front of the safe clone; opposite it Shared Sentence and no debuff west, Aggravated Assault east |
+| Fate Calibration β | Light Beacon north-north-west, Dark Beacon east. Stacks: light just north of the middle, dark south |
+| β spread | The guide gives no places, so the bots use Mana's |
+| Ordained Capital Punishment | Both tanks share the first, then the ST alone, then the MT alone, with a swap each time |
+| Exatrines | South-west, south, south-east and east only: start in the third set beside the first set's tile, end on the first |
+| Temporal Prison | H2, H1, ST, MT, D3, D4, D2, D1 |
+
+The clear's casts and hits lie within 0.3 s of the scenario up to the second Irresistible Grace, and it ends before the first
+jail. Its party differs from the guide in one place: on the stacks H1 and H2 changed sides instead of one player switching.

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.UcobNative.Twintania;
@@ -12,10 +13,21 @@ using static AnoMech.Scenarios.UcobNative.Adds.UcobAddsScenario;
 
 namespace AnoMech.Scenarios.UcobNative.Adds;
 
-public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>
+public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+
+    public float ReachFor(string label) => label switch
+    {
+        nameof(FrontLinksLeaveOnceTheirHatchesHit) => 0.8f,
+        nameof(TakeTheNeurolinksForTheHatches) or nameof(StepOffTheTwistersWhileTheSouthLinkTakesItsHatch)
+            or nameof(D3BaitsLiquidHellAlongTheSouthEdge) => 1f,
+        nameof(GatherForNaelsLine) or nameof(ResolveNaelsLine) => 1.25f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
 
     private const float ReactsAfterSnapshot = 0.1f;
     private const float StepAwayFromTwister = 3f;
@@ -64,7 +76,7 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>
     public void Run(UcobAddsState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         orders.Clear();
         PickUpTheBossesWhileD3WaitsToBaitLiquidHell();
         for (var r = 0; r < UcobAddsState.Rotations; r++)
@@ -89,7 +101,12 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(EndsAt).Min();
             var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label);
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            {
+                nameof(D3BaitsLiquidHellAlongTheSouthEdge) => BotReaction.Tight,
+                nameof(StepOffTheTwistersWhileTheSouthLinkTakesItsHatch) or nameof(GatherForMegaflareAndTheTankBusters) => BotReaction.Quick,
+                _ => null,
+            });
         }
     }
 

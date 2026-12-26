@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Learn;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Core.Game.Party.PartyRole;
@@ -11,10 +12,21 @@ using static AnoMech.Scenarios.UcobNative.NaelLines.UcobNaelLinesScenario;
 
 namespace AnoMech.Scenarios.UcobNative.NaelLines;
 
-public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
+public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>, ILearnTexts
 {
     public string Name => "Elemental – Tuufless";
     public string Group => "Elemental";
+
+    public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>();
+
+    public float ReachFor(string label) => label switch
+    {
+        nameof(SpreadForRavenDive) or nameof(ResolveTheThirdLine) => 0.6f,
+        nameof(ThundersLeftAndRightInsideTheFirstDynamo) => 0.8f,
+        nameof(ResolveTheFirstLine) or nameof(StackForTheBeamThenResolveTheSecondLine) or nameof(DodgeThreeWingsAndCleanseTheSecondDooms)
+            or nameof(DodgeThreeWingsAndCleanseTheThirdDooms) => 1f,
+        _ => PlayerGuidance.DefaultReachTolerance,
+    };
 
     private const float WingStep = 6.4f;
     private const float ClearOfWing = 5.4f;
@@ -31,7 +43,7 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
     public void Run(UcobNaelLinesState stateParam, SimWorld world)
     {
         state = stateParam;
-        ai = new AiManager(world);
+        ai = new AiManager(world, BotReaction.Read);
         orders.Clear();
         OpenAroundNael();
         ThundersLeftAndRightInsideTheFirstDynamo();
@@ -55,7 +67,13 @@ public sealed class UcobNaelLinesAi : IScenarioAi<UcobNaelLinesState>
         {
             var next = orders.Where(o => o.At > order.At && (o.Role is null || o.Role == player)).Select(o => o.At).DefaultIfEmpty(RavensbeakAt + 0.1f).Min();
             var deadline = next - order.At > 1f ? next - 0.1f : next + 0.05f;
-            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label);
+            ai.Move(order.At, order.Move, jitter: order.Jitter, deadline: deadline, order: order.Label, reaction: order.Label switch
+            {
+                nameof(ResolveTheFirstLine) or nameof(ResolveTheThirdLine) => BotReaction.Tight,
+                nameof(StackForTheFirstFireWhileDodgingWings) or nameof(DodgeThreeWingsAndCleanseTheSecondDooms)
+                    or nameof(DodgeThreeWingsAndCleanseTheThirdDooms) => BotReaction.Quick,
+                _ => null,
+            });
         }
     }
 

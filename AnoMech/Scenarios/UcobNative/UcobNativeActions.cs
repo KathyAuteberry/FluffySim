@@ -84,6 +84,12 @@ public static class UcobNativeActions
     public static readonly EnemyAction HeavensfallCast = Visual(ActionId.HeavensfallCast);
     // The pillar pushes everyone 9.4-10y; only its core is lethal. UNVERIFIED: how wide that core is.
     public static readonly EnemyAction Heavensfall = Instant(ActionId.Heavensfall, Damage(split: Distribution.Falloff(4f)), Push(10f, 18f, 0.4f));
+    // Weaker with distance from the centre. UNVERIFIED: how close kills.
+    public static readonly EnemyAction SeventhUmbralEra = Instant(ActionId.SeventhUmbralEra, Damage(split: Distribution.Falloff(4f)), Push(11f, 18f, 0.4f));
+    public static readonly EnemyAction CalamitousFlame = Instant(ActionId.CalamitousFlame, Damage());
+    // A tank limit break 2 is enough too, but the scenario always fills three bars.
+    public static readonly EnemyAction CalamitousBlaze = Instant(ActionId.CalamitousBlaze, Damage(VulnSpec.None.ProtectedByLevelThree(), Lethal))
+        with { DeathExplanation = "Calamitous Blaze hit without a tank limit break" };
     public static readonly EnemyAction ThermionicBurst = new(ActionId.ThermionicBurst)
     {
         Cast = new() { AnimationLock = 1.1f },
@@ -154,7 +160,7 @@ public static class UcobNativeActions
     public static readonly EnemyAction TempestWingExplosion = Instant(ActionId.TempestWingExplosion, AreaTankBuster);
     public static readonly EnemyAction EarthShakerCast = Visual(ActionId.EarthShakerCast);
     public static readonly EnemyAction MegaflareSpread = Instant(ActionId.MegaflareSpread, Spread);
-    public static readonly EnemyAction MegaflarePuddle = Lock(ActionId.MegaflarePuddle, 0.6f, Damage());
+    public static readonly EnemyAction MegaflarePuddle = Lock(ActionId.MegaflarePuddle, 0.6f, Damage(TankBuster));
     public static readonly EnemyAction MegaflareDive = Dive(ActionId.MegaflareDive);
     public static readonly EnemyAction MegaflareStrike = Instant(ActionId.MegaflareStrike, Damage(), Resolve(ctx =>
     {
@@ -183,4 +189,27 @@ public static class UcobNativeActions
     };
 
     public static EnemyAction Trio(uint actionId) => Visual(actionId);
+
+    // -- Golden Bahamut --
+    public static readonly EnemyAction BecomeGolden = Visual(ActionId.BecomeGolden);
+    // UNVERIFIED: the smallest stack that lives; the guide asks for all eight.
+    public static readonly EnemyAction MornAfah = Lock(ActionId.MornAfah, 1.6f, Damage(split: Distribution.Stack(8)));
+    // Each hit lands on whoever the boss targets, and on anyone within 4y of them.
+    public static readonly EnemyAction AkhMorn = Lock(ActionId.AkhMorn, 0.1f, Damage(TankBuster));
+    public static readonly EnemyAction AkhMornFollowUp = Instant(ActionId.AkhMornFollowUp, Damage(TankBuster));
+    public static readonly EnemyAction Exaflare = Lock(ActionId.Exaflare, 3.1f);
+    public static readonly EnemyAction ExaflareFirst = new(ActionId.ExaflareFirst)
+    {
+        Cast = new() { AnimationLock = 1.6f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.52f },
+        DeathExplanation = "caught by an Exaflare",
+    };
+    public static readonly EnemyAction ExaflareRest = new(ActionId.ExaflareRest)
+    {
+        Cast = new() { AnimationLock = 1.5f },
+        Effects = [Damage(Lethal)],
+        Timing = new() { ImpactDelay = 0.22f },
+        DeathExplanation = "caught by an Exaflare",
+    };
 }

@@ -35,7 +35,7 @@ public sealed class TopPartySynergyAi : IScenarioAi<TopPartySynergyState>, ILear
     {
         state = s;
         FormGroups();
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, BotReaction.Read);
         ai.Move(1f, () => LineUpByLightParty(), jitter: 0.3f, deadline: 10.9f);
         ai.Move(11f, () => DodgeTheCloneAttacks(), arrivalTime: 14.8f);
         ai.Move(16f, () => SpreadForTheGlitch(), arrivalTime: 21.5f, jitter: 0.2f);
