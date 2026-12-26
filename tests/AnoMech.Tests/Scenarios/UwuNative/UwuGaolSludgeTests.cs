@@ -13,7 +13,7 @@ namespace AnoMech.Tests;
 public class UwuGaolSludgeTests
 {
     private static readonly UwuTitanFrame Frame = new(0, 1);
-    private static readonly Vector2 NearSludge = At(UwuWakingTitanScenario.GaolSlot(0));
+    private static readonly Vector2 NearSludge = At(UwuWakingTitanAi.GaolWaymarks[0]);
 
     [Test]
     public void NoBotEverStandsInSludge(
@@ -58,7 +58,7 @@ public class UwuGaolSludgeTests
     }
 
     // Woken Titan opens with its near sludge 8.0s old.
-    [TestCase(4f, true)]
+    [TestCase(4.5f, true)]
     [TestCase(UwuGaolSludge.FadesAfter - 8f + 0.1f, false)]
     public void SludgeHarmsOnlyUntilItFades(float enters, bool harms)
     {

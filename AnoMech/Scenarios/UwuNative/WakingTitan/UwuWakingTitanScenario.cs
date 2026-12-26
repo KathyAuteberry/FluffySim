@@ -42,7 +42,6 @@ public sealed class UwuWakingTitanScenario : IScenario
     // Local to the frame, Titan landing at (0,-14) and the hole on +X.
     public static readonly Vector2[] BoulderSpots = [new(11, 11), new(-11, 11), new(5, 5), new(-5, 5), new(-5, 12)];
     public static readonly Vector2 HoleSpot = new(5, 12);
-    public static readonly float[] GaolSlotFractions = [0.34f, 0.56f, 0.78f];
     private const float BurstReach = 6.3f + 1.8f;
     private const float FreefireReach = 6f + 1.8f;
 
@@ -68,12 +67,6 @@ public sealed class UwuWakingTitanScenario : IScenario
     private SimEnemy? holeBoulder;
     private readonly SimEnemy?[] gaols = new SimEnemy?[3];
     private readonly bool[] exploded = new bool[3];
-
-    public static Vector2 GaolSlot(int index)
-    {
-        var titan = new Vector2(0, -UwuTitanFrame.LandingRadius);
-        return titan + (HoleSpot - titan) * GaolSlotFractions[index];
-    }
 
     // The chain runs from the hole to Titan, so the gaol nearest him falls last.
     public static float GaolFallsAt(int index) => HoleBurstHitAt + FirstExplosionAfter + (2 - index) * NextExplosionAfter + GaolFallsAfter;

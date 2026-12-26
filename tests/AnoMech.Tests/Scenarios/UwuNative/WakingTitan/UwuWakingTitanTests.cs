@@ -1,3 +1,4 @@
+using AnoMech.Core.Game;
 using AnoMech.Scenarios.UwuNative.WakingTitan;
 using static AnoMech.Core.Game.Party.PartyRole;
 using static AnoMech.Scenarios.Uwu.UwuConstants;
@@ -33,6 +34,37 @@ public class UwuWakingTitanTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(sludge, Is.EqualTo(3), run.ToString);
+    }
+
+    // Attack 1 on Titan's side, attack 2 on waymark 1, attack 3 on the far side, whose gaol blows up first.
+    [Test]
+    public void TheGaolsStandOnTheWaymarksInMarkerOrder([Values(0, 90, 180, 270)] int landing, [Values(1, -1)] int side,
+        [Values] AnoMech.Core.Game.Ai.BotDifficulty difficulty, [Range(1, 6)] int seed)
+    {
+        System.Numerics.Vector3 Mark(WaymarkSlot slot) => ElementalWaymarks.Single(w => w.Slot == slot).Offset;
+        WaymarkSlot[] around = [WaymarkSlot.A, WaymarkSlot.B,
+            WaymarkSlot.C, WaymarkSlot.D];
+        var expected = new[] { Mark(around[landing / 90]), Mark(WaymarkSlot.One), Mark(around[(landing / 90 + 2) % 4]) };
+        float[]? off = null;
+        var freed = new float?[3];
+        AnoMech.Core.SimObjects.SimCharacter[] prisoners = [];
+        var run = ScenarioRun.Execute(typeof(UwuWakingTitanScenario), 0, seed, new()
+        {
+            BotDifficulty = difficulty,
+            Overrides = o => (((UwuWakingTitanStateOverrides)o).Landing, ((UwuWakingTitanStateOverrides)o).HoleSide) = (landing, side),
+            Probe = p =>
+            {
+                if (p.Crossed(UwuWakingTitanScenario.GaolsAt - 0.2f)) prisoners = NativeSigns.Bearers(p.World).OrderBy(b => b.Key).Select(b => b.Value).ToArray();
+                if (p.Crossed(UwuWakingTitanScenario.GaolsAt + 0.3f))
+                    off = prisoners.Select((m, i) => System.Numerics.Vector3.Distance(m.Position, expected[i])).ToArray();
+                if (p.Time <= UwuWakingTitanScenario.GaolsAt + 0.3f) return;
+                for (var i = 0; i < prisoners.Length; i++)
+                    if (freed[i] == null && !prisoners[i].HasStatus(StatusId.Fetters)) freed[i] = p.Time;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(off, Has.Length.EqualTo(3).And.All.LessThan(0.6f));
+        Assert.That((freed[2] < freed[1], freed[1] < freed[0]), Is.EqualTo((true, true)));
     }
 
     [Test]

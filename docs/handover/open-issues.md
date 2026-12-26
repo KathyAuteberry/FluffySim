@@ -515,6 +515,9 @@ presentation detail added since October still awaits an in-game check. The highe
   Its two later pulls jailed the healer at the centre and broke the gaol 6.5 s and 8.7 s after it spawned.
   The sim breaks it 6.0 s after spawning, as the Landslide cast starts, so the freed healer still clears it.
   That is the owner's request, not a retail measurement.
+- **UWU Waking Titan gaols** (2026-12-26): the prisoners stand on the waymarks (Titan's side, 1, far side), as Tuufless's index and the
+  recorded clears have it; Tuufless's diagrams draw a slanted line to the hole instead. Open: the Japanese macro ranks the prisoners
+  D1 > D2 > ST > D3 > D4 > H1 > H2, while the sim hands out attack 1-2-3 in the order ST, H1, H2, D1, D2, D3, D4. See `docs/research/uwu-elemental.md`.
 - **DMU P5 Forsaken and Forsaken Null** (2026-12-02, three recorded layouts: the 2026-11-28 and
   2026-11-29 traces and upstream's log):
   - Holes: centre + a number, two numbers, the last number + a cardinal, two cardinals; which ones is

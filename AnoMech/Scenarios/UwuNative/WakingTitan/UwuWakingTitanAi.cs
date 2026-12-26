@@ -16,10 +16,11 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     public string Name => "Elemental – Standard";
     public string Group => "Elemental";
 
+    public static readonly Vector2[] GaolWaymarks = [new(0f, -6.7f), new(0f, 0f), new(0f, 6.7f)];
     private static readonly Vector2 NorthStack = new(0f, -8f);
     private static readonly Vector2 TankSpot = new(0f, 6.5f);
     private static readonly Sign[] GaolMarkers = [Sign.Attack1, Sign.Attack2, Sign.Attack3];
-    private static readonly float[] GaolWaitDistance = [13f, 17f, 21f];
+    private static readonly Vector2[] BesideTheFirstLandslide = [new(4.1f, -4.4f), new(4.3f, 0f), new(4.3f, 6.5f)];
     private static readonly float[] LandslideOffsets = UwuConstants.Geometry.TitanLandslideOffsets.ToArray();
     private const float ExplosionClearance = 7.5f;
     private const float DodgeReach = 9f;
@@ -36,9 +37,9 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         StackThenSplitForWeightsOfTheLand();
         RunOppositeTheJump();
         StandBesideTitanForTheKnockback();
-        MarkTheGaolsNorthToSouth();
+        MarkTheGaolsFromTitanOutwards();
         WalkOutOfTheHoleBeforeTheLastBoulder();
-        GaolsStepIntoTheirSlotsAfterTheFirstLandslide();
+        GaolsStepOntoTheWaymarksAfterTheFirstLandslide();
         MainTankAimsTheSecondLandslide();
         FreedPrisonersLeaveTheSludge();
         RegroupAfterTheChain();
@@ -67,7 +68,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
     private void StandBesideTitanForTheKnockback() => ai.Move(JumpLandsAt + 0.2f, () => AiMove.All(Frame.World2(0.57f, -9.33f)),
         jitter: 0.1f, arrivalTime: UpheavalHitAt - 1f);
 
-    private void MarkTheGaolsNorthToSouth() => ai.Automarker(RockThrowAt + 0.1f,
+    private void MarkTheGaolsFromTitanOutwards() => ai.Automarker(RockThrowAt + 0.1f,
         () => state.GaolTargets.Select((role, i) => (role, i)).ToDictionary(g => g.role, g => GaolMarkers[g.i]));
 
     private void WalkOutOfTheHoleBeforeTheLastBoulder()
@@ -75,18 +76,18 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         ai.Move(BoulderBurstHitAt + 0.05f, () => AiMove.ByRole(
             NotGaoled.Select(r => (r, PartySpot))
                 .Append((MainTank, Frame.World2(-0.5f, 15f)))
-                .Concat(state.GaolTargets.Select((r, i) => (r, Frame.FromTitan(21.5f, GaolWaitDistance[i])))).ToArray()),
+                .Concat(state.GaolTargets.Select((r, i) => (r, Frame.World2(BesideTheFirstLandslide[i].X, BesideTheFirstLandslide[i].Y)))).ToArray()),
             jitter: 0.1f, sprint: true, reaction: BotReaction.Quick);
         ai.Move(LandslideAt[0] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-4.5f, 14.5f))), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
-    private void GaolsStepIntoTheirSlotsAfterTheFirstLandslide() => ai.Move(LandslideAt[0] + LandslideResolves + 0.07f, () => AiMove.ByRole(
-        state.GaolTargets.Select((r, i) => (r, Frame.World2(GaolSlot(i).X, GaolSlot(i).Y))).ToArray()), jitter: 0f, sprint: true);
+    private void GaolsStepOntoTheWaymarksAfterTheFirstLandslide() => ai.Move(LandslideAt[0] + LandslideResolves + 0.07f, () => AiMove.ByRole(
+        state.GaolTargets.Select((r, i) => (r, Frame.World2(GaolWaymarks[i].X, GaolWaymarks[i].Y))).ToArray()), jitter: 0f, sprint: true, reaction: BotReaction.Prepared);
 
     private void MainTankAimsTheSecondLandslide()
     {
         ai.Move(LandslideAt[0] + LandslideResolves + 0.1f, () => AiMove.ByRole((MainTank, Frame.World2(-2f, 10f))), jitter: 0f);
-        ai.Move(LandslideAt[1] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-6f, 10.3f))), jitter: 0f, reaction: BotReaction.Prepared);
+        ai.Move(LandslideAt[1] + 0.06f, () => AiMove.ByRole((MainTank, Frame.World2(-6.5f, 12.3f))), jitter: 0f, reaction: BotReaction.Prepared);
     }
 
     private void FreedPrisonersLeaveTheSludge()
@@ -98,12 +99,7 @@ public sealed class UwuWakingTitanAi : IScenarioAi<UwuWakingTitanState>
         }
     }
 
-    private Vector2 BesideTheChain(int index)
-    {
-        var alongTheChain = Vector2.Normalize(HoleSpot - GaolSlot(0));
-        var spot = GaolSlot(index) + new Vector2(alongTheChain.Y, -alongTheChain.X) * SludgeClearance;
-        return Frame.World2(spot.X, spot.Y);
-    }
+    private Vector2 BesideTheChain(int index) => Frame.World2(SludgeClearance, GaolWaymarks[index].Y);
 
     private void RegroupAfterTheChain() => ai.Move(HoleBurstHitAt + 5f, () => AiMove.All(PartySpot));
 

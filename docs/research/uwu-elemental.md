@@ -89,8 +89,8 @@ Geocrush falloff, from damage vs distance in the log: the landing Geocrush is le
   top nails; reverse-Z kill order (bottom-right, bottom-left, top-right, top-left).
 - Crimson Cyclone #1: party at the last nail's intercardinal; D3/D4 bait anticlockwise into the stack.
 - Crimson Cyclone #2: wait beside the real Ifrit's line, then run anticlockwise opposite it.
-- Waking Titan: automarker 1-2-3 on the gaol targets (1 nearest Titan, 3 nearest the hole); they wait
-  between the first Landslide lines and step onto the Titan→hole line before the gaols land.
+- Waking Titan: automarker 1-2-3 on the gaol targets; they wait between the first Landslide lines and step onto
+  the waymarks before the gaols land (see "Where the gaols go").
 - Woken Titan and Mario Kart: the ST holds Titan, the party steps into the first lines for the second.
 
 Waking Garuda starts from the Thermal Lows Elemental's Friction leaves (ST 2, MT/H1/H2/D3/D4 1).
@@ -189,6 +189,21 @@ He never turned away again before leaving. Only the jumps of Waking Titan and Wo
 In the network log of 2026-11-28 the party's automarker placed the three signs 0.49 to 0.85 s, 0.67 to 1.16 s and 0.89 to 1.34 s after Rock Throw, always
 about 5 s before the gaols. The simulator places all three 0.1 s after it.
 
+### Where the gaols go
+
+Attack 1 takes the waymark on Titan's side, attack 2 waymark 1 in the centre, attack 3 the waymark opposite Titan: B-1-D when he lands
+east, D-1-B west, A-1-C north, C-1-A south. Tuufless's index says "`ABCD` and `1`: Titan Gaols", and the Japanese macro puts the smaller number nearer Titan.
+
+In the traces of 2026-11-27 and 2026-12-20, all 13 chains that went off completely kept that order and broke 3, 2, 1. In the six of 2026-12-20, attack 1 stood
+0.2 to 1.6 y from its waymark, attack 2 0 to 0.4 y and attack 3 0.1 to 2.5 y, when off then mostly towards the hole. Waymarks 6.7 y apart are inside the
+simulator's 7.8 y chain reach, and the far one lies 7.3 y from the hole's boulder, inside its 8.1 y.
+
+Two differences between sources, neither resolved here:
+
+- Tuufless's diagrams draw the three gaols on a slanted line from Titan to the hole, not on the waymarks. The simulator follows the index and the logs.
+- The Japanese macro ranks the prisoners D1 > D2 > ST > D3 > D4 > H1 > H2. The simulator numbers them ST, H1, H2, D1, D2, D3, D4. The recorded parties
+  numbered them differently again (healers before ranged). With an automarker the number on the head decides, so this was left alone.
+
 ### Sludge and players
 
 From the same five traces and the network log of 2026-11-28: 57 sludges, five players caught.
@@ -209,7 +224,7 @@ status. Ticks come every 3 s, so the first falls at a random moment up to 3 s af
 stepping out. FRU's Sinbound Holy and Light Rampant puddles kill on their own rules.
 
 Not shown: the exact edge between 4.4 and 5.9 y (the sim uses 5 y to the player's centre, UNVERIFIED), and whether an invulnerable tank survives a tick (the sim says yes).
-Woken Titan opens with the sludges already on the floor and the party in the centre, where nobody would stand in the real fight, so there they spare players for the first 3 s.
+Woken Titan opens with the sludges already on the floor and the party in the centre, where nobody would stand in the real fight, so there they spare players for the first 4 s.
 
 ## Primal Roulette
 
