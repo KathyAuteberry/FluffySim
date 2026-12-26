@@ -72,6 +72,28 @@ public class RecordBookTests
     }
 
     [Test]
+    public void ReadingALogAgainAddsTheJobsAndTheyFollowThePerson()
+    {
+        var detail = new PullDetail("Alex Example's arrow hit Blair Sample.", "", "", "", "", [], [], [], []);
+        book.Take(Pull(0, [2]) with { Detail = detail }, "1");
+        Assert.That(book.Pulls[0].Jobs, Is.Empty);
+        book.Take(Pull(0, [2], [Me, Alex with { Job = 41 }, Blair with { Job = 40 }]) with { Detail = detail }, "2");
+        book.Take(Pull(0, [2]) with { Detail = detail }, "3");
+        var pull = book.Pulls[0];
+        string Told() => pull.Detail!.WithNames(id => book.Get(id)?.Name ?? "someone", id => $" ({pull.Jobs.GetValueOrDefault(id)})").Headline;
+        Assert.That(Told(), Is.EqualTo("Alex Example (41)'s arrow hit Blair Sample (40)."));
+
+        // The client's word merges the person known only from logs into the one it knows.
+        book.Take(Pull(5, party: [Me, new(9, "Old Name", "Tonberry")]), "3", Live((1, 1, "My Self", "Atomos"), (9, 7, "Old Name", "Tonberry")));
+        book.Take(Pull(10, party: [Me, Alex]), "3", Live((1, 1, "My Self", "Atomos"), (2, 7, "Alex Example", "Tonberry")));
+        Assert.That(Told(), Is.EqualTo("Alex Example (41)'s arrow hit Blair Sample (40)."));
+        Assert.That(pull.Jobs.Keys, Is.SubsetOf(pull.Party));
+
+        book.Forget(book.Find("Blair Sample").Single().Id);
+        Assert.That(pull.Jobs.Values, Is.EqualTo(new[] { 41u }));
+    }
+
+    [Test]
     public void AnotherLogThatBeganLaterDoesNotUndoAFirstPull()
     {
         book.Take(Pull(0, end: PullEnd.Clear) with { First = true }, "1");

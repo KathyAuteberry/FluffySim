@@ -19,7 +19,11 @@ internal sealed class RaidRecordWindow : Window
         (PullKind.Clears, "Clears", "Clears"), (PullKind.Corrected, "Set by you", "Set by you"),
     ];
 
-    private sealed record Seated(int Id, string Name, bool Me, bool AtFault);
+    private sealed record Seated(int Id, string Name, bool Me, bool AtFault, uint Job)
+    {
+        public string Shown => RaidRecordWindow.Shown(Name, Me) + Tag(Me, Job);
+    }
+
     private sealed record PullRow(DateTimeOffset Start, uint Territory, double Length, PullEnd End, string Mechanic, bool Certain, bool Corrected, string JudgedBy, List<Seated> Party)
     {
         public bool Is((DateTimeOffset Start, uint Territory)? key) => key == (Start, Territory);
@@ -51,6 +55,8 @@ internal sealed class RaidRecordWindow : Window
     // With names hidden for a stream, initials keep the list usable for whoever knows the people.
     public static string Shown(string name, bool me)
         => me || !Plugin.Config.PostmortemHideNames ? name : string.Join(' ', name.Split('@')[0].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => $"{w[0]}."));
+
+    internal static string Tag(bool me, uint job) => me ? " (you)" : PlayerNames.JobIfKnown(job) is { Length: > 0 } known ? $" ({known})" : "";
 
     public override void Draw()
     {
@@ -91,8 +97,10 @@ internal sealed class RaidRecordWindow : Window
         var theirs = book.Pulls.Where(new PullFilter(filter.Person).Matches).ToList();
         var matching = theirs.Where(filter.Matches).OrderByDescending(p => p.Start).ToList();
         var rows = matching.Take(ShownPulls).Select(p => new PullRow(p.Start, p.Territory, p.Length, p.End, p.Mechanic, p.Certain, p.Correction != null, p.JudgedBy,
-            p.Party.Where(names.ContainsKey).Select(x => new Seated(x, names[x].FullName, names[x].Me, p.Fault.People.Contains(x))).ToList())).ToList();
-        var detail = book.Pulls.FirstOrDefault(p => asked.Pull == (p.Start, p.Territory))?.Detail?.WithNames(x => names.TryGetValue(x, out var who) ? Shown(who.Name == "" ? who.FullName : who.Name, who.Me) : "someone");
+            p.Party.Where(names.ContainsKey).Select(x => new Seated(x, names[x].FullName, names[x].Me, p.Fault.People.Contains(x), p.Jobs.GetValueOrDefault(x))).ToList())).ToList();
+        var opened = book.Pulls.FirstOrDefault(p => asked.Pull == (p.Start, p.Territory));
+        var detail = opened?.Detail?.WithNames(x => names.TryGetValue(x, out var who) ? Shown(who.Name == "" ? who.FullName : who.Name, who.Me) : "someone",
+            x => names.TryGetValue(x, out var who) ? Tag(who.Me, opened.Jobs.GetValueOrDefault(x)) : "");
         return new(PersonRow.All(book, filter.Duty), person == null ? null : PersonStats.Of(book, person), rows, matching.Count, book.Pulls.Count, book.People.Count(p => !p.Me),
             theirs.Select(p => p.Territory).Distinct().Order().ToList(),
             theirs.Where(p => p.End == PullEnd.Wipe && p.Mechanic != "" && (filter.Duty == null || p.Territory == filter.Duty)).GroupBy(p => p.Mechanic).OrderByDescending(g => g.Count()).Select(g => g.Key).ToList(),
@@ -263,7 +271,7 @@ internal sealed class RaidRecordWindow : Window
 
     private static string BlamedOn(PullRow pull)
     {
-        var fault = pull.Party.Where(p => p.AtFault).Select(p => Shown(p.Name, p.Me)).ToList();
+        var fault = pull.Party.Where(p => p.AtFault).Select(p => p.Shown).ToList();
         return $"{(fault.Count == 0 ? "Nobody" : string.Join(", ", fault))}{(pull.Corrected ? " (set by you)" : fault.Count > 0 && !pull.Certain ? " (likely)" : "")}";
     }
 
@@ -290,7 +298,7 @@ internal sealed class RaidRecordWindow : Window
         Steps("Also went wrong", detail.Others);
         Steps("What the log shows", detail.Evidence);
         ImGui.Spacing();
-        ImGui.TextDisabled($"In the party: {string.Join(", ", pull.Party.Select(p => Shown(p.Name, p.Me)))}. Judged by FluffySim {pull.JudgedBy}.");
+        ImGui.TextDisabled($"In the party: {string.Join(", ", pull.Party.Select(p => p.Shown))}. Judged by FluffySim {pull.JudgedBy}.");
     }
 
     private static void Paragraph(string title, string text)
@@ -322,7 +330,7 @@ internal sealed class RaidRecordWindow : Window
         foreach (var seat in pull.Party)
         {
             var at = seat.AtFault;
-            if (ImGui.Checkbox($"{Shown(seat.Name, seat.Me)}##{seat.Id}", ref at))
+            if (ImGui.Checkbox($"{seat.Shown}##{seat.Id}", ref at))
                 Correct(pull, pull.Party.Where(p => p.Id == seat.Id ? at : p.AtFault).Select(p => p.Id));
         }
         ImGui.BeginDisabled(!pull.Corrected);

@@ -23,7 +23,7 @@ public sealed class PlayerNames
         var labels = Labels(party);
         // Two players of the same name can't be told apart in a sentence, so neither is singled out.
         players = party.Where(m => m.Name.Length > 0).GroupBy(m => m.Name)
-            .ToDictionary(g => g.Key, g => (string.Join("/", g.Select(m => labels[m.Id])), g.Count() == 1 && g.First().Id == me, g.Count() == 1 && JobName(g.First().Job) is var job and not Unknown ? job : ""));
+            .ToDictionary(g => g.Key, g => (string.Join("/", g.Select(m => labels[m.Id])), g.Count() == 1 && g.First().Id == me, g.Count() == 1 ? JobIfKnown(g.First().Job) : ""));
         if (players.Count > 0)
             pattern = new($@"(?<!\w)(?:{string.Join('|', players.Keys.OrderByDescending(n => n.Length).Select(Regex.Escape))})(?!\w)", RegexOptions.CultureInvariant);
     }
@@ -31,14 +31,15 @@ public sealed class PlayerNames
     public IReadOnlyList<TextPart> Split(string text, bool hideOthers)
     {
         var parts = new List<TextPart>();
-        var told = new HashSet<string>();
         var at = 0;
-        foreach (Match match in pattern?.Matches(text) ?? Enumerable.Empty<Match>())
+        var mentions = Mentions(text);
+        var first = Introductions(text, mentions);
+        foreach (var match in mentions)
         {
             if (match.Index > at) parts.Add(new(text[at..match.Index]));
             var (label, you, _) = players[match.Value];
             var shown = hideOthers ? label : match.Value;
-            var job = hideOthers || text.AsSpan(match.Index + match.Length).StartsWith("'s") ? "" : JobOnce(match.Value, told);
+            var job = hideOthers || !first.Contains(match.Index) ? "" : JobOf(match.Value);
             // "You" alone would break the grammar of sentences written about someone.
             parts.Add(new(you ? $"{shown} (you)" : shown + job, true, you));
             at = match.Index + match.Length;
@@ -52,13 +53,18 @@ public sealed class PlayerNames
     // For other people's eyes: nobody is "you" there.
     public string Shared(string text, bool hideOthers)
     {
-        var told = new HashSet<string>();
+        var first = Introductions(text, Mentions(text));
         return pattern?.Replace(text, m => hideOthers ? players[m.Value].Label
-            : players[m.Value].You || text.AsSpan(m.Index + m.Length).StartsWith("'s") ? m.Value : m.Value + JobOnce(m.Value, told)) ?? text;
+            : players[m.Value].You || !first.Contains(m.Index) ? m.Value : m.Value + JobOf(m.Value)) ?? text;
     }
 
-    // The first time a sentence names someone is enough.
-    private string JobOnce(string name, HashSet<string> told) => told.Add(name) && players[name].Job is { Length: > 0 } job ? $" ({job})" : "";
+    private IReadOnlyList<Match> Mentions(string text) => pattern?.Matches(text).ToList() ?? [];
+
+    // Where a text says who somebody is: once each, and in front of "'s" only when there is no better place.
+    internal static HashSet<int> Introductions(string text, IEnumerable<Match> mentions)
+        => mentions.GroupBy(m => m.Value).Select(g => (g.FirstOrDefault(m => !text.AsSpan(m.Index + m.Length).StartsWith("'s")) ?? g.First()).Index).ToHashSet();
+
+    private string JobOf(string name) => players[name].Job is { Length: > 0 } job ? $" ({job})" : "";
 
     private static Dictionary<uint, string> Labels(IReadOnlyList<Member> party)
     {
@@ -67,6 +73,9 @@ public sealed class PlayerNames
             foreach (var (member, i) in same.Select((m, i) => (m, i))) labels[member.Id] += $" {i + 1}";
         return labels;
     }
+
+    // Empty when the log never said.
+    public static string JobIfKnown(uint job) => JobName(job) is var name and not Unknown ? name : "";
 
     private static string JobName(uint job) => job switch
     {

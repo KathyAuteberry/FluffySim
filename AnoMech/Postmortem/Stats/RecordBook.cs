@@ -47,6 +47,8 @@ public sealed class SavedPull
     public bool Certain { get; set; }
     public string JudgedBy { get; set; } = "";
     public List<int> Party { get; init; } = [];
+    // What everybody played, by person. Missing for pulls recorded before jobs were kept, until their log is read again.
+    public Dictionary<int, uint> Jobs { get; init; } = [];
     public Blamed Verdict { get; set; } = new([], 0);
     // The player's own word on it. Reading the log again never touches it.
     public Blamed? Correction { get; set; }
@@ -69,8 +71,8 @@ public enum Taken { Added, Updated, LeftOut, NotMine }
 // Everything remembered about the people the player raided with. Not thread-safe; RecordStore guards it.
 public sealed class RecordBook
 {
-    // 2 added the details of a pull, 3 its setup, 4 whether it was the first of its instance. An older FluffySim would drop them on saving, so it has to refuse the file.
-    public const int CurrentVersion = 4;
+    // 2 added the details of a pull, 3 its setup, 4 whether it was the first of its instance, 5 the jobs in it. An older FluffySim would drop them on saving, so it has to refuse the file.
+    public const int CurrentVersion = 5;
     // Two programs logging the same pull disagree by well under this, and no two pulls start this close together.
     private static readonly TimeSpan SamePull = TimeSpan.FromSeconds(5);
 
@@ -104,6 +106,7 @@ public sealed class RecordBook
             seats[seat.EntityId] = person.Id;
         }
         if (saved == null) Pulls.Add(saved = new() { Start = facts.Start, Territory = facts.Territory, Party = seats.Values.Distinct().ToList() });
+        foreach (var seat in facts.Party.Where(s => s.Job != 0 && seats.ContainsKey(s.EntityId))) saved.Jobs[seats[seat.EntityId]] = seat.Job;
         saved.Length = facts.Length;
         saved.End = facts.End;
         saved.Mechanic = facts.Mechanic;
@@ -165,6 +168,7 @@ public sealed class RecordBook
         foreach (var pull in Pulls)
         {
             pull.Party.Remove(id);
+            pull.Jobs.Remove(id);
             pull.Verdict = pull.Verdict.Without(id);
             pull.Correction = pull.Correction?.Without(id);
         }
@@ -226,6 +230,7 @@ public sealed class RecordBook
             var party = Swap(pull.Party);
             pull.Party.Clear();
             pull.Party.AddRange(party);
+            if (pull.Jobs.Remove(from.Id, out var job)) pull.Jobs.TryAdd(into.Id, job);
             pull.Verdict = pull.Verdict with { People = Swap(pull.Verdict.People) };
             pull.Correction = pull.Correction is { } c ? c with { People = Swap(c.People) } : null;
             pull.Detail = pull.Detail?.Merged(from.Id, into.Id);

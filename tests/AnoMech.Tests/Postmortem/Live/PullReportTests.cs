@@ -124,10 +124,23 @@ public class PullReportTests
     }
 
     [Test]
-    public void TheJobFollowsOnlyTheFirstMentionAndNeverAPossessive()
+    public void TheJobFollowsOneMentionAndAPossessiveOnlyWhenThereIsNoOther()
     {
         var names = new PlayerNames(Pull().Party, 0x10000001);
-        Assert.That(names.Plain("Player 2's arrow hit Player 3, and Player 3 fell on Player 1.", false), Is.EqualTo("Player 2's arrow hit Player 3 (PLD), and Player 3 fell on Player 1 (you)."));
+        Assert.That(names.Plain("Player 2's arrow hit Player 3, and Player 3 fell on Player 1.", false), Is.EqualTo("Player 2 (PLD)'s arrow hit Player 3 (PLD), and Player 3 fell on Player 1 (you)."));
+        Assert.That(names.Plain("Player 5's arrow hit Player 3. Player 5 was late.", false), Is.EqualTo("Player 5's arrow hit Player 3 (PLD). Player 5 (PLD) was late."));
+        Assert.That(names.Shared("Player 5's arrow missed, and Player 5's stack too.", false), Is.EqualTo("Player 5 (PLD)'s arrow missed, and Player 5's stack too."));
+        Assert.That(names.Plain("Player 5's arrow missed.", true), Is.EqualTo("D1's arrow missed."));
+    }
+
+    [Test]
+    public void ChatNamesWhoeverIsBlamedEvenWhenTheSentenceDoesNot()
+    {
+        var pull = Pull();
+        var finding = Finding(pull, 118, "x", 5) with { Summary = "Player 2 was left without a stack", AtFault = [pull.Party[1], pull.Party[4]] };
+        var report = PullReport.From(Judge.Decide(pull, [finding]), 0);
+        Assert.That(report.Names.Plain(report.Chat[0], false), Is.EqualTo("1:58 Mechanic x: Player 2 (PLD) was left without a stack. Blamed on: Player 5 (PLD)."));
+        Assert.That(PullReport.From(Judge.Decide(pull, [Finding(pull, 118, "x", 5)]), 0).Chat[0], Does.Not.Contain("Blamed on"));
     }
 
     [Test]

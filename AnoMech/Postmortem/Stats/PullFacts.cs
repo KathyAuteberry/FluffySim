@@ -7,7 +7,7 @@ namespace AnoMech.Postmortem.Stats;
 
 public enum PullEnd { Wipe, Clear }
 
-public sealed record Seat(uint EntityId, string Name, string World);
+public sealed record Seat(uint EntityId, string Name, string World, uint Job = 0);
 
 // What the record keeps of one analysed pull. Counts is false for a restart nobody is to blame for
 // and for a pull that just stopped.
@@ -27,7 +27,7 @@ public sealed record PullFacts(DateTimeOffset Start, uint Territory, double Leng
         var cause = !clear && v.Cause is { Confidence: >= Confidence.Likely, Key: not Judge.ResetKey } found ? found : null;
         return new(pull.Start, pull.Territory, pull.WipeAt ?? pull.Length, clear ? PullEnd.Clear : PullEnd.Wipe, clear || cause != null || IsWipe(v),
             cause?.Mechanic ?? "", cause?.Confidence == Confidence.Certain,
-            pull.Party.Select(m => new Seat(m.Id, m.Name, m.World)).ToList(),
+            pull.Party.Select(m => new Seat(m.Id, m.Name, m.World, m.Job)).ToList(),
             cause?.AtFault.Select(m => m.Id).Distinct().ToList() ?? [], recorder) { First = pull.First };
     }
 

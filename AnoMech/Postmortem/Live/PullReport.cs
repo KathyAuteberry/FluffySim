@@ -130,6 +130,9 @@ public sealed class PullReport
     {
         if (v.Cause is not { } cause) return [headline];
         var lines = new List<string> { $"{ReportText.Clock(cause.T)} {(cause.FromNorms ? "" : $"{cause.Mechanic}: ")}{headline}{(cause.Detail == "" ? "" : $" {Sentence(cause.Detail)}")}" };
+        // Chat has no line of its own for who is blamed.
+        if (cause.Confidence >= Confidence.Likely && cause.AtFault.Select(m => m.Name).Distinct().Where(n => !lines[0].Contains(n, StringComparison.Ordinal)).ToList() is { Count: > 0 } unnamed)
+            lines[0] += $" Blamed on: {string.Join(", ", unnamed)}.";
         var more = v.Chain.Skip(1).Where(f => f.Key != Judge.ResetKey).Select(f => (f.T, Text: $"This led to {f.Mechanic} at {ReportText.Clock(f.T)}: {Sentence(f.Summary)}"))
             .Concat(v.AlsoDecisive.Where(f => f.Summary != cause.Summary)
                 .Select(f => (f.T, Text: $"Would also have wiped you, {ReportText.Clock(f.T)} {f.Mechanic}{(f.FromNorms ? "" : ":")} {Sentence(f.Summary)}{Doubt(f)}"))).ToList();

@@ -24,7 +24,12 @@ public sealed record PullDetail(string Headline, string When, string Phase, stri
         return Rewrite(text => names.Replace(text, m => $"{{{ids[m.Value]}}}"));
     }
 
-    public PullDetail WithNames(Func<int, string> name) => Rewrite(text => Token.Replace(text, m => name(int.Parse(m.Groups[1].Value))));
+    // `tag` says who somebody is, such as their job, and is added once in each text.
+    public PullDetail WithNames(Func<int, string> name, Func<int, string>? tag = null) => Rewrite(text =>
+    {
+        var first = PlayerNames.Introductions(text, Token.Matches(text));
+        return Token.Replace(text, m => int.Parse(m.Groups[1].Value) is var id && tag != null && first.Contains(m.Index) ? name(id) + tag(id) : name(id));
+    });
 
     public PullDetail Merged(int from, int into) => Rewrite(text => text.Replace($"{{{from}}}", $"{{{into}}}", StringComparison.Ordinal));
 
