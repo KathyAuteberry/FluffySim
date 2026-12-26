@@ -253,10 +253,16 @@ presentation detail added since October still awaits an in-game check. The highe
     - Darkest Dance bait, where: next to the baiter's own second Water stack, an eighth of a turn further against the
       lights. The owner, Tuufless ("nearest position 2") and the Evansith deck ("Bait Closest always") agree, and so do
       all 37 retail pulls with readable positions; the second stack is on the side the group spread on in all of them.
-    - Elemental safe spots, **deck and bots differ** in two of eight patterns (2026-12-26, not changed): the deck gives
-      T/H the *starting light* on A/1/D/4 and turns against the lights, the bots give T/H the *safe spot* on that side.
-      So with NE/SW clockwise the deck sends T/H south and the bots north, and with N/S counterclockwise the
-      deck sends T/H north-east and the bots south-west. The deck's changelog says a "locked colors" change was reverted.
+    - Elemental safe spots, checked 2026-12-26: the bots keep T/H's *safe spot* on A/1/D/4, as the Kanabin PF material
+      does ("safe spots coloured group", and its linked "P3 reading safe spots [Elemental]" plan: A 1 D 4 = G1).
+      The Evansith deck still says otherwise: T/H take the *starting light* on red/purple and turn against the lights,
+      which is Mana's method. A change to "locked colors" was made and reverted there on 12/7; the deck doesn't say
+      what it was, and its pictures did not load. The two readings differ only for NE/SW clockwise (deck: T/H south,
+      bots: north) and N/S counterclockwise (deck: north-east, bots: south-west). Kanabin's worked examples are both
+      SE/NW, where they agree.
+      Retail, Elemental parties recognised by waymark 1 in the north-west, two pulls: N/S counterclockwise
+      (2026-12-16) sent T/H south-west, as the bots do; the clear checked on 2026-12-04 (recorded 2026-12-02) was
+      NE/SW counterclockwise, where both readings say west, so it proves nothing here. NE/SW clockwise: no pull yet.
     - Somber Dance bait: Tuufless gives it to the MT, or the ST if the MT is a PLD. The Evansith deck gives it to
       T1 and never to a PLD alone, who would lack Hallowed Ground in P5. In 35 of 36 retail pulls it was the tank
       who had not taken Darkest Dance; the other is that same PLD/WAR pull. So the two dances have opposite rules
