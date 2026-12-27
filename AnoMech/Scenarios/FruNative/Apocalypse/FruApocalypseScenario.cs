@@ -119,7 +119,8 @@ public sealed class FruApocalypseScenario : IScenario
         }
         world.Events.Add(22.87f, () => ResolveWater(1));
         world.Events.Add(24.95f, ResolveSpirit);
-        world.Events.Add(26, () => boss.MoveTo(Vector3.Zero, 12));
+        world.Events.Add(27.5f, () => boss.Cast(FruApocalypseActions.Reposition));
+        world.Events.Add(28.05f, () => boss.SetPosition(new Placement(Vector3.Zero, MathF.PI)));
         world.Events.Add(30.95f, () =>
         {
             boss.Cast(FruApocalypseActions.EruptionCast);
