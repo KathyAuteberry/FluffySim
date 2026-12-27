@@ -12,7 +12,7 @@ public class ProtocolTests
     // The peer types a relay passes from peers to the host; the rest are the host's alone.
     private static readonly string[] PeerTypes = ["hello", "claim", "release", "pose", "pong", "startCheckResponse", "startAbort", "entered",
         "sessionEnded", "resetRequest", "leaveRequest", "peerAppliedEnemyStatus", "peerAppliedRoleStatus", "streamGap", "streamLost", "acted",
-        "peerDispelled", "peerProvokedEnemy", "peerAttackedEnemy"];
+        "peerDispelled", "peerProvokedEnemy", "peerAttackedEnemy", "chat"];
 
     // Host messages are only typed by RelayWire; the rest falls to deserialization.
     [Test]
@@ -57,6 +57,50 @@ public class ProtocolTests
         }
         Assert.That(forms, Has.Length.GreaterThan(40));
         Assert.That(peerForms, Is.EqualTo(PeerTypes.Length), "every peer type checked");
+    }
+
+    // RelayClient drops what it can't read and goes on, so a 4.2.0 player just doesn't see chat.
+    // Numbered, a line it drops would leave a gap in the stream there for good.
+    [Test]
+    public void ChatIsRefusedBy420AndLeavesItsStreamWhole()
+    {
+        var id = RelayWire.PeerId(RelayWire.NewSecret());
+        var chat = JsonSerializer.SerializeToUtf8Bytes<MpMessage>(new ChatMessage(id, "hi", 1));
+        Rejects(() => ReceiveAs420(chat, true, id), "chat from the host");
+        Rejects(() => ReceiveAs420(chat, false, id), "chat from a peer");
+        Assert.That(ReceiveAs420(Bytes("{\"t\":\"ping\",\"SentAtMs\":5}"), true, id), Is.TypeOf<PingMessage>(), "what 4.2.0 knows still reads");
+
+        var stream = new SessionStream(id, true, 1, () => 0);
+        Assert.That(stream.Number(new ChatMessage(id, "hi")).Seq, Is.Zero);
+        Assert.That(stream.Number(new AnnouncementMessage("next")).Seq, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AHostOn420SaysNothingAboutChatAndReadsAsHavingNone()
+    {
+        var id = RelayWire.PeerId(RelayWire.NewSecret());
+        var state = JsonSerializer.SerializeToUtf8Bytes<MpMessage>(new MultiplayerSession { HostId = id }.ToMessage());
+        var session = new MultiplayerSession();
+        session.ApplyLobbyState((LobbyStateMessage)Receive(state, true, id));
+        Assert.That(session.HostHasChat);
+
+        var from420 = System.Text.Encoding.UTF8.GetString(state).Replace(",\"HasChat\":true", "");
+        Assert.That(from420, Does.Not.Contain("HasChat"));
+        session.ApplyLobbyState((LobbyStateMessage)Receive(Bytes(from420), true, id));
+        Assert.That(session.HostHasChat, Is.False);
+    }
+
+    [Test]
+    public void AChatLineNamesNoTextWhenLogged()
+        => Assert.That(new ChatMessage(Guid.NewGuid(), "secret").ToString(), Does.Not.Contain("secret"));
+
+    // The longest line there can be, in characters that take the most room on the wire, against
+    // what a receiver takes from a peer. The relay itself allows sixteen times that.
+    [Test]
+    public void TheLongestChatLineIsFarBelowThePeerLimit()
+    {
+        var (bytes, _) = RelayClient.Encode(new ChatMessage(Guid.NewGuid(), new string('あ', ChatText.MaxLength), long.MaxValue), compress: false);
+        Assert.That(bytes, Has.Length.LessThan(RelayWire.MaxPeerMessageBytes / 40));
     }
 
     // A frame that sends every status list at once, each slot full: the run's start.

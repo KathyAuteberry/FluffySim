@@ -199,15 +199,18 @@ public sealed class FruFulgentBladeScenario : IScenario
             }
     }
 
-    private void SwingAtTanks() => pandora?.Cast(ActionId.PandoraAttack, animationLock: 0.2f);
+    private void SwingAtTanks() => SwingAtTanks(pandora);
+    private void AutoAttackTanks() => AutoAttackTanks(world, pandora, targetedHelpers);
+
+    internal static void SwingAtTanks(SimEnemy? pandora) => pandora?.Cast(ActionId.PandoraAttack, animationLock: 0.2f);
 
     // The hitting helpers stand on Pandora, facing her way.
-    private void AutoAttackTanks()
+    internal static void AutoAttackTanks(SimWorld world, SimEnemy? pandora, SimEnemy?[] helpers)
     {
         if (pandora is null) return;
-        foreach (var helper in targetedHelpers) helper?.SetPosition(pandora.Placement());
-        if (world.Party.Get(PartyRole.MainTank) is { } mainTank) targetedHelpers[0]?.Cast(Actions.PandoraAutoAttack, mainTank);
-        if (world.Party.Get(PartyRole.OffTank) is { } offTank) targetedHelpers[1]?.Cast(Actions.PandoraAutoAttack, offTank);
+        foreach (var helper in helpers) helper?.SetPosition(pandora.Placement());
+        if (world.Party.Get(PartyRole.MainTank) is { } mainTank) helpers[0]?.Cast(Actions.PandoraAutoAttack, mainTank);
+        if (world.Party.Get(PartyRole.OffTank) is { } offTank) helpers[1]?.Cast(Actions.PandoraAutoAttack, offTank);
     }
 
     // As the bar ends: one random member of the four furthest to Pandora's left, and one of the

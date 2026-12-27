@@ -24,17 +24,18 @@ public sealed class UcobAddsScenario : IScenario
     public const float ClawEvery = 0.8f;
     public const int Claws = 5;
     public static readonly float[] PlummetAt = [9.60f, 66.31f];
-    public static readonly float[] LiquidHellAt = [12.89f, 75.46f];
+    public static readonly float[] LiquidHellAt = [12.89f, 75.59f];
     public const float LiquidHellEvery = 1.16f;
-    public static readonly float[] HatchesAt = [18.62f, 81.18f];
+    public static readonly float[] HatchesAt = [18.62f, 81.43f];
     public const float GenerateAfterHatches = 0.09f;
     // Two per rotation: after the Hatches and after Nael's line.
-    public static readonly float[] TwisterCasts = [23.86f, 41.02f, 86.42f, 103.60f];
-    public static readonly float[] QuoteAt = [28.56f, 91.26f];
-    public static readonly float[][] LineAt = [[33.66f, 36.73f, 39.88f], [96.36f, 99.43f, 102.53f]];
+    public static readonly float[] TwisterCasts = [23.86f, 41.02f, 86.72f, 103.72f];
+    public static readonly float[] QuoteAt = [28.56f, 91.36f];
+    public static readonly float[][] LineAt = [[33.66f, 36.73f, 39.88f], [96.47f, 99.53f, 102.69f]];
     // UNVERIFIED: the second Megaflare, which no recording reached.
-    public static readonly float[] MegaflareAt = [48.99f, 124.80f];
-    public static readonly float[] TankBustersAt = [58.15f, 113.70f];
+    public static readonly float[] MegaflareAt = [48.99f, 125.88f];
+    public static readonly float[] DeathSentenceAt = [58.15f, 114.04f];
+    public static readonly float[] RavensbeakAt = [58.15f, 114.78f];
     public const float SwapAfterBusters = 4.2f;
     public const float RavenDiveWalkBackAfter = 1.5f;
     // The party's damage decides when they fall; a strong party kills them during the second loop's
@@ -65,7 +66,7 @@ public sealed class UcobAddsScenario : IScenario
         new(LineAt[r][2], "Line 3"),
         new(TwisterCasts[2 * r + 1] + UcobTwintaniaScenario.TwisterHitsAfter, "Twisters"),
         new(MegaflareAt[r], "Megaflare"),
-        new(TankBustersAt[r], "Tank busters"),
+        new(DeathSentenceAt[r], "Tank busters"),
     }).Append(new LearnMarker(BossesFallAt, "Both fall")).OrderBy(m => m.Time).ToList();
 
     private readonly UcobAddsSettingsWindow settings = new();
@@ -110,7 +111,7 @@ public sealed class UcobAddsScenario : IScenario
             Line(r);
             Twister(2 * r + 1);
             Megaflare(MegaflareAt[r]);
-            TankBusters(TankBustersAt[r]);
+            TankBusters(r);
         }
         BothFall();
         world.Events.Add(EndsAt, () => { });
@@ -124,7 +125,7 @@ public sealed class UcobAddsScenario : IScenario
 
     // The tanks swap after each pair of tank busters, each taking the other's boss.
     public static PartyRole TwintaniaHolderAt(float time)
-        => TankBustersAt.Count(at => time >= at + SwapAfterBusters) % 2 == 0 ? PartyRole.MainTank : PartyRole.OffTank;
+        => RavensbeakAt.Count(at => time >= at + SwapAfterBusters) % 2 == 0 ? PartyRole.MainTank : PartyRole.OffTank;
 
     public static PartyRole NaelHolderAt(float time) => TwintaniaHolderAt(time) == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
 
@@ -221,13 +222,10 @@ public sealed class UcobAddsScenario : IScenario
         world.Events.Add(BossesFallAt + NaelFallsLineAfter, () => world.Map.BattleTalk(BNpcNameId.Nael, BattleTalkId.NaelFalls, 3000));
     }
 
-    private void TankBusters(float at)
+    private void TankBusters(int rotation)
     {
-        world.Events.Add(at, () =>
-        {
-            twintania?.Cast(Actions.DeathSentence, TwintaniaHolder);
-            nael?.Cast(Actions.Ravensbeak, NaelHolder);
-        });
-        world.Events.Add(at + SwapAfterBusters, TargetHolders);
+        world.Events.Add(DeathSentenceAt[rotation], () => twintania?.Cast(Actions.DeathSentence, TwintaniaHolder));
+        world.Events.Add(RavensbeakAt[rotation], () => nael?.Cast(Actions.Ravensbeak, NaelHolder));
+        world.Events.Add(RavensbeakAt[rotation] + SwapAfterBusters, TargetHolders);
     }
 }

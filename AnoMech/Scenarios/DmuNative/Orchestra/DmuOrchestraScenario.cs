@@ -27,6 +27,8 @@ public sealed class DmuOrchestraScenario : IScenario
 
     public const float CastAt = 2f;
     public const float FirstWave = CastAt + 5.89f;
+    private const float TankTellAt = FirstWave + 0.56f;
+    private const float TankTellSeconds = 6f;
     public const float SecondCast = CastAt + 8.17f;
     public const float SecondWave = CastAt + 9.06f;
     public const float FinalWave = CastAt + 12.55f;
@@ -55,6 +57,11 @@ public sealed class DmuOrchestraScenario : IScenario
             helpers[0]?.Cast(DmuP5Actions.Flare, party.Get(state.InvulnTank));
             helpers[4]?.Cast(DmuP5Actions.Flare, party.Get(state.DiffusionTank));
             for (var i = 0; i < 3; i++) helpers[i + 1]?.Cast(DmuP5Actions.Holy, party.Get(state.FirstHolies[i]));
+        });
+        world.Events.Add(TankTellAt, () =>
+        {
+            party.Get(state.DiffusionTank)?.AddStatus(DmuP5Actions.Status.FlareDiffusionNext, TankTellSeconds);
+            party.Get(state.InvulnTank)?.AddStatus(DmuP5Actions.Status.ChaoticHolyNext, TankTellSeconds);
         });
         world.Events.Add(SecondCast, () => kefka?.Cast(DmuP5Actions.MaddeningOrchestraSecond));
         world.Events.Add(SecondWave, () =>

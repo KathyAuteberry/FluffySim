@@ -151,6 +151,12 @@ internal static class SimAssets
         return omenPaths.Contains(path);
     }
 
+    // One attached to an actor, by its path: any effect the game's own files have, since a missing
+    // one can crash the client's file thread.
+    public static bool AllowActorVfx(string? path)
+        => path != null && path.Length <= NetGuard.MaxStringLength && path.StartsWith("vfx/", StringComparison.Ordinal)
+           && path.EndsWith(".avfx", StringComparison.Ordinal) && !path.Contains("..", StringComparison.Ordinal) && Natives.Data.FileExists(path);
+
     private static void AddOmenPath(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return;

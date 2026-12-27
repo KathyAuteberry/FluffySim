@@ -79,6 +79,11 @@ public sealed class DmuElementsScenario : IScenario
         world.Events.Add(0f, SpawnKefkaAndHelpers);
         world.Events.Add(2.4f, () => kefka?.Cast(DmuElementsActions.DefinitionOfInsanity));
         world.Events.Add(7.4f, SpawnChaosAndExdeath);
+        world.Events.Add(9.4f, () =>
+        {
+            chaos?.SetTargetable(true);
+            exdeath?.SetTargetable(true);
+        });
         world.Events.Add(9.6f, () =>
         {
             chaos?.Cast(DmuElementsActions.DecisiveBattleChaos);
@@ -133,10 +138,10 @@ public sealed class DmuElementsScenario : IScenario
     private void SpawnChaosAndExdeath()
     {
         chaos = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.ChaosP3, NameId: BNpcNameId.Chaos, Level: Level,
-            Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: LayoutId.ChaosP3,
+            Targetable: false, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: LayoutId.ChaosP3,
             Placement: new Placement(new Vector3(-8f, 0f, 0f), 0f)));
         exdeath = world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Exdeath, NameId: BNpcNameId.Exdeath, Level: Level,
-            Targetable: true, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: LayoutId.Exdeath,
+            Targetable: false, EnemyList: EnemyListMode.Always, Visibility: SpawnVisibility.Visible, LayoutId: LayoutId.Exdeath,
             Placement: new Placement(new Vector3(8f, 0f, 0f), 0f)));
     }
 

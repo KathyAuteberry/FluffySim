@@ -1,3 +1,4 @@
+using AnoMech.Core.Game.Party;
 using System.Numerics;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.DmuNative.ForsakenNull;
@@ -41,5 +42,18 @@ public class DmuForsakenNullTests
     {
         var failures = Enumerable.Range(0, 60).Select(i => ScenarioRun.Execute(typeof(DmuForsakenNullScenario), 0, 9000 + i)).Where(run => !run.Passed).ToList();
         Assert.That(failures, Is.Empty, () => $"{failures.Count}: " + string.Join("\n", failures.Take(3)));
+    }
+
+    [Test]
+    public void ABlackHoleKillsOnTouch()
+    {
+        var touchAt = DmuForsakenNullScenario.RoundStarts[0] + 6.5f;
+        var run = ScenarioRun.Execute(typeof(DmuForsakenNullScenario), 0, 1, new()
+        {
+            PlayerRole = PartyRole.CasterDps, StopAt = touchAt + 1f,
+            Takeovers = [new(touchAt, Vector2.Zero)],
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Deaths.Single(d => d.Role == PartyRole.CasterDps).Time, Is.EqualTo(touchAt + 0.16f).Within(0.05f));
     }
 }

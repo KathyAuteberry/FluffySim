@@ -158,22 +158,29 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         world.Events.Add(40.99f, () => party.ForEachActive(c => c.AddStatus(state.ChaosMysteries[1].Cast.Status, state.ChaosMysteries[1].Cast.DurationSecond)));
         
         ushort[] debuffsw3 = [StatusId.BeyondDeath, StatusId.AllaganField];
+        float[] durationw3 = [14f, 15f];
         world.OnDeathWithStatus(state.AllaganFieldStatus, DetonateAllaganFieldOnCorpse);
-        world.Events.Add(51.67f, () => state.Wave3.ForEach((i, c) => c.AddStatus(debuffsw3[i%2], 15f)));
+        world.Events.Add(51.67f, () => state.Wave3.ForEach((i, c) => c.AddStatus(debuffsw3[i%2], durationw3[i%2])));
         world.Events.Add(51.67f, () => state.Wave3.ForEach((i, c) => c.AddStatus(state.Wounds[i]? StatusId.WhiteWound : StatusId.BlackWound)));
-        world.Events.Add(66.34f, () => party.ForEachActive(c =>
-        {
-            if (c.HasStatus(state.BeyondDeathStatus))  c.Die(SimCharacterDeathExtensions.Environment, "Beyond Death not cleansed");
-            if (c.HasStatus(state.AllaganFieldStatus))
-            {
-                var helper = detonationHelpers[detonatioHelperIndex++ % 4];
-                world.Events.Add(0.34f, () => helper.SetPosition(c.Position));
-                world.Events.Add(0.44f, () => helper.Cast(UmadActions.DeathSurge));
-            }
-        }));
+        // UNVERIFIED under a lie: that the two swap effects but not timers.
+        world.Events.Add(65.34f, () => ResolveUncleansed(StatusId.BeyondDeath));
+        world.Events.Add(66.34f, () => ResolveUncleansed(StatusId.AllaganField));
         world.Events.Add(66.64f, () => party.ForEachActive(c => c.RemoveStatus(StatusId.WhiteWound)));
         world.Events.Add(66.64f, () => party.ForEachActive(c => c.RemoveStatus(StatusId.BlackWound)));
     }
+
+    private void ResolveUncleansed(ushort status) => party.ForEachActive(c =>
+    {
+        if (!c.HasStatus(status)) return;
+        if (status == state.BeyondDeathStatus)
+        {
+            c.Die(SimCharacterDeathExtensions.Environment, "Beyond Death not cleansed");
+            return;
+        }
+        var helper = detonationHelpers[detonatioHelperIndex++ % 4];
+        world.Events.Add(0.34f, () => helper.SetPosition(c.Position));
+        world.Events.Add(0.44f, () => helper.Cast(UmadActions.DeathSurge));
+    });
 
     private void Run_AccelerationBomb()
     {
@@ -295,6 +302,7 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         
         world.Events.Add(57.30f, () => neo_Exdeath_400041A4?.AddStatus(StatusId.KefkaLiesVfx, statusParam: state.Wave4TrueVal));
         world.Events.Add(57.39f, () => neo_Exdeath_400041A4?.Cast(state.Antilights[0].ResolveFloodAction, animationLock: 3.1f));
+        world.Events.Add(63.16f, () => neo_Exdeath_400041A4?.RemoveStatus(StatusId.KefkaLiesVfx));
         
         world.Events.Add(65.52f, () => neo_Exdeath_400041A4?.PlayActionTimeline(ActionTimelineId.WarpStart));
     }
@@ -308,9 +316,10 @@ public sealed class DmuKefkaSaysScenario : IMultiplayerReplayable
         
         world.Events.Add(16.42f, () => chaos_400041A5?.AddStatus(StatusId.KefkaLiesVfx, statusParam: state.ChaosMysteries[0].StatusValue));
         world.Events.Add(16.51f, () => chaos_400041A5?.Cast(state.ChaosMysteries[0].Cast.Action, animationLock: 3.0f));
-        world.Events.Add(31.35f, () => chaos_400041A5?.RemoveStatus(StatusId.KefkaLiesVfx));
+        world.Events.Add(26.39f, () => chaos_400041A5?.RemoveStatus(StatusId.KefkaLiesVfx));
         world.Events.Add(31.35f, () => chaos_400041A5?.AddStatus(StatusId.KefkaLiesVfx, statusParam: state.ChaosMysteries[1].StatusValue));
         world.Events.Add(31.43f, () => chaos_400041A5?.Cast(state.ChaosMysteries[1].Cast.Action, animationLock: 3.0f));
+        world.Events.Add(41.35f, () => chaos_400041A5?.RemoveStatus(StatusId.KefkaLiesVfx));
         
         world.Events.Add(43.49f, () => chaos_400041A5?.PlayActionTimeline(ActionTimelineId.WarpStart));
     }

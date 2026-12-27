@@ -19,6 +19,7 @@ internal static class NetGuard
     // Past the longest cast bar a player action has.
     public const float MaxPlayerCastSeconds = 10f;
     public const int MaxSessionPeers = 64;
+    public const int MaxPlayableScenarios = 1024;
     public const uint MaxHp = 50_000_000;
     public const float MaxMitigationSeconds = 120f;
 

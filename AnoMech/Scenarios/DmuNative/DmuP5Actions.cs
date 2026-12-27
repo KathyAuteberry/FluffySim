@@ -33,6 +33,13 @@ public static class DmuP5Actions
         public const uint BlackHoleTouch = 0xC61A;
     }
 
+    public static class Status
+    {
+        public const ushort FlareDiffusionNext = 0x14E6;
+        public const ushort ChaoticHolyNext = 0x14E7;
+        public const ushort DirectionalDisregard = 0xEE0;
+    }
+
     private const float ShortVuln = 0.96f;
     private const float HolyVuln = 3.96f;
 

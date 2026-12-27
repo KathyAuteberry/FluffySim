@@ -227,7 +227,7 @@ internal sealed class MultiplayerUi
 
     // ---- Session strip --------------------------------------------------------------------
 
-    internal void DrawSessionStrip(PartyPanelWindow partyPanel)
+    internal void DrawSessionStrip(PartyPanelWindow partyPanel, ChatWindow chat)
     {
         ImGui.AlignTextToFramePadding();
         DrawConnectionDot();
@@ -261,6 +261,8 @@ internal sealed class MultiplayerUi
 
         ImGui.SameLine();
         if (StripButton($"Party {mp.Session.Names.Count}/8###partyToggle")) partyPanel.ToggleRequested();
+        ImGui.SameLine();
+        chat.DrawToggleButton();
 
         if (mp.Embedded.IsRunning)
         {
@@ -379,13 +381,16 @@ internal sealed class MultiplayerUi
         }
 
         // Shown with both checksums rather than as a silently rejected Claim.
-        if (!mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId))
+        if (!mp.IsHost && mp.VersionProblem(mp.Session.HostId) is { } versionProblem)
         {
             var hostBuild = mp.Session.Builds.GetValueOrDefault(mp.Session.HostId);
-            ImGui.TextColored(WarnColor, "⚠ Different FluffySim build than the host -- update before taking a seat.");
+            ImGui.TextColored(WarnColor, $"⚠ {versionProblem}");
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip($"Yours: {PluginBuildInfo.Version} ({PluginBuildInfo.ShortChecksum})\nHost: {hostBuild?.Version ?? "?"} ({hostBuild?.ShortChecksum ?? "?"})");
+                ImGui.SetTooltip($"Yours: {mp.Build.Describe()}\nHost: {hostBuild?.Describe() ?? "?"}");
         }
+
+        if (mp.MissingScenario is { } missing)
+            ImGui.TextColored(WarnColor, $"⚠ The host picked \"{missing}\", which your version of FluffySim doesn't have.");
 
         if (mp.IsHost)
         {
@@ -424,12 +429,12 @@ internal sealed class MultiplayerUi
         if (selection is not { Scenario: { SupportsMultiplayer: true } scenario })
             return "Select a multiplayer-supported scenario.";
         if (mp.DebugBotPeerRefusal(scenario) is { } debugBotRefusal) return debugBotRefusal;
+        if (mp.UnplayableReason(scenario) is { } unplayable) return unplayable;
         if (selection.Strat is null) return "No strat available for the selected scenario/region.";
         var conflicts = scenario.SettingsConflicts;
         if (conflicts.Count > 0)
             return $"The fight can't produce these settings together:\n{string.Join("\n", conflicts)}";
-        if (mp.Session.ClaimedBy.Values.Any(mp.IsVersionMismatched))
-            return "A player is on a different plugin build -- everyone needs to match.";
+        if (mp.Session.Names.Keys.Select(mp.VersionProblem).FirstOrDefault(p => p != null) is { } versionProblem) return versionProblem;
         if (mp.MyClaimedRole == null) return "Take a seat in the Party panel first.";
         // A connected person without a seat would be left behind at Start.
         var seated = mp.Session.ClaimedBy.Values.ToHashSet();

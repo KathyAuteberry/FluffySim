@@ -16,10 +16,13 @@ public static class FruDarklitActions
     };
     public static readonly EnemyAction Water = new(40271)
     {
-        Effects = [Damage(split: Distribution.Stack(4))], Timing = new() { ImpactDelay = 0 },
+        Effects = [Damage(split: Distribution.Stack(4)), FruActions.MagicVulnerabilityUp(1f)], Timing = new() { ImpactDelay = 0 },
         Cast = new() { TargetsPartyForPresentation = true },
     };
     public static readonly EnemyAction SomberCast = new(40283);
-    public static readonly EnemyAction SomberFirst = new(40284) { Timing = new() { ImpactDelay = 0 } };
+    public static readonly EnemyAction SomberFirst = new(40284)
+    {
+        Effects = [OnTarget(ApplyStatus(FruConstants.StatusId.PhysicalVulnerabilityUp, 4f, atImpact: true))], Timing = new() { ImpactDelay = 1.1f },
+    };
     public static readonly EnemyAction SomberSecond = new(40285) { Timing = new() { ImpactDelay = 0 } };
 }

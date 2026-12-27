@@ -23,10 +23,14 @@ internal sealed class FakeZoneControl(FakeCharacter player, SimTimeline timeline
 
     public bool IsInInn() => !IsActive;
 
+    // How long after a Revert the real one still refuses a start, on the timeline's clock.
+    public float SettleSeconds { get; set; }
+    private float revertedAt = float.NegativeInfinity;
+
     public string? StartBlockedReason(out string? settling)
     {
-        settling = null;
-        return null;
+        settling = !IsActive && SettleSeconds > 0f && timeline.Clock() - revertedAt < SettleSeconds ? "the previous run" : null;
+        return settling == null ? null : $"{settling} is still settling";
     }
 
     public void EndSpeedBuffs() { }
@@ -46,6 +50,7 @@ internal sealed class FakeZoneControl(FakeCharacter player, SimTimeline timeline
         player.Position = innPosition;
         player.Rotation = innRotation;
         IsActive = false;
+        revertedAt = timeline.Clock();
     }
 
     public void ApplyWeather(byte weatherId) => timeline.Add("weather", id: weatherId.ToString(), name: "Weather", detail: "apply");

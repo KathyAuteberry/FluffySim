@@ -98,6 +98,7 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(StreamStateMessage), "streamState")]
 [JsonDerivedType(typeof(StreamGapMessage), "streamGap")]
 [JsonDerivedType(typeof(StreamLostMessage), "streamLost")]
+[JsonDerivedType(typeof(ChatMessage), "chat")]
 public abstract record MpMessage
 {
     // Its place in the sender's stream (SessionStream); 0 outside it.
@@ -147,19 +148,19 @@ internal interface IScenarioMidRunUpdateMessage : IHostOnlyMessage;
 
 // Peer -> host on connect. Version/Checksum catch a build mismatch before it desyncs. Stream*: the
 // peer's stream (a new epoch for each join) and how far it has taken the host's, -1 if not yet.
-// DebugBot: the peer's own debug bot plays its seat.
+// DebugBot: the peer's own debug bot plays its seat. Web: see PeerBuildInfo.
+// Playable: the FullNames of the scenarios it can play; null for all.
 public sealed record HelloMessage(Guid PeerId, string DisplayName, string Version, string Checksum, byte ClassJob = 0,
-    long StreamEpoch = 0, long StreamSent = 0, long StreamReceived = -1, bool DebugBot = false) : MpMessage, IPeerMessage, IUnsequencedMessage;
-
-public sealed record PeerBuildInfo(string Version, string Checksum)
-{
-    public string ShortChecksum => Checksum.Length >= 6 ? Checksum[..6] : Checksum;
-}
+    long StreamEpoch = 0, long StreamSent = 0, long StreamReceived = -1, bool DebugBot = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Web = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Playable = null) : MpMessage, IPeerMessage, IUnsequencedMessage;
 
 // Full state, so a client that missed an update self-heals and a late joiner resolves the same
 // scenario/strat/waymark and clock. ScenarioSettings is the display summary; ScenarioSettingsJson
 // is the same overrides for a peer to actually apply (see ScenarioSettingsSync). DebugBots: the
-// players, the host included, whose own debug bot plays their seat.
+// players, the host included, whose own debug bot plays their seat. HasChat: the host passes chat
+// on; 4.2.0 neither sends it nor does. ScenarioId: the scenario's FullName, which decides over
+// ScenarioIndex, a place in the sender's own list and all 4.2.0 knows.
 public sealed record LobbyStateMessage(
     Guid HostId,
     Dictionary<PartyRole, Guid> ClaimedBy,
@@ -173,7 +174,9 @@ public sealed record LobbyStateMessage(
     List<string>? ScenarioSettings = null,
     string? ScenarioSettingsJson = null,
     RunClockState? Clock = null,
-    List<Guid>? DebugBots = null) : MpMessage, IHostOnlyMessage;
+    List<Guid>? DebugBots = null,
+    bool HasChat = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ScenarioId = null) : MpMessage, IHostOnlyMessage;
 
 // The host's event clock when the message left. A peer starts its run from it instead of from
 // zero, which would leave it behind by the host's load time plus the travel time. FrameSeconds is
@@ -251,6 +254,16 @@ public sealed record PeerStatusMessage(Dictionary<Guid, PeerStatusEntry> Statuse
 // From whoever clicks Leave session. Ends the session for everyone only when
 // PeerId == Session.HostId; a departing peer is just dropped from the roster.
 public sealed record SessionEndedMessage(Guid PeerId) : MpMessage, IPeerMessage;
+
+// A chat line. From a peer, PeerId is the sender, as on every peer message; from the host, whose
+// line it passes on. Id is the writer's own number for it, which comes back to them as the host's
+// confirmation. Outside the stream because 4.2.0 refuses the type: numbered, it would leave a gap
+// there that never fills, and everything after it would wait.
+public sealed record ChatMessage(Guid PeerId, string Text, long Id = 0) : MpMessage, IPeerMessage, IUnsequencedMessage
+{
+    // Without the text, which must not reach a log.
+    public override string ToString() => $"{nameof(ChatMessage)} {{ PeerId = {PeerId}, Id = {Id} }}";
+}
 
 // Peer -> host. The host resets its authoritative run, which reaches everyone via EndMessage.
 public sealed record ResetRequestMessage(Guid PeerId) : MpMessage, IPeerMessage;

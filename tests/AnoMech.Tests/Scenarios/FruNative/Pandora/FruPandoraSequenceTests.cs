@@ -23,7 +23,7 @@ public class FruPandoraSequenceTests
                 Probe = p =>
                 {
                     if (scenario == typeof(FruPandoraSequenceScenario) && p.Crossed(42f))
-                        Assert.That(p.World.Children.OfType<SimEnemy>().Count(), Is.EqualTo(11));
+                        Assert.That(p.World.Children.OfType<SimEnemy>().Count(), Is.EqualTo(13));
                 },
             });
             Assert.That(run.Passed, run.ToString);

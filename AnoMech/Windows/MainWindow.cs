@@ -48,6 +48,7 @@ public unsafe class MainWindow : Window, IDisposable
     private ScenarioSidebarDuty? _openDuty;
     internal ScenarioPanelWindow ScenarioPanel { get; }
     internal PartyPanelWindow PartyPanel { get; }
+    internal ChatWindow Chat { get; }
     private readonly MultiplayerUi multiplayerUi;
     internal Vector2 ScenarioPanelAnchor { get; private set; }
     internal Vector2 RightPanelAnchor { get; private set; }
@@ -126,6 +127,7 @@ public unsafe class MainWindow : Window, IDisposable
         this.plugin = plugin;
         ScenarioPanel = new ScenarioPanelWindow(this);
         PartyPanel = new PartyPanelWindow(this, Plugin.Multiplayer);
+        Chat = new ChatWindow(Plugin.Multiplayer);
         multiplayerUi = new MultiplayerUi(plugin);
         IsOpen = false;
         RestoreSelectedScenario();
@@ -449,7 +451,10 @@ public unsafe class MainWindow : Window, IDisposable
             foreach (var scenario in Plugin.Game.Catalog.ScenariosOf(phase))
             {
                 var selected = _selectedScenario == scenario;
-                var mpUnsupported = inSession && !scenario.SupportsMultiplayer;
+                var refusal = !inSession ? null
+                    : guest ? "The host picks the scenario."
+                    : !scenario.SupportsMultiplayer ? "This scenario doesn't support multiplayer."
+                    : Plugin.Multiplayer.UnplayableReason(scenario);
                 if (selected) PushSelectedScenarioStyle();
                 else PushScenarioHoverStyle();
                 // Zone-qualified: two zones can hold same-named scenarios (UMAD and UCOB
@@ -457,11 +462,11 @@ public unsafe class MainWindow : Window, IDisposable
                 // button unclickable.
                 ImGui.PushID(scenario.FullName());
                 var buttonWidth = sectionRight - ImGui.GetCursorScreenPos().X;
-                ImGui.BeginDisabled(mpUnsupported || guest);
+                ImGui.BeginDisabled(refusal != null);
                 var clicked = ImGui.Button(scenario.DisplayName(), new Vector2(buttonWidth, 0));
                 ImGui.EndDisabled();
-                if ((mpUnsupported || guest) && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                    ImGui.SetTooltip(guest ? "The host picks the scenario." : "This scenario doesn't support multiplayer.");
+                if (refusal != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                    ImGui.SetTooltip(refusal);
                 if (selected)
                 {
                     DrawSelectionAccent();
@@ -973,7 +978,7 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void DrawSession()
     {
-        multiplayerUi.DrawSessionStrip(PartyPanel);
+        multiplayerUi.DrawSessionStrip(PartyPanel, Chat);
         multiplayerUi.DrawSessionMessages(Selection);
     }
 

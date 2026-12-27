@@ -11,12 +11,12 @@ internal static class FruDiamondDustActions
     public static readonly EnemyAction Axe = new(ActionId.AxeKick) { Cast = new() { AnimationLock = 2.1f }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0f } };
     public static readonly EnemyAction Scythe = Axe with { ActionId = ActionId.ScytheKick, Area = new() { Size = 4f } };
     public static readonly EnemyAction Icicle = new(ActionId.IcicleImpact) { Cast = new() { AnimationLock = 2.1f }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0f } };
-    public static readonly EnemyAction Stone = new(ActionId.FrigidStone) { Cast = new() { AnimationLock = 2.1f }, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))], Timing = new() { ImpactDelay = 0f } };
+    public static readonly EnemyAction Stone = new(ActionId.FrigidStone) { Cast = new() { AnimationLock = 2.1f }, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal)), FruActions.MagicVulnerabilityUp(2f)], Timing = new() { ImpactDelay = 0f } };
     public static readonly EnemyAction Cone = new(ActionId.DiamondDustHouseOfLight)
     {
         Cast = new() { AnimationTargetsCaster = true, AnimationLock = 2.1f },
         Area = new() { Size = MathF.PI / 12f },
-        Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))],
+        Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal)), FruActions.MagicVulnerabilityUp(2f)],
         Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction NeedleCircle = new(ActionId.FrigidNeedleCircle) { Cast = new() { AnimationLock = 1.1f }, Effects = [Damage(Severity.Lethal)], Timing = new() { ImpactDelay = 0f } };

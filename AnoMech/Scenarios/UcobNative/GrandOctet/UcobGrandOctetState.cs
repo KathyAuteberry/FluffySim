@@ -15,9 +15,6 @@ public sealed class UcobGrandOctetStateOverrides
 
 public sealed class UcobGrandOctetState
 {
-    // UNVERIFIED: whether she can take the slot opposite Bahamut, the only one never recorded.
-    private static readonly int[] TwintaniaOffsets = [45, 90, 135, 225, 270, 315];
-
     public int BahamutBearing { get; }
     public int NaelBearing { get; }
     public int TwintaniaBearing { get; }
@@ -40,7 +37,7 @@ public sealed class UcobGrandOctetState
     {
         var bearings = Enumerable.Range(0, 8).Select(i => 45 * i).ToArray();
         BahamutBearing = overrides.BahamutBearing ?? rng.NextObj(bearings);
-        TwintaniaBearing = (BahamutBearing + rng.NextObj(TwintaniaOffsets)) % 360;
+        TwintaniaBearing = rng.NextObj(bearings.Where(b => b != BahamutBearing).ToArray());
         NaelBearing = rng.NextObj(bearings.Where(b => b != BahamutBearing && b != TwintaniaBearing).ToArray());
         var dragons = rng.Shuffle(new[] { UcobDragon.Firehorn, UcobDragon.Iceclaw, UcobDragon.Thunderwing, UcobDragon.TailOfDarkness, UcobDragon.FangOfLight });
         Dragons = bearings.Where(b => b != BahamutBearing && b != NaelBearing && b != TwintaniaBearing)

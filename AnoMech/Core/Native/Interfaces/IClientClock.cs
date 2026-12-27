@@ -11,6 +11,7 @@ public interface IClientClock
 
     void SetSpeed(float speed);
 
-    // Every frame: hands the clock back as soon as the stay ends.
+    // Every frame: hands the clock back as soon as the stay ends, and keeps it running through a
+    // stay in which the client's own game time has stopped.
     void Tick();
 }

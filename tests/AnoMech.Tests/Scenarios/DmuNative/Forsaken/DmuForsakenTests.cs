@@ -1,3 +1,5 @@
+using AnoMech.Scenarios.DmuNative;
+using AnoMech.Core.SimObjects;
 using System.Numerics;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
@@ -128,5 +130,32 @@ public class DmuForsakenTests
             Assert.That(MathF.Abs(back.X - front.X), Is.LessThan(1.5f), $"column {c}");
             if (c > 0) Assert.That(front.X, Is.GreaterThan(spots[columnsWestToEast[c - 1][0]].X + 3f), $"column {c}");
         }
+    }
+
+    [Test]
+    public void KefkaHoldsAllThingsEndingsFacingUntilHisNextHit()
+    {
+        var facing = new Dictionary<float, float>();
+        var onTank = 0f;
+        ScenarioRun.Execute(typeof(DmuForsakenScenario), 0, 7, new()
+        {
+            StopAt = 111f,
+            Probe = p =>
+            {
+                var kefka = p.World.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == DmuConstants.BNpcBaseId.GodKefka);
+                if (kefka is null) return;
+                foreach (var at in new[] { 38.6f, 53.3f, 59.8f, 74.3f, 80.8f, 95.3f })
+                    if (p.Crossed(at)) facing[at] = kefka.Rotation;
+                if (p.Crossed(110.5f) && p.Member(OffTank) is { } tank)
+                    onTank = MathF.Cos(kefka.Rotation - MathF.Atan2(tank.Position.X - kefka.Position.X, tank.Position.Z - kefka.Position.Z));
+            },
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(facing[53.3f], Is.EqualTo(facing[38.6f]).Within(0.01f));
+            Assert.That(facing[74.3f], Is.EqualTo(facing[59.8f]).Within(0.01f));
+            Assert.That(facing[95.3f], Is.EqualTo(facing[80.8f]).Within(0.01f));
+            Assert.That(onTank, Is.GreaterThan(0.99f), "back on the tank after the last one");
+        });
     }
 }

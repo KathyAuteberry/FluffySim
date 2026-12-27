@@ -115,4 +115,9 @@ public sealed class DmuArena
         kefka.Cast(ActionId.Teleport, animationLock: 0.6f);
         kefka.SetPosition(new Placement(Vector3.Zero, kefka.Rotation));
     }
+
+    public void FaceKefkaNorth()
+    {
+        if (Kefka is { } kefka) kefka.Face(kefka.Position with { Z = kefka.Position.Z - 10f });
+    }
 }

@@ -102,8 +102,10 @@ public sealed record EffectTargetPacket(uint Target, List<ActionEffectEntry>? Ef
 public sealed record EffectResultPacket(uint Actor, uint Sequence, byte TargetIndex, uint Health, uint MaxHealth, List<StatusSlotPacket>? Statuses = null) : GamePacket;
 
 // An argument that names an actor goes as ArgActor, at Args[ArgIndex]. OwnerOnly: an ActorControlSelf
-// only the seat's own client acts on.
-public sealed record ControlPacket(uint Actor, uint Category, uint[] Args, int ArgIndex = -1, uint ArgActor = 0, bool OwnerOnly = false) : GamePacket;
+// only the seat's own client acts on. Vfx: a head marker the host attached itself, by the id a
+// RemoveStaticVfxPacket names; a build that doesn't know the field plays the plain head marker.
+public sealed record ControlPacket(uint Actor, uint Category, uint[] Args, int ArgIndex = -1, uint ArgActor = 0, bool OwnerOnly = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] uint Vfx = 0) : GamePacket;
 
 public sealed record ControlTargetPacket(uint Actor, uint Category, uint Target, uint[] Args, int ArgIndex = -1, uint ArgActor = 0) : GamePacket;
 
@@ -134,6 +136,13 @@ public sealed record WeatherPacket(byte WeatherId, float Transition, bool AfterL
 // it holds on that seat, as SimPlayer does for the local player.
 public sealed record AfflictionsPacket(uint Actor, bool Status, bool Control) : GamePacket;
 
+// Actor: attached to that actor rather than standing in the world. 4.2.0 throws out a whole message
+// over a packet kind it doesn't know but ignores an unknown field, so these carry both.
 public sealed record SpawnStaticVfxPacket(uint Id, string Path, float X, float Y, float Z, float Rotation,
-    float ScaleX, float ScaleY, float ScaleZ) : GamePacket;
-public sealed record RemoveStaticVfxPacket(uint Id) : GamePacket;
+    float ScaleX, float ScaleY, float ScaleZ,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] uint Actor = 0) : GamePacket;
+
+// Lifetime: the seconds an attached one had been up on the host.
+public sealed record RemoveStaticVfxPacket(uint Id,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] uint Actor = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] float Lifetime = 0f) : GamePacket;

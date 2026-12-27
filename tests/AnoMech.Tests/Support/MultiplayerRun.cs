@@ -69,10 +69,11 @@ internal sealed class MultiplayerRun
     // as forced rolls replay it. interrupt: the faults to put on the links, by client (the host 0,
     // then the peers), before anyone connects. inputs: what a client's player does, by client and
     // seconds into the host's fight. configure: each client's own settings, before anyone connects.
+    // nextDuty: played after the last run, the host going straight to it.
     public static MultiplayerRun Play(Type scenarioType, int strat, int seed, PlayerSeat host, IReadOnlyList<PlayerSeat> peers,
         ConnectionProfile? hostLink = null, ConnectionProfile? peerLink = null, double timeout = 600, bool immortal = false, int runs = 1,
         Action<TestRelay>? interrupt = null, IEnumerable<(double At, int Client, Action<TestClient> Input)>? inputs = null,
-        Action<TestClient>? configure = null, string? scenarioName = null)
+        Action<TestClient>? configure = null, string? scenarioName = null, Type? nextDuty = null)
     {
         var run = new MultiplayerRun(seed, host, peers, hostLink ?? TestRelay.Perfect, peerLink ?? TestRelay.Perfect);
         interrupt?.Invoke(run.Relay);
@@ -88,6 +89,7 @@ internal sealed class MultiplayerRun
                 if (i > 0) run.Reset();
                 run.Fight(scenarioType, strat, seed, timeout, scenarioName);
             }
+            if (nextDuty != null) run.Fight(nextDuty, strat, seed, timeout, null, leaveFirst: true);
         }
         catch (Exception e)
         {
@@ -131,13 +133,16 @@ internal sealed class MultiplayerRun
     }
 
     // scenarioName picks one of several catalog entries that share a scenario type.
-    private void Fight(Type scenarioType, int strat, int seed, double timeout, string? scenarioName)
+    private void Fight(Type scenarioType, int strat, int seed, double timeout, string? scenarioName, bool leaveFirst = false)
     {
         // As a player would: Start does nothing while the host's link is down.
         RunUntil(() => Host.Multiplayer.IsConnected, StartSeconds, "the host's link to be up");
+        // Both in one click, as FluffySim Web's host does it.
+        if (leaveFirst) Host.Do(() => Host.Game.Leave());
         Host.Do(() => Host.Multiplayer.StartScenario(new AnoMech.ScenarioSelection(
             Host.Game.Catalog.Scenarios.First(s => s.GetType() == scenarioType && (scenarioName == null || s.Name == scenarioName)), strat, 0, seed, null)));
         bool Refused() => Host.Multiplayer.StartCheckFailureReason != null || Host.Multiplayer.RunEndReason != null;
+        if (leaveFirst) RunUntil(() => Host.Game.ActiveScenario == null, StartSeconds, "the host leaving the last duty");
         RunUntil(() => Host.Game.ActiveScenario != null || Refused(), StartSeconds, "the host starting the fight");
         StartedAt = Relay.Now;
         RunUntil(() => Peers.All(p => p.Game.ActiveScenario != null) || Refused(), StartSeconds, "everyone entering the fight");

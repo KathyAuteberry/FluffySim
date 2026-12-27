@@ -153,6 +153,7 @@ public sealed partial class MultiplayerManager
         StampEventClock();
         SubscribeGameEventsOnce();
         DrainPendingMessages();
+        DrainPendingChat();
         TickReconnect();
 
         // Before the IsConnected return below: the join may still be connecting or reconnecting.

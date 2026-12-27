@@ -124,4 +124,30 @@ public class DmuGravenImage2Tests
         });
         Assert.That(run.Deaths.Any(d => d.Cause.Contains("unsoaked")), run.ToString);
     }
+
+    [Test]
+    public void KefkaTurnsOnlyForRevoltingRuinUntilThreeSecondsAfterItThenFollowsHisTank()
+    {
+        var scenario = new DmuGravenImage2Scenario();
+        var turned = new List<string>();
+        float? held = null;
+        float? off = null;
+        ScenarioRun.Execute(typeof(DmuGravenImage2Scenario), 0, 1, new()
+        {
+            PlayerRole = PartyRole.MainTank, ScenarioFactory = () => scenario, StopAt = 32f,
+            Takeovers = [new(28f, new Vector2(10f, 0f))],
+            Probe = p =>
+            {
+                if (scenario.LastState?.Objects.Kefka is not { } kefka) return;
+                if (p.Crossed(27.6f)) held = kefka.Rotation;
+                if (p.Time < 27.3f && MathF.Cos(kefka.Rotation - MathF.PI) < 0.99f) turned.Add($"{p.Time:F2}: {kefka.Rotation:F2}");
+                if (held is { } aimed && p.Time < 30.2f && MathF.Cos(kefka.Rotation - aimed) < 0.99f) turned.Add($"{p.Time:F2}: {kefka.Rotation:F2}");
+                if (p.Crossed(31f) && p.Member(scenario.Swap!.Holder) is { } tank)
+                    off = MathF.Cos(kefka.Rotation - MathF.Atan2(tank.Position.X - kefka.Position.X, tank.Position.Z - kefka.Position.Z));
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(turned, Is.Empty);
+        Assert.That(off, Is.GreaterThan(0.99f));
+    }
 }

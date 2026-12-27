@@ -120,18 +120,19 @@ public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
             world.Map.AddEffect(FirstJudgmentArena, 0);
             world.Map.AddEffect(SecondJudgmentArena, 0);
             state.Objects.Kefka = arena.Kefka;
-            if (arena.Kefka is { } kefka && Alive(PartyRole.MainTank) is { } tank)
-            {
-                kefka.SetTarget(tank, false);
-                kefka.KeepFacing(tank);
-            }
+            if (Alive(PartyRole.MainTank) is { } tank) arena.Kefka?.SetTarget(tank, false);
             trap.Apply(state.TrapSupport, state.TrapDps, 22.81f);
         });
         foreach (var at in AutoAttacks) world.Events.Add(at, AutoAttack);
         world.Events.Add(1.59f, () => arena.Kefka?.Cast(DmuActions.TeleTrouncing));
         world.Events.Add(7.34f, ApplyTelePortents);
+        world.Events.Add(9.85f, () => arena.Kefka?.KeepFacing(Alive(PartyRole.MainTank)));
         world.Events.Add(14.41f, () => DropPaddles(early: true));
-        world.Events.Add(15.66f, () => arena.Kefka?.Cast(DmuActions.GravenImage));
+        world.Events.Add(15.66f, () =>
+        {
+            arena.Kefka?.KeepFacing(null);
+            arena.Kefka?.Cast(DmuActions.GravenImage);
+        });
         world.Events.Add(17.39f, () => DropPaddles(early: false));
         world.Events.Add(19.41f, TetherWills);
         world.Events.Add(20.78f, () => arena.Kefka?.Cast(DmuActions.StatueGlance));
@@ -154,6 +155,7 @@ public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
         });
         world.Events.Add(36.41f, () =>
         {
+            arena.FaceKefkaNorth();
             arena.Kefka?.Cast(DmuActions.MysteryMagic);
             DmuMysteryMagic.CastThunder(arena, state.Thunder);
         });
@@ -191,7 +193,7 @@ public sealed class DmuGravenImage3Scenario : IMultiplayerReplayable
     {
         if (arena.Kefka is not { IsActive: true, IsCasting: false } kefka || Alive(PartyRole.MainTank) is not { } tank) return;
         if (Vector2.Distance(Flat(kefka.Position), Flat(tank.Position)) > 12f) return;
-        kefka.Cast(DmuActions.AutoAttack, tank);
+        kefka.Cast(DmuActions.AutoAttackWithoutTurning, tank);
     }
 
     private void ApplyTelePortents()

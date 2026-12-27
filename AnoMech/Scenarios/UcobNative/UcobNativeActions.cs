@@ -194,6 +194,7 @@ public static class UcobNativeActions
     public static readonly EnemyAction BecomeGolden = Visual(ActionId.BecomeGolden);
     // UNVERIFIED: the smallest stack that lives; the guide asks for all eight.
     public static readonly EnemyAction MornAfah = Lock(ActionId.MornAfah, 1.6f, Damage(split: Distribution.Stack(8)));
+    public static readonly EnemyAction MornAfahEnrage = Visual(ActionId.MornAfahEnrage);
     // Each hit lands on whoever the boss targets, and on anyone within 4y of them.
     public static readonly EnemyAction AkhMorn = Lock(ActionId.AkhMorn, 0.1f, Damage(TankBuster));
     public static readonly EnemyAction AkhMornFollowUp = Instant(ActionId.AkhMornFollowUp, Damage(TankBuster));

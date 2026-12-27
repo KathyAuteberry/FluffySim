@@ -47,7 +47,7 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
     private const float RavenSpreadRadius = 9.2f;
     private const float TwisterSpreadRadius = 12f;
     private const float FrontHatchTakenAfter = 6.35f;
-    private const float GatherAfterTwisterHit = 1.9f;
+    private const float GatherAfterTwisterHit = 1.55f;
     private const float TooShortToGrade = 1.5f;
 
     private static readonly Vector2 Gather = new(0f, -4f);
@@ -248,8 +248,8 @@ public sealed class UcobAddsAi : IScenarioAi<UcobAddsState>, ILearnTexts
 
     private void TanksSwapPlacesAfterTheBusters(int rotation)
     {
-        var at = TankBustersAt[rotation] + SwapAfterBusters - 0.2f;
-        var swapped = TankBustersAt[rotation] + SwapAfterBusters;
+        var at = RavensbeakAt[rotation] + SwapAfterBusters - 0.2f;
+        var swapped = RavensbeakAt[rotation] + SwapAfterBusters;
         One(at, MainTank, TankSpot(MainTank, swapped));
         One(at, OffTank, TankSpot(OffTank, swapped));
     }

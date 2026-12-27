@@ -79,6 +79,8 @@ Practice with up to seven friends; bots play the seats nobody takes. Everyone ne
 3. The host picks the scenario, strategy and settings, and starts the run. Scenarios without multiplayer support are greyed out.
 4. **Return to inn** takes the whole party back. Everyone stays in the session for the next attempt.
 
+Everyone in the session can write to each other in the **FluffySim Chat** window, in the inn and during a run. It works without being in the same party in game, and nothing you write there goes into the game's own chat. **Enter** sends and gives the keyboard back to the game; **Shift+Enter** sends and lets you go on typing. The **Chat** button opens and closes the window and counts what you haven't read. **Mute** hides what one player writes, for you only. Messages aren't saved: they are gone once you leave the session. If you'd rather open the window yourself, turn off **Open the chat in multiplayer sessions** in Settings.
+
 Pause, Learn Mode and JESUS TAKE THE WHEEL are for solo practice only.
 
 Sessions run on the **FluffySim Default Server** (`mp.fluffysim.net`) in Japan, so there is nothing to set up. To use your own server instead, choose **Custom server** in Settings; everyone in the session has to enter the same address. See [how to run a server](https://github.com/KathyAuteberry/FluffySim/blob/master/AnoMech.Relay.Host/README.md).

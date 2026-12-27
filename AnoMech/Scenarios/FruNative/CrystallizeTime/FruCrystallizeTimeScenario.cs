@@ -195,6 +195,7 @@ public sealed class FruCrystallizeTimeScenario : IScenario
         world.Events.Add(64f, () => oracle?.Cast(ActionId.AkhMornOracle, animationLock: 4.1f));
         for (var hit = 0; hit < 4; hit++)
             world.Events.Add(69f + 1.05f * hit, AkhMorn);
+        world.Events.Add(71.1f, EdgeOfOblivion);
         world.Events.Add(72.2f, () => usurper?.Cast(40249, animationLock: 0.9f));
         world.Events.Add(72.2f, () => oracle?.Cast(40304, animationLock: 0.9f));
         world.Events.Add(79.0f, () => CastAt(tidalHelpers[0], FruCrystallizeTimeActions.MornAfah, world.Party.Get(PartyRole.MainTank)));

@@ -74,7 +74,9 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
     public List<(int Client, double Down, double Up)> Outages { get; } = [];
     // Everything the clients handed their links, and what reached each, in order.
     public List<Carried> Sends { get; } = [];
-    public List<(int To, Carried Carried)> Delivered { get; } = [];
+    public List<(int To, Carried Carried, double At)> Delivered { get; } = [];
+    // Clients, by number, that read what reaches them and send as FluffySim 4.2.0 does (TestWire).
+    public HashSet<int> On420 { get; } = [];
     public int FaultsApplied { get; private set; }
     public int TriggersPending => afterSending.Count + beforeReceiving.Count;
 
@@ -392,7 +394,11 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
                 MpMessage? message;
                 try
                 {
-                    message = RelayClient.Read(outgoing.Body, outgoing.Compressed, sender.IsHost, sender.Identity, new TrafficBudget());
+                    message = relay.On420.Contains(relay.identities.IndexOf(Identity))
+                        ? TestWire.ReceiveAs420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity)
+                        : relay.On420.Contains(relay.identities.IndexOf(sender.Identity))
+                        ? TestWire.ReceiveFrom420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity)
+                        : RelayClient.Read(outgoing.Body, outgoing.Compressed, sender.IsHost, sender.Identity, new TrafficBudget());
                 }
                 catch (Exception e)
                 {
@@ -401,7 +407,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
                 }
                 if (message == null) continue;
                 if (relay.Receiving(this, outgoing.Carried)) return;
-                relay.Delivered.Add((relay.identities.IndexOf(Identity), outgoing.Carried));
+                relay.Delivered.Add((relay.identities.IndexOf(Identity), outgoing.Carried, now));
                 if (sender.IsHost) relay.MaxHostDelay = Math.Max(relay.MaxHostDelay, now - outgoing.SentAt);
                 MessageReceived?.Invoke(message, sender.IsHost, sender.Id, sender.Identity);
             }

@@ -17,11 +17,17 @@ public sealed class MultiplayerSession
     public Dictionary<Guid, byte> Jobs { get; private set; } = new();
     // The players whose own debug bot plays their seat.
     public HashSet<Guid> DebugBots { get; private set; } = new();
+    // The host's copy alone: what those players can play who can't play everything, by FullName.
+    public Dictionary<Guid, HashSet<string>> Playable { get; } = new();
     public bool Started { get; set; }
+    // The host passes ChatMessage on.
+    public bool HostHasChat { get; private set; }
 
     // Indices into Game.Catalog.Scenarios and that scenario's AiStrats/WaymarkPresets; -1 = the host
     // hasn't picked a scenario yet.
     public int ScenarioIndex { get; set; } = -1;
+    // The scenario's FullName; null from a 4.2.0 host.
+    public string? ScenarioId { get; set; }
     public int SelectedAi { get; set; }
     public int SelectedWaymark { get; set; }
 
@@ -40,13 +46,15 @@ public sealed class MultiplayerSession
     {
         HostId = msg.HostId;
         ClaimedBy = new Dictionary<PartyRole, Guid>(msg.ClaimedBy.Where(kv => Enum.IsDefined(kv.Key)));
-        Names = msg.Names.Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key, kv => NetGuard.Clean(kv.Value));
+        Names = msg.Names.Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key, kv => PlayerName.Clean(kv.Value));
         Builds = msg.Builds.Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key,
-            kv => new PeerBuildInfo(NetGuard.Clean(kv.Value.Version), NetGuard.Clean(kv.Value.Checksum)));
+            kv => new PeerBuildInfo(NetGuard.Clean(kv.Value.Version), NetGuard.Clean(kv.Value.Checksum), kv.Value.Web));
         Jobs = msg.Jobs.Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key, kv => NetGuard.ClassJob(kv.Value));
         DebugBots = NetGuard.Cap(msg.DebugBots, NetGuard.MaxSessionPeers).ToHashSet();
         Started = msg.Started;
+        HostHasChat = msg.HasChat;
         ScenarioIndex = msg.ScenarioIndex;
+        ScenarioId = msg.ScenarioId == null ? null : NetGuard.Clean(msg.ScenarioId);
         SelectedAi = msg.SelectedAi;
         SelectedWaymark = msg.SelectedWaymark;
         ScenarioSettings = NetGuard.Cap(msg.ScenarioSettings, MaxScenarioSettingLines).Select(NetGuard.Clean).ToList();
@@ -56,7 +64,7 @@ public sealed class MultiplayerSession
     public LobbyStateMessage ToMessage() => new(
         HostId, new Dictionary<PartyRole, Guid>(ClaimedBy), new Dictionary<Guid, string>(Names),
         new Dictionary<Guid, PeerBuildInfo>(Builds), new Dictionary<Guid, byte>(Jobs), Started, ScenarioIndex, SelectedAi, SelectedWaymark,
-        new List<string>(ScenarioSettings), ScenarioSettingsJson, DebugBots: DebugBots.ToList());
+        new List<string>(ScenarioSettings), ScenarioSettingsJson, DebugBots: DebugBots.ToList(), HasChat: true, ScenarioId: ScenarioId);
 
     public PartyRole? RoleOf(Guid peerId) =>
         ClaimedBy.Where(kv => kv.Value == peerId).Select(kv => (PartyRole?)kv.Key).FirstOrDefault();

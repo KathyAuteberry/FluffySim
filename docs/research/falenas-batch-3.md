@@ -24,7 +24,7 @@ guide wherever the party did something else.
 | Duty | Result |
 |---|---|
 | UWU | Every timed cast within 0.1 to 0.4 s; the rest depends on damage (gaol, nails, plumes). **One error, fixed:** Ultimate Annihilation's Crimson Cyclone lacked the cross (11104) it leaves behind, 19,000 to 24,000 on a non-tank. |
-| UCoB | P1, Heavensfall, Nael and the trios within 0.1 s, P5 within 0.12 to 0.36 s. **One error, fixed:** P4's second pair of tank busters comes at 113.70 s. |
+| UCoB | P1, Heavensfall, Nael and the trios within 0.1 s, P5 within 0.12 to 0.36 s. **One error, fixed:** P4's second pair of tank busters comes at 113.70 s. (Corrected 2026-12-30: only Twintania's; Nael's follows 0.7 s later, see `lime-batch-6.md`.) |
 | FRU | Everything reached within about 0.1 s. Nothing to fix. |
 | DMU | Everything reached within about 0.1 s, up to Forsaken Null's first set. Only the autos drift, and Black Hole's late 47856 hits up to 0.1 to 0.5 s later than in the sim. Nothing to fix. |
 

@@ -34,11 +34,12 @@ public sealed class FruParadiseRegainedScenario : IScenario
     private SimEnemy? pandora;
     internal SimEnemy? SharedPandora { get; set; }
     internal float PolarizingOffset { get; set; }
+    // The full phase's second Paradise passes without a word.
+    internal bool Silent { get; set; }
     private SimEnemy? busterHelper;
     private SimEnemy? towerHelper;
     private readonly MapEffectTower?[] towers = new MapEffectTower?[3];
     private SimTether? wingTether;
-    private const uint NoActor = 0xE0000000;
     // Per round: the light line's helper, then the dark one's.
     private readonly SimEnemy?[,] lineHelpers = new SimEnemy?[4, 2];
     private readonly bool[] linesAimed = new bool[4];
@@ -105,6 +106,7 @@ public sealed class FruParadiseRegainedScenario : IScenario
             world.Events.Add(EchoAt(r) + offset, () => Echo(r));
         }
         world.Events.Add(49.45f + offset, () => BattleTalk(0x29, GaiaBattleTalk));
+        world.Events.Add(54.47f + offset, () => BattleTalk(0x2A, RyneBattleTalk));
     }
 
     public void Tick(float delta, float elapsed)
@@ -145,7 +147,10 @@ public sealed class FruParadiseRegainedScenario : IScenario
         towers[tower] = new MapEffectTower(world.Map, slot, state.TowerPosition(tower), TowerRadius, MapEffect.TowerOccupied[..2], MapEffect.DarklitTowerEmpty);
     }
 
-    private void BattleTalk(uint line, uint speaker) => world.Map.DirectorUpdate(0x80000027U, line, 0x2U, speaker, NoActor);
+    private void BattleTalk(uint line, uint speaker)
+    {
+        if (!Silent) FruBattleTalk.Say(world, line, speaker);
+    }
 
     private void FaceTank(PartyRole role)
     {

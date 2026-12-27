@@ -451,7 +451,7 @@ public class FruLightRampantTests
     {
         System.Numerics.Vector3 firstPuddle = default;
         var checkedEntry = false;
-        var entry = expired ? 26.8f : 26.6f;
+        var entry = expired ? 26.8f : 26.4f;
         var run = ScenarioRun.Execute(typeof(FruLightRampantScenario), 0, 0, new ScenarioRunOptions
         {
             PlayerRole = RegenHealer,
