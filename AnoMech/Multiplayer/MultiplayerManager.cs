@@ -391,7 +391,11 @@ public sealed partial class MultiplayerManager : IDisposable
     // Disconnected captures the instance so an event from a replaced client can be told apart.
     private void WireRelay(IRelayConnection client)
     {
-        client.MessageReceived += OnMessageReceivedOffThread;
+        client.MessageReceived += (message, isFromHost, senderId, senderPeerId) =>
+        {
+            if (message is ChatMessage line) OnChatReceivedOffThread(client, line, isFromHost, senderPeerId);
+            else OnMessageReceivedOffThread(message, isFromHost, senderId, senderPeerId);
+        };
         client.PeersRemoved += removed => OnPeersRemovedOffThread(client, removed);
         client.Disconnected += failure => OnDisconnectedOffThread(client, failure);
     }
@@ -437,6 +441,7 @@ public sealed partial class MultiplayerManager : IDisposable
         SessionEndReason = null;
         RunEndReason = null;
         warnedBadScenarioIndex = null;
+        Chat.Clear();
         peerConnectionIds.Clear();
         bannedPeers.Clear();
         pendingRelayUnbans.Clear();

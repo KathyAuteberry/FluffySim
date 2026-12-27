@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using AnoMech.Multiplayer;
 using AnoMech.Network;
 
@@ -22,5 +23,33 @@ internal static class TestWire
     {
         RelayWire.Validate(body, fromHost, sender);
         return JsonSerializer.Deserialize<MpMessage>(body, ClientJson) ?? throw new InvalidDataException("Null message.");
+    }
+
+    // The message types this version has and 4.2.0 lacks, on the wire.
+    private static readonly string[] Since420 = ["chat"];
+
+    private static readonly JsonSerializerOptions ClientJson420 = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        {
+            Modifiers =
+            {
+                info =>
+                {
+                    if (info.Type != typeof(MpMessage)) return;
+                    var types = info.PolymorphismOptions!.DerivedTypes;
+                    foreach (var added in types.Where(t => Since420.Contains(t.TypeDiscriminator as string)).ToList()) types.Remove(added);
+                },
+            },
+        },
+    };
+
+    // The same as FluffySim 4.2.0 does it, without the types it doesn't know.
+    public static MpMessage ReceiveAs420(byte[] body, bool fromHost, Guid sender)
+    {
+        var type = RelayWire.Validate(body, fromHost, sender);
+        if (!fromHost && Since420.Contains(type)) throw new InvalidDataException("Host message sent by a peer.");
+        return JsonSerializer.Deserialize<MpMessage>(body, ClientJson420) ?? throw new InvalidDataException("Null message.");
     }
 }

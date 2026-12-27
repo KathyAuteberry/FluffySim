@@ -48,6 +48,7 @@ public unsafe class MainWindow : Window, IDisposable
     private ScenarioSidebarDuty? _openDuty;
     internal ScenarioPanelWindow ScenarioPanel { get; }
     internal PartyPanelWindow PartyPanel { get; }
+    internal ChatWindow Chat { get; }
     private readonly MultiplayerUi multiplayerUi;
     internal Vector2 ScenarioPanelAnchor { get; private set; }
     internal Vector2 RightPanelAnchor { get; private set; }
@@ -126,6 +127,7 @@ public unsafe class MainWindow : Window, IDisposable
         this.plugin = plugin;
         ScenarioPanel = new ScenarioPanelWindow(this);
         PartyPanel = new PartyPanelWindow(this, Plugin.Multiplayer);
+        Chat = new ChatWindow(Plugin.Multiplayer);
         multiplayerUi = new MultiplayerUi(plugin);
         IsOpen = false;
         RestoreSelectedScenario();
@@ -973,7 +975,7 @@ public unsafe class MainWindow : Window, IDisposable
 
     private void DrawSession()
     {
-        multiplayerUi.DrawSessionStrip(PartyPanel);
+        multiplayerUi.DrawSessionStrip(PartyPanel, Chat);
         multiplayerUi.DrawSessionMessages(Selection);
     }
 

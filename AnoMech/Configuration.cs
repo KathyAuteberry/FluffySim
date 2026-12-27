@@ -65,6 +65,7 @@ public class Configuration : IPluginConfiguration
     // back doesn't mean typing it again.
     public string RelayServerUrl { get; set; } = "";
     public bool UseCustomRelay { get; set; }
+    public bool OpenChatInSession { get; set; } = true;
 
     public string ActiveRelayUrl() => UseCustomRelay ? RelayServerUrl.Trim() : DefaultRelay.Url;
 

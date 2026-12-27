@@ -78,6 +78,8 @@ FluffySim は、絶アレキサンダー討滅戦、絶竜詩戦争、絶オメ�
 3. ホストがギミック、攻略法、設定を選び、開始します。マルチプレイに対応していないギミックは選べません。
 4. **Return to inn** を押すと、パーティ全員が宿屋に戻ります。セッションは続くので、そのまま次の練習ができます。
 
+セッションの参加者どうしは **FluffySim Chat** ウィンドウで会話できます。宿屋でも練習中でも使え、ゲーム内で同じパーティを組んでいる必要はありません。書いた内容がゲーム本体のチャットに流れることもありません。**Enter** で送信するとキー操作はゲームに戻り、**Shift+Enter** なら送信後も続けて入力できます。**Chat** ボタンでウィンドウを開閉でき、未読の数も表示されます。**Mute** を使うと、選んだ参加者の発言を自分の画面でだけ非表示にできます。メッセージは保存されず、セッションから抜けると消えます。自動で開かないようにするには、設定の **Open the chat in multiplayer sessions** をオフにします。
+
 Pause、Learn Mode、JESUS TAKE THE WHEEL はソロ練習専用です。
 
 セッションは日本にある **FluffySim Default Server**（`mp.fluffysim.net`）で動くため、準備は不要です。自分のサーバーを使う場合は、設定で **Custom server** を選びます。参加者全員が同じアドレスを入力してください。[サーバーの立て方（英語）](https://github.com/KathyAuteberry/FluffySim/blob/master/AnoMech.Relay.Host/README.md)も参照してください。

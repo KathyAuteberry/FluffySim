@@ -135,6 +135,14 @@ public class ConfigWindow : Window, IDisposable
         }
 
         ImGui.Separator();
+        var openChat = configuration.OpenChatInSession;
+        if (ImGui.Checkbox("Open the chat in multiplayer sessions", ref openChat))
+        {
+            configuration.OpenChatInSession = openChat;
+            configuration.Save();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Off: open it with the Chat button, which counts new messages.");
         DrawMultiplayerServer();
 
 #if DEBUG

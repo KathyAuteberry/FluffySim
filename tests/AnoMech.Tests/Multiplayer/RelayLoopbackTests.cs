@@ -81,6 +81,43 @@ public class RelayLoopbackTests
         }
     }
 
+    // A peer's chat line goes to the host alone, and the host's copy of it to every peer, each
+    // stamped by the relay: the way MultiplayerManager passes chat on.
+    [Test]
+    public async Task ChatCrossesTheRelayThroughTheHost()
+    {
+        await using var server = new RelayServer(new RelayOptions { BindAddress = IPAddress.Loopback, Port = 0 }, new QuietLog());
+        server.Start();
+        var url = $"ws://127.0.0.1:{server.LocalEndPoint!.Port}";
+        var hostSecret = RelayWire.NewSecret();
+        var writerSecret = RelayWire.NewSecret();
+        var writerId = RelayWire.PeerId(writerSecret);
+        using var host = new RelayClient(hostSecret);
+        using var writer = new RelayClient(writerSecret);
+        using var reader = new RelayClient(RelayWire.NewSecret());
+        var code = await host.ConnectAndHostAsync(url);
+        var atHost = FirstChat(host);
+        var atWriter = FirstChat(writer);
+        var atReader = FirstChat(reader);
+        await writer.ConnectAsync(url, code!);
+        await reader.ConnectAsync(url, code!);
+
+        var line = new ChatMessage(writerId, new string('あ', ChatText.MaxLength), 7);
+        await writer.SendAsync(line);
+        Assert.That(await Within(atHost.Task, "line at the host"), Is.EqualTo((line, false, writerId)));
+        Assert.That(atReader.Task.IsCompleted, Is.False, "a peer's line reaches the host alone");
+        await host.SendAsync(line);
+        foreach (var copy in new[] { atWriter, atReader })
+            Assert.That(await Within(copy.Task, "the host's copy"), Is.EqualTo((line, true, RelayWire.PeerId(hostSecret))));
+    }
+
+    private static TaskCompletionSource<(MpMessage, bool, Guid)> FirstChat(RelayClient client)
+    {
+        var first = new TaskCompletionSource<(MpMessage, bool, Guid)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        client.MessageReceived += (message, fromHost, connection, sender) => { if (message is ChatMessage) first.TrySetResult((message, fromHost, sender)); };
+        return first;
+    }
+
     // An address typed without a scheme dials wss:// first. A plain relay turns that away at once,
     // so the ws:// fallback doesn't wait out the fallback cap.
     [Test]

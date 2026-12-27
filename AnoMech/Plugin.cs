@@ -107,6 +107,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
             WipeReview = new WipeReviewFeature(windowSystem, OpenSettings);
             windowSystem.AddWindow(MainWindow.ScenarioPanel);
             windowSystem.AddWindow(MainWindow.PartyPanel);
+            windowSystem.AddWindow(MainWindow.Chat);
             windowSystem.AddWindow(new Windows.Learn.LearnPanelWindow());
             FailureBanner = new FailureBanner();
             windowSystem.AddWindow(FailureBanner);

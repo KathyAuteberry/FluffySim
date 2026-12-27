@@ -98,6 +98,7 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(StreamStateMessage), "streamState")]
 [JsonDerivedType(typeof(StreamGapMessage), "streamGap")]
 [JsonDerivedType(typeof(StreamLostMessage), "streamLost")]
+[JsonDerivedType(typeof(ChatMessage), "chat")]
 public abstract record MpMessage
 {
     // Its place in the sender's stream (SessionStream); 0 outside it.
@@ -159,7 +160,8 @@ public sealed record PeerBuildInfo(string Version, string Checksum)
 // Full state, so a client that missed an update self-heals and a late joiner resolves the same
 // scenario/strat/waymark and clock. ScenarioSettings is the display summary; ScenarioSettingsJson
 // is the same overrides for a peer to actually apply (see ScenarioSettingsSync). DebugBots: the
-// players, the host included, whose own debug bot plays their seat.
+// players, the host included, whose own debug bot plays their seat. HasChat: the host passes chat
+// on; 4.2.0 neither sends it nor does.
 public sealed record LobbyStateMessage(
     Guid HostId,
     Dictionary<PartyRole, Guid> ClaimedBy,
@@ -173,7 +175,8 @@ public sealed record LobbyStateMessage(
     List<string>? ScenarioSettings = null,
     string? ScenarioSettingsJson = null,
     RunClockState? Clock = null,
-    List<Guid>? DebugBots = null) : MpMessage, IHostOnlyMessage;
+    List<Guid>? DebugBots = null,
+    bool HasChat = false) : MpMessage, IHostOnlyMessage;
 
 // The host's event clock when the message left. A peer starts its run from it instead of from
 // zero, which would leave it behind by the host's load time plus the travel time. FrameSeconds is
@@ -251,6 +254,16 @@ public sealed record PeerStatusMessage(Dictionary<Guid, PeerStatusEntry> Statuse
 // From whoever clicks Leave session. Ends the session for everyone only when
 // PeerId == Session.HostId; a departing peer is just dropped from the roster.
 public sealed record SessionEndedMessage(Guid PeerId) : MpMessage, IPeerMessage;
+
+// A chat line. From a peer, PeerId is the sender, as on every peer message; from the host, whose
+// line it passes on. Id is the writer's own number for it, which comes back to them as the host's
+// confirmation. Outside the stream because 4.2.0 refuses the type: numbered, it would leave a gap
+// there that never fills, and everything after it would wait.
+public sealed record ChatMessage(Guid PeerId, string Text, long Id = 0) : MpMessage, IPeerMessage, IUnsequencedMessage
+{
+    // Without the text, which must not reach a log.
+    public override string ToString() => $"{nameof(ChatMessage)} {{ PeerId = {PeerId}, Id = {Id} }}";
+}
 
 // Peer -> host. The host resets its authoritative run, which reaches everyone via EndMessage.
 public sealed record ResetRequestMessage(Guid PeerId) : MpMessage, IPeerMessage;

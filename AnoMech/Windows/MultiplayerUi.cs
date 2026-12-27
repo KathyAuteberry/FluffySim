@@ -227,7 +227,7 @@ internal sealed class MultiplayerUi
 
     // ---- Session strip --------------------------------------------------------------------
 
-    internal void DrawSessionStrip(PartyPanelWindow partyPanel)
+    internal void DrawSessionStrip(PartyPanelWindow partyPanel, ChatWindow chat)
     {
         ImGui.AlignTextToFramePadding();
         DrawConnectionDot();
@@ -261,6 +261,8 @@ internal sealed class MultiplayerUi
 
         ImGui.SameLine();
         if (StripButton($"Party {mp.Session.Names.Count}/8###partyToggle")) partyPanel.ToggleRequested();
+        ImGui.SameLine();
+        chat.DrawToggleButton();
 
         if (mp.Embedded.IsRunning)
         {
