@@ -57,7 +57,7 @@ public class PracticeTests
         Wipe("Mystery Magic", 38, 2);
         var advice = Advice();
         Assert.That(advice, Is.EqualTo(new Practice(PracticeAdvice.Practise, 33, typeof(DmuGravenImage1Scenario), Dmu, 2, 0, 33, last)));
-        Assert.That(advice.Text("Graven Image 1"), Is.EqualTo("Worth a little practice: Graven Image 1. 2 of your 33 pulls that got there ended in a wipe blamed on you, the last on 2026-01-02."));
+        Assert.That(advice.Text("Graven Image 1"), Is.EqualTo($"Worth a little practice: Graven Image 1. 2 of your 33 pulls that got there ended in a wipe blamed on you, the last on {last.LocalDateTime:yyyy-MM-dd}."));
         Assert.That((advice with { Shared = 1 }).Text("X"), Does.Contain("blamed on you (1 of them shared with others), the last"));
     }
 
