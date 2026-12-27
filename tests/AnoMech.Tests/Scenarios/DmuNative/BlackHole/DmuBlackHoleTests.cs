@@ -118,4 +118,40 @@ public class DmuBlackHoleTests
         Assert.That(run.Passed, run.ToString);
         Assert.That(distances, Has.Count.EqualTo(8).And.All.LessThan(2.5f));
     }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public void EverySpentCrustIsFollowedByAnEarthquakeThatSparesItsSpender(int seed)
+    {
+        var crusts = new Dictionary<PartyRole, bool>();
+        var spent = new List<(PartyRole Role, float At)>();
+        var hits = new List<(PartyRole[] Hit, float At)>();
+        var before = new HashSet<PartyRole>();
+        var run = ScenarioRun.Execute(typeof(DmuBlackHoleScenario), 0, seed, new()
+        {
+            Probe = p =>
+            {
+                if (p.Time < 20f) return;
+                foreach (var role in PerRole.All)
+                {
+                    var has = p.Member(role)!.HasStatus(UmadConstants.StatusId.PrimordialCrust);
+                    if (!has && crusts.GetValueOrDefault(role)) spent.Add((role, p.Time));
+                    crusts[role] = has;
+                }
+                var down = PerRole.All.Where(r => p.Member(r)!.HasStatus(UmadConstants.StatusId.EarthResistanceDownII)).ToHashSet();
+                if (down.Count > 0 && before.Count == 0) hits.Add((down.ToArray(), p.Time));
+                before = down;
+            },
+            WriteArtifactsOnFailure = false,
+        });
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(spent, Has.Count.EqualTo(8));
+        Assert.That(hits, Has.Count.EqualTo(8));
+        foreach (var ((role, at), (hit, hitAt)) in spent.Zip(hits))
+        {
+            Assert.That(hitAt - at, Is.InRange(0.9f, 1.8f), $"{role} at {at:F2}");
+            Assert.That(hit, Is.EquivalentTo(PerRole.All.Where(r => r != role)));
+        }
+    }
 }

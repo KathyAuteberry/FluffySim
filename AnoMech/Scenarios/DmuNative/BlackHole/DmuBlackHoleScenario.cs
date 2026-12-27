@@ -97,7 +97,7 @@ public sealed class DmuBlackHoleScenario : IScenario
     // still carrying the first one's vuln.
     private const float EarthResistanceDownDuration = 1.960f;
 
-    private int PrimodialCrustsToResolve;
+    private readonly Queue<SimCharacter> spentCrusts = [];
     private float CleanseCooldown;
     SimEnemy? CleanseHelper;
 
@@ -114,8 +114,7 @@ public sealed class DmuBlackHoleScenario : IScenario
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DmuBlackHoleState>)AiStrats[idx]).Run(state, world);
         
-        PrimodialCrustsToResolve = 0;
-
+        spentCrusts.Clear();
        
         BlackHolePositions = Enumerable.Range(0, 4).Select(GenerateBlackHolePositions).ToArray();
         
@@ -193,6 +192,7 @@ public sealed class DmuBlackHoleScenario : IScenario
 
     private void Run_PlayerLockons()
     {
+        world.Events.Add(141.21f, () => party.ForEachActive(c => c.RemoveStatus(StatusId.MeanestExistence)));
         world.Events.Add(147.09f, () => state.StackTargets.Get(0)?.AttachLockonVfx(LockonId.Stack));
         world.Events.Add(152.58f, () => state.StackTargets.Get(1)?.AttachLockonVfx(LockonId.Stack));
     }
@@ -201,11 +201,10 @@ public sealed class DmuBlackHoleScenario : IScenario
     {
        CleanseCooldown -= delta;
        CleanseCooldown = float.Max(CleanseCooldown, 0f);
-       if (CleanseCooldown == 0f && PrimodialCrustsToResolve > 0)
+       if (CleanseCooldown == 0f && spentCrusts.TryDequeue(out var spender))
        {
-           PrimodialCrustsToResolve--;
            CleanseCooldown = UmadActions.EarthquakeCleanse.Cast.AnimationLock;
-           CleanseHelper?.Cast(UmadActions.EarthquakeCleanse);
+           CleanseHelper?.Cast(UmadActions.EarthquakeCleanse, spender);
        }
        
        int wave = elapsed switch
@@ -571,7 +570,7 @@ public sealed class DmuBlackHoleScenario : IScenario
                 if (black_Hole_40004166 is { } hole && tether?.B is { } holder)
                     hole.SetRotation(hole.Placement().Face(holder.Position).Rotation);
             });
-            world.Events.Add(shotTime, () => ShootNothingness(black_Hole_40004166, tether?.B));
+            world.Events.Add(shotTime, () => black_Hole_40004166?.Cast(UmadActions.Nothingness, tether?.B));
         }
         world.Events.Add(firstShotTime + shootCooldown * (numberOfShots - 1), () => tether?.Despawn());
         world.Events.Add(firstShotTime + shootCooldown * (numberOfShots - 1) + fadeOutDelay, () => black_Hole_40004166?.FadeOut());
@@ -579,34 +578,29 @@ public sealed class DmuBlackHoleScenario : IScenario
 
     private static Placement FacingCentre(Vector3 position) => new Placement(position, 0f).Face(Vector3.Zero);
 
-    // A crust this shot spends queues a cleanse for Tick, which retail casts this long after the
-    // shot. Whoever it left at Meanest Existence without a crust, and didn't kill, spent theirs.
-    private const float CleanseDelayAfterSpentCrust = 1.55f;
+    private const float CleanseDelayAfterSpentCrust = 1.05f;
 
-    private void ShootNothingness(SimEnemy? hole, SimCharacter? target)
+    // Nothingness takes the crust it spends; Earthquake then hits everyone but the one who spent it.
+    public void OnStatusLost(StatusLost lost)
     {
-        if (hole?.Cast(UmadActions.Nothingness, target) is not { } shot) return;
-        var spent = shot.Hits.Count(h => h.Who.HasStatus(StatusId.MeanestExistence)
-                                         && !h.Who.HasStatus(StatusId.PrimordialCrust)
-                                         && !h.Killed);
-        if (spent > 0)
-            world.Events.Add(CleanseDelayAfterSpentCrust, () => PrimodialCrustsToResolve += spent);
+        if (lost is { StatusId: StatusId.PrimordialCrust, Reason: StatusLossReason.Removed })
+            world.Events.Add(CleanseDelayAfterSpentCrust, () => spentCrusts.Enqueue(lost.Holder));
     }
 
     private void Run_Black_Hole_40004166()
     {
-        RunActiveBlackHole(BlackHolePositions[0][2], 25.17f, 26.00f, 32.27f, 1);
+        RunActiveBlackHole(BlackHolePositions[0][2], 25.17f, 25.17f, 32.27f, 1);
         RunActiveBlackHole(BlackHolePositions[0][1], 25.17f, 32.27f, 39.33f, 1);
         RunActiveBlackHole(BlackHolePositions[0][0], 25.17f, 32.27f, 39.33f, 1);
         
         for (var i = 0; i < 3; i++)
         {
-            RunActiveBlackHole(BlackHolePositions[1][i], 55.70f, 56.36f, 62.83f, 3);
-            RunActiveBlackHole(BlackHolePositions[2][i], 89.95f, 90.77f, 97.12f, 3);
+            RunActiveBlackHole(BlackHolePositions[1][i], 55.70f, 55.70f, 62.83f, 3);
+            RunActiveBlackHole(BlackHolePositions[2][i], 89.95f, 89.95f, 97.12f, 3);
         }
         
-        RunActiveBlackHole(BlackHolePositions[3][0], 123.83f, 124.33f, 130.60f, 1);
-        RunActiveBlackHole(BlackHolePositions[3][1], 123.83f, 124.33f, 130.60f, 1);
+        RunActiveBlackHole(BlackHolePositions[3][0], 123.83f, 123.83f, 130.60f, 1);
+        RunActiveBlackHole(BlackHolePositions[3][1], 123.83f, 123.83f, 130.60f, 1);
         RunActiveBlackHole(BlackHolePositions[3][2], 123.83f, 130.60f, 137.67f, 1);
     }
 
