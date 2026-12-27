@@ -943,7 +943,7 @@ public unsafe class MainWindow : Window, IDisposable
     {
         if (!ZoneControl.IsInInn() || Plugin.Game.World.Map.IsInInstance) return;
         ImGui.SameLine();
-        if (ImGui.Button("Multiplayer", size)) _showMultiplayerSetup = true;
+        if (MultiplayerButton.Draw(size)) _showMultiplayerSetup = true;
     }
 
     private void DrawSpectatorMode(AnoMech.Core.Game.Game game)
