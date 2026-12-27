@@ -32,6 +32,7 @@ internal sealed class RunController
     {
         if (selection is not { Scenario: var scenario }) return "No scenario selected.";
         if (game.IsPreparingScenario) return "Waiting for the native arena and entrance barrier.";
+        if (game.SpectatorSwitchRefusal(selection.WatchedRole is not null) is { } switching) return switching;
         if (selection.WatchedRole is not null)
         {
             if (multiplayer.IsConnected) return "JESUS TAKE THE WHEEL is local only.";

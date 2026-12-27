@@ -955,17 +955,18 @@ public unsafe class MainWindow : Window, IDisposable
         var learnable = _selectedScenario is { SupportsLearnMode: true };
         var locked = game.IsScenarioActive || Plugin.Multiplayer.IsConnected;
         var mode = _spectator ? 2 : _learn && learnable ? 1 : 0;
+        var toPlaying = game.SpectatorSwitchRefusal(false);
+        var toWatching = game.SpectatorSwitchRefusal(true);
         Segment[] modes =
         [
-            RunModes[0],
+            RunModes[0] with { Tooltip = toPlaying ?? RunModes[0].Tooltip, Enabled = toPlaying is null },
             RunModes[1] with
             {
-                Tooltip = learnable
-                    ? "Learn Mode: you play your seat; the strat shows you where to go and grades you."
-                    : "Learn Mode isn't available for this scenario yet.",
-                Enabled = learnable,
+                Tooltip = !learnable ? "Learn Mode isn't available for this scenario yet."
+                    : toPlaying ?? "Learn Mode: you play your seat; the strat shows you where to go and grades you.",
+                Enabled = learnable && toPlaying is null,
             },
-            RunModes[2],
+            RunModes[2] with { Tooltip = toWatching ?? RunModes[2].Tooltip, Enabled = toWatching is null },
         ];
         ImGui.BeginDisabled(locked);
         if (DrawSegmented("run-mode", modes, ref mode, ImGui.GetContentRegionAvail().X))
