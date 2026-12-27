@@ -1,9 +1,15 @@
+using System.Collections.Generic;
+using System.Linq;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace AnoMech.Core.UserActions;
 
 internal sealed unsafe class NativePracticeRecastStore : IPracticeRecastStore
 {
+    private const int GroupCount = 80;
+
+    public IEnumerable<int> Groups => Enumerable.Range(0, GroupCount);
+
     public int Group(uint action)
     {
         var am = ActionManager.Instance();

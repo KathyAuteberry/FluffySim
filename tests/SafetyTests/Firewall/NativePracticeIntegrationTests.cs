@@ -39,6 +39,38 @@ public unsafe class NativePracticeIntegrationTests : FirewallTestBase
     }
 
     [Fact]
+    public void AFullResetReadiesEveryRecastInTheArenaAndLeavesTheRealOnesRunning()
+    {
+        const int Groups = 80;
+        var am = ActionManager.Instance();
+        for (var i = 0; i < Groups; i++)
+            *am->GetRecastGroupDetail(i) = new RecastDetail { IsActive = true, ActionId = (uint)i + 1, Elapsed = 5, Total = 300 };
+        Plugin.Zone.ResetPracticeRecasts();
+        for (var i = 0; i < Groups; i++) Assert.True(am->GetRecastGroupDetail(i)->IsActive);
+        Enter();
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            Plugin.Zone.ResetPracticeRecasts();
+            for (var i = 0; i < Groups; i++) Assert.False(am->GetRecastGroupDetail(i)->IsActive);
+            for (var i = 0; i < Groups; i++)
+                *am->GetRecastGroupDetail(i) = new RecastDetail { IsActive = true, ActionId = 999, Total = 60 };
+            Game.RunFor(.2);
+            for (var i = 0; i < Groups; i++) Assert.True(am->GetRecastGroupDetail(i)->IsActive);
+        }
+        Leave();
+        AssertBackInTheInnWithTheFirewallDown();
+        for (var i = 0; i < Groups; i++)
+        {
+            var recast = am->GetRecastGroupDetail(i);
+            Assert.True(recast->IsActive);
+            Assert.Equal((uint)i + 1, recast->ActionId);
+            Assert.Equal(300f, recast->Total);
+            Assert.True(recast->Elapsed >= 5);
+        }
+        AssertNothingLeaked();
+    }
+
+    [Fact]
     public void SimulationSequenceNumbersAreRestoredBeforeTheFilterDrops()
     {
         var am=ActionManager.Instance();

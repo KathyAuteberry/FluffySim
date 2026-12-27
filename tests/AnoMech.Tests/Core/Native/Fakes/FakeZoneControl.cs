@@ -14,6 +14,8 @@ internal sealed class FakeZoneControl(FakeCharacter player, SimTimeline timeline
     public string FirewallStatus => "fake transport";
     public List<uint> ResetRecasts { get; } = [];
     public void ResetPracticeRecast(uint action) => ResetRecasts.Add(action);
+    public int FullRecastResets { get; private set; }
+    public void ResetPracticeRecasts() => FullRecastResets++;
     public void NotePracticeAction(uint action) { }
     public void SetPracticeRecastsPaused(bool paused) { }
 

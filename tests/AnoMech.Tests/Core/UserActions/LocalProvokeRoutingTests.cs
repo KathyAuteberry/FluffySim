@@ -99,7 +99,7 @@ public class LocalProvokeRoutingTests
         finally { actions?.Dispose(); }
         Assert.That(run.Passed, run.ToString);
         Assert.That(restarted, Is.True);
-        Assert.That(native.Zone.ResetRecasts.Count(a => a == 7533), Is.EqualTo(2));
+        Assert.That(native.Zone.FullRecastResets, Is.EqualTo(2));
         foreach (var sequence in new[] { first!, Sequence() })
         {
             Assert.That(sequence.Snapshots.Select(s => s.Target), Is.EqualTo(new[] { PartyRole.MainTank, PartyRole.OffTank, PartyRole.OffTank, PartyRole.OffTank }));

@@ -17,6 +17,7 @@ public sealed unsafe partial class ZoneControl
     private readonly PacketFilterPolicy outboundPolicy;
     private readonly PracticeRecastSession practiceRecasts;
     private readonly HashSet<uint> pendingPracticeRecasts = [];
+    private bool pendingPracticeResetAll;
     private byte recastJob;
     private long? revertedAt;
     public bool NativePracticeReady => IsActive && guardArmed && tripReason == null && practiceRecasts.Captured && FirewallIntact && Plugin.Config.SafeMode;
@@ -52,9 +53,18 @@ public sealed unsafe partial class ZoneControl
         pendingPracticeRecasts.Add(action);
         FlushPracticeRecasts();
     }
+
+    public void ResetPracticeRecasts()
+    {
+        if (!IsActive || !FirewallIntact || recastJob != Plugin.PlayerState.ClassJob.RowId) return;
+        pendingPracticeResetAll = true;
+        FlushPracticeRecasts();
+    }
+
     private void FlushPracticeRecasts()
     {
         if (!NativePracticeReady || recastJob != Plugin.PlayerState.ClassJob.RowId) return;
+        if (pendingPracticeResetAll && practiceRecasts.ResetAll()) pendingPracticeResetAll = false;
         foreach (var action in pendingPracticeRecasts.ToArray())
             if (practiceRecasts.Reset(action)) pendingPracticeRecasts.Remove(action);
     }

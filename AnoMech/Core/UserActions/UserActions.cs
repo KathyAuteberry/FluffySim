@@ -97,8 +97,7 @@ public sealed unsafe class UserActions : IUserActions
     {
         if (!SimActive) return;
         if (hooks.LastUsedActionSequence is { } seq) processedSeq = seq;
-        foreach (var action in PracticeDefensiveActions.RecastsForJob(Natives.BattleCharas.LocalPlayer.ClassJob))
-            Natives.Zone.ResetPracticeRecast(action);
+        Natives.Zone.ResetPracticeRecasts();
         pendingResolve = false;
         pausedCast.Clear();
         if (!SimActive || hooks.PauseInput || hooks.SpectatorInput) return;

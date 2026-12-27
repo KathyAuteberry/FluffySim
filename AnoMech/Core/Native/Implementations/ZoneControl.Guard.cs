@@ -659,7 +659,7 @@ public sealed unsafe partial class ZoneControl
         var here = player is { } p ? Describe(p.Position, p.Rotation) : "none";
         pendingLift = null;
         liftHoldLoggedReason = null;
-        try { pendingPracticeRecasts.Clear(); practiceRecasts.Restore(); }
+        try { pendingPracticeRecasts.Clear(); pendingPracticeResetAll = false; practiceRecasts.Restore(); }
         catch (Exception e) { Die($"local recast restoration failed: {e.Message}"); }
         var counters = RestoreClientCounters(armedCounters);
         if (armedCounters == null) Die("pre-simulation action counters unavailable at lift");

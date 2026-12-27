@@ -10,6 +10,7 @@ public class PracticeRecastSessionTests
         public readonly Dictionary<int, LocalRecast> Values = new();
         public readonly List<int> Writes = new();
         public readonly Dictionary<uint,int> Groups = new();
+        IEnumerable<int> IPracticeRecastStore.Groups => Values.Keys.ToArray();
         public int Group(uint action) => Groups.GetValueOrDefault(action,(int)action);
         public LocalRecast? Read(int group) => Values.TryGetValue(group, out var value) ? value : null;
         public void Write(int group, LocalRecast value) { Values[group] = value; Writes.Add(group); }
@@ -60,24 +61,36 @@ public class PracticeRecastSessionTests
         Assert.That(store.Values[25754], Is.EqualTo(new LocalRecast(true, 25754, 15, 120)));
     }
 
-    [TestCase(19u, 30u)] [TestCase(21u, 43u)] [TestCase(32u, 3638u)] [TestCase(37u, 16152u)]
-    [TestCase(24u, 7559u)] [TestCase(23u, 7551u)]
-    public void RegisteredPracticeActionsRestoreOnRetryButNotBetweenSegments(uint job, uint expected)
+    [Test]
+    public void AFullResetReadiesEveryGroupOnEachAttemptAndRestoresThemAll()
     {
+        const int Swiftcast = 7561, Temperance = 16536, Potion = 846;
         var store = new Store();
-        store.Values[(int)expected] = new(true, expected, 5, 120);
-        var session = new PracticeRecastSession(store, () => true, () => 0);
+        store.Values[Swiftcast] = new(true, Swiftcast, 10, 40);
+        store.Values[Temperance] = new(false, 0, 0, 0);
+        store.Values[Potion] = new(true, Potion, 100, 270);
+        double now = 0;
+        var session = new PracticeRecastSession(store, () => true, () => now);
+        Assert.That(session.ResetAll(), Is.False);
         session.Capture();
-        var actions = PracticeDefensiveActions.RecastsForJob(job);
-        Assert.That(actions, Does.Contain(expected));
-        foreach (var action in actions) session.Reset(action);
-        store.Values[(int)expected] = new(true, expected, 0, 120);
-        session.Track(expected);
-        Assert.That(store.Values[(int)expected].Active, Is.True);
-        foreach (var action in actions) session.Reset(action);
-        Assert.That(store.Values[(int)expected].Active, Is.False);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            Assert.That(session.ResetAll(), Is.True);
+            Assert.That(store.Values.Values.Select(v => v.Active), Has.All.False);
+            store.Values[Swiftcast] = new(true, Swiftcast, 0, 40);
+            store.Values[Temperance] = new(true, Temperance, 0, 120);
+        }
+
+        session.SetPaused(true);
+        store.Values[Temperance] = new(true, Temperance, 60, 120);
+        session.SetPaused(false);
+        Assert.That(store.Values[Temperance].Elapsed, Is.Zero);
+
+        now = 20;
         session.Restore();
-        Assert.That(store.Values[(int)expected], Is.EqualTo(new LocalRecast(true, expected, 5, 120)));
+        Assert.That(store.Values[Swiftcast], Is.EqualTo(new LocalRecast(true, Swiftcast, 30, 40)));
+        Assert.That(store.Values[Temperance].Active, Is.False);
+        Assert.That(store.Values[Potion], Is.EqualTo(new LocalRecast(true, Potion, 120, 270)));
     }
 
     [Test]

@@ -140,6 +140,10 @@ without a matching exit snapshot. It was removed because that ownership and exit
 unverified; it did not literally reset a server timer. Sprint's legacy reset remained. This change
 replaces that unowned Sprint reset and adds the six defensive actions through one owned facility.
 
+**Since 4.2.0 every start resets all 80 recast groups**, not only the actions listed below. The rules
+for writing and restoring them are unchanged: live filters, a verified session, the same job, and
+the baseline taken at entry put back, with real time added, before the filters lift.
+
 `PracticeRecastSession` is a testable managed owner; `NativePracticeRecastStore` is the narrow native
 adapter using installed `GetRecastGroup/GetRecastGroupDetail` and typed `RecastDetail` fields. It does
 not use numeric memory offsets, invoke an ability, send a request or call a server cooldown API.

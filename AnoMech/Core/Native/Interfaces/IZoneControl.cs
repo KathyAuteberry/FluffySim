@@ -17,6 +17,7 @@ public interface IZoneControl : IDisposable
     string FirewallStatus { get; }
     void EndSpeedBuffs();
     void ResetPracticeRecast(uint action);
+    void ResetPracticeRecasts();
     void NotePracticeAction(uint action);
     void SetPracticeRecastsPaused(bool paused);
 

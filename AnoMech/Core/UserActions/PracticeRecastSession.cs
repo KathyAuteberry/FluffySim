@@ -15,6 +15,7 @@ internal readonly record struct LocalRecast(bool Active, uint ActionId, float El
 
 internal interface IPracticeRecastStore
 {
+    IEnumerable<int> Groups { get; }
     int Group(uint action);
     LocalRecast? Read(int group);
     void Write(int group, LocalRecast value);
@@ -38,17 +39,15 @@ internal sealed class PracticeRecastSession(IPracticeRecastStore store, Func<boo
         original.Clear();
         capturedAt.Clear();
         changed.Clear();
-        foreach (var action in Actions)
-        {
-            var group = store.Group(action);
-            if (group < 0 || original.ContainsKey(group)) continue;
-            if (store.Read(group) is { } value)
-            {
-                original.Add(group, value);
-                capturedAt.Add(group, seconds());
-            }
-        }
+        foreach (var group in store.Groups) TryOwn(group);
         Captured = true;
+    }
+
+    private LocalRecast? TryOwn(int group)
+    {
+        if (group < 0 || store.Read(group) is not { } value) return null;
+        if (original.TryAdd(group, value)) capturedAt.Add(group, seconds());
+        return value;
     }
 
     public void ForgetPause()
@@ -85,16 +84,23 @@ internal sealed class PracticeRecastSession(IPracticeRecastStore store, Func<boo
     {
         if (!Captured || !isolated() || Array.IndexOf(Actions, action) < 0) return false;
         var group = store.Group(action);
-        if (group < 0 || store.Read(group) is not { } value) return false;
-        if (!original.ContainsKey(group))
-        {
-            original.Add(group, value);
-            capturedAt.Add(group, seconds());
-        }
+        if (TryOwn(group) is not { } value) return false;
         // Shared groups must not clear a cooldown belonging to an unrelated action.
         if (value.ActionId != 0 && Array.IndexOf(Actions, value.ActionId) < 0) return false;
         changed.Add(group);
         store.Write(group, value with { Active = false, Elapsed = value.Total });
+        return true;
+    }
+
+    public bool ResetAll()
+    {
+        if (!Captured || !isolated()) return false;
+        foreach (var group in store.Groups)
+        {
+            if (TryOwn(group) is not { } value) continue;
+            changed.Add(group);
+            if (value.Active) store.Write(group, value with { Active = false, Elapsed = value.Total });
+        }
         return true;
     }
 

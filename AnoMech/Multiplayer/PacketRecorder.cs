@@ -609,6 +609,7 @@ internal sealed class PacketRecorder
         public string FirewallStatus => Real.FirewallStatus;
         public void EndSpeedBuffs() => Real.EndSpeedBuffs();
         public void ResetPracticeRecast(uint action) => Real.ResetPracticeRecast(action);
+        public void ResetPracticeRecasts() => Real.ResetPracticeRecasts();
         public void NotePracticeAction(uint action) => Real.NotePracticeAction(action);
         public void SetPracticeRecastsPaused(bool paused) => Real.SetPracticeRecastsPaused(paused);
         public bool IsReady(bool mapEffects) => Real.IsReady(mapEffects);
