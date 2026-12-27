@@ -1,3 +1,61 @@
+# FluffySim 4.2.0.0 — release prepared
+
+**There is a secret feature in FluffySim, and Kath is looking for testers.** If you'd like to help, please reach out to Kath directly.
+
+## Added
+
+- **Multiplayer.** Practice together with up to seven friends, with bots in the empty seats. Open `/fluffysim` in an inn, pick **Multiplayer**, press **Host** and send your friends the code. There is nothing to set up: sessions run on FluffySim's own server in Japan, `mp.fluffysim.net`. Everyone needs the same version of FluffySim, and scenarios that don't support multiplayer yet are greyed out in a session. The user guide has the details.
+- **TEA with the Elemental strategy.** Every TEA scenario from Living Liquid to Perfect Alexander can now be played with Elemental as well as Mana, and Living Liquid now runs to its end, with the dolls fed.
+- **DMU P1 with the Elemental Megabin strategy.** Graven Image 1, 2 and 3 can be played with Megabin as well as Yan Flash.
+- **UCoB Seventh Umbral Era and P5 Golden Bahamut.** Golden Bahamut has a Full Phase and separate Exaflares practice. P4 Adds now runs to its end.
+- **UWU Primal Roulette.** It has its own scenario and also ends the P4 Full Phase.
+- **UWU Titan Gaols.** You can choose to be one of the gaoled players in Waking Titan. The sludge a gaol leaves behind now kills anyone who stays in it.
+- **Learn Mode explains more.** FRU Crystallize Time, TEA Wormhole, UCoB Adds and Nael's lines now tell you what to do and why. TOP Oversampled Wave Cannon teaches which way to face with a monitor.
+
+## Changed
+
+- **Your multiplayer server is reset once.** Everyone starts 4.2.0 on the FluffySim Default Server, and any server address or password saved earlier is cleared. If you run your own server, choose **Custom server** in Settings and enter its address again.
+- **All your cooldowns are ready at every start.** Every Start and Restart now resets all of them, so healers and damage dealers can practise their mitigation on every pull too. Before, only the tanks' defensive cooldowns, Sprint and knockback immunity came back. Your real cooldowns return when you leave.
+- **Smaller circles in Learn Mode.** The circles that show where to stand now cover only the part of the floor that is safe.
+- **Learn Mode warns earlier.** Moves that used to appear at the last moment in DSR, DMU, TOP and UCoB are now shown ahead of time. Reminders for mitigations and invulnerabilities disappear once you have pressed the button.
+- **FRU Apocalypse.** The arena shows the game's own lights instead of drawn ones. Learn Mode guides whoever baits the jump: when to sprint, when to turn towards the bait side, and when to run out.
+- **DSR P2 starts with you in place.** You begin on the ring around the centre, so Strength of the Ward 1 and 2 and Sanctity of the Ward 1 no longer wait three seconds. Sanctity of the Ward 2 waits 1.5 seconds.
+- **DSR bots react like people.** Their reaction times now differ between Easy and Hard.
+- **DSR P3 Nidhogg tanks.** Learn Mode asks the tanks to use their invulnerabilities on the Soul Tethers, and the main tank stays north-west until the four towers.
+- **DMU Black Hole.** Shared Thunder III needs less mitigation, and the tanks' cooldowns follow the plan on Kitten.
+- **TOP Oversampled Wave Cannon.** Monitors get Bind 1–3 and everyone else Attack 1–5.
+- **TOP bots and tethers.** Bots take back a stolen tether in time and keep clear of other players' tethers and Nisis.
+- **JESUS TAKE THE WHEEL is chosen in the inn.** You can't switch to or from it inside an arena any more, because your own character could stay in the party. Press **Leave** first.
+- **Buttons stay in place.** Start or Restart always comes first and Stop second, so you can click without looking.
+- **Music starts where the fight is.** Each scenario starts its track at the point the real fight has reached, on every restart.
+- **God Mode stops a lost run.** If the whole party would have been knocked out, the run stops five seconds later.
+
+## Fixed
+
+- **Party list in JESUS TAKE THE WHEEL.** The game's own party list was hidden while you watched the bots, so you couldn't see their debuffs.
+- **DSR P4 Eyes.** The soul circles follow their players, and the right group lines up as D4, ST, H2, D3.
+- **DSR P3 Nidhogg.** The main tank side-steps Drachenlance instead of leaving melee range.
+- **FRU bosses.** The Oracle leaps instead of teleporting, and the Spirit Taker in Crystallize Time lands just short of its target.
+- **FRU timing.** The knockback of Darkest Dance in Apocalypse and the clock over players in Ultimate Relativity follow the real fight. In Diamond Dust, bots are knocked back at the same moment as you.
+- **FRU P2.** Diamond Dust's puddles leave more room, and Light Rampant's bots react at a human speed.
+- **DMU Trine.** Bots set off for their first spot a little earlier, so the second wave no longer clips them.
+- **UWU Ultimate Annihilation.** The cross that Crimson Cyclone leaves is there now.
+- **UWU bosses.** They can't be targeted while they are away, and Titan turns to his landing spot before he jumps.
+- **UCoB trios.** Puddles, cones and the run in Grand Octet match the real fight.
+- **TOP debuff choice.** You can pick your own debuff when practising alone too, not only as a multiplayer host.
+- **Another Aloalo Island.** In Ketuduke's Roar and Fluke Gale, the bubble and the bind sometimes never caught anyone, depending on your frame rate.
+
+## Known issues
+
+- Multiplayer has been played by one group so far. Dropping out and rejoining in the middle of a run, very long sessions and several full groups at once are little tested.
+- Pause, Learn Mode and JESUS TAKE THE WHEEL don't work in multiplayer.
+- The new Elemental strategies and the new UCoB and UWU scenarios are in alpha.
+
+## Internal
+
+- `/fluffysim replay <scenario>` plays a scenario with bots and a fixed camera, for recordings.
+- The multiplayer server's container image is published when its code changes.
+
 # FluffySim 4.0.6.0 — release prepared
 
 ## Added
