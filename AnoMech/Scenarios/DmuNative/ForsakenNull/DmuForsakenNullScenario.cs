@@ -32,7 +32,7 @@ public sealed class DmuForsakenNullScenario : IScenario
     private const float NullMarkersAfterCast = 0.8f;
     // UNVERIFIED: the strategy crosses the line where two holes 13.5 y apart meet, so about half that.
     private const float PoolRadius = 6.75f;
-    private const float PoolKillsAfter = 2.19f;
+    private const float PoolKillsAfter = 0.16f;
 
     private const uint MapEffectAppear = 0x00200010;
     private const uint MapEffectNullStart = 0x00100008;
@@ -70,6 +70,7 @@ public sealed class DmuForsakenNullScenario : IScenario
         poolHelper = DmuFellForces.SpawnHelper(world);
 
         world.Events.Add(CastAt, () => kefka?.Cast(DmuP5Actions.Forsaken));
+        world.Events.Add(A(10.02f), () => kefka?.AddStatus(DmuP5Actions.Status.DirectionalDisregard));
         for (var round = 0; round < DmuForsakenNullState.Rounds; round++)
         {
             var r = round;
