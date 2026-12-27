@@ -130,7 +130,7 @@ internal sealed class MultiplayerUi
             ImGui.TextColored(WarnColor, endReason);
     }
 
-    internal const string RelayReadmeUrl = "https://github.com/anomek/AnoMech/blob/master/AnoMech.Relay.Host/README.md";
+    internal const string RelayReadmeUrl = "https://github.com/KathyAuteberry/FluffySim/blob/master/AnoMech.Relay.Host/README.md";
     private static readonly Vector4 LinkColor = new(0.45f, 0.7f, 1f, 1f);
 
     internal static void DrawLink(string label, string url)
@@ -161,7 +161,7 @@ internal sealed class MultiplayerUi
         var detailX = ImGui.GetCursorPosX();
         if (valid)
         {
-            ImGui.TextUnformatted(config.UseCustomRelay ? url : "Default server");
+            ImGui.TextUnformatted(config.UseCustomRelay ? url : DefaultRelay.Name);
             ImGui.SameLine();
             DrawServerStatus(state);
         }
@@ -171,7 +171,7 @@ internal sealed class MultiplayerUi
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("Choose the server in Settings.");
         ImGui.SetCursorPosX(detailX);
         if (group is not null) DrawHostTarget(group);
-        else ImGui.TextDisabled(config.UseCustomRelay ? "Custom server" : DefaultRelay.Location);
+        else ImGui.TextDisabled(config.UseCustomRelay ? "Custom server" : $"{DefaultRelay.Address} · {DefaultRelay.Location}");
 
         if (!valid) return "Enter your server's address in Settings first.";
         if (!needsPassword || config.TokenForRelay(url).Length != 0) return null;
@@ -252,7 +252,7 @@ internal sealed class MultiplayerUi
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip(Plugin.Config.UseCustomRelay
                     ? "Copy the session code. Others join with it and your server's address."
-                    : "Copy the session code. Anyone on the default server can join with it.");
+                    : "Copy the session code. Anyone on the FluffySim Default Server can join with it.");
         }
         else
         {

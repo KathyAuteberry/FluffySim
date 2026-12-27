@@ -15,6 +15,7 @@ Choose a mechanic, pick your role and strategy, and retry as often as you like. 
 - Role selection and mechanic-specific assignment preferences where supported.
 - **JESUS TAKE THE WHEEL**: automatic spectator practice for every selectable FRU, DSR, TEA, native Dancing Mad and native The Omega Protocol scenario, using your selected role and eight bot-controlled participants with a following camera.
 - God Mode, Pause/Resume and Restart for repeated practice.
+- [Multiplayer](#multiplayer): practice together with friends, with bots in the empty seats.
 - Local defensive actions and restored practice cooldowns between isolated attempts.
 - Native bosses, casts, effects and arena environments.
 - Entry from an inn, or title-screen offline practice with a configured local character.
@@ -68,6 +69,19 @@ For local spectator practice, choose **JESUS TAKE THE WHEEL** in the mode bar ab
 **Role** selector to choose whom to watch; Auto follows your job's default role. Mouse camera
 control, Pause/Resume, Restart and Leave remain available. This works in an inn or offline and
 does not send automated movement or actions to the game server.
+
+## Multiplayer
+
+Practice with up to seven friends; bots play the seats nobody takes. Everyone needs the same version of FluffySim and must be in an inn room.
+
+1. Open `/fluffysim`, pick **Multiplayer** and press **Host**. You get a session code: press **Copy** and send it to your friends.
+2. Your friends pick **Multiplayer**, type the code and press **Join**.
+3. The host picks the scenario, strategy and settings, and starts the run. Scenarios without multiplayer support are greyed out.
+4. **Return to inn** takes the whole party back. Everyone stays in the session for the next attempt.
+
+Pause, Learn Mode and JESUS TAKE THE WHEEL are for solo practice only.
+
+Sessions run on the **FluffySim Default Server** (`mp.fluffysim.net`) in Japan, so there is nothing to set up. To use your own server instead, choose **Custom server** in Settings; everyone in the session has to enter the same address. See [how to run a server](https://github.com/KathyAuteberry/FluffySim/blob/master/AnoMech.Relay.Host/README.md).
 
 ## Title-screen offline practice
 

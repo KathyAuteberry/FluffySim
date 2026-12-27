@@ -14,7 +14,6 @@ public class ConfigWindow : Window, IDisposable
     private readonly Configuration configuration;
     private string customRelayUrl;
     private string relayPassword;
-    private bool askedForLocations;
 
     public ConfigWindow(Plugin plugin) : base("FluffySim Settings###AnoMechConfig")
     {
@@ -156,15 +155,14 @@ public class ConfigWindow : Window, IDisposable
 
         var activeUrl = configuration.ActiveRelayUrl();
         var valid = MultiplayerUi.IsPlausibleRelayUrl(activeUrl);
-        // Only a server the player typed in, or asked about, is contacted from here: opening Settings
+        // Only a server the player typed in is contacted from here: opening Settings
         // mustn't contact the default server for someone who never uses multiplayer. The Multiplayer
         // screen asks.
-        var ask = configuration.UseCustomRelay || (askedForLocations && !RelayGroups.Known);
         (RelayServerStatus.Reachability State, bool RequiresPassword)? status =
-            !valid ? null : ask ? RelayServerStatus.Of(activeUrl) : RelayServerStatus.Known(activeUrl);
+            !valid ? null : configuration.UseCustomRelay ? RelayServerStatus.Of(activeUrl) : RelayServerStatus.Known(activeUrl);
         var needsPassword = status?.RequiresPassword ?? false;
 
-        if (ImGui.RadioButton("Default server", !configuration.UseCustomRelay)) UseCustomRelay(false);
+        if (ImGui.RadioButton($"{DefaultRelay.Name} ({DefaultRelay.Address})", !configuration.UseCustomRelay)) UseCustomRelay(false);
         if (!configuration.UseCustomRelay)
         {
             if (status is { } defaultStatus)
@@ -205,18 +203,9 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Unindent();
     }
 
-    // A default server may run in several locations, which only its list says: until that's
-    // fetched, naming the one built in would read as the only one. Pings come from the
-    // Multiplayer screen; Settings never measures them.
+    // Pings come from the Multiplayer screen; Settings never measures them.
     private void DrawLocations(string? builtIn)
     {
-        if (!RelayGroups.Known)
-        {
-            if (builtIn == null) return;
-            if (ImGui.Button("Connect to see available locations")) askedForLocations = true;
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Asks the default server which locations it has.");
-            return;
-        }
         if (RelayGroups.Current is not { Members.Length: > 1 } group)
         {
             if ((RelayGroups.Current?.Members[0].Location ?? builtIn) is { } location) ImGui.TextDisabled($"Location: {location}");
