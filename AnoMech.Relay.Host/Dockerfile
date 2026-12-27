@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# The published output runs on any CPU, so it is built once, natively: the SDK is unreliable under emulation.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 ARG VERSION=0.0.0
 WORKDIR /src
