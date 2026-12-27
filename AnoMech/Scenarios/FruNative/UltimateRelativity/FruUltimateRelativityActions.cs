@@ -15,6 +15,7 @@ public static class FruUltimateRelativityActions
     public static readonly EnemyAction Speed = new(40293) { Cast = new() { TargetsCasterForPresentation = true, AnimationLock = 3.1f } };
     public static readonly EnemyAction Hourglass = new(40291) { Cast = new() { TargetsCasterForPresentation = true, AnimationLock = 0.2f } };
     public static readonly EnemyAction ShellVisual = new(40286) { Cast = new() { TargetsCasterForPresentation = true, AnimationLock = 0.2f } };
+    private static readonly IEnemyActionEffect FireResistanceDown = ApplyStatus(FruConstants.StatusId.FireResistanceDownII, 12f);
     private static readonly CastSpec TargetImpact = new() { AnimationLock = 1.1f };
     private static readonly CastSpec StackImpact = new()
     {
@@ -24,11 +25,13 @@ public static class FruUltimateRelativityActions
     };
     public static readonly EnemyAction Fire = new(40276)
     {
-        Cast = TargetImpact, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))], Timing = new() { ImpactDelay = 0f },
+        Cast = TargetImpact,
+        Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal)), FruActions.MagicVulnerabilityUp(1f), FireResistanceDown],
+        Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction Stack = new(40277)
     {
-        Cast = StackImpact, Effects = [Damage(split: Distribution.Stack(5))], Timing = new() { ImpactDelay = 0f },
+        Cast = StackImpact, Effects = [Damage(split: Distribution.Stack(5)), FruActions.MagicVulnerabilityUp(1f)], Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction Ice = new(40279)
     {
@@ -38,7 +41,7 @@ public static class FruUltimateRelativityActions
     };
     public static readonly EnemyAction LaserFirst = new(40235)
     {
-        Cast = new() { AnimationTargetsCaster = true, AnimationLock = 2.1f }, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))], Timing = new() { ImpactDelay = 0f },
+        Cast = new() { AnimationTargetsCaster = true, AnimationLock = 2.1f }, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal)), FireResistanceDown], Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction LaserRepeat = new(40292)
     {
@@ -46,11 +49,11 @@ public static class FruUltimateRelativityActions
     };
     public static readonly EnemyAction Eruption = new(40274)
     {
-        Cast = TargetImpact, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal))], Timing = new() { ImpactDelay = 0f },
+        Cast = TargetImpact, Effects = [OnTarget(Damage()), OnOthers(Damage(Severity.Lethal)), FruActions.MagicVulnerabilityUp(1f)], Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction Water = new(40271)
     {
-        Cast = StackImpact, Effects = [Damage(split: Distribution.Stack(4))], Timing = new() { ImpactDelay = 0f },
+        Cast = StackImpact, Effects = [Damage(split: Distribution.Stack(4)), FruActions.MagicVulnerabilityUp(1f)], Timing = new() { ImpactDelay = 0f },
     };
     public static readonly EnemyAction Eye = new(40278)
     {
