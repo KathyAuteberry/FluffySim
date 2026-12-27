@@ -130,7 +130,6 @@ public sealed class DmuForsakenScenario : IMultiplayerReplayable
         });
         world.Events.Add(start + 12.8f, () => AimAllThingsEnding(kefka, index, 0));
         world.Events.Add(start + 12.9f, () => kefka?.Cast(end.AllThingsEnding));
-        world.Events.Add(start + 18f, () => kefka?.Face(party.Get(PartyRole.OffTank)));
     }
 
     private SimEnemy? SpawnHelper() => world.SpawnEnemy(new EnemySpawnConfig(BNpcBaseId: BNpcBaseId.Helper, NameId: BNpcNameId.Kefka,
