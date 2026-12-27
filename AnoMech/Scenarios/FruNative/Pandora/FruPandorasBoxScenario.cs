@@ -51,6 +51,8 @@ public sealed class FruPandorasBoxScenario : IScenario
                 Placement: new Placement(Vector3.Zero, System.MathF.PI), LayoutId: Constants.LayoutId.PandoraP5));
         });
         world.Events.Add(CastAt, () => pandora?.Cast(Box));
+        world.Events.Add(CastAt + 0.94f, () => FruBattleTalk.Say(world, 0x22, Constants.BNpcNameId.Pandora, pandora));
+        world.Events.Add(CastAt + 7.98f, () => FruBattleTalk.Say(world, 0x26, Constants.BNpcNameId.Pandora, pandora));
         world.Events.Add(CastAt + 13.99f, () => world.Map.AddEffect(0x00100008, FruConstants.MapEffect.PandoraArena));
         world.Events.Add(CastAt + 19.08f, () => world.Map.AddEffect(0x00200001, FruConstants.MapEffect.PandoraArena));
     }
