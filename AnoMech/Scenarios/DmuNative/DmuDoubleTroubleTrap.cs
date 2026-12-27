@@ -13,6 +13,8 @@ namespace AnoMech.Scenarios.DmuNative;
 // holder's own role group. `passOrder` is the run's roll of who takes it first when hit.
 public sealed class DmuDoubleTroubleTrap(SimWorld world, DmuArena arena, IReadOnlyList<PartyRole> passOrder)
 {
+    private const float PassDelay = 0.57f;
+
     public IReadOnlyList<PartyRole> Holders => holders;
     private readonly List<PartyRole> holders = [];
 
@@ -50,8 +52,12 @@ public sealed class DmuDoubleTroubleTrap(SimWorld world, DmuArena arena, IReadOn
         var candidates = passOrder.Where(hit.Contains).ToList();
         if (candidates.Count == 0 || world.Party.Get(candidates[0]) is not { } member) return;
         var to = candidates[0];
-        member.AddStatus(StatusId.DoubleTroubleTrap, duration);
-        holders.Add(to);
-        DiagnosticLog.Info($"[DmuTrap] passed {from} -> {to} duration={duration:F2}");
+        world.Events.Add(PassDelay, () =>
+        {
+            if (!member.IsAlive()) return;
+            member.AddStatus(StatusId.DoubleTroubleTrap, duration);
+            holders.Add(to);
+            DiagnosticLog.Info($"[DmuTrap] passed {from} -> {to} duration={duration:F2}");
+        });
     }
 }
