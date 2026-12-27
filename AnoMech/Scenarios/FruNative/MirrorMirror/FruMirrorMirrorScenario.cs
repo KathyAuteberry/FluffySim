@@ -143,7 +143,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
     private void Banish()
     {
         var i = 0;
-        foreach (var member in world.Party.ActiveMembers().Where(m => !state.Pairs || m is ISimPartyMember p && !p.Role.IsDps()))
+        foreach (var member in world.Party.ActiveMembers().Where(m => !state.Pairs || m is ISimPartyMember p && p.Role.IsDps() == state.PairTargetsDps))
         {
             helpers[i]?.Cast(state.Pairs ? Fru.FruActions.BanishPairs : Fru.FruActions.BanishSpread, member);
             i++;
