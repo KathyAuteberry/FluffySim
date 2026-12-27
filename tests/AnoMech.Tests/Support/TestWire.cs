@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using AnoMech.Multiplayer;
 using AnoMech.Network;
@@ -45,11 +46,29 @@ internal static class TestWire
         },
     };
 
-    // The same as FluffySim 4.2.0 does it, without the types it doesn't know.
+    // By packet kind, the fields 4.2.0 skips over.
+    private static readonly Dictionary<string, string[]> FieldsSince420 = new()
+    {
+        ["control"] = ["Vfx"],
+        ["staticVfx"] = ["Actor"],
+        ["removeStaticVfx"] = ["Actor", "Lifetime"],
+    };
+
+    private static byte[] WithoutNewFields(byte[] body)
+    {
+        var message = JsonNode.Parse(body)!.AsObject();
+        if (message["Packets"] is not JsonArray packets) return body;
+        foreach (var packet in packets.OfType<JsonObject>())
+            foreach (var field in FieldsSince420.GetValueOrDefault((string?)packet["k"] ?? "", []))
+                packet.Remove(field);
+        return JsonSerializer.SerializeToUtf8Bytes(message);
+    }
+
+    // The same as FluffySim 4.2.0 does it, without the types and fields it doesn't know.
     public static MpMessage ReceiveAs420(byte[] body, bool fromHost, Guid sender)
     {
         var type = RelayWire.Validate(body, fromHost, sender);
         if (!fromHost && Since420.Contains(type)) throw new InvalidDataException("Host message sent by a peer.");
-        return JsonSerializer.Deserialize<MpMessage>(body, ClientJson420) ?? throw new InvalidDataException("Null message.");
+        return JsonSerializer.Deserialize<MpMessage>(WithoutNewFields(body), ClientJson420) ?? throw new InvalidDataException("Null message.");
     }
 }

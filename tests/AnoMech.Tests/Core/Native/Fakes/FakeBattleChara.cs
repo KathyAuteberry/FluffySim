@@ -73,8 +73,10 @@ internal sealed class FakeBattleChara(FakeBattleCharas owner, int slot) : IBattl
     internal bool ModelHidden => Actor?.ModelHidden ?? false;
     public IActorVfxProxy? AttachVfx(string path)
     {
-        Actor?.AttachedVfx.Add(path);
-        return new FakeVfxHandle();
+        if (Actor is not { } actor) return null;
+        actor.AttachedVfx.Add(path);
+        Record("attach_vfx", path);
+        return new FakeVfxHandle(() => Record("remove_vfx", path));
     }
     public float ModelScale { get; private set; } = 1;
     public void SetModelScale(float scale) => ModelScale = scale;

@@ -1076,7 +1076,7 @@ public sealed partial class MultiplayerManager : IDisposable
         pendingEntered = networkRoles.Select(r => Session.ClaimedBy[r]).ToHashSet();
         enterTimer = 0f;
         hostStageSetFor = null;
-        recorder ??= PacketRecorder.Install();
+        recorder ??= PacketRecorder.Install(Time);
         _ = Send(new EnterMessage());
         var zone = scenario.Phase.Zone;
         if (Plugin.Game.Zone == zone && Plugin.Game.Mode == SessionMode.Host)

@@ -163,7 +163,7 @@ public sealed partial class MultiplayerManager
         }
         if (replay == null)
         {
-            replay = new PacketReplay(peerNatives, Plugin.Game.World, myRole);
+            replay = new PacketReplay(peerNatives, Plugin.Game.World, myRole, Time);
             replay.Copied += (local, host) => ActorReplayed?.Invoke(local, host);
         }
         earlyPackets.Clear();

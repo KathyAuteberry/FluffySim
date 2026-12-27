@@ -27,7 +27,12 @@ internal sealed class PacketRecorder
     private readonly IHaterList realHaters;
     private readonly IZoneControl realZone;
     private readonly IVfxFunctions realVfx;
-    private uint nextStaticVfx;
+    private readonly TimeProvider time;
+    // Static and attached ones share the ids.
+    private uint nextVfx;
+    // The sim attaches a lockon by its path; the row it looked that path up from is what every
+    // client can play.
+    private readonly Dictionary<string, uint> lockons = new();
 
     private readonly List<GamePacket> pending = [];
     // Host entity ids of the actors spawned while recording: the only ones peers have.
@@ -43,8 +48,9 @@ internal sealed class PacketRecorder
     public bool Recording { get; set; }
     public bool HasPending => pending.Count > 0;
 
-    private PacketRecorder()
+    private PacketRecorder(TimeProvider time)
     {
+        this.time = time;
         realCharas = Natives.BattleCharas;
         realObjects = Natives.EventObjects;
         realMap = Natives.MapEffects;
@@ -55,9 +61,9 @@ internal sealed class PacketRecorder
         localPlayer = new RecordingBattleChara(realCharas.LocalPlayer, this, 0);
     }
 
-    public static PacketRecorder Install()
+    public static PacketRecorder Install(TimeProvider? time = null)
     {
-        var recorder = new PacketRecorder();
+        var recorder = new PacketRecorder(time ?? TimeProvider.System);
         Natives.BattleCharas = new RecordingBattleCharas(recorder);
         Natives.EventObjects = new RecordingEventObjects(recorder);
         Natives.MapEffects = new RecordingMapEffects(recorder);
@@ -271,6 +277,18 @@ internal sealed class PacketRecorder
             return new StatusListPacket(actor, slots, health, proxy.MaxHealth, mana, shield);
         });
 
+    private IActorVfxProxy? AttachVfx(IBattleCharaProxy proxy, IBattleCharaProxy inner, string path)
+    {
+        if (inner.AttachVfx(path) is not { } handle) return null;
+        if (!proxy.Exists || !TryAddress(proxy, Delivery.Everyone, out var actor, out _)) return handle;
+        var id = ++nextVfx;
+        var position = proxy.Position;
+        Add(lockons.TryGetValue(path, out var lockon)
+            ? new ControlPacket(actor, PacketRules.HeadMarker, [lockon, 0, 0, 0, 0, 0, 0, 0], ArgIndex: 1, ArgActor: actor, Vfx: id)
+            : new SpawnStaticVfxPacket(id, path, position.X, position.Y, position.Z, proxy.Rotation, 1f, 1f, 1f, actor));
+        return new RecordingActorVfx(handle, this, id, actor);
+    }
+
     private uint StatusSourceOf(uint entityId)
         => statusSources.Contains(entityId) ? entityId : SourceOf(entityId);
 
@@ -349,13 +367,18 @@ internal sealed class PacketRecorder
 
     private sealed class RecordingVfx(PacketRecorder recorder) : IVfxFunctions
     {
-        public string? LockonIconName(uint lockonId) => recorder.realVfx.LockonIconName(lockonId);
+        public string? LockonIconName(uint lockonId)
+        {
+            var icon = recorder.realVfx.LockonIconName(lockonId);
+            if (icon != null) recorder.lockons[PacketRules.LockonPath(icon)] = lockonId;
+            return icon;
+        }
 
         public IStaticVfxProxy? SpawnStatic(string path, Placement placement, Vector3 scale)
         {
             var handle = recorder.realVfx.SpawnStatic(path, placement, scale);
             if (handle == null || !recorder.Recording) return handle;
-            var id = ++recorder.nextStaticVfx;
+            var id = ++recorder.nextVfx;
             recorder.Add(new SpawnStaticVfxPacket(id, path, placement.Position.X, placement.Position.Y, placement.Position.Z,
                 placement.Rotation, scale.X, scale.Y, scale.Z));
             return new RecordingStaticVfx(handle, recorder, id);
@@ -371,6 +394,20 @@ internal sealed class PacketRecorder
             removed = true;
             inner.Remove();
             recorder.Add(new RemoveStaticVfxPacket(id));
+        }
+    }
+
+    private sealed class RecordingActorVfx(IActorVfxProxy inner, PacketRecorder recorder, uint id, uint actor) : IActorVfxProxy
+    {
+        private readonly long attachedAt = recorder.time.GetTimestamp();
+        private bool removed;
+
+        public void Remove()
+        {
+            if (removed) return;
+            removed = true;
+            inner.Remove();
+            recorder.Add(new RemoveStaticVfxPacket(id, actor, (float)recorder.time.GetElapsedTime(attachedAt).TotalSeconds));
         }
     }
 
@@ -407,7 +444,7 @@ internal sealed class PacketRecorder
         public bool IsAnimationReady => inner.IsAnimationReady;
         public void SetModelScale(float scale) => inner.SetModelScale(scale);
         public void SetModelHidden(bool hidden) => inner.SetModelHidden(hidden);
-        public IActorVfxProxy? AttachVfx(string path) => inner.AttachVfx(path);
+        public IActorVfxProxy? AttachVfx(string path) => recorder.AttachVfx(this, inner, path);
         public bool IsDrawObjectVisible { get => inner.IsDrawObjectVisible; set => inner.IsDrawObjectVisible = value; }
         public byte ModelState => inner.ModelState;
         public NpcAppearance? Appearance => inner.Appearance;

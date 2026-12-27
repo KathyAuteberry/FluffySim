@@ -280,7 +280,7 @@ internal sealed class PeerProxy(IBattleCharaProxy inner, PeerSeat seat, Action<P
     public bool IsAnimationReady => inner.IsAnimationReady;
     public void SetModelScale(float scale) => inner.SetModelScale(scale);
     public void SetModelHidden(bool hidden) => inner.SetModelHidden(hidden);
-    public IActorVfxProxy? AttachVfx(string path) => inner.AttachVfx(path);
+    public IActorVfxProxy? AttachVfx(string path) => null;
     public bool IsDrawObjectVisible { get => inner.IsDrawObjectVisible; set => inner.IsDrawObjectVisible = value; }
     public byte ModelState => inner.ModelState;
     public NpcAppearance? Appearance => inner.Appearance;

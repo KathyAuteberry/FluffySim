@@ -394,9 +394,9 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
                 MpMessage? message;
                 try
                 {
-                    if (relay.On420.Contains(relay.identities.IndexOf(Identity)))
-                        TestWire.ReceiveAs420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity);
-                    message = RelayClient.Read(outgoing.Body, outgoing.Compressed, sender.IsHost, sender.Identity, new TrafficBudget());
+                    message = relay.On420.Contains(relay.identities.IndexOf(Identity))
+                        ? TestWire.ReceiveAs420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity)
+                        : RelayClient.Read(outgoing.Body, outgoing.Compressed, sender.IsHost, sender.Identity, new TrafficBudget());
                 }
                 catch (Exception e)
                 {

@@ -20,8 +20,9 @@ namespace AnoMech.Multiplayer;
 // What it spawns also gets a mirror in this client's world (SimEnemy, SimEventObject, SimTether
 // on silent proxies), and the host's bots' seats follow their packets there: a debug bot here
 // reads that world, so it acts on what this client was shown.
-internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRole myRole)
+internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRole myRole, TimeProvider? clock = null)
 {
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
     private const uint NoTarget = 0xE0000000;
     private const uint SetTetherCategory = 0x23;
     private const uint ClearTetherCategory = 0x2F;
@@ -38,6 +39,10 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     // An actor that hasn't arrived by then never will; MapController gives the zone as long.
     private const int MaxWaitFrames = 300;
     private const int RememberedEffects = 4096;
+    private const int MaxVfx = 256;
+    // An attached effect frees itself when it has played out, and removing it after that crashes the
+    // client. The host's was still up when it was removed, so ours is too unless it is this much older.
+    private const float VfxLifetimeSlack = 0.5f;
     private const uint MaxBattleTalkMilliseconds = 30_000;
 
     private sealed class Spawned
@@ -51,6 +56,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
 
     private readonly Dictionary<uint, Spawned> spawned = new();
     private readonly Dictionary<uint, IStaticVfxProxy> staticVfx = new();
+    // Never removed but on the host's word: most play out and free themselves.
+    private readonly Dictionary<uint, (uint Actor, IActorVfxProxy Handle, long AttachedAt)> actorVfx = new();
     // Each status's source as this client was first shown it, kept while the status lasts: the
     // host's list goes on naming an applier that has despawned, or whose id a later spawn took.
     private readonly Dictionary<(uint Actor, ushort StatusId, uint Source), uint> statusSources = new();
@@ -105,8 +112,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         if (packet.ShownBy == myRole) return;
         switch (packet)
         {
-            case SpawnStaticVfxPacket p: SpawnStaticVfx(p); return;
-            case RemoveStaticVfxPacket p:
+            case SpawnStaticVfxPacket { Actor: PacketActor.None } p: SpawnStaticVfx(p); return;
+            case RemoveStaticVfxPacket { Actor: PacketActor.None } p:
                 if (staticVfx.Remove(p.Id, out var handle)) handle.Remove();
                 return;
             case SpawnNpcPacket p: SpawnNpc(p); return;
@@ -173,6 +180,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     {
         foreach (var handle in staticVfx.Values) handle.Remove();
         staticVfx.Clear();
+        actorVfx.Clear();
         foreach (var actor in spawned.Keys.ToList()) Despawn(actor);
         foreach (var tether in tethers.Values) tether.Despawn();
         tethers.Clear();
@@ -201,6 +209,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         ControlTargetPacket p => p.Actor,
         StatusListPacket p => p.Actor,
         AfflictionsPacket p => p.Actor,
+        SpawnStaticVfxPacket p => p.Actor,
+        RemoveStaticVfxPacket p => p.Actor,
         _ => PacketActor.None,
     };
 
@@ -290,9 +300,21 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         if (p.Id == 0 || !SimAssets.AllowStaticVfx(p.Path) || !NetGuard.TryPosition(p.X, p.Y, p.Z, out var position)) return;
         if (!NetGuard.TryPosition(p.ScaleX, p.ScaleY, p.ScaleZ, out var scale) || scale.X <= 0 || scale.Y <= 0 || scale.Z <= 0) return;
         if (staticVfx.Remove(p.Id, out var previous)) previous.Remove();
-        if (staticVfx.Count >= 256) return;
+        if (staticVfx.Count >= MaxVfx) return;
         if (Natives.Vfx.SpawnStatic(p.Path, new Placement(position, NetGuard.Rotation(p.Rotation)), scale) is { } handle)
             staticVfx[p.Id] = handle;
+    }
+
+    private void AttachVfx(uint id, uint actor, string path)
+    {
+        if (id == 0 || !SimAssets.AllowActorVfx(path) || Character(actor)?.AttachVfx(path) is not { } handle) return;
+        if (actorVfx.Count < MaxVfx || actorVfx.ContainsKey(id)) actorVfx[id] = (actor, handle, time.GetTimestamp());
+    }
+
+    private void RemoveActorVfx(RemoveStaticVfxPacket p)
+    {
+        if (!actorVfx.Remove(p.Id, out var attached)) return;
+        if (time.GetElapsedTime(attached.AttachedAt).TotalSeconds <= NetGuard.Clamp(p.Lifetime, 0f, 600f) + VfxLifetimeSlack) attached.Handle.Remove();
     }
 
     private void SpawnNpc(SpawnNpcPacket p)
@@ -357,6 +379,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     {
         if (tethers.Remove(actor, out var tether)) tether.Despawn();
         ForgetStatusSources(actor, null);
+        foreach (var id in actorVfx.Where(v => v.Value.Actor == actor).Select(v => v.Key).ToList()) actorVfx.Remove(id);
         if (!spawned.Remove(actor, out var copy)) return;
         copy.Enemy?.Despawn();
         copy.Prop?.Despawn();
@@ -394,6 +417,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
             case ControlPacket p: Control(p); break;
             case ControlTargetPacket p: ControlTarget(p); break;
             case StatusListPacket p: StatusList(p); break;
+            case SpawnStaticVfxPacket p: AttachVfx(p.Id, p.Actor, p.Path); break;
+            case RemoveStaticVfxPacket p: RemoveActorVfx(p); break;
             case AfflictionsPacket p:
                 if (IsOurSeat(p.Actor)) natives.RealConditions.SetAfflictions(p.Status, p.Control);
                 break;
@@ -459,6 +484,11 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     {
         if (p.Args.Length != 8 || !NetGuard.IsReplayableActorControl(p.Category)) return;
         if (p.OwnerOnly && !IsOurSeat(p.Actor)) return;
+        if (p is { Category: PacketRules.HeadMarker, Vfx: not 0 } && Natives.Vfx.LockonIconName(p.Args[0]) is { } icon)
+        {
+            AttachVfx(p.Vfx, p.Actor, PacketRules.LockonPath(icon));
+            return;
+        }
         var args = p.Args.ToArray();
         if (p.ArgIndex is >= 0 and < 8) args[p.ArgIndex] = EntityOf(p.ArgActor);
         if (p.Category == SetTetherCategory && !SimAssets.Allow(SimAssetKind.Tether, args[1], "tether")) return;

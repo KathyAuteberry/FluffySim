@@ -27,6 +27,11 @@ internal sealed record ControlRule(Delivery Delivery, int ActorArg = -1, bool Ow
 // sends or ActorControl names without a rule here.
 internal static class PacketRules
 {
+    public const uint HeadMarker = 0x22;
+
+    // The file the client's own head marker control plays.
+    public static string LockonPath(string iconName) => $"vfx/lockon/eff/{iconName}.avfx";
+
     public static readonly IReadOnlyDictionary<uint, ControlRule> Controls = new Dictionary<uint, ControlRule>
     {
         [0x00] = new(Everyone),                                 // weapon
@@ -37,7 +42,7 @@ internal static class PacketRules
         [0x0F] = new(Everyone, OwnPlayer: true),                // cancel cast
         [0x14] = new(Everyone, OwnPlayer: true),                // gain effect
         [0x15] = new(Everyone, ActorArg: 2, OwnPlayer: true),   // lose effect
-        [0x22] = new(Everyone, ActorArg: 1),                    // head marker
+        [HeadMarker] = new(Everyone, ActorArg: 1),              // head marker
         [0x23] = new(Everyone, ActorArg: 2),                    // tether
         [0x24] = new(Everyone),                                 // pop-in
         [0x27] = new(Everyone),                                 // corpse fade
