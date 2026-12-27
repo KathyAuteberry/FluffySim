@@ -4,6 +4,7 @@ using System.Numerics;
 using AnoMech.Core;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.AloaloNative.KetudukeFlukeGale;
 using static AnoMech.Scenarios.AloaloNative.AloaloConstants;
@@ -131,17 +132,19 @@ public sealed class KetudukeRoarScenario : IScenario
         }
     }
 
+    // By role: the debuffs run out at this very moment, so some frame rates have already ended them.
     private void LiftAndBind()
     {
-        foreach (var member in world.Party.ActiveMembers())
-        {
-            var (from, to) = member.HasStatus(StatusId.BubbleWeave) ? (StatusId.BubbleWeave, StatusId.BubbleNet)
-                : member.HasStatus(StatusId.FoamyFetters) ? (StatusId.FoamyFetters, StatusId.Bind) : ((ushort)0, (ushort)0);
-            if (from == 0) continue;
-            member.RemoveStatus(from);
-            member.AddStatus(to, LiftedSeconds);
-            member.AddHiddenStatus(MovementLock, LiftedSeconds);
-        }
+        foreach (var role in state.Bubbles) Hold(role, StatusId.BubbleWeave, StatusId.BubbleNet);
+        foreach (var role in state.Fetters) Hold(role, StatusId.FoamyFetters, StatusId.Bind);
+    }
+
+    private void Hold(PartyRole role, ushort from, ushort to)
+    {
+        if (world.Party.Get(role) is not { } member || !member.IsAlive()) return;
+        member.RemoveStatus(from);
+        member.AddStatus(to, LiftedSeconds);
+        member.AddHiddenStatus(MovementLock, LiftedSeconds);
     }
 
     // Each zaratan turns to the player closest to it; a bubbled one is lifted and a helper cleaves for it.

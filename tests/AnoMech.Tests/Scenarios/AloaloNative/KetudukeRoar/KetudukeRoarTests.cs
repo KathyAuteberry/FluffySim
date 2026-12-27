@@ -36,4 +36,29 @@ public class KetudukeRoarTests
         });
         Assert.That(run.Deaths.Any(d => d.ActionId is AloaloConstants.ActionId.HundredLashings or AloaloConstants.ActionId.HundredLashingsLiftedHit), run.ToString);
     }
+
+    [Test]
+    public void TheDebuffsLiftAndBindAtEveryFrameRate([Values(30, 45, 60, 75, 90, 120, 144, 240)] int framesPerSecond)
+    {
+        KetudukeRoarScenario? scenario = null;
+        var held = false;
+        ScenarioRun.Execute(typeof(KetudukeRoarScenario), 0, 1, new()
+        {
+            FrameSeconds = 1f / framesPerSecond,
+            GodMode = true,
+            ScenarioFactory = () => scenario = new KetudukeRoarScenario(),
+            Probe = p =>
+            {
+                if (!p.Crossed(42.6f)) return;
+                held = true;
+                foreach (var role in scenario!.LastState!.Bubbles)
+                    Assert.That(p.Member(role)!.HasStatus(AloaloConstants.StatusId.BubbleNet), $"{role} is not lifted");
+                foreach (var role in scenario.LastState.Fetters)
+                    Assert.That(p.Member(role)!.HasStatus(AloaloConstants.StatusId.Bind), $"{role} is not bound");
+            },
+            StopAt = 42.6f + 0.5f,
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(held, "The run ended before the debuffs ran out");
+    }
 }

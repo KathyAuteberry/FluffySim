@@ -133,4 +133,29 @@ public class KetudukeFlukeGaleTests
         Assert.That(KetudukeArena.AfterGales(north), Is.EqualTo(tiles[state.Fetters.Single(KetudukeFlukeGaleState.SouthPair.Contains)]));
         Assert.That(KetudukeArena.AfterGales(south), Is.EqualTo(tiles[state.Fetters.Single(KetudukeFlukeGaleState.NorthPair.Contains)]));
     }
+
+    [Test]
+    public void TheDebuffsLiftAndBindAtEveryFrameRate([Values(30, 45, 60, 75, 90, 120, 144, 240)] int framesPerSecond)
+    {
+        KetudukeFlukeGaleScenario? scenario = null;
+        var held = false;
+        ScenarioRun.Execute(typeof(KetudukeFlukeGaleScenario), 0, 1, new()
+        {
+            FrameSeconds = 1f / framesPerSecond,
+            GodMode = true,
+            ScenarioFactory = () => scenario = new KetudukeFlukeGaleScenario(),
+            Probe = p =>
+            {
+                if (!p.Crossed(51.3f)) return;
+                held = true;
+                foreach (var role in scenario!.LastState!.Bubbles)
+                    Assert.That(p.Member(role)!.HasStatus(AloaloConstants.StatusId.BubbleNet), $"{role} is not lifted");
+                foreach (var role in scenario.LastState.Fetters)
+                    Assert.That(p.Member(role)!.HasStatus(AloaloConstants.StatusId.Bind), $"{role} is not bound");
+            },
+            StopAt = 51.3f + 0.5f,
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(held, "The run ended before the debuffs ran out");
+    }
 }
