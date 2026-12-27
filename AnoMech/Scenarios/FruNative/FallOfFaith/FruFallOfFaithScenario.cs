@@ -55,8 +55,11 @@ public sealed class FruFallOfFaithScenario : IScenario
             for (var i = 0; i < helpers.Length; i++) helpers[i] = Spawn(0x233C, 0, Vector3.Zero, false);
         });
         world.Events.Add(3, () => Reveal(0));
+        world.Events.Add(5.05f, () => ShowImage(1));
         world.Events.Add(6.1f, () => Reveal(1));
+        world.Events.Add(7.55f, () => ShowImage(2));
         world.Events.Add(8.6f, () => Reveal(2));
+        world.Events.Add(10.05f, () => ShowImage(3));
         world.Events.Add(11.1f, () => Reveal(3));
         world.Events.Add(12.7f, () => Immobilize(0));
         world.Events.Add(14.77f, () => Charge(0));
@@ -69,11 +72,14 @@ public sealed class FruFallOfFaithScenario : IScenario
         world.Events.Add(19.442f, () => LightningCones(1));
         world.Events.Add(20.30f, () => Charge(2));
         world.Events.Add(20.75f, () => Immobilize(3));
+        world.Events.Add(21.5f, () => HideImage(1));
         world.Events.Add(21.62f, () => Impact(2));
         world.Events.Add(21.932f, () => LightningCones(2));
         world.Events.Add(22.8f, () => Charge(3));
+        world.Events.Add(24.1f, () => HideImage(2));
         world.Events.Add(24.15f, () => Impact(3));
         world.Events.Add(24.462f, () => LightningCones(3));
+        world.Events.Add(26.5f, () => HideImage(3));
         world.Events.Add(FruFallOfFaithTiming.End, Cleanup);
         if (selectedAi is { } index) ((IScenarioAi<FruFallOfFaithState>)AiStrats[index]).Run(state, world);
     }
@@ -86,9 +92,10 @@ public sealed class FruFallOfFaithScenario : IScenario
             ?? throw new InvalidOperationException("Fall of Faith actor creation failed.");
         actors.Add(actor); return actor;
     }
+    private void ShowImage(int order) => sources[order] = Spawn(0x459C, 9708, Sources[order], true);
+    private void HideImage(int order) => sources[order]!.SetModelHidden(true);
     private void Reveal(int order)
     {
-        if (order > 0) sources[order] = Spawn(0x459C, 9708, Sources[order], true);
         world.Party.Get(state.Targets[order])!.AddStatus(FruFallOfFaithActions.Prey, 0);
         RevealedCount = order + 1;
     }
@@ -113,20 +120,13 @@ public sealed class FruFallOfFaithScenario : IScenario
         target.StopMoving();
         target.AddStatus(FruFallOfFaithActions.Fetters, FruFallOfFaithTiming.FettersDuration, statusParam: 0xC8);
         sources[order]!.Cast(40171, target);
+        tethers[order]?.Despawn();
     }
     private void Charge(int order)
     {
-        var source = sources[order]!;
         var target = world.Party.Get(state.Targets[order])!;
-        var separation = new Vector2(target.Position.X - source.Position.X, target.Position.Z - source.Position.Z);
-        // Contact with the boss hitbox needs no travel animation; the holder still resolves the same hit.
-        if (order == 0 && source.HitboxRadius > 0 && separation.Length() <= source.HitboxRadius + target.HitboxRadius)
-            return;
-        source.SetRotation(new Placement(source.Position, source.Rotation).Face(target.Position).Rotation);
-        source.Cast(new EnemyAction(state.Fire(order) ? 40138u : 40141u) { Cast = new() { AnimationLock = 0 } }, target);
-        // UNVERIFIED NPC travel interpolation; cast-to-impact time determines arrival, not player speed.
-        source.MoveTo(target.Position, Vector3.Distance(source.Position, target.Position) /
-            (FruFallOfFaithTiming.Impact[order] - FruFallOfFaithTiming.Charge[order]));
+        var charge = new EnemyAction(state.Fire(order) ? 40138u : 40141u) { Cast = new() { AnimationLock = 0 } };
+        sources[order]!.LeapAt(world, charge, target, FruFallOfFaithActions.SolemnCharge);
     }
     private void Impact(int order)
     {
@@ -138,7 +138,6 @@ public sealed class FruFallOfFaithScenario : IScenario
         }
         else ResolveCones(order);
         holder.RemoveStatus(FruFallOfFaithActions.Prey);
-        tethers[order]?.Despawn();
         if (state.Fire(order)) ResolvedCount++;
     }
     private void LightningCones(int order)

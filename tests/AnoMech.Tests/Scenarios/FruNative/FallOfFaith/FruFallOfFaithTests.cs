@@ -26,7 +26,7 @@ public class FruFallOfFaithTests
                 {
                     sources.Add(source.BNpcBaseId);
                     Assert.That((source.SpawnConfig.Visibility == SpawnVisibility.Visible), Is.True);
-                    Assert.That(((FakeBattleChara)source.Proxy!).ModelHidden, Is.False);
+                    if (p.Time < 21.4f) Assert.That(((FakeBattleChara)source.Proxy!).ModelHidden, Is.False);
                 }
                 foreach (var cone in scenario.Cones.Where(c => !requests.Contains(c)))
                 {
@@ -49,7 +49,7 @@ public class FruFallOfFaithTests
     }
 
     [TestCase(0)] [TestCase(15)]
-    public void NearbyFirstHolderKeepsBossInPlaceWhileAllClonesStillCharge(int mask)
+    public void NearbyFirstHolderKeepsBossInPlaceWhileEverySourceCharges(int mask)
     {
         var scenario = new FruFallOfFaithScenario();
         var checkedAfterFourth = false;
@@ -62,7 +62,7 @@ public class FruFallOfFaithTests
                 foreach (var boss in scenario.SourceActors.Where(s => s.BNpcBaseId == 0x459B))
                 {
                     Assert.That(boss.Position, Is.EqualTo(Vector3.Zero));
-                    Assert.That(((FakeBattleChara)boss.Proxy!).EffectSourceSnapshots.Any(e => e.Effect.ActionId is 40138 or 40141), Is.False);
+                    if (p.Crossed(24.6f)) Assert.That(((FakeBattleChara)boss.Proxy!).EffectSourceSnapshots.Any(e => e.Effect.ActionId is 40138 or 40141), Is.True);
                 }
                 if (!p.Crossed(24.6f)) return;
                 checkedAfterFourth = true;
@@ -91,7 +91,7 @@ public class FruFallOfFaithTests
                 if (!p.Crossed(16.48f)) return;
                 observed = true;
                 var boss = scenario.SourceActors.Single(s => s.BNpcBaseId == 0x459B);
-                Assert.That(Vector3.Distance(boss.Position, new(-12, 0, 0)), Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(boss.Position, new(-6.5f, 0, 0)), Is.LessThan(.05f));
                 Assert.That(((FakeBattleChara)boss.Proxy!).EffectSourceSnapshots.Any(e => e.Effect.ActionId == (mask == 0 ? 40141u : 40138u)), Is.True);
                 var cones = scenario.Cones.Where(c => c.Order == 0).ToArray();
                 Assert.That(cones.Length, Is.EqualTo(mask == 0 ? 3 : 1));
@@ -225,6 +225,41 @@ public class FruFallOfFaithTests
         });
         Assert.That(run.Passed, run.ToString);
         Assert.That(frozen && swapped, Is.True);
+    }
+
+    [Test]
+    public void ImagesComeBeforeTheirTethersWhichEndWithTheFetters()
+    {
+        var scenario = new FruFallOfFaithScenario();
+        var tethered = new bool[4];
+        var hidden = new List<int>();
+        var run = ScenarioRun.Execute(typeof(FruFallOfFaithScenario), 0, 0, new()
+        {
+            ScenarioFactory = () => scenario,
+            Overrides = o => { var x = (FruFallOfFaithStateOverrides)o; x.Advanced = true; x.TetherPermutation = 0; x.FireMask = 5; },
+            Probe = p =>
+            {
+                SimEnemy? Image(int order) => scenario.SourceActors.FirstOrDefault(s => s.BNpcBaseId == 0x459C
+                    && Vector3.Distance(s.Position, FruFallOfFaithScenario.Sources[order]) < .1f);
+                bool Tethered(int order) => p.World.Children.OfType<SimTether>().Any(t => t.IsActive && ReferenceEquals(t.B, p.World.Party.Get(scenario.LastState!.Targets[order])));
+                for (var i = 1; i < 4; i++)
+                {
+                    var reveal = FruFallOfFaithTiming.Reveal[i];
+                    if (p.Crossed(reveal - 1.2f)) Assert.That(Image(i), Is.Null);
+                    if (p.Crossed(reveal - .9f)) { Assert.That(Image(i), Is.Not.Null); Assert.That(Tethered(i), Is.False); }
+                }
+                for (var i = 0; i < 4; i++)
+                {
+                    if (p.Crossed(FruFallOfFaithTiming.Fetters[i] - .1f)) tethered[i] = Tethered(i);
+                    if (p.Crossed(FruFallOfFaithTiming.Fetters[i] + .1f)) Assert.That(Tethered(i), Is.False);
+                }
+                foreach (var at in new[] { 21.7f, 24.3f, 26.7f })
+                    if (p.Crossed(at)) hidden.Add(scenario.SourceActors.Count(s => ((FakeBattleChara)s.Proxy!).ModelHidden));
+            }, WriteArtifactsOnFailure = false,
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(tethered, Is.All.True);
+        Assert.That(hidden, Is.EqualTo(new[] { 1, 2, 3 }));
     }
 
     [TestCase(false)] [TestCase(true)]

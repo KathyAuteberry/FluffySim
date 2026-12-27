@@ -22,6 +22,7 @@ public static class FruFallOfFaithActions
     public const ushort Fetters = 2304;
     public const ushort MagicVulnerability = 2941;
     public const ushort MarkOfMortality = 4372;
+    public static readonly EnemyLeap SolemnCharge = new(LandsAfter: 1.08f, LandsShortOf: 5.5f);
     public static readonly EnemyAction PrimaryLightning = new(40142)
     {
         Effects = [Damage(VulnerableTo(MagicVulnerability)), ApplyStatus(MagicVulnerability, 4)],
