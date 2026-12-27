@@ -77,7 +77,7 @@
 |  | 光の暴走 (Light Rampant) | ✅ 検証済み | ✅ 検証済み | P2 › Light Rampant |
 | **P3 闇の巫女** | 時間圧縮・絶 (Ultimate Relativity) | 🧪 アルファ | ✅ 検証済み | P3 › Ultimate Relativity (Normal Practice, Learn Mode) |
 |  | アポカリプス (Apocalypse) | 🧪 アルファ | ✅ 検証済み | P3 › Apocalypse (Normal Practice, Learn Mode) |
-| **P4 Gaia and Shiva** | 光と闇の竜詩 (Darklit Dragonsong) | 🧪 アルファ | ✅ 検証済み | P4 › Darklit Dragonsong |
+| **P4 Gaia and Shiva** | 光と闇の竜詩 (Darklit Dragonsong、Edge of Oblivion まで) | 🧪 アルファ | ✅ 検証済み | P4 › Darklit Dragonsong |
 |  | 時間結晶 (Crystallize Time) | 🧪 アルファ | ✅ 検証済み | P4 › Crystallize Time (Normal Practice, Learn Mode) |
 | **P5 パンドラ・ミトロン** | 光塵の剣 (Fulgent Blade) | 🧪 アルファ | ✅ 検証済み | P5 › Fulgent Blade (Normal Practice, Learn Mode), P5 › Full Phase |
 |  | Paradise Regained | 🧪 アルファ | ✅ 検証済み | P5 › Paradise Regained, P5 › Full Phase |

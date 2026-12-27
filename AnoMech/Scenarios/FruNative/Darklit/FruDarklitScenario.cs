@@ -69,6 +69,7 @@ public sealed class FruDarklitScenario : IScenario
     private bool towerVisible, fateActive, fateFailed, lightFailed, ended;
     private SimWorld world = null!;
     private SimEnemy shiva = null!, oracle = null!, fragment = null!;
+    private SimEnemy? visionOfGaia, visionOfRyne;
     private FruDarklitState state = null!;
     private PartyRole spiritTarget;
     private Vector3 spiritSnapshot;
@@ -93,12 +94,15 @@ public sealed class FruDarklitScenario : IScenario
         world.Events.Add(2.1f, () => { shiva.Cast(FruDarklitActions.Darklit); oracle.Cast(FruDarklitActions.OracleDarklit); });
         world.Events.Add(7.083f, AssignWater);
         world.Events.Add(7.928f, AssignChains);
+        world.Events.Add(10.04f, () => FruBattleTalk.Say(world, 0x07, Fru.FruConstants.BNpcNameId.Gaia, visionOfGaia));
         world.Events.Add(10.144f, ShowTowers);
         world.Events.Add(10.233f, () => shiva.Cast(FruDarklitActions.Path));
         world.Events.Add(14.916f, ActivateFate);
+        world.Events.Add(15.07f, () => FruBattleTalk.Say(world, 0x08, Fru.FruConstants.BNpcNameId.Ryne, visionOfRyne));
         world.Events.Add(18.249f, ResolveTowers);
         world.Events.Add(18.249f, () => oracle.Cast(FruDarklitActions.SpiritCast));
         world.Events.Add(19.095f, ResolveCones);
+        world.Events.Add(21.06f, () => FruBattleTalk.Say(world, 0x09, Fru.FruConstants.BNpcNameId.Gaia, visionOfGaia));
         world.Events.Add(21.097f, ShowWaterStacks);
         world.Events.Add(21.25f, () => { spiritTarget = state.SpiritTarget; spiritSnapshot = world.Party.Get(spiritTarget)!.Position; });
         world.Events.Add(21.319f, StartWings);
@@ -108,8 +112,9 @@ public sealed class FruDarklitScenario : IScenario
         world.Events.Add(26.319f, () => WingsVisible = false);
         world.Events.Add(28.916f, ClearFate);
         world.Events.Add(29.792f, () => ResolveSomber(false));
+        world.Events.Add(31.42f, EdgeOfOblivion);
         world.Events.Add(33.05f, () => ResolveSomber(true));
-        world.Events.Add(36, () => { Cleanup(); Completed = !FragmentCompromised; });
+        world.Events.Add(37.5f, () => { Cleanup(); Completed = !FragmentCompromised; });
         if (selectedAi is { } index) ((IScenarioAi<FruDarklitState>)AiStrats[index]).Run(state, world);
     }
     private void SpawnActors()
@@ -117,9 +122,16 @@ public sealed class FruDarklitScenario : IScenario
         shiva = Spawn(FruConstants.BNpcBaseId.UsurperOfFrostP4, FruConstants.BNpcNameId.UsurperOfFrost, Vector3.Zero, true);
         oracle = Spawn(FruConstants.BNpcBaseId.OracleOfDarknessP4, FruConstants.BNpcNameId.OracleOfDarkness, new(0, 0, 5), true, new(65537, 4295237459));
         oracle.SetRotation(0);
-        fragment = Spawn(FruConstants.BNpcBaseId.FragmentOfFate, FruConstants.BNpcNameId.FragmentOfFate, FragmentPosition, true);
+        fragment = world.SpawnEnemy(new EnemySpawnConfig(FruConstants.BNpcBaseId.FragmentOfFate, FruConstants.BNpcNameId.FragmentOfFate,
+            Level: 100, Targetable: true, EnemyList: EnemyListMode.Never, Placement: new(FragmentPosition, 0),
+            LayoutId: Fru.FruConstants.LayoutId.FragmentOfFate, IsHostile: false, Statuses: [new(Fru.FruConstants.StatusId.Incurable)]))
+            ?? throw new InvalidOperationException("Darklit actor creation failed.");
+        actors.Add(fragment);
         world.Map.AddEffect(0x00020001, 0x2E);
-        actors.AddRange(FruP4Presentation.SpawnVisions(world));
+        var visions = FruP4Presentation.SpawnVisions(world);
+        visionOfGaia = visions.FirstOrDefault(v => v.SpawnConfig.NameId == Fru.FruConstants.BNpcNameId.Gaia);
+        visionOfRyne = visions.FirstOrDefault(v => v.SpawnConfig.NameId == Fru.FruConstants.BNpcNameId.Ryne);
+        actors.AddRange(visions);
         for (var i = 0; i < helpers.Length; i++) helpers[i] = Spawn(FruConstants.BNpcBaseId.Helper, 0, Vector3.Zero, false);
     }
     private SimEnemy Spawn(uint id, uint name, Vector3 position, bool visible, NpcAppearance? appearance = null)
@@ -191,7 +203,7 @@ public sealed class FruDarklitScenario : IScenario
                 {
                     if (ctx.Hits.Count != 2 || ctx.Hits.Any(m => !state.Pattern.IsTethered(((ISimPartyMember)m).Role)))
                         world.Party.WipeAllPlayers(40213, "Darklit tower needs exactly two tethered players");
-                    AddLight(ctx.Hits);
+                    AddLight(ctx.Hits, 36);
                 })],
             });
             world.Map.AddEffect(0x00080004, (byte)(0x2A + i));
@@ -236,16 +248,16 @@ public sealed class FruDarklitScenario : IScenario
             helper.Cast(new EnemyAction(40190)
             {
                 Timing = new() { ImpactDelay = 0 }, Area = new() { Size = MathF.PI / 6, AdjustTargets = Targets.Custom((_, _) => world.Party.Find.InsideCone(snapshot, MathF.PI / 6, Natives.Data.Action(40190)!.EffectRange)) },
-                Effects = [Damage(), new ResolveEffect(ctx => AddLight(ctx.Hits))],
+                Effects = [Damage(), FruActions.MagicVulnerabilityUp(2f), new ResolveEffect(ctx => AddLight(ctx.Hits, 12))],
             }, target);
         }
         ResolvedCones = targets.Length; resolutions.Add((world.Events.Elapsed, 40190));
     }
-    private void AddLight(IEnumerable<SimCharacter> members)
+    private void AddLight(IEnumerable<SimCharacter> members, float seconds)
     {
         foreach (var member in members.Where(m => m.IsAlive()))
         {
-            member.AddStatus(2257, 36);
+            member.AddStatus(2257, seconds);
             if (member.FindStatus(2257)?.Stacks >= 5 && !lightFailed)
             {
                 lightFailed = true;
@@ -274,6 +286,7 @@ public sealed class FruDarklitScenario : IScenario
         // UNVERIFIED HP amount: practice HP tracks avoidable damage, not retail phase attrition.
         FragmentHealth = FragmentHealth > 25 ? FragmentHealth - 25 : 0;
         FragmentCompromised = true;
+        fragment.SetHpFraction((float)FragmentHealth / FragmentMaximumHealth);
         Plugin.Game.RecordMechanicMistake(action, "Fragment of Fate damaged; the remaining phase cannot be cleared");
     }
     private void StartWings()
@@ -319,10 +332,14 @@ public sealed class FruDarklitScenario : IScenario
         oracle.LeapAt(world, second ? FruDarklitActions.SomberSecond : FruDarklitActions.SomberFirst, target, FruOracleLeaps.Dance);
         ++ResolvedSomberHits; resolutions.Add((world.Events.Elapsed, id));
     }
+    private void EdgeOfOblivion()
+    {
+        fragment.Cast(Fru.FruActions.EdgeOfOblivion);
+        Helper(FragmentPosition).Cast(Fru.FruActions.EdgeOfOblivionAnimation);
+    }
     public void Tick(float delta, float elapsed)
     {
         if (ended || fragment is { IsActive: false }) return;
-        if (fragment is { IsActive: true, Proxy: { Exists: true } proxy }) { proxy.ReceiveStatusList([], proxy.MaxHealth * FragmentHealth / FragmentMaximumHealth, proxy.Mana, 0); }
         if (fateActive && !fateFailed && chains.Any(t => t.A is { } a && t.B is { } b && FruDarklitRules.FateFails(a.Position, b.Position, a.IsAlive(), b.IsAlive())))
         {
             fateFailed = true;
