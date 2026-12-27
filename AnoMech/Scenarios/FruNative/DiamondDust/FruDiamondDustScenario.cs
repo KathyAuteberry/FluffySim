@@ -227,8 +227,7 @@ public sealed class FruDiamondDustScenario : IScenario
             oracle.SetModeAttributeFlags(0xF0);
             world.Map.AddEffect(Fru.FruConstants.MapEffect.FreezeFloor, Fru.FruConstants.MapEffect.P2Platform);
             foreach (var member in world.Party.ActiveMembers())
-                member.AddStatus(Fru.FruConstants.StatusId.ThinIce, FruP2DiamondDustState.IceEnd - FruP2DiamondDustState.IceStart,
-                    statusParam: Fru.FruConstants.ThinIceSlideParam);
+                member.AddStatus(Fru.FruConstants.StatusId.ThinIce, 0, statusParam: Fru.FruConstants.ThinIceSlideParam);
         });
         At(42.9f, () => oracle.SetModeAttributeFlags(0xF3));
         At(43f, () => boss.PlayActionTimeline(Fru.FruConstants.TimelineId.UsurperHide));
@@ -246,6 +245,10 @@ public sealed class FruDiamondDustScenario : IScenario
             boss.SetModelHidden(false);
             boss.SetTargetable(true);
             boss.PlayActionTimeline(ActionTimelineId.WarpEnd);
+        });
+        At(FruP2DiamondDustState.IceEnd, () =>
+        {
+            foreach (var member in world.Party.ActiveMembers()) member.RemoveStatus(Fru.FruConstants.StatusId.ThinIce);
         });
         At(54.42f, () => { boss.Cast(40210, animationLock: 2.1f); world.Party.Get(state.RayTarget)?.AttachLockonVfx(525); });
         At(59.9f, () =>
