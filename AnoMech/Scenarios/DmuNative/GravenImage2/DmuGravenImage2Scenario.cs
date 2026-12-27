@@ -85,7 +85,7 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
             });
             world.Map.AddEffect(FirstJudgmentArena, 0);
             state.Objects.Kefka = arena.Kefka;
-            if (arena.Kefka is { } kefka) Swap = new MarkedTankbusterSwap(world, kefka, PartyRole.OffTank, "DmuRevoltingRuin");
+            if (arena.Kefka is { } kefka) Swap = new MarkedTankbusterSwap(world, kefka, PartyRole.OffTank, "DmuRevoltingRuin", facesHolder: false);
             trap.Apply(state.TrapSupport, state.TrapDps, 45.18f);
         });
         foreach (var at in AutoAttacks) world.Events.Add(at, AutoAttack);
@@ -107,6 +107,10 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
         world.Events.Add(27.38f, RevoltingRuinSecond);
         world.Events.Add(28.14f, () => arena.Beat(CleaveStatue(state.FirstCleaveEast), Beat.Fire));
         world.Events.Add(28.25f, () => Cleave(state.FirstCleaveEast));
+        world.Events.Add(30.25f, () =>
+        {
+            if (Swap is not null) Swap.FacesHolder = true;
+        });
         world.Events.Add(32.86f, () => Gravitas(south: false));
         world.Events.Add(36.22f, () => arena.Beat(CleaveStatue(state.SecondCleaveEast), Beat.WindUp));
         world.Events.Add(36.89f, Vitrophyre);
@@ -138,7 +142,7 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
     {
         if (arena.Kefka is not { IsActive: true, IsCasting: false } kefka || Swap is null || Alive(Swap.Holder) is not { } tank) return;
         if (Vector2.Distance(new(kefka.Position.X, kefka.Position.Z), new(tank.Position.X, tank.Position.Z)) > 12f) return;
-        kefka.Cast(DmuActions.AutoAttack, tank);
+        kefka.Cast(DmuActions.AutoAttackWithoutTurning, tank);
     }
 
     // The middle statue tethers the Gravitas group, the east statue the Vitrophyre group.

@@ -81,7 +81,11 @@ public sealed class DmuGravenImage1Scenario : IMultiplayerReplayable
         world.Events.Add(15.21f, () => Swap?.FirstHitLands());
         world.Events.Add(18.34f, RevoltingRuinSecond);
         world.Events.Add(24.52f, arena.TeleportKefkaToCentre);
-        world.Events.Add(26.12f, () => arena.Kefka?.Cast(DmuActions.GravenImage));
+        world.Events.Add(26.12f, () =>
+        {
+            arena.FaceKefkaNorth();
+            arena.Kefka?.Cast(DmuActions.GravenImage);
+        });
         world.Events.Add(29.86f, TetherPulseWave);
         world.Events.Add(32.18f, () =>
         {
@@ -122,12 +126,14 @@ public sealed class DmuGravenImage1Scenario : IMultiplayerReplayable
     {
         if (arena.Kefka is not { IsActive: true, IsCasting: false } kefka || Swap is null || Alive(Swap.Holder) is not { } tank) return;
         if (Vector2.Distance(new(kefka.Position.X, kefka.Position.Z), new(tank.Position.X, tank.Position.Z)) > 12f) return;
-        kefka.Cast(DmuActions.AutoAttack, tank);
+        kefka.Cast(DmuActions.AutoAttackWithoutTurning, tank);
     }
 
     private void RevoltingRuin()
     {
-        if (Swap?.Mark(LockonId.Tankbuster, expected: PartyRole.MainTank) is { } marked)
+        if (Swap is null) return;
+        Swap.FacesHolder = false;
+        if (Swap.Mark(LockonId.Tankbuster, expected: PartyRole.MainTank) is { } marked)
             arena.Kefka?.Cast(DmuActions.RevoltingRuin, marked);
     }
 

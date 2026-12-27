@@ -27,6 +27,9 @@ public static class DmuActions
         Timing = new() { ImpactDelay = 0.5f },
     };
 
+    // P1's Kefka attacks whichever way he faces.
+    public static readonly EnemyAction AutoAttackWithoutTurning = AutoAttack with { Cast = AutoAttack.Cast with { FaceTarget = false } };
+
     public static readonly EnemyAction RevoltingRuin = new(ActionId.RevoltingRuin)
     {
         Cast = new() { AnimationLock = 2.1f },
@@ -179,7 +182,7 @@ public static class DmuActions
     public static readonly EnemyAction IdyllicWill = new(ActionId.IdyllicWill)
     {
         Cast = new() { CastSecondsOverride = 0f, FaceTarget = false },
-        Effects = [Damage(Harmless), ApplyStatus(StatusId.Sleep, 6f)],
+        Effects = [Damage(Harmless), ApplyStatus(StatusId.Sleep, 6f, atImpact: true)],
         Timing = new() { ImpactDelay = 0.6f },
     };
 

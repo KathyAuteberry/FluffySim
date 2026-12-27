@@ -1,3 +1,4 @@
+using AnoMech.Scenarios;
 using System.Numerics;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
@@ -135,5 +136,40 @@ public class DmuGravenImage1Tests
         var onShownLine = new Vector2(-3.55f, -24.76f) + 10f * Vector2.Normalize(new Vector2(1f, 1f));
         Assert.That(DmuMysteryMagic.SafeFromThunder(onShownLine, truth), Is.False);
         Assert.That(DmuMysteryMagic.SafeFromThunder(onShownLine, lie), Is.True);
+    }
+
+    [Test]
+    public void KefkaFacesNorthThroughTheTanksMovesOnceRevoltingRuinStarts()
+    {
+        var scenario = new DmuGravenImage1Scenario();
+        var turned = new List<string>();
+        ScenarioRun.Execute(typeof(DmuGravenImage1Scenario), 0, 1, new()
+        {
+            PlayerRole = PartyRole.OffTank, ScenarioFactory = () => scenario, StopAt = 54f,
+            Takeovers = [new(20f, new Vector2(10f, 5f))],
+            Probe = p =>
+            {
+                if (p.Time < 10.2f || scenario.LastState?.Objects.Kefka is not { } kefka) return;
+                if (MathF.Cos(kefka.Rotation - MathF.PI) < 0.99f) turned.Add($"{p.Time:F2}: {kefka.Rotation:F2}");
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.That(turned, Is.Empty);
+    }
+
+    [Test]
+    public void ThePassedTrapAppearsAfterTheBurst()
+    {
+        float? gained = null;
+        ScenarioRun.Execute(typeof(DmuGravenImage1Scenario), 0, 1, new()
+        {
+            StopAt = 52f,
+            Probe = p =>
+            {
+                if (p.Time > 49.55f && gained is null && PerRole.All.Any(r => p.Member(r)!.HasStatus(DmuConstants.StatusId.DoubleTroubleTrap)))
+                    gained = p.Time;
+            },
+        });
+        Assert.That(gained, Is.EqualTo(50.08f).Within(0.05f));
     }
 }

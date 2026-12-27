@@ -24,6 +24,18 @@ public sealed class MarkedTankbusterSwap
     public PartyRole Second => Other(Holder);
     public IReadOnlyList<Outcome> Outcomes => outcomes;
 
+    // Whether the boss stays turned toward the holder. Off, he keeps the facing he has and turns only
+    // for a cast that faces its target.
+    public bool FacesHolder
+    {
+        get => facesHolder;
+        set
+        {
+            facesHolder = value;
+            boss.KeepFacing(value ? world.Party.Get(Holder) : null);
+        }
+    }
+
     private readonly SimWorld world;
     private readonly SimEnemy boss;
     private readonly string tag;
@@ -33,12 +45,14 @@ public sealed class MarkedTankbusterSwap
     private float castAt, firstHitAt;
     private float? provokeAt;
     private bool firstHitLanded;
+    private bool facesHolder;
 
-    public MarkedTankbusterSwap(SimWorld world, SimEnemy boss, PartyRole holder, string tag)
+    public MarkedTankbusterSwap(SimWorld world, SimEnemy boss, PartyRole holder, string tag, bool facesHolder = true)
     {
         this.world = world;
         this.boss = boss;
         this.tag = tag;
+        this.facesHolder = facesHolder;
         Holder = holder;
         boss.Provoked += OnProvoked;
         world.ActionResolved += OnActionResolved;
@@ -47,7 +61,7 @@ public sealed class MarkedTankbusterSwap
             boss.Provoked -= OnProvoked;
             world.ActionResolved -= OnActionResolved;
         });
-        FaceHolder();
+        TargetHolder();
     }
 
     // Cast start: locks the first hit on enmity #1 and shows it the tank marker. `expected` is who the
@@ -109,14 +123,14 @@ public sealed class MarkedTankbusterSwap
         Holder = member.Role;
         if (marked is not null && member.Role != marked && provokeAt is null) provokeAt = world.Events.Elapsed;
         DiagnosticLog.Info($"[{tag}] event=provoke time={world.Events.Elapsed:F2} by={member.Role} before={before} after={Holder} window={(marked is null ? "closed" : firstHitLanded ? "after-first-hit" : "cast")}");
-        FaceHolder();
+        TargetHolder();
     }
 
-    private void FaceHolder()
+    private void TargetHolder()
     {
         if (world.Party.Get(Holder) is not { } tank) return;
         boss.SetTarget(tank, false);
-        boss.KeepFacing(tank);
+        if (facesHolder) boss.KeepFacing(tank);
     }
 
     private static PartyRole Other(PartyRole tank) => tank == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;

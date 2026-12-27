@@ -140,4 +140,51 @@ public class DmuGravenImage3Tests
         });
         Assert.That(damageDown, Is.True, run.ToString);
     }
+
+    [Test]
+    public void KefkaFollowsHisTankOnlyBetweenTeleTrouncingAndGravenImage()
+    {
+        var scenario = new DmuGravenImage3Scenario();
+        var facing = new Dictionary<float, float>();
+        ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), 0, 1, new()
+        {
+            PlayerRole = PartyRole.MainTank, ScenarioFactory = () => scenario, StopAt = 40f, GodMode = true,
+            Takeovers = [new(5f, new Vector2(8f, 0f)), new(16f, new Vector2(0f, 8f))],
+            Probe = p =>
+            {
+                foreach (var at in new[] { 9.5f, 11f, 30f, 38f })
+                    if (p.Crossed(at)) facing[at] = scenario.LastState!.Objects.Kefka!.Rotation;
+            },
+            WriteArtifactsOnFailure = false,
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(MathF.Cos(facing[9.5f] - MathF.PI), Is.GreaterThan(0.99f), "north until Tele-trouncing is over");
+            Assert.That(MathF.Cos(facing[11f] - MathF.PI / 2f), Is.GreaterThan(0.99f), "on his tank in the east");
+            Assert.That(facing[30f], Is.EqualTo(facing[11f]).Within(0.01f), "held while the tank moves");
+            Assert.That(MathF.Cos(facing[38f] - MathF.PI), Is.GreaterThan(0.99f), "north for the last Mystery Magic");
+        });
+    }
+
+    [Test]
+    public void SleepAndConfusionStartAndEndTogether()
+    {
+        var on = new Dictionary<ushort, float>();
+        var off = new Dictionary<ushort, float>();
+        ScenarioRun.Execute(typeof(DmuGravenImage3Scenario), 0, 1, new()
+        {
+            StopAt = 36f,
+            Probe = p =>
+            {
+                foreach (var status in new[] { DmuConstants.StatusId.Sleep, DmuConstants.StatusId.Confused })
+                {
+                    var shown = PerRole.All.Any(r => p.Member(r)!.FindStatus(status) is { Hidden: false });
+                    if (shown) on.TryAdd(status, p.Time);
+                    else if (on.ContainsKey(status)) off.TryAdd(status, p.Time);
+                }
+            },
+        });
+        Assert.That(on[DmuConstants.StatusId.Sleep], Is.EqualTo(on[DmuConstants.StatusId.Confused]).Within(0.1f));
+        Assert.That(off[DmuConstants.StatusId.Sleep], Is.EqualTo(off[DmuConstants.StatusId.Confused]).Within(0.1f));
+    }
 }
