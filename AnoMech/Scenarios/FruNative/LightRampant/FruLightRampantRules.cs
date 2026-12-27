@@ -10,8 +10,8 @@ public static class FruLightRampantRules
     public const float PuddleSpawnDelay = 0.83f;
     // From impact. Retail bleeds whoever still stands inside about 2.6 s after it.
     public const float PuddleHazardActivationDelay = 2.5f;
-    // UNVERIFIED: exact server Bleed cutoff; native objects survive their fade.
-    public const float PuddleLifetime = 10f;
+    // From showing until it fades; the object stays longer. UNVERIFIED: that Bleed stops exactly with the fade.
+    public const float PuddleLifetime = 9.8f;
     public const float PuddleVisualLifetime = 12.85f;
     // UNVERIFIED: the precise cone edge has not been measured.
     public const float HouseOfLightHalfAngle = System.MathF.PI / 6f;

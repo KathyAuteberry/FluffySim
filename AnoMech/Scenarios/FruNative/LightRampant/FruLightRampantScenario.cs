@@ -64,6 +64,7 @@ public sealed class FruLightRampantScenario : IScenario
         world.Events.Add(3f, () => boss.Cast(FruActions.LightRampant));
         world.Events.Add(8.81f, Assign);
         world.Events.Add(11.03f, ShowOuterTowers);
+        world.Events.Add(11.09f, () => boss.SetTargetable(false));
         world.Events.Add(11.12f, () => boss.PlayActionTimeline(0x11E5));
         world.Events.Add(13.16f, () => boss.SetModelHidden(true));
         world.Events.Add(15.89f, DropPuddles);
@@ -121,7 +122,6 @@ public sealed class FruLightRampantScenario : IScenario
         }
         foreach (var role in state.WeightTargets) world.Party.Get(role)!.AddStatus(StatusId.WeightOfLight, 16f);
         CreateChains(ChainsTether);
-        boss.SetTargetable(false);
     }
 
     private void CreateChains(ushort id)
@@ -207,14 +207,18 @@ public sealed class FruLightRampantScenario : IScenario
             helpers[i].Cast(FruActions.LuminousHammer, member);
             var from = world.Events.Elapsed + FruLightRampantRules.PuddleHazardActivationDelay;
             var until = world.Events.Elapsed + FruLightRampantRules.PuddleSpawnDelay + FruLightRampantRules.PuddleLifetime;
+            var objectIndex = 0x50u + (uint)puddles.Count;
             puddles.Add((position, from, until));
             world.Events.Add(FruLightRampantRules.PuddleSpawnDelay, () =>
             {
                 var visual = world.SpawnEventObject(new EventObjectSpawnConfig
                 {
                     EObjId = PuddleEObjId, Placement = new(position, 0f), Lifetime = FruLightRampantRules.PuddleVisualLifetime,
+                    EventId = DirectorEventId, TargetableStatus = 5, Arg2 = objectIndex << 16 | 3,
                 });
                 if (visual is not null) puddleVisuals.Add(visual);
+                // The puddle doesn't fade by itself: retail orders it.
+                world.Events.Add(FruLightRampantRules.PuddleLifetime, () => visual?.DirectorEObjMod(7));
             });
         }
     }

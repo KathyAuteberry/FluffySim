@@ -103,6 +103,9 @@ public static class FruConstants
         public const ushort WeightOfLight = 4159;
         public const ushort Lightsteeped = 2257;
         public const ushort MarkOfMortality = 4372;
+        public const ushort MagicVulnerabilityUp = 2941;
+        public const ushort PhysicalVulnerabilityUp = 2940;
+        public const ushort FireResistanceDownII = 4383;
         // Hidden from the status list; its VFX is the clock over each player's head.
         public const ushort RelativityClock = 2459;
     }
