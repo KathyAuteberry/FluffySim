@@ -700,6 +700,15 @@ presentation detail added since October still awaits an in-game check. The highe
     outer column (game8's sketch, on another font layout, uses the centre); Pinwheel's east/west chain side follows
     seat order; Angry Seas and Blowing Bubbles were not compared against the code.
 - **Cross-cutting**
+  - **Client game time stopped during a stay (4.2.0 report, 2026-12-28, offline mode).** The fatal log shows frames
+    running at about 100 fps while no scenario event ran for 100 s, idle animations stood at 0.00, and the inn reload
+    never finished, so the guard stopped the game after 3 s, as designed. Not specific to JESUS TAKE THE WHEEL: a DSR
+    P3 Practice run froze too. All of it follows from `Framework.FrameDeltaTime` being about 0. **What stops it is
+    unknown.** In the client only four fields can: the freeze count at 0x17D0 (raised around the client's own error
+    boxes), `FrameDeltaTimeOverride`, `NextFrameDeltaTimeOverride` and a tiny `FrameDeltaFactor`. None was logged.
+    `ClientClock` now logs all four every 30 s of a stay and, after 30 stopped frames, drives the clock through
+    `NextFrameDeltaTimeOverride` until the lift. UNVERIFIED in game. The next report's `[ClientClock]` lines name the
+    cause.
   - Spectator camera POV and HUD/DelvUI are unverified.
   - Offline party consumers (native HUD names, Dalamud party list, DelvUI) are separate checkpoints and were never all confirmed.
   - Discord Chat Bridge is suspended through Dalamud internals by reflection (fragile).
