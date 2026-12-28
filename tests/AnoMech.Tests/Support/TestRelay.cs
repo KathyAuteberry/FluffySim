@@ -74,7 +74,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
     public List<(int Client, double Down, double Up)> Outages { get; } = [];
     // Everything the clients handed their links, and what reached each, in order.
     public List<Carried> Sends { get; } = [];
-    public List<(int To, Carried Carried)> Delivered { get; } = [];
+    public List<(int To, Carried Carried, double At)> Delivered { get; } = [];
     // Clients, by number, that read what reaches them as FluffySim 4.2.0 does (TestWire.ReceiveAs420).
     public HashSet<int> On420 { get; } = [];
     public int FaultsApplied { get; private set; }
@@ -405,7 +405,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
                 }
                 if (message == null) continue;
                 if (relay.Receiving(this, outgoing.Carried)) return;
-                relay.Delivered.Add((relay.identities.IndexOf(Identity), outgoing.Carried));
+                relay.Delivered.Add((relay.identities.IndexOf(Identity), outgoing.Carried, now));
                 if (sender.IsHost) relay.MaxHostDelay = Math.Max(relay.MaxHostDelay, now - outgoing.SentAt);
                 MessageReceived?.Invoke(message, sender.IsHost, sender.Id, sender.Identity);
             }

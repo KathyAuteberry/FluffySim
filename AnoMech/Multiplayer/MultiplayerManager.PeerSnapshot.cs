@@ -195,7 +195,7 @@ public sealed partial class MultiplayerManager
         {
             // Ended while the entry was queued: what the end would have done had it come after.
             if (refusal != null) return;
-            if (end == false) Plugin.Game.Reset();
+            if (end == false) ResetPeerRun();
             else if (Plugin.Game.World.Map.IsInInstance) LeavePeerStay();
             return;
         }
@@ -281,7 +281,24 @@ public sealed partial class MultiplayerManager
         peerNatives = null;
         peerEnteredInstance = false;
         peerRunStarted = false;
-        if (Plugin.Game.World.Map.IsInInstance) Plugin.Game.Leave();
+        if (!Plugin.Game.World.Map.IsInInstance) return;
+        Plugin.Game.Leave();
+        HoldEnterUntilDone();
+    }
+
+    private void ResetPeerRun()
+    {
+        Plugin.Game.Reset();
+        HoldEnterUntilDone();
+    }
+
+    // Game.Leave and Reset only queue their work: this, queued with it, is done by the next Tick as well.
+    private bool endPending;
+
+    private void HoldEnterUntilDone()
+    {
+        endPending = true;
+        Plugin.Framework.Run(() => { endPending = false; });
     }
 
     // The players' seats as the host has them; a bot's seat moves with its packets instead.
@@ -387,6 +404,6 @@ public sealed partial class MultiplayerManager
         }
         if (!Plugin.Game.World.Map.IsInInstance) return;
         if (msg.ReturnedToInn) LeavePeerStay();
-        else Plugin.Game.Reset();
+        else ResetPeerRun();
     }
 }

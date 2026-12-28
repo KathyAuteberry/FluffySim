@@ -474,6 +474,7 @@ public sealed partial class MultiplayerManager : IDisposable
         StartCheckFailureReason = null;
         startWait.Cancel();
         startCheckReplyWaited = null;
+        enterHeldSinceMs = null;
         startCheckTimer = 0f;
         debugBotControlled = false;
         aiReplayStateSent = false;

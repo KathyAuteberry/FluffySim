@@ -11,6 +11,7 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Geometry;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Map;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
 using AnoMech.Network;
@@ -46,14 +47,38 @@ public sealed partial class MultiplayerManager
     private void DrainPendingMessages()
     {
         var budget = NetGuard.MaxMessagesPerDrain;
-        while (budget-- > 0 && !peerRunStartPending && pendingMessages.TryDequeue(out var entry))
+        while (budget-- > 0 && !peerRunStartPending)
         {
+            if (pendingMessages.TryPeek(out var head) && head.Message is EnterMessage && EnterMustWait()) return;
+            if (!pendingMessages.TryDequeue(out var entry)) return;
             Interlocked.Decrement(ref pendingMessageCount);
             if (entry.Message is RolesSnapshotMessage && pendingMessages.TryPeek(out var next) && next.Message is RolesSnapshotMessage)
                 continue;
             if (!TakeFromStream(entry.Message, entry.SenderPeerId)) continue;
             Dispatch(entry.Message, entry.IsFromHost, entry.SenderId, entry.SenderPeerId);
         }
+    }
+
+    // The host can end one stay and start the next at once. Ours is left a frame after its End, and
+    // the way out takes the new stay's replay with it; the zone then settles before it lets anyone
+    // in again. The Enter waits for both, with all that follows it, and past the limit is refused
+    // with the reason, as it would have been at once.
+    private const long EnterMaxWaitMs = 4000;
+    private long? enterHeldSinceMs;
+
+    private bool EnterMustWait()
+    {
+        var reason = IsHost ? null : endPending ? "the last run's end" : SettlingReason();
+        if (reason != null && NowMs - (enterHeldSinceMs ??= NowMs) < EnterMaxWaitMs) return true;
+        if (enterHeldSinceMs is { } since) DiagnosticLog.Info($"[Multiplayer] Peer: held the host's Enter for {NowMs - since} ms{(reason == null ? "" : $", still waiting for {reason}")}.");
+        enterHeldSinceMs = null;
+        return false;
+    }
+
+    private static string? SettlingReason()
+    {
+        Natives.Zone.StartBlockedReason(out var settling);
+        return settling;
     }
 
     // The ReferenceEquals guard drops events from superseded clients, and a manual Leave
