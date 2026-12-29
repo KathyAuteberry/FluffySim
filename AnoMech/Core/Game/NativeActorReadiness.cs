@@ -16,9 +16,15 @@ internal static class NativeActorReadiness
                 : actor.PacketSpawnPending ? "packet registration pending"
                 : actor.Proxy is not { Exists: true } ? "actor not registered"
                 : actor.SpawnConfig.Visibility != SpawnVisibility.InvisibleHelper && (!actor.Proxy.HasDrawObject || !actor.Proxy.HasLoadedModel) ? "visible model not loaded"
-                : actor.SpawnConfig.Visibility == SpawnVisibility.Visible && !actor.ModelHidden && !actor.DrawObjectHidden && !actor.Proxy.IsDrawObjectVisible ? "visible model not drawing"
                 : null;
-            if (reason is null) continue;
+            if (reason is null)
+            {
+                // The client itself hides the model of a large boss for a while and shows it again
+                // on its own; the actor is complete, so this never stops a run.
+                if (actor is { SpawnConfig.Visibility: SpawnVisibility.Visible, ModelHidden: false, DrawObjectHidden: false, Proxy.IsDrawObjectVisible: false })
+                    DiagnosticLog.Info($"[{stage}] the client is not drawing a loaded model: entity=0x{actor.EntityId:X} base={actor.SpawnConfig.BNpcBaseId}.");
+                continue;
+            }
             ready = false;
             DiagnosticLog.Warn($"[{stage}] {reason}: entity=0x{actor?.EntityId:X} base={actor?.SpawnConfig.BNpcBaseId} name={actor?.SpawnConfig.NameId} visibility={actor?.SpawnConfig.Visibility} layout=0x{actor?.SpawnConfig.LayoutId:X}.");
         }
