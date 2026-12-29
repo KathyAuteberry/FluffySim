@@ -54,15 +54,27 @@ internal static class TestWire
         ["removeStaticVfx"] = ["Actor", "Lifetime"],
     };
 
+    // The same by message type; those of a lobby state's builds are in each build.
+    private static readonly Dictionary<string, string[]> MessageFieldsSince420 = new()
+    {
+        ["hello"] = ["Web"],
+        ["lobby"] = ["HasChat"],
+    };
+
     private static byte[] WithoutNewFields(byte[] body)
     {
         var message = JsonNode.Parse(body)!.AsObject();
-        if (message["Packets"] is not JsonArray packets) return body;
-        foreach (var packet in packets.OfType<JsonObject>())
+        foreach (var field in MessageFieldsSince420.GetValueOrDefault((string?)message["t"] ?? "", [])) message.Remove(field);
+        if (message["Builds"] is JsonObject builds)
+            foreach (var build in builds) (build.Value as JsonObject)?.Remove("Web");
+        foreach (var packet in (message["Packets"] as JsonArray ?? []).OfType<JsonObject>())
             foreach (var field in FieldsSince420.GetValueOrDefault((string?)packet["k"] ?? "", []))
                 packet.Remove(field);
         return JsonSerializer.SerializeToUtf8Bytes(message);
     }
+
+    // What this version makes of a message 4.2.0 sent.
+    public static MpMessage ReceiveFrom420(byte[] body, bool fromHost, Guid sender) => Receive(WithoutNewFields(body), fromHost, sender);
 
     // The same as FluffySim 4.2.0 does it, without the types and fields it doesn't know.
     public static MpMessage ReceiveAs420(byte[] body, bool fromHost, Guid sender)

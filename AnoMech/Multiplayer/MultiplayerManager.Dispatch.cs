@@ -212,12 +212,12 @@ public sealed partial class MultiplayerManager
                 peerLastSeenMs[hello.PeerId] = NowMs;
                 peerLastHelloMs[hello.PeerId] = NowMs;
                 answeredPingMs[hello.PeerId] = PingClockMs();
-                var build = new PeerBuildInfo(NetGuard.Clean(hello.Version), NetGuard.Clean(hello.Checksum));
+                var build = new PeerBuildInfo(NetGuard.Clean(hello.Version), NetGuard.Clean(hello.Checksum), hello.Web);
                 Session.Names[hello.PeerId] = PlayerName.Clean(hello.DisplayName);
                 Session.Builds[hello.PeerId] = build;
                 Session.Jobs[hello.PeerId] = NetGuard.ClassJob(hello.ClassJob);
                 SetDebugBot(hello.PeerId, hello.DebugBot);
-                DiagnosticLog.Info($"[Multiplayer] Hello from {hello.PeerId} ({Session.NameOf(hello.PeerId)}), build {build.Version} ({build.ShortChecksum}), mismatch={IsVersionMismatched(hello.PeerId)}, debug bot={hello.DebugBot}.");
+                DiagnosticLog.Info($"[Multiplayer] Hello from {hello.PeerId} ({Session.NameOf(hello.PeerId)}), build {build.Describe()}, mismatch={IsVersionMismatched(hello.PeerId)}, debug bot={hello.DebugBot}.");
                 // Before the lobby state, which a fresh join takes as its first message.
                 if (stream != null) Transmit(stream.Hello(hello.PeerId, hello.StreamEpoch, hello.StreamReceived));
                 BroadcastLobbyState();

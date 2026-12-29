@@ -75,7 +75,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
     // Everything the clients handed their links, and what reached each, in order.
     public List<Carried> Sends { get; } = [];
     public List<(int To, Carried Carried, double At)> Delivered { get; } = [];
-    // Clients, by number, that read what reaches them as FluffySim 4.2.0 does (TestWire.ReceiveAs420).
+    // Clients, by number, that read what reaches them and send as FluffySim 4.2.0 does (TestWire).
     public HashSet<int> On420 { get; } = [];
     public int FaultsApplied { get; private set; }
     public int TriggersPending => afterSending.Count + beforeReceiving.Count;
@@ -396,6 +396,8 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
                 {
                     message = relay.On420.Contains(relay.identities.IndexOf(Identity))
                         ? TestWire.ReceiveAs420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity)
+                        : relay.On420.Contains(relay.identities.IndexOf(sender.Identity))
+                        ? TestWire.ReceiveFrom420(RelayWire.Decode(outgoing.Body, outgoing.Compressed, new TrafficBudget()), sender.IsHost, sender.Identity)
                         : RelayClient.Read(outgoing.Body, outgoing.Compressed, sender.IsHost, sender.Identity, new TrafficBudget());
                 }
                 catch (Exception e)

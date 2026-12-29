@@ -191,7 +191,8 @@ internal sealed unsafe class PartyPanelWindow : Window
         else DrawStatusDot(mp.GetPeerStatus(peerId), stale);
         ImGui.SameLine();
 
-        var mismatched = mp.IsVersionMismatched(peerId);
+        var versionProblem = mp.VersionProblem(peerId);
+        var mismatched = versionProblem != null;
         var name = mp.Session.NameOf(peerId) + (isHostRow ? " (host)" : "");
         if (mismatched) ImGui.TextColored(WarnColor, $"{name} ⚠");
         else if (stale) ImGui.TextColored(BadColor, name);
@@ -199,7 +200,7 @@ internal sealed unsafe class PartyPanelWindow : Window
         if (mismatched && ImGui.IsItemHovered())
         {
             var theirs = mp.Session.Builds.GetValueOrDefault(peerId);
-            ImGui.SetTooltip($"Different plugin build than yours -- everyone needs to match before starting.\nYours: {PluginBuildInfo.Version} ({PluginBuildInfo.ShortChecksum})\nTheirs: {theirs?.Version ?? "?"} ({theirs?.ShortChecksum ?? "?"})");
+            ImGui.SetTooltip($"{versionProblem}\nYours: {mp.Build.Describe()}\nTheirs: {theirs?.Describe() ?? "?"}");
         }
     }
 

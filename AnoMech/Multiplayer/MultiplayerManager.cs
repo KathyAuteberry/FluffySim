@@ -219,6 +219,8 @@ public sealed partial class MultiplayerManager : IDisposable
     private string? relayAccessToken;
     private string peerSecret = "";
     public string DisplayName { get; set => field = PlayerName.Clean(value); } = "Player";
+    // What we run; the web page sets its own.
+    public PeerBuildInfo Build { get; set; } = new(PluginBuildInfo.Version, PluginBuildInfo.Checksum);
     // Failed-connect reason for the UI; cleared on the next Host/Join.
     public string? ConnectionError { get; private set; }
     // Servers still to try, best first, while hosting hasn't been given a code.
@@ -298,7 +300,7 @@ public sealed partial class MultiplayerManager : IDisposable
         OpenStream(host: true);
         Session.Names[MyPeerId] = DisplayName;
         Session.Jobs[MyPeerId] = LocalClassJob;
-        Session.Builds[MyPeerId] = new PeerBuildInfo(PluginBuildInfo.Version, PluginBuildInfo.Checksum);
+        Session.Builds[MyPeerId] = Build;
         // Toggled while an earlier server was tried (hostFallbacks).
         SetDebugBot(MyPeerId, debugBotControlled);
 
@@ -597,6 +599,8 @@ public sealed partial class MultiplayerManager : IDisposable
     {
         if (relay == null) return;
         if (IsHost) ApplyClaim(MyPeerId, role);
+        // A 4.2.0 host has no eye for a web player's version.
+        else if (VersionProblem(Session.HostId) is { } problem) DiagnosticLog.Warn($"[Multiplayer] Not claiming {role}: {problem}");
         else _ = Send(new ClaimRoleMessage(MyPeerId, role));
     }
 
@@ -645,13 +649,11 @@ public sealed partial class MultiplayerManager : IDisposable
         BroadcastLobbyState();
     }
 
-    // An "unknown" checksum (local checksumming failed) fails open.
-    public bool IsVersionMismatched(Guid peerId)
-    {
-        if (!Session.Builds.TryGetValue(peerId, out var build)) return false;
-        if (build.Checksum == "unknown" || PluginBuildInfo.Checksum == "unknown") return false;
-        return build.Checksum != PluginBuildInfo.Checksum;
-    }
+    public bool IsVersionMismatched(Guid peerId) => Session.Builds.TryGetValue(peerId, out var build) && !Build.PlaysWith(build);
+
+    // Why this member and we can't play together, in a player's words; null when we can.
+    public string? VersionProblem(Guid peerId)
+        => Session.Builds.TryGetValue(peerId, out var build) ? Build.WhyNotWith(build, Session.NameOf(peerId)) : null;
 
     private void ApplyRelease(Guid peerId)
     {
@@ -968,9 +970,9 @@ public sealed partial class MultiplayerManager : IDisposable
         Session.SelectedWaymark = selection.Waymark;
         hostSeed = selection.Seed;
         // ApplyClaim already rejects these; this closes the race.
-        if (Session.ClaimedBy.Values.Any(IsVersionMismatched))
+        if (Session.ClaimedBy.Values.Select(VersionProblem).FirstOrDefault(p => p != null) is { } versionProblem)
         {
-            DiagnosticLog.Warn("[Multiplayer] Cannot start: one or more claimed players are on a different plugin build.");
+            DiagnosticLog.Warn($"[Multiplayer] Cannot start: {versionProblem}");
             return;
         }
         if (IsStartCheckPending) return;
