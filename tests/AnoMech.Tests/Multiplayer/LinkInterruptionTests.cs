@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Multiplayer;
@@ -19,7 +21,7 @@ namespace AnoMech.Tests;
 // at random moments of every fight. A new message, or a new scenario sending one, is covered as
 // it is.
 [Category("Extended")]
-public class LinkInterruptionTests
+public partial class LinkInterruptionTests
 {
     private static readonly PlayerSeat Host = new(PartyRole.MeleeDpsA);
     private static readonly PlayerSeat[] Peers = [new(PartyRole.MainTank), new(PartyRole.CasterDps)];
@@ -221,11 +223,37 @@ public class LinkInterruptionTests
             run.Relay.Delivered.Select(d => new Moment(Side(d.Carried), d.To, d.Carried.At)).ToList());
     }
 
+    // A timeline played out in full, not a fight frozen or left. God Mode spares deaths but not a
+    // mechanic the scenario itself fails, and that is no fault of the link's recovery in two cases
+    // only: a seat needed for it stands still the whole fight, or a break came shortly before.
+    private static bool RanToItsEnd(MultiplayerRun run) => run.HostOutcome switch
+    {
+        SessionStatus.Succeeded or SessionStatus.CompletedWithMistake => true,
+        SessionStatus.CompletedFailed => run.Host.Game.ActiveScenario is not IMultiplayerReplayable || FailedOverABreak(run),
+        _ => false,
+    };
+
+    // The longest a seat's absence takes to fail a mechanic: Tele-trouncing's arrow nobody walked
+    // into lies there for 18.7 s first.
+    private const double FailsWithin = 19;
+
+    private static bool FailedOverABreak(MultiplayerRun run)
+    {
+        if (run.Fights.Count != 1) return false;
+        var first = run.Host.Log.Lines.Select(l => MechanicFailed().Match(l)).FirstOrDefault(m => m.Success);
+        if (first == null) return false;
+        var at = run.Fights[0].StartedAt + double.Parse(first.Groups["t"].Value.Replace(',', '.'), CultureInfo.InvariantCulture);
+        return run.Relay.Outages.Any(o => o.Down <= at && !(o.Up < at - FailsWithin));
+    }
+
+    [GeneratedRegex(@"Mechanic failed at t=(?<t>[\d.,]+):")]
+    private static partial Regex MechanicFailed();
+
     private static List<string> Problems(MultiplayerRun run)
     {
         if (run.Failure != null) return [run.Failure];
         var problems = run.Relay.Rejected.Select(r => $"refused {r}").ToList();
-        if (run.HostOutcome is not (SessionStatus.Succeeded or SessionStatus.CompletedWithMistake))
+        if (!RanToItsEnd(run))
             problems.Add($"the host's fight ended {(run.HostOutcome is { } outcome ? outcome.ToString() : "before its end")}");
         foreach (var lost in run.Relay.Sends.Where(c => c.Message is StreamLostMessage))
             problems.Add($"{Who(lost.From)} no longer had what the other end missed: {lost.Message}");
