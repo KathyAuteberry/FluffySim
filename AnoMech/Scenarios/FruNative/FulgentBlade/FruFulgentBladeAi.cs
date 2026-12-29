@@ -33,6 +33,7 @@ public class FruFulgentBladeAi : IScenarioAi<FruFulgentBladeState>, ILearnTexts
                 previewAt: dodge == 1 ? 17.2f : DodgeAt(dodge - 1));
         }
         ai.Move(31.9f, () => StackWithYourLightParty(), arrivalTime: 34f, previewAt: DodgeAt(5));
+        ai.Move(35.2f, () => MainTankTakesPandoraNorth(), deadline: 38.5f, reaction: BotReaction.Quick);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>

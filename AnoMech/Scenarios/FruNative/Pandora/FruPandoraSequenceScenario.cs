@@ -104,8 +104,6 @@ public sealed class FruPandoraSequenceScenario : IScenario
     private void Begin(IScenario next, int? selectedAi)
     {
         ClearStage();
-        pandora?.KeepFacing(null);
-        pandora?.SetPosition(new Placement(Vector3.Zero, MathF.PI));
         pandora?.SetModelState(0);
         retained = world.Children.ToHashSet();
         stage = next;
@@ -133,7 +131,6 @@ public sealed class FruPandoraSequenceScenario : IScenario
     private void BeginEnrage()
     {
         ClearStage();
-        pandora?.KeepFacing(null);
         pandora?.Cast(40327, animationLock: 9.5f);
         if (!Overrides.ResolveTerminalEnrage) return;
         SpawnHelper()?.Cast(Enrage);

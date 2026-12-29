@@ -66,6 +66,7 @@ public sealed class FruParadiseRegainedScenario : IScenario
         if (!polarizingOnly)
         {
             world.Events.Add(1.3f, () => pandora?.Cast(ActionId.ParadiseRegained, animationLock: 3.1f));
+            world.Events.Add(1.35f, () => KeepFacingTank(PartyRole.MainTank));
             world.Events.Add(TowerShowAt(0), () => ShowTower(0));
             world.Events.Add(7.27f, () => BattleTalk(0x27, RyneBattleTalk));
             world.Events.Add(8.3f, () =>
@@ -83,20 +84,24 @@ public sealed class FruParadiseRegainedScenario : IScenario
             world.Events.Add(16.5f, () => WingBuster(0));
             world.Events.Add(17f, () => TetherWingBait(1));
             world.Events.Add(TowerHitAt(1), () => ResolveTower(1));
-            world.Events.Add(19.4f, () => { FaceTank(PartyRole.OffTank); WingCleave(1); });
+            world.Events.Add(19.4f, () => { FaceTank(PartyRole.OffTank); KeepFacingTank(PartyRole.OffTank); WingCleave(1); });
             world.Events.Add(20.2f, () => { WingBuster(1); pandora?.SetModelState(0); });
             world.Events.Add(20.7f, () => wingTether?.Despawn());
             world.Events.Add(TowerHitAt(2), () => ResolveTower(2));
             world.Events.Add(23.1f, () =>
             {
                 world.PracticeInvulnerability.Clear();
-                pandora?.SetRotation(MathF.PI);
+                KeepFacingTank(PartyRole.MainTank);
                 pandora?.SetTarget(world.Party.Get(PartyRole.MainTank), follow: false);
             });
-
         }
         var offset = (polarizingOnly ? -29.35f : 0f) + PolarizingOffset;
-        world.Events.Add(30.35f + offset, () => pandora?.Cast(ActionId.PolarizingStrikes, animationLock: 2.1f));
+        // Her heading decides which line is light, so it holds from this cast through the last path.
+        world.Events.Add(30.35f + offset, () =>
+        {
+            pandora?.KeepFacing(null);
+            pandora?.Cast(ActionId.PolarizingStrikes, animationLock: 2.1f);
+        });
         for (var round = 0; round < 4; round++)
         {
             var r = round;
@@ -106,6 +111,7 @@ public sealed class FruParadiseRegainedScenario : IScenario
             world.Events.Add(EchoAt(r) + offset, () => Echo(r));
         }
         world.Events.Add(49.45f + offset, () => BattleTalk(0x29, GaiaBattleTalk));
+        world.Events.Add(52.8f + offset, () => KeepFacingTank(PartyRole.MainTank));
         world.Events.Add(54.47f + offset, () => BattleTalk(0x2A, RyneBattleTalk));
     }
 
@@ -157,6 +163,8 @@ public sealed class FruParadiseRegainedScenario : IScenario
         if (world.Party.Get(role) is not { } tank || !tank.IsAlive()) return;
         pandora?.Face(tank);
     }
+
+    private void KeepFacingTank(PartyRole role) => pandora?.KeepFacing(world.Party.Get(role));
 
     private void ResolveTower(int tower)
     {
