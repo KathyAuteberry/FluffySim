@@ -44,6 +44,45 @@ public class DmuGravenImage1LearnTests
         Assert.That(guidance.Steps.Any(s => s.Grade is StepGrade.WrongPlace or StepGrade.Failed), Describe(guidance));
     }
 
+    [TestCaseSource(nameof(AllSeats))]
+    public void TheTowerCircleFillsTheTowerUnlessAnotherOneOverlapsIt(PartyRole seat)
+    {
+        var reaches = new System.Collections.Generic.List<float>();
+        for (var seed = 0; seed < 100 && (seed < 12 || reaches.Max() < 3f); seed++)
+        {
+            var run = ScenarioRun.Execute(typeof(DmuGravenImage1Scenario), 0, seed, new()
+            {
+                Learn = true, PlayerRole = seat, StopAt = 46.5f, WriteArtifactsOnFailure = false,
+                Probe = p =>
+                {
+                    if (!p.Crossed(43.5f)) return;
+                    var beamed = ((DmuGravenImage1Scenario)p.Game.ActiveScenario!).LastState!.WaveCannonTargets;
+                    var step = p.World.Guidance!.CurrentMove!;
+                    if (beamed.Contains(seat))
+                    {
+                        Assert.That(step.Label, Is.EqualTo("ClearTheTowers"));
+                        return;
+                    }
+                    var gap = DmuGravenImage1Ai.Line.Where(l => beamed.Contains(l.Role)).Select(l => System.MathF.Abs(l.X - step.Spot.X)).Order().ElementAt(1);
+                    var reach = p.World.Guidance.ReachFor(step);
+                    reaches.Add(reach);
+                    Assert.That(reach, Is.EqualTo(gap < 7f ? 0.6f : 3f));
+                    Assert.That(gap - reach, Is.GreaterThan(4.3f));
+                },
+            });
+            Assert.That(run.Failure, Is.Null, run.ToString);
+        }
+        Assert.That(reaches.Max(), Is.EqualTo(3f));
+    }
+
+    [Test, Combinatorial]
+    public void StandingOnTheEdgeOfTheTowerCircleSoaksIt([ValueSource(nameof(AllSeats))] PartyRole seat, [Values(0f, 90f, 180f, 270f)] float bearing, [Values(1, 2, 3, 4)] int seed)
+    {
+        var scenario = LearnCircles.Scenarios().ToList().FindIndex(s => s is DmuGravenImage1Scenario);
+        var run = LearnCircles.StandAtTheEdge(scenario, 0, seat, seed, bearing);
+        Assert.That(run.Deaths, Is.Empty, run.ToString);
+    }
+
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> SeatsAndSeeds
