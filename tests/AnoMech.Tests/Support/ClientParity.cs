@@ -13,7 +13,7 @@ internal sealed record ParityGap(string Kind, string What, double At, int Count)
 // What the host's game client was told against what a peer's was, row for row of their timelines
 // (SimTimeline), in each of the host's runs: every row one client got has to reach the other
 // within Slack, naming the same actors and carrying the same values. Left out is only what each client makes for itself: its
-// party's doppels and their ZoneIn, its own player's forced moves and falls, and the players'
+// party's doppels and their ZoneIn, its own player's forced moves, falls and limit break, and the players'
 // movement, which goes out as their poses.
 internal static partial class ClientParity
 {
@@ -24,6 +24,10 @@ internal static partial class ClientParity
     private static readonly HashSet<uint> MotionControls = [0xDC, 0xDF, 0xE1, 0xF1, 0x602, 0x603];
     private const uint ZoneIn = 0xC8;
     private const uint Marking = 0x1F6;
+    // A client shows its own player's limit break itself (LimitBreakHandler); the host only learns
+    // of the press and empties the party's gauge. Its second argument is 0 for whoever used it.
+    private const uint LimitBreakResolve = 0x48;
+    private static bool UsedItThemselves(string args) => args.Split(',') is [_, "0x0", ..];
     private const string OwnPlayer = "own player";
 
     // How far apart the two clients may show one thing: the run's worst delivery, a resent
@@ -105,6 +109,7 @@ internal static partial class ClientParity
             case "ac" or "ac_self":
             {
                 var category = Convert.ToUInt32(Value("id"), 16);
+                if (category == LimitBreakResolve && actor == peerSeat && UsedItThemselves(Value("p"))) return null;
                 if (category == ZoneIn && seat) return null;
                 if (MotionControls.Contains(category) && player) return null;
                 if (OwnSelf.Contains(category) && player && actor != peerSeat) return null;
