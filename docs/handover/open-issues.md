@@ -239,7 +239,10 @@ presentation detail added since October still awaits an in-game check. The highe
     Apocalypse groups follow the A-1-D-4 / B-2-C-3 waymarks.
     P3 and P4 still need an in-game check.
     Checked against one retail Elemental clear (2026-12-04): Diamond Dust, UR and Apocalypse match.
-    Mirror, Mirror matches except one ranged player; the bots keep the guide.
+    Mirror, Mirror did not: healers and ranged stood the wrong way round at the mirrors (reported by a player,
+    fixed 2026-12-30). Elemental lines up H1 D3 D4 H2 and MT D1 D2 ST, left to right facing the wall, at every
+    mirror (Evansith deck; the healers and ranged in all five logged Elemental pulls). Mana's DPS swap sides
+    with the other red mirror; Elemental's never do.
     - Lineup, **conflict between sources**: the Evansith Light Rampant deck draws ranged west and
       melee east ("H/R West – T/M East"). The Kanabin PF macro (`H1H2MTST / D1D2D3D4`, reused for
       UR and Darklit) and the recorded party put melee west: D1 D2 D3 D4 west to east. The bots now

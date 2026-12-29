@@ -75,6 +75,8 @@ public class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
         var a = MeleeRed(state) * MathF.PI / 4f;
         return new(p.X * MathF.Cos(a) - p.Z * MathF.Sin(a), 0, p.X * MathF.Sin(a) + p.Z * MathF.Cos(a));
     }
+    protected virtual Vector3 FirstPosition(FruMirrorMirrorState state, Vector3 bossPosition, PartyRole role) => FirstPocket(state, bossPosition, role);
+    protected virtual Vector3 RedPosition(FruMirrorMirrorState state, PartyRole role) => RedPocket(state, role);
     protected virtual Vector3 BanishPosition(FruMirrorMirrorState state, PartyRole role) => BanishSpot(state, role);
     public void Run(FruMirrorMirrorState state, SimWorld world) => Run(state, world, () => null);
     internal void Run(FruMirrorMirrorState state, SimWorld world, Func<SimEnemy?> boss)
@@ -83,11 +85,11 @@ public class FruMirrorMirrorAi : IScenarioAi<FruMirrorMirrorState>
         IAiMove ByRole(Func<PartyRole, Vector3> spot) => AiMove.Create(Enum.GetValues<PartyRole>().Select(r => { var p = spot(r); return (Vector2?)new Vector2(p.X, p.Z); }).ToArray()).NaturalOrder();
         var meleeRed = MeleeRed(state);
         ai.Move(6.05f, () => ByRole(r => r == PartyRole.MainTank ? FruMirrorMirrorState.Point(state.Blue + 4, 19f)
-            : FirstPocket(state, FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, reaction: BotReaction.Tight);
-        ai.Move(12.06f, () => ByRole(r => FirstPocket(state, boss()?.Position ?? FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, arrivalTime: 17.9f);
+            : FirstPosition(state, FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, reaction: BotReaction.Tight);
+        ai.Move(12.06f, () => ByRole(r => FirstPosition(state, boss()?.Position ?? FruMirrorMirrorState.Point(state.Blue + 4, 14f), r)), jitter: 0, arrivalTime: 17.9f);
         ai.Move(19f, () => ByRole(r => r == PartyRole.MainTank ? FruMirrorMirrorState.Point(meleeRed, 19f)
-            : RedPocket(state, r)), jitter: 0);
-        ai.Move(26.1f, () => ByRole(r => RedPocket(state, r)), jitter: 0, arrivalTime: 28.5f);
+            : RedPosition(state, r)), jitter: 0);
+        ai.Move(26.1f, () => ByRole(r => RedPosition(state, r)), jitter: 0, arrivalTime: 28.5f);
         ai.Move(29f, () => ByRole(r => BanishPosition(state, r)), jitter: 0, arrivalTime: 34f);
     }
 }

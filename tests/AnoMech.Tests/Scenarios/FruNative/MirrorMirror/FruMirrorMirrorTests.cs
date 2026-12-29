@@ -82,4 +82,45 @@ public class FruMirrorMirrorTests
         }
     }
 
+    [TestCaseSource(nameof(Patterns))]
+    public void ElementalLinesUpLeftToRightFacingEveryMirror(int blue, int red, bool pairs, BotDifficulty difficulty)
+    {
+        PartyRole[] melee = [PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.OffTank];
+        PartyRole[] ranged = [PartyRole.RegenHealer, PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.ShieldHealer];
+        var scenario = new FruMirrorMirrorScenario();
+        var elemental = scenario.AiStrats.ToList().FindIndex(s => s is FruMirrorMirrorElementalAi);
+        var checks = 0;
+        var run = ScenarioRun.Execute(typeof(FruMirrorMirrorScenario), elemental, blue * 8 + red, new()
+        {
+            ScenarioFactory = () => scenario,
+            PlayerRole = (PartyRole)((blue + red) % 8), BotDifficulty = difficulty, WriteArtifactsOnFailure = false,
+            Overrides = o =>
+            {
+                var s = (FruMirrorMirrorStateOverrides)o;
+                s.Blue = blue; s.Red = red; s.Pairs = pairs;
+            },
+            Probe = p =>
+            {
+                void InOrder(PartyRole[] lineup, int facing)
+                {
+                    var right = FruMirrorMirrorState.Point(facing + 2, 1);
+                    var offsets = lineup.Select(r => Vector3.Dot(p.Member(r)!.Position, right)).ToArray();
+                    Assert.That(offsets, Is.Ordered.Ascending, $"{p.Time}: {string.Join(" ", lineup)}");
+                    checks++;
+                }
+                if (p.Crossed(18f))
+                {
+                    InOrder(melee, blue + 4);
+                    InOrder(ranged, blue);
+                }
+                if (p.Crossed(28.7f))
+                {
+                    InOrder(melee, FruMirrorMirrorAi.MeleeRed(scenario.LastState!));
+                    InOrder(ranged, FruMirrorMirrorAi.RangedRed(scenario.LastState!));
+                }
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(checks, Is.EqualTo(4));
+    }
 }

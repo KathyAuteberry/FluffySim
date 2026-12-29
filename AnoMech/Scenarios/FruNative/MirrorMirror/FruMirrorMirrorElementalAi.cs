@@ -9,6 +9,27 @@ public sealed class FruMirrorMirrorElementalAi : FruMirrorMirrorAi
     public override string Name => "Elemental – Evansith";
     public override string Group => "Elemental";
 
+    protected override Vector3 FirstPosition(FruMirrorMirrorState state, Vector3 bossPosition, PartyRole role)
+        => base.FirstPosition(state, bossPosition, MeleeGroup(role) ? role : OppositeSide(role));
+
+    protected override Vector3 RedPosition(FruMirrorMirrorState state, PartyRole role)
+    {
+        var mirror = MeleeGroup(role) ? MeleeRed(state) : RangedRed(state);
+        return Pocket(FruMirrorMirrorState.Point(mirror, 20f), mirror, OppositeSide(role));
+    }
+
+    private static PartyRole OppositeSide(PartyRole role) => role switch
+    {
+        PartyRole.MainTank => PartyRole.OffTank,
+        PartyRole.OffTank => PartyRole.MainTank,
+        PartyRole.MeleeDpsA => PartyRole.MeleeDpsB,
+        PartyRole.MeleeDpsB => PartyRole.MeleeDpsA,
+        PartyRole.RegenHealer => PartyRole.ShieldHealer,
+        PartyRole.ShieldHealer => PartyRole.RegenHealer,
+        PartyRole.PhysRangedDps => PartyRole.CasterDps,
+        _ => PartyRole.PhysRangedDps,
+    };
+
     protected override Vector3 BanishPosition(FruMirrorMirrorState state, PartyRole role)
     {
         var mirror = MeleeGroup(role) ? MeleeRed(state) : RangedRed(state);
