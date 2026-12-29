@@ -157,7 +157,8 @@ public sealed record HelloMessage(Guid PeerId, string DisplayName, string Versio
 // scenario/strat/waymark and clock. ScenarioSettings is the display summary; ScenarioSettingsJson
 // is the same overrides for a peer to actually apply (see ScenarioSettingsSync). DebugBots: the
 // players, the host included, whose own debug bot plays their seat. HasChat: the host passes chat
-// on; 4.2.0 neither sends it nor does.
+// on; 4.2.0 neither sends it nor does. ScenarioId: the scenario's FullName, which decides over
+// ScenarioIndex, a place in the sender's own list and all 4.2.0 knows.
 public sealed record LobbyStateMessage(
     Guid HostId,
     Dictionary<PartyRole, Guid> ClaimedBy,
@@ -172,7 +173,8 @@ public sealed record LobbyStateMessage(
     string? ScenarioSettingsJson = null,
     RunClockState? Clock = null,
     List<Guid>? DebugBots = null,
-    bool HasChat = false) : MpMessage, IHostOnlyMessage;
+    bool HasChat = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ScenarioId = null) : MpMessage, IHostOnlyMessage;
 
 // The host's event clock when the message left. A peer starts its run from it instead of from
 // zero, which would leave it behind by the host's load time plus the travel time. FrameSeconds is

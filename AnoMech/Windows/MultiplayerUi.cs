@@ -389,6 +389,9 @@ internal sealed class MultiplayerUi
                 ImGui.SetTooltip($"Yours: {mp.Build.Describe()}\nHost: {hostBuild?.Describe() ?? "?"}");
         }
 
+        if (mp.MissingScenario is { } missing)
+            ImGui.TextColored(WarnColor, $"⚠ The host picked \"{missing}\", which your version of FluffySim doesn't have.");
+
         if (mp.IsHost)
         {
             if (mp.IsStartCheckPending)

@@ -139,7 +139,7 @@ public sealed partial class MultiplayerManager
         }
         if (TryResolveScenario() is not { } scenario)
         {
-            AbortStart("the host chose a scenario this build doesn't have");
+            AbortStart(MissingScenarioReason);
             return;
         }
         var zone = scenario.Phase.Zone;

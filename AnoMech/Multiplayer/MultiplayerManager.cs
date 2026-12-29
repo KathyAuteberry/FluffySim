@@ -232,11 +232,13 @@ public sealed partial class MultiplayerManager : IDisposable
 
     public PartyRole? MyClaimedRole => Session.RoleOf(MyPeerId);
 
-    // ScenarioIndex comes off the wire; every read goes through here rather than indexing
-    // Scenarios directly.
+    // ScenarioId and ScenarioIndex come off the wire; every read goes through here rather than
+    // indexing Scenarios directly. An id we don't have never falls back to the index, which in
+    // our list may be another fight.
     internal IScenario? TryResolveScenario()
     {
         var scenarios = Plugin.Game.Catalog.Scenarios;
+        if (Session.ScenarioId is { } id) return scenarios.FirstOrDefault(s => s.FullName() == id);
         if (Session.ScenarioIndex < 0) return null; // nothing chosen yet
         if (NetGuard.InRange(Session.ScenarioIndex, scenarios.Count)) return scenarios[Session.ScenarioIndex];
         if (warnedBadScenarioIndex == Session.ScenarioIndex) return null;
@@ -246,6 +248,10 @@ public sealed partial class MultiplayerManager : IDisposable
     }
 
     private int? warnedBadScenarioIndex;
+
+    // The host's pick when this version doesn't have it.
+    public string? MissingScenario => Session.ScenarioId is { } id && TryResolveScenario() == null ? id : null;
+    private const string MissingScenarioReason = "this version of FluffySim doesn't have the fight";
 
     public event Action? LobbyChanged;
 
@@ -772,9 +778,15 @@ public sealed partial class MultiplayerManager : IDisposable
     public void PublishSelectedScenario(IScenario? scenario)
     {
         if (!IsHost || Session.Started || scenario == null) return;
+        ChooseScenario(scenario);
+    }
+
+    private void ChooseScenario(IScenario scenario)
+    {
         var index = Plugin.Game.Catalog.Scenarios.ToList().IndexOf(scenario);
         if (index < 0 || index == Session.ScenarioIndex) return;
         Session.ScenarioIndex = index;
+        Session.ScenarioId = scenario.FullName();
         BroadcastLobbyState();
     }
 
@@ -913,6 +925,8 @@ public sealed partial class MultiplayerManager : IDisposable
 
     private string? CheckOwnStartReadiness(out string? settling)
     {
+        settling = null;
+        if (MissingScenario != null) return MissingScenarioReason;
         if (Natives.Zone.StartBlockedReason(out settling) is { } blocked) return blocked;
         if (MyClaimedRole is { } role && role.IsTank())
         {
@@ -964,8 +978,8 @@ public sealed partial class MultiplayerManager : IDisposable
                 DiagnosticLog.Warn($"[Multiplayer] Cannot start: {conflict}");
             return;
         }
-        var scenarioIndex = Plugin.Game.Catalog.Scenarios.ToList().IndexOf(selectedScenario);
-        Session.ScenarioIndex = scenarioIndex;
+        // Known to everyone before the start check asks them about it.
+        ChooseScenario(selectedScenario);
         Session.SelectedAi = strat;
         Session.SelectedWaymark = selection.Waymark;
         hostSeed = selection.Seed;

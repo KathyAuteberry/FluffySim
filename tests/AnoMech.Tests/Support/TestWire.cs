@@ -58,7 +58,7 @@ internal static class TestWire
     private static readonly Dictionary<string, string[]> MessageFieldsSince420 = new()
     {
         ["hello"] = ["Web"],
-        ["lobby"] = ["HasChat"],
+        ["lobby"] = ["HasChat", "ScenarioId"],
     };
 
     private static byte[] WithoutNewFields(byte[] body)
