@@ -213,7 +213,7 @@ public sealed partial class MultiplayerManager
                 peerLastHelloMs[hello.PeerId] = NowMs;
                 answeredPingMs[hello.PeerId] = PingClockMs();
                 var build = new PeerBuildInfo(NetGuard.Clean(hello.Version), NetGuard.Clean(hello.Checksum));
-                Session.Names[hello.PeerId] = NetGuard.Clean(hello.DisplayName);
+                Session.Names[hello.PeerId] = PlayerName.Clean(hello.DisplayName);
                 Session.Builds[hello.PeerId] = build;
                 Session.Jobs[hello.PeerId] = NetGuard.ClassJob(hello.ClassJob);
                 SetDebugBot(hello.PeerId, hello.DebugBot);

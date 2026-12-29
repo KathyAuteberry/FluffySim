@@ -218,7 +218,7 @@ public sealed partial class MultiplayerManager : IDisposable
     // reconnect loop sends.
     private string? relayAccessToken;
     private string peerSecret = "";
-    public string DisplayName { get; set; } = "Player";
+    public string DisplayName { get; set => field = PlayerName.Clean(value); } = "Player";
     // Failed-connect reason for the UI; cleared on the next Host/Join.
     public string? ConnectionError { get; private set; }
     // Servers still to try, best first, while hosting hasn't been given a code.

@@ -17,7 +17,7 @@ public static class ChatText
     // Private-use characters are the game's own icons, which could pass for a seat or a job. Format
     // characters hide text or turn its direction around. Neither the control characters that open
     // and close the game's payloads nor half a surrogate pair gets through.
-    private static string Clean(string? text, int max)
+    internal static string Clean(string? text, int max)
     {
         if (string.IsNullOrEmpty(text)) return "";
         var clean = new StringBuilder();
