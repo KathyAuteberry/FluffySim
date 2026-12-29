@@ -429,6 +429,7 @@ internal sealed class MultiplayerUi
         if (selection is not { Scenario: { SupportsMultiplayer: true } scenario })
             return "Select a multiplayer-supported scenario.";
         if (mp.DebugBotPeerRefusal(scenario) is { } debugBotRefusal) return debugBotRefusal;
+        if (mp.UnplayableReason(scenario) is { } unplayable) return unplayable;
         if (selection.Strat is null) return "No strat available for the selected scenario/region.";
         var conflicts = scenario.SettingsConflicts;
         if (conflicts.Count > 0)

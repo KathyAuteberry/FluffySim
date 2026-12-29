@@ -57,7 +57,7 @@ internal static class TestWire
     // The same by message type; those of a lobby state's builds are in each build.
     private static readonly Dictionary<string, string[]> MessageFieldsSince420 = new()
     {
-        ["hello"] = ["Web"],
+        ["hello"] = ["Web", "Playable"],
         ["lobby"] = ["HasChat", "ScenarioId"],
     };
 

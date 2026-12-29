@@ -216,6 +216,7 @@ public sealed partial class MultiplayerManager
                 Session.Names[hello.PeerId] = PlayerName.Clean(hello.DisplayName);
                 Session.Builds[hello.PeerId] = build;
                 Session.Jobs[hello.PeerId] = NetGuard.ClassJob(hello.ClassJob);
+                SetPlayable(hello.PeerId, hello.Playable);
                 SetDebugBot(hello.PeerId, hello.DebugBot);
                 DiagnosticLog.Info($"[Multiplayer] Hello from {hello.PeerId} ({Session.NameOf(hello.PeerId)}), build {build.Describe()}, mismatch={IsVersionMismatched(hello.PeerId)}, debug bot={hello.DebugBot}.");
                 // Before the lobby state, which a fresh join takes as its first message.

@@ -11,13 +11,15 @@ internal sealed class Room
     public TestClient Host { get; }
     public TestClient Guest { get; }
 
-    public Room(PeerBuildInfo host, PeerBuildInfo guest, int? on420 = null, Action<MultiplayerManager>? configureGuest = null)
+    public Room(PeerBuildInfo host, PeerBuildInfo guest, int? on420 = null, Action<MultiplayerManager>? configureGuest = null,
+        Action<MultiplayerManager>? configureHost = null)
     {
         if (on420 is { } old) relay.On420.Add(old);
         Host = new TestClient("Host", PartyRole.MainTank, 1, relay, isHost: true, slotOffset: 0, spawnFrames: (0, 0));
         Guest = new TestClient("Guest", PartyRole.RegenHealer, 2, relay, isHost: false, slotOffset: 37, spawnFrames: (0, 0));
         Host.Multiplayer.Build = host;
         Guest.Multiplayer.Build = guest;
+        configureHost?.Invoke(Host.Multiplayer);
         configureGuest?.Invoke(Guest.Multiplayer);
         Host.Do(() => Host.Multiplayer.HostSession(TestRelay.Address));
         GuestJoins();

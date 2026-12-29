@@ -221,6 +221,8 @@ public sealed partial class MultiplayerManager : IDisposable
     public string DisplayName { get; set => field = PlayerName.Clean(value); } = "Player";
     // What we run; the web page sets its own.
     public PeerBuildInfo Build { get; set; } = new(PluginBuildInfo.Version, PluginBuildInfo.Checksum);
+    // By FullName; null for all. Set before hosting or joining: the host learns it from our Hello.
+    public IReadOnlyList<string>? PlayableScenarios { get; set; }
     // Failed-connect reason for the UI; cleared on the next Host/Join.
     public string? ConnectionError { get; private set; }
     // Servers still to try, best first, while hosting hasn't been given a code.
@@ -307,6 +309,7 @@ public sealed partial class MultiplayerManager : IDisposable
         Session.Names[MyPeerId] = DisplayName;
         Session.Jobs[MyPeerId] = LocalClassJob;
         Session.Builds[MyPeerId] = Build;
+        SetPlayable(MyPeerId, PlayableScenarios);
         // Toggled while an earlier server was tried (hostFallbacks).
         SetDebugBot(MyPeerId, debugBotControlled);
 
@@ -781,6 +784,21 @@ public sealed partial class MultiplayerManager : IDisposable
         ChooseScenario(scenario);
     }
 
+    private void SetPlayable(Guid peerId, IReadOnlyList<string>? ids)
+    {
+        if (ids == null) Session.Playable.Remove(peerId);
+        else Session.Playable[peerId] = NetGuard.Cap(ids, NetGuard.MaxPlayableScenarios).Select(NetGuard.Clean).ToHashSet();
+    }
+
+    // Host only: who in the room, seated or not, can't play it; null when everyone can.
+    public string? UnplayableReason(IScenario scenario)
+    {
+        if (Session.Playable.Count == 0) return null;
+        var id = scenario.FullName();
+        var without = Session.Playable.Where(kv => !kv.Value.Contains(id)).Select(kv => Session.NameOf(kv.Key)).ToList();
+        return without.Count == 0 ? null : $"{string.Join(", ", without)} can't play this fight: their version of FluffySim doesn't have it.";
+    }
+
     private void ChooseScenario(IScenario scenario)
     {
         var index = Plugin.Game.Catalog.Scenarios.ToList().IndexOf(scenario);
@@ -800,6 +818,7 @@ public sealed partial class MultiplayerManager : IDisposable
         Session.Names.Remove(peerId);
         stream?.Forget(peerId);
         Session.Builds.Remove(peerId);
+        Session.Playable.Remove(peerId);
         Session.DebugBots.Remove(peerId);
         peerConnectionIds.Remove(peerId);
         peerLastSeenMs.Remove(peerId);
@@ -964,6 +983,13 @@ public sealed partial class MultiplayerManager : IDisposable
             DiagnosticLog.Warn($"[Multiplayer] Cannot start: {debugBotRefusal}");
             return;
         }
+        if (UnplayableReason(selectedScenario) is { } unplayable)
+        {
+            StartCheckFailureReason = unplayable;
+            DiagnosticLog.Warn($"[Multiplayer] Cannot start: {unplayable}");
+            LobbyChanged?.Invoke();
+            return;
+        }
         // A region with no strats leaves SelectedStrat at -1, which a debug-bot peer would index with.
         if (selection.Strat is not { } strat)
         {
@@ -1052,6 +1078,14 @@ public sealed partial class MultiplayerManager : IDisposable
             var summary = string.Join(", ", startCheckFailures.Select(kv => $"{Session.NameOf(kv.Key)} ({kv.Value})"));
             StartCheckFailureReason = $"{startCheckFailures.Count} player(s) cannot start: {summary}.";
             DiagnosticLog.Info($"[Multiplayer] Start check failed: {StartCheckFailureReason}");
+            LobbyChanged?.Invoke();
+            return;
+        }
+        // Someone may have joined while it ran.
+        if (TryResolveScenario() is { } chosen && UnplayableReason(chosen) is { } unplayable)
+        {
+            StartCheckFailureReason = unplayable;
+            DiagnosticLog.Info($"[Multiplayer] Start check failed: {unplayable}");
             LobbyChanged?.Invoke();
             return;
         }

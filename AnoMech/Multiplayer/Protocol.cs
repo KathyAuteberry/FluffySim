@@ -149,9 +149,11 @@ internal interface IScenarioMidRunUpdateMessage : IHostOnlyMessage;
 // Peer -> host on connect. Version/Checksum catch a build mismatch before it desyncs. Stream*: the
 // peer's stream (a new epoch for each join) and how far it has taken the host's, -1 if not yet.
 // DebugBot: the peer's own debug bot plays its seat. Web: see PeerBuildInfo.
+// Playable: the FullNames of the scenarios it can play; null for all.
 public sealed record HelloMessage(Guid PeerId, string DisplayName, string Version, string Checksum, byte ClassJob = 0,
     long StreamEpoch = 0, long StreamSent = 0, long StreamReceived = -1, bool DebugBot = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Web = false) : MpMessage, IPeerMessage, IUnsequencedMessage;
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Web = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? Playable = null) : MpMessage, IPeerMessage, IUnsequencedMessage;
 
 // Full state, so a client that missed an update self-heals and a late joiner resolves the same
 // scenario/strat/waymark and clock. ScenarioSettings is the display summary; ScenarioSettingsJson

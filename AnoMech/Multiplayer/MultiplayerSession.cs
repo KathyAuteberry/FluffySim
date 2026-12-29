@@ -17,6 +17,8 @@ public sealed class MultiplayerSession
     public Dictionary<Guid, byte> Jobs { get; private set; } = new();
     // The players whose own debug bot plays their seat.
     public HashSet<Guid> DebugBots { get; private set; } = new();
+    // The host's copy alone: what those players can play who can't play everything, by FullName.
+    public Dictionary<Guid, HashSet<string>> Playable { get; } = new();
     public bool Started { get; set; }
     // The host passes ChatMessage on.
     public bool HostHasChat { get; private set; }

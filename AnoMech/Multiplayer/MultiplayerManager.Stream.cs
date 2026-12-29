@@ -57,7 +57,7 @@ public sealed partial class MultiplayerManager
     private HelloMessage NewHello(byte classJob)
     {
         var (epoch, sent, received) = stream?.HelloFields(Session.HostId) ?? (0, 0, -1);
-        return new HelloMessage(MyPeerId, DisplayName, Build.Version, Build.Checksum, classJob, epoch, sent, received, debugBotControlled, Build.Web);
+        return new HelloMessage(MyPeerId, DisplayName, Build.Version, Build.Checksum, classJob, epoch, sent, received, debugBotControlled, Build.Web, PlayableScenarios is { } playable ? [.. playable] : null);
     }
 
     // Behind the host's stream for good: what this client shows of the run can't be trusted any
