@@ -192,6 +192,16 @@ Settled by recordings on 2026-12-23:
 - **C15, UWU Mistral Song shape.** A cone, as Tuufless says: it hits players 54 degrees off the line to its target and
   16 y beside it, too wide for BossMod's 10 y charge, and misses from 86 degrees out. The sim's 150 degree cone stays.
   See `docs/research/falenas-batch-3.md`.
+Still between sources, recorded on 2026-12-30:
+
+- **FRU P5 Paradise Regained, Elemental: who shares the side towers.** The Evansith deck mixes a melee and
+  a ranged per tower; Kanabin fixes ranged left and melee right. Kanabin is used (owner's rule for FRU).
+  The deck also keeps the DPS beside Pandora and the off tank about 10 yalms out when light comes first; a
+  recorded Elemental party stood 4 yalms out with its tank 17 yalms out. The deck is used.
+- **FRU P5 Paradise Regained: where the main tank takes the first wing.** Mana (Tuufless) has the main tank
+  opposite the first tower; the Elemental sources send them into the left tower for dark and the right one
+  for light. Each strategy keeps its own. No source gives departure times, spots before the first tower
+  shows, or spots for Pandora's Box; those are ours.
 
 ## 2. Known inaccuracies and unverified behaviour
 
