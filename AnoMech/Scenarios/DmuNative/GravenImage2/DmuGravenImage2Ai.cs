@@ -103,8 +103,16 @@ public class DmuGravenImage2Ai : IScenarioAi<DmuGravenImage2State>, ILearnTexts
             (role, role == tanking ? new Vector2(side * 2.5f, -6.5f) : new Vector2(side * 5f, role.IsDps() ? 1.5f : 0f))).ToArray());
     }
 
-    private Vector2 SouthPuddles => state.Objects.SouthPuddles ?? SouthStackSpot;
-    private Vector2 NorthPuddles => state.Objects.NorthPuddles ?? NorthStackSpot;
+    private Vector2 SouthPuddles => CentreOfPuddles(south: true) ?? SouthStackSpot;
+    private Vector2 NorthPuddles => CentreOfPuddles(south: false) ?? NorthStackSpot;
+
+    private Vector2? CentreOfPuddles(bool south)
+    {
+        var spots = world.Children.OfType<SimEventObject>()
+            .Where(o => o.IsActive && o.EObjRowId == DmuConstants.EObjId.GravitasPuddle && o.Position.Z > 0f == south)
+            .Select(o => new Vector2(o.Position.X, o.Position.Z)).ToList();
+        return spots.Count == 0 ? null : spots.Aggregate((a, b) => a + b) / spots.Count;
+    }
 
     private bool HoldsTrap(PartyRole role)
         => world.Party.Get(role) is { } member && (member.HasStatus(DmuConstants.StatusId.DoubleTroubleTrap) || member.ShowsStatus(DmuConstants.StatusId.DoubleTroubleTrap));

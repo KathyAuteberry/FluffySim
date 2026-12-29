@@ -11,9 +11,6 @@ namespace AnoMech.Scenarios.DmuNative.GravenImage2;
 public sealed class DmuGravenImage2Objects
 {
     public SimEnemy? Kefka { get; set; }
-    // Where each set's Gravitas puddles landed, local XZ.
-    public Vector2? SouthPuddles { get; set; }
-    public Vector2? NorthPuddles { get; set; }
 }
 
 // Per set, one role group is tethered to the east statue (Vitrophyre, spread) and the other to
