@@ -83,7 +83,13 @@ public sealed class DmuBlackHoleScenario : IScenario
         new(149.68f, "Blizzard III"),
         new(152.13f, "Knock Down + Towers"),
         new(157.67f, "Knock Down 2"),
+        new(BlizzardFreezeAt, "Blizzard III (keep moving)"),
     ];
+
+    internal const float BlizzardFreezeAt = 160.65f;
+    // Moving: shifted this far within the window before the hit.
+    private const float MotionWindow = 0.3f;
+    private const float MotionShift = 0.05f;
 
     private DmuBlackHoleState state = null!;
     private SimWorld world = null!;
@@ -195,6 +201,24 @@ public sealed class DmuBlackHoleScenario : IScenario
         world.Events.Add(141.21f, () => party.ForEachActive(c => c.RemoveStatus(StatusId.MeanestExistence)));
         world.Events.Add(147.09f, () => state.StackTargets.Get(0)?.AttachLockonVfx(LockonId.Stack));
         world.Events.Add(152.58f, () => state.StackTargets.Get(1)?.AttachLockonVfx(LockonId.Stack));
+    }
+
+    // UNVERIFIED: nobody was seen standing still through it, so how long the ice lasts is a guess.
+    private const float DeepFreezeSeconds = 5f;
+
+    private void FreezeWhoeverStandsStill()
+    {
+        var before = party.ActiveMembers().ToDictionary(m => m, m => m.Position);
+        world.Events.Add(MotionWindow, () =>
+        {
+            foreach (var member in party.ActiveMembers())
+            {
+                if (member is SimPlayer { IsMoving: true } || !before.TryGetValue(member, out var from)
+                    || Vector3.Distance(from, member.Position) >= MotionShift) continue;
+                member.AddStatus(StatusId.DeepFreeze, DeepFreezeSeconds);
+                Plugin.Game?.RecordMechanicMistake(ActionId.BlizzardIII_Raidwide, "Stood still for Blizzard III");
+            }
+        });
     }
 
     public void Tick(float delta, float elapsed)
@@ -366,6 +390,7 @@ public sealed class DmuBlackHoleScenario : IScenario
         world.Events.Add(150.66f, () => exdeath_4000414C?.Cast(UmadActions.ExdeathAutoAttack, party.Get(PartyRole.RegenHealer)));
         world.Events.Add(153.69f, () => exdeath_4000414C?.Cast(UmadActions.ExdeathAutoAttack, party.Get(PartyRole.RegenHealer)));
         world.Events.Add(156.95f, () => exdeath_4000414C?.Cast(ActionId.BlizzardIII_Raidwide, animationLock: 4.1f));
+        world.Events.Add(BlizzardFreezeAt - MotionWindow, FreezeWhoeverStandsStill);
         
         RunThunder(1, 42.63f, exdeath_4000414C, thunderHelper);
         RunThunder(2, 83.94f, exdeath_4000414C, thunderHelper);
