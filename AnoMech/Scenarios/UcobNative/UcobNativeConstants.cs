@@ -172,6 +172,7 @@ public static class UcobNativeConstants
         public const uint AkhMorn = 9962;
         public const uint AkhMornFollowUp = 9963;
         public const uint MornAfah = 9964;
+        public const uint MornAfahEnrage = 9965;
         public const uint Exaflare = 9967;
         public const uint ExaflareFirst = 9968;
         public const uint ExaflareRest = 9969;

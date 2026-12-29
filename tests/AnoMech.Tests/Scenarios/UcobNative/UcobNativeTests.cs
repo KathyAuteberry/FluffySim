@@ -38,6 +38,26 @@ public class UcobNativeTests
             .TeleportAt(UcobHeavensfallScenario.FirstBurstAt + 2.5f, to: new(0f, 14f))
             .ShouldKill(ActionId.ThermionicBurst, MeleeDpsA);
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void HeavensfallsSecondConesFillTheGapsOfTheFirst(bool firstOnTheCardinals)
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobHeavensfallScenario), 0, 5, new()
+        {
+            ConfigureNative = game => native = game,
+            Overrides = o => ((UcobHeavensfallStateOverrides)o).FirstBurstOnTheCardinals = firstOnTheCardinals,
+        });
+        Assert.That(run.Passed, run.ToString);
+        var slots = native!.Timeline.Rows.Where(r => r["kind"] == "cast" && r["id"] == ActionId.ThermionicBurst.ToString())
+            .Select(r => ((int)MathF.Round(float.RadiansToDegrees(Number(r["rot"])) / 22.5f) + 16) % 16).ToArray();
+        Assert.That(slots, Has.Length.EqualTo(16));
+        Assert.That(slots, Is.Unique);
+        Assert.That(slots[..8].Select(s => s % 2), Is.All.EqualTo(firstOnTheCardinals ? 0 : 1));
+    }
+
+    private static float Number(string value) => float.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
     [Test]
     public void IronChariotKillsWhoeverStaysUnderNael()
         => Negative<UcobNaelLinesScenario>(MeleeDpsA)
@@ -140,6 +160,14 @@ public class UcobNativeTests
         }
     }
 
+    [Test]
+    public void TwintaniaTakesAnyGrandOctetSlotButBahamuts()
+    {
+        var offsets = Enumerable.Range(0, 400).Select(s => new UcobGrandOctetState(new Rng(s), new()))
+            .Select(s => (s.TwintaniaBearing - s.BahamutBearing + 360) % 360).Distinct();
+        Assert.That(offsets, Is.EquivalentTo(new[] { 45, 90, 135, 180, 225, 270, 315 }));
+    }
+
     private static IEnumerable<TestCaseData> OctetLayouts() =>
         from bahamut in UcobNativeSettings.Bearings
         select new TestCaseData(bahamut.Item1);
@@ -154,6 +182,27 @@ public class UcobNativeTests
                 Overrides = o => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut,
             });
             Assert.That(run.Passed, run.ToString);
+        }
+    }
+
+    [TestCaseSource(nameof(OctetLayouts))]
+    public void BotsClearGrandOctetWithTwintaniaOppositeBahamut(int bahamut)
+    {
+        void Force(object o) => ((UcobGrandOctetStateOverrides)o).BahamutBearing = bahamut;
+        var overrides = new UcobGrandOctetStateOverrides();
+        Force(overrides);
+        foreach (var seed in Enumerable.Range(0, 500).Where(s => new UcobGrandOctetState(new Rng(s), overrides).TwintaniaBearing == (bahamut + 180) % 360).Take(4))
+        {
+            FakeGame? native = null;
+            var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGrandOctetScenario), 0, seed, new()
+            {
+                ConfigureNative = game => native = game,
+                Overrides = Force,
+            });
+            Assert.That(run.Passed, run.ToString);
+            var dive = native!.Timeline.Rows.First(r => r["kind"] == "cast" && r["id"] == ActionId.TwistingDive.ToString());
+            var opposite = UcobNativeSpawn.Polar(bahamut + 180, UcobGrandOctetScenario.RimRadius);
+            Assert.That(new Vector2(Number(dive["x"]), Number(dive["z"])), Is.EqualTo(new Vector2(opposite.X, opposite.Z)).Using<Vector2>((a, b) => Vector2.Distance(a, b) < 1f));
         }
     }
 
@@ -189,6 +238,19 @@ public class UcobNativeTests
             var state = new UcobAddsState(new Rng(seed), new() { SecondLine = seed % 2 == 0 ? NpcYellId.DynamoThenRavenThenBeam : null });
             Assert.That(UcobAddsState.OpensWithDynamo(state.LineYells[1]), Is.Not.EqualTo(UcobAddsState.OpensWithDynamo(state.LineYells[0])));
         }
+    }
+
+    [Test]
+    public void DeathSentenceComesBeforeRavensbeakInTheSecondAddsLoopOnly()
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobAddsScenario), 0, 5, new() { ConfigureNative = game => native = game });
+        Assert.That(run.Passed, run.ToString);
+        float[] CastsOf(uint action) => native!.Timeline.Rows.Where(r => r["kind"] == "cast" && r["id"] == action.ToString()).Select(r => Number(r["t"])).ToArray();
+        var gaps = CastsOf(ActionId.Ravensbeak).Zip(CastsOf(ActionId.DeathSentence), (nael, twintania) => nael - twintania).ToArray();
+        Assert.That(gaps, Has.Length.EqualTo(2));
+        Assert.That(gaps[0], Is.EqualTo(0f).Within(0.05f));
+        Assert.That(gaps[1], Is.EqualTo(0.74f).Within(0.05f));
     }
 
     [Test]
@@ -322,6 +384,17 @@ public class UcobNativeTests
         Assert.That(Time(shows[0]) - Time(hides), Is.EqualTo(10.95f).Within(0.1f));
         Assert.That(targetable["p"], Is.EqualTo("0x1"));
         Assert.That(Time(targetable), Is.GreaterThan(Time(shows[0])));
+    }
+
+    [Test]
+    public void GoldenBahamutFallsWhileCastingHisEnrage()
+    {
+        FakeGame? native = null;
+        var run = AnoMech.Tests.ScenarioRun.Execute(typeof(UcobGoldenBahamutScenario), 0, 3, new() { ConfigureNative = game => native = game });
+        Assert.That(run.Passed, run.ToString);
+        var rows = native!.Timeline.Rows;
+        Assert.That(rows.Count(r => r["kind"] == "cast" && r["id"] == ActionId.MornAfahEnrage.ToString()), Is.EqualTo(1));
+        Assert.That(rows.Count(r => r["kind"] == "ability" && r["id"] == ActionId.MornAfahEnrage.ToString()), Is.Zero);
     }
 
     [Test]

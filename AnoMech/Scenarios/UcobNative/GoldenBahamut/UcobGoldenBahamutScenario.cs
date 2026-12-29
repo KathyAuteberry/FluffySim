@@ -9,7 +9,7 @@ using Actions = AnoMech.Scenarios.UcobNative.UcobNativeActions;
 
 namespace AnoMech.Scenarios.UcobNative.GoldenBahamut;
 
-// From Bahamut turning golden to the last Morn Afah before the enrage. Teraflare and Phoenix's revive
+// From Bahamut turning golden to his fall during the enrage cast. Teraflare and Phoenix's revive
 // before it are left out: nothing in them is played.
 public sealed class UcobGoldenBahamutScenario : IScenario
 {
@@ -17,18 +17,18 @@ public sealed class UcobGoldenBahamutScenario : IScenario
     public const float GoldenAt = 6.95f;
     public const float AppearsAt = 11.45f;
     public const float TargetableAt = 14.59f;
-    // UNVERIFIED: the fourth Exaflare and fifth Morn Afah, which no recording reached; their delays follow BossMod's.
-    public static readonly float[] MornAfahAt = [14.71f, 69.73f, 103.20f, 152.95f, 203.56f];
+    public static readonly float[] MornAfahAt = [14.71f, 69.73f, 103.20f, 152.95f, 203.73f];
     public static readonly float[] AkhMornAt = [22.88f, 54.31f, 117.32f, 167.08f];
-    public static readonly float[] ExaflareAt = [35.12f, 83.92f, 133.76f, 184.46f];
+    public static readonly float[] ExaflareAt = [35.12f, 83.92f, 133.76f, 184.42f];
     public const float AkhMornSecondHitAfter = 6.07f;
     public const float AkhMornHitEvery = 1.07f;
     public const float MornAfahHitsAfter = 5.91f;
     // The tank who invulned an Akh Morn hands the boss over before the next one.
     public const float OffTankTakesOverAt = 66.75f;
     public const float MainTankTakesBackAt = 130.69f;
-    public const float BahamutFallsAt = 211f;
-    public const float EndsAt = 215f;
+    public const float EnrageAt = 211.84f;
+    public const float BahamutFallsAt = 216f;
+    public const float EndsAt = 220f;
 
     public static int AkhMornHits(int index) => index + 3;
 
@@ -86,6 +86,7 @@ public sealed class UcobGoldenBahamutScenario : IScenario
         foreach (var set in state.Exaflares) set.Launch(world, () => bahamut, hazards);
         world.Events.Add(OffTankTakesOverAt, FollowHolder);
         world.Events.Add(MainTankTakesBackAt, FollowHolder);
+        world.Events.Add(EnrageAt, () => bahamut?.Cast(Actions.MornAfahEnrage, hazards.Living(HolderAt(EnrageAt))));
         world.Events.Add(BahamutFallsAt, () => bahamut?.Defeat());
         world.Events.Add(EndsAt, () => { });
     }

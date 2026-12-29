@@ -465,7 +465,8 @@ presentation detail added since October still awaits an in-game check. The highe
   rechecked 2026-12-23 against the same party's trace and Duty Recorder replay from 2026-12-22, 10 pulls, three
   reaching P4 and one P5, which agreed with everything below except Twintania's Octet slot. That batch's ACT log is
   a longer copy of the 2026-12-03 one, not a log of 2026-12-22. Rechecked the same day against a fourth party's trace and
-  replay from 2026-12-20, 7 pulls with the first recorded clear: `docs/research/falenas-batch-3.md`.)
+  replay from 2026-12-20, 7 pulls with the first recorded clear: `docs/research/falenas-batch-3.md`; and 2026-12-30
+  against the third party's 22 pulls from 2026-12-24 and 12-29, one a clear: `docs/research/lime-batch-6.md`.)
   Nothing has been checked in game yet.
   Measured, and followed by the sim:
   - P1: Liquid Hell baits from 18 y. Source conflict: Tuufless says 15 y, but players at rest at 16 to 17.5 y were
@@ -473,9 +474,13 @@ presentation detail added since October still awaits an in-game check. The highe
     Twisters go off from 0.67 s after they are placed. The push off the second Neurolink came before the second Hatch
     in 4 pulls, before the second Twister in 16 and after it in 7; the sim rolls the three evenly.
   - Nael: Dooms, Lightnings and Wings of Salvation each go once round the party, and the four Fireballs to four
-    different players. The Iceball order is rolled once and repeated. All eight two-part lines have been recorded.
+    different players. The Iceball order is rolled once and repeated, and retail skips dead players in it (not
+    simulated: a death ends the run). All eight two-part lines have been recorded.
     Divebomb dragons dive clockwise from north, two, one, two (10 of 10), from any five of the eight slots.
-  - Heavensfall: the two cone sets are rolled separately (the second repeated the first in 11 of 20).
+  - Heavensfall: the first cone set is random, and the second always fills the gaps between the first (123 of 123
+    traced pulls, 85 of 85 in seven ACT logs, 15 of 15 in replays). Until 2026-12-30 this said that the second repeated the
+    first in 11 of 20 and the sim rolled both: that count read headings from ACT type 20 lines, which are stale. Lines
+    263 and 264 carry the right ones.
     The tanks stood in the north-west and north-east Neurolinks and everyone else in the south one.
     Source conflict (2026-12-06): the owner remembers Heavensfall killing anyone outside a Neurolink.
     In the recordings one player stood 2 to 5 y outside every Neurolink in 13 pulls and took about 5,000
@@ -502,10 +507,14 @@ presentation detail added since October still awaits an in-game check. The highe
     20 y out at about 6 y/s from about 1 s after her dive hits, Sprints once near Bahamut (median 26 s after the trio cast) and
     turns into the middle with his marker, about 220 degrees on. Trace times count from the trio's action effect, about 3.9 s after its
     cast begins; the simulator counts from the cast.
+    Twintania takes any slot but Bahamut's. Over 26 pulls, clockwise from him: 45 degrees 2, 90 5, 135 1, 180 1, 225 4,
+    270 8, 315 5. This closes the 2026-12-20 source conflict: the owner was right that her slot is random. Nael's looks random too.
   - Megaflare puddles (Quickmarch, Heavensfall Trio; 79 hits): 6 y, and the only two players caught, both DPS with about 15,900 HP,
     took 21,680 and 20,157 and died. The sim kills anyone but a tank; whether a tank lives is UNVERIFIED.
   - Tenstrike opening: recorded parties go round the middle on their own side. In one pull a player stood in the middle, took
     all three Hatches as the orbs began to move, and the party wiped.
+  - Heavensfall Trio: any eight of the sixteen tower slots (about 59 recorded sets; neither parity nor opposite pairs
+    differ from chance). Towers appear 14.34 to 14.39 s after the trio cast starts (sim 14.38 s).
   - Meteor Stream is cast by four Nael Geminus helpers, and Earth Shaker by four Bahamut ones turned 0.1 s ahead.
   - Music, from the director's BGM commands in five traces (2026-12-15 to 12-22; 44 P2s, 42 P3s, 12 P4s, 2 P5s): 173 from the reset
     through P1, 199 from 3.1 s before Heavensfall, 238 from 4.1 s before Seventh Umbral Era to the end of P4, 517 as P4 ends, and
@@ -517,18 +526,21 @@ presentation detail added since October still awaits an in-game check. The highe
     and are targetable 1.43 s later. Rotation one: Plummet and the first of five Claws at 9.6, five Liquid Hells
     from 12.9, Hatches on three DPS at 18.6, Twisters cast at 23.9 and 41.0, Nael's line 2.7 s after the first
     Twister hits with its attacks 5.1, 8.2 and 11.3 s after the quote, Megaflare at 49.0 and both tank busters at
-    58.15. Rotation two runs the same loop 56.7 s later as far as its second Twister (103.6). Nael's P4 lines are
+    58.15. Rotation two (medians of up to twelve pulls): Plummet and Claws at 66.3,
+    Liquid Hells from 75.6, Hatches at 81.4, Twisters cast at 86.7 and 103.7, the quote at 91.4 with its attacks at 96.5, 99.5 and
+    102.7, Death Sentence at 114.04 and Ravensbeak at 114.78 (two pulls; in rotation one they start together). Nael's P4 lines are
     NpcYell 6504 to 6507; the second always opens with the other of Dynamo and Chariot (4 of 4). Raven Dive and
     Thermionic Beam targets and the unmarked DPS look random. The one pull that finished P4 matched both rotations
     within 0.15 s; Twintania died 104.9 s and Nael 109.3 s after Favor, during the second loop. P4 has weather 31
     from about 9 s before Favor, with the arena object's beat 4/8, and Nael speaks BattleTalk 18100 3.6 s before
     Favor and 18101 a second after she falls.
-  - P5 Golden Bahamut (one pull, to the fourth Akh Morn; times from the first Morn Afah cast): Bahamut takes Lohs
+  - P5 Golden Bahamut (three pulls, one through to the enrage; times from the first Morn Afah cast): Bahamut takes Lohs
     Daih (status 1437, param 73) 7.8 s before it and is targetable 0.1 s before; action 9991, 14.2 s before it, plays the
     model's "hide" animation, and the server brings him back with its "show" one (ActionTimeline 4562) 10.9 to 11.0 s
     after 9991 (two clears); Akh Morn 8.2 (3 hits), Exaflare
     20.4, Akh Morn 39.6 (4 hits), Morn Afah 55.0, Exaflare 69.2, Morn Afah 88.5, Akh Morn 102.6 (5 hits), Exaflare
-    119.1, Morn Afah 138.2, Akh Morn 152.4 (6 hits), all within 0.2 s of BossMod's chain. The second and third Akh
+    119.1, Morn Afah 138.2, Akh Morn 152.4 (6 hits), Exaflare 169.7, Morn Afah 189.0 and the
+    enrage, Morn Afah 9965 on the main tank, at 197.1 with a 9.7 s bar, all within 0.2 s of BossMod's chain. The second and third Akh
     Morn were taken by one tank alone under invulnerability; tank autos move to the off tank about 4 s after the
     second and back about 4 s after the third. Morn Afah targets look random (once a tank). Exaflares hit 3.97 s
     after the telegraph, then 1.6 s later, then every 1.47 s, in lanes 4, 12 and 20 y either side of the centre
@@ -539,17 +551,9 @@ presentation detail added since October still awaits an in-game check. The highe
   - Heavensfall: whether touching the pillar kills. Players stood 3.5 y from its centre unharmed, and nobody
     was recorded closer, so the sim kills inside 3.4 y. Nael: how few players survive a shared Thermionic Beam.
   - Nael's lines use the client's own NpcYell handler (bubble and chat, 4 s); not yet seen in game.
-  - Heavensfall Trio: which of the sixteen tower slots can appear together. Any eight are rolled. Seventeen recorded
-    tower sets (4 from 2026-12-11, 13 from 2026-12-15/16) share no pattern, either fixed or relative to Nael. Towers
-    appear 14.34 to 14.39 s after the Heavensfall Trio cast starts (sim 14.38 s).
   - Seventh Umbral Era: how close to the centre its hit kills (the sim: 4 y; the recorded party stood at 8 y). Retail
     parties lived on a tank limit break 2 as well; the sim fills three bars, and only a level 3 counts.
   - Pushes on the third Neurolink after another Generate (9 pulls) are not simulated.
-  - Grand Octet, Twintania's slot: 90 degrees either side of Bahamut in 8 of 9 pulls and 135 degrees in the ninth
-    up to 2026-12-17; the 2026-12-22 pulls put her 45 degrees from Bahamut in 3 and 135 degrees in 1, and the 2026-12-20 clear 90 degrees. The sim now
-    rolls any slot but the one opposite Bahamut, which was never recorded. Source conflict: the owner (2026-12-20)
-    believes her slot is random; the 2026-12-22 pulls lean that way, but whether she can take the opposite slot is
-    still unknown. Nael's slot looks random.
   - Grand Octet, tank LB3: only Tuufless's LB3 version is simulated (the owner, 2026-12-20: nobody plays without it).
     Tuufless names no tower takers for it; the bots send DPS first, then healers, then tanks, never the Twintania
     bait, which the owner accepted.
@@ -559,14 +563,14 @@ presentation detail added since October still awaits an in-game check. The highe
     to three of the four first-set players. Every 2026-12-15 to 12-17 pull gives them to the other four living
     players, as Tuufless says, and the sim follows that. The earlier reading was likely thrown off by that pull's
     deaths. Told the owner.
-  - P4 Adds: no recording reached the second rotation's Megaflare; its tank busters come at 113.70 s (one pull). The
+  - P4 Adds: no recording reached the second rotation's Megaflare. The
     sim takes BossMod's delay for the Megaflare (7.1 s after the busters end), which matches the first rotation. Twintania and Nael fall together at 132 s, after that Megaflare; retail kills them whenever the
-    party's damage does, often during the second loop's last Twisters. The bosses stay
+    party's damage does, often during the second loop's last Twisters. When one falls first, the other starts Twin Fury (9907) or
+    White Fury (9924) almost at once, a 2.7 s bar; the sim leaves this out. The bosses stay
     on fixed spots north of the centre instead of following their tanks, and the tanks swap places after each
     pair of busters, so Plummet always points north. Liquid Hell is baited by whoever stands past 18 y, as in P1.
-  - P5 Golden Bahamut: no recording reached the fourth Exaflare or the fifth Morn Afah; the one clear killed Bahamut at
-    175.8 s, in the fourth Akh Morn. The sim takes BossMod's delays for the rest and has him fall at 211 s instead of
-    the enrage. Teraflare, the Phoenix
+  - P5 Golden Bahamut: the sim has him fall 4 s into the enrage, about where the one recorded clear did. What the enrage does
+    when it lands was never recorded. Teraflare, the Phoenix
     and the countdown battle talks before P5 are left out: the scenario starts as Bahamut turns golden. Morn Afah is
     a stack of eight in the guide; the smallest stack that survives is unknown, and the sim kills unless all eight
     share it. Bots dodge the Exaflares as one group from under the boss; Tuufless shows the path only roughly.
