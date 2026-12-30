@@ -103,6 +103,7 @@ public sealed class SimPlayer : SimCharacter, ISimPartyMember
 
     public override void Despawn()
     {
+        ClearModelState();
         base.Despawn();
         Revive();
         if (Natives.PlayerConditions is { StatusAffliction: true } or { ControlAffliction: true })

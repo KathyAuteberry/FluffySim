@@ -529,11 +529,18 @@ public abstract class SimCharacter : ISimObject, IPositioned
         EndStatuses(null);
         designations.Clear();
         if (ActorControl.Confused) ActorControl.SetConfused(false);
+        ClearModelState();
         confusedChaseHold = 0f;
         Motion.Clear();
         if (Dead) Revive();
         else if (Proxy is { } chara)
             SendStatusList(this is SimPlayer && Plugin.Game?.GodMode == true ? chara.Health : chara.MaxHealth, chara.MaxMana);
+    }
+
+    // A model state the run left on the character, e.g. held in the air.
+    private protected void ClearModelState()
+    {
+        if (Proxy is { Exists: true, ModelState: not 0 }) ActorControl.SetModelState(0);
     }
 
     private ActorControl? actorControl;

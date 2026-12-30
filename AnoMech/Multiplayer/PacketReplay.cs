@@ -25,6 +25,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     private const uint NoTarget = 0xE0000000;
     private const uint SetTetherCategory = 0x23;
     private const uint ClearTetherCategory = 0x2F;
+    private const uint ModelStateCategory = 0x3F;
     private const uint MarkingCategory = 0x1F6;
     private const int StatusSlots = 60;
     // As many as a spawn packet carries.
@@ -183,6 +184,10 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         effectSequences.Clear();
         effectOrder.Clear();
         spawnSources.Clear();
+        // Our own sim's reset of the party doesn't reach the client while the peer natives are in.
+        foreach (var role in Enum.GetValues<PartyRole>())
+            if (Character(PacketActor.Seat(role)) is { Exists: true, ModelState: not 0 } held)
+                held.ActorControl(ModelStateCategory, 0);
     }
 
     // ── Actors ───────────────────────────────────────────────────────────────

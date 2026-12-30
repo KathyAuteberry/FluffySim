@@ -112,12 +112,18 @@ public sealed class FruFallOfFaithScenario : IScenario
         var target = world.Party.Get(state.Targets[order])!;
         target.StopMoving();
         target.AddStatus(FruFallOfFaithActions.Fetters, FruFallOfFaithTiming.FettersDuration, statusParam: 0xC8);
+        if (target.IsAlive()) target.ActorControl.SetModelState(FruFallOfFaithActions.LiftedModelState);
         sources[order]!.Cast(40171, target);
+    }
+    public void OnStatusLost(StatusLost lost)
+    {
+        if (lost is { StatusId: FruFallOfFaithActions.Fetters, Reason: StatusLossReason.Died }) lost.Holder.ActorControl.SetModelState(0);
     }
     private void Charge(int order)
     {
         var source = sources[order]!;
         var target = world.Party.Get(state.Targets[order])!;
+        target.ActorControl.SetModelState(0);
         var separation = new Vector2(target.Position.X - source.Position.X, target.Position.Z - source.Position.Z);
         // Contact with the boss hitbox needs no travel animation; the holder still resolves the same hit.
         if (order == 0 && source.HitboxRadius > 0 && separation.Length() <= source.HitboxRadius + target.HitboxRadius)
