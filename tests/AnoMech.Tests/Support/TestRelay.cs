@@ -158,7 +158,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
 
     private void Forward(Connection sender, Outgoing outgoing, double at)
     {
-        if (!sender.Joined || at < LinkOf(sender.Identity).UploadsDeadUntil) return;
+        if (!(sender.Joined || sender.Left) || at < LinkOf(sender.Identity).UploadsDeadUntil) return;
         foreach (var recipient in connections)
         {
             if (ReferenceEquals(recipient, sender) || !recipient.Joined) continue;
@@ -226,6 +226,7 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
         public readonly Guid Identity;
         public readonly uint Id;
         public bool Joined;
+        public volatile bool Left;
 
         public Connection(TestRelay relay, Guid identity, uint id, ConnectionProfile link, int seed)
         {
@@ -303,7 +304,13 @@ internal sealed class TestRelay(int seed, Func<int, ConnectionProfile> linkFor)
             return Task.CompletedTask;
         }
 
-        public void Dispose() => Joined = false;
+        // What a client had already sent when it left still arrives. It leaves on another thread, so
+        // refusing it would make a goodbye arrive or not by chance.
+        public void Dispose()
+        {
+            if (Joined) Left = true;
+            Joined = false;
+        }
 
         // Everything on the link goes with it; a send still waiting for the socket fails, as
         // RelayClient's do once it's disposed.
