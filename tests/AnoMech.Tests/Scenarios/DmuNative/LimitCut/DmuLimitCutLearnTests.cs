@@ -119,6 +119,34 @@ public class DmuLimitCutLearnTests
         Assert.That(steps.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 
+    [TestCase(PartyRole.MainTank)]
+    [TestCase(PartyRole.OffTank)]
+    public void ATankSeesTheFacingWellBeforeLimitBreakIsAskedFor(PartyRole seat)
+    {
+        var (_, guidance) = Learn(0, 9, seat);
+        var gaze = guidance!.Cues.Single(c => c.IsGaze);
+        var limitBreak = guidance.Steps.Single(s => s.Label == "LimitBreakForTheCyclones");
+        Assert.That(limitBreak.IssuedAt - gaze.ShownAt, Is.GreaterThan(2.5f), Describe(guidance));
+        Assert.That(gaze.ResolvesAt, Is.EqualTo(16.13f).Within(0.05f));
+    }
+
+    [Test]
+    public void TheTankLimitBreakCoversTheCyclonesFromTheMomentItIsAskedFor()
+    {
+        var pressed = false;
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, 9, new()
+        {
+            Learn = true, PlayerRole = PartyRole.MainTank, StopAt = 21.5f, WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (pressed || p.World.Guidance is not { } guidance || guidance.OpenActions.All(a => a.Label != "LimitBreakForTheCyclones")) return;
+                pressed = p.World.Party.UseLimitBreak(PartyRole.MainTank);
+            },
+        });
+        Assert.That(pressed);
+        Assert.That(run.Passed, run.ToString);
+    }
+
     [Test]
     public void TheWindFacingIsShownThreeSecondsBeforeVacuumWaveAndGoesWithIt()
     {

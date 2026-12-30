@@ -29,10 +29,10 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Move(0.3f, StackAtBosses, deadline: 4.4f, reaction: BotReaction.Quick);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f, previewAt: 1.5f);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f, previewAt: 5.5f);
-        ai.Order(11.0f, 14.94f, LimitBreakForTheCyclones);
+        ai.Order(LimitBreakFrom, 14.94f, LimitBreakForTheCyclones);
         world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
         world.Events.Add(13.1f, FaceForVacuumWave);
-        ai.Gaze(13.1f, VacuumWaveAt, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
+        ai.Gaze(world.Party.PlayerRole.IsTank() ? TanksTurnAt : 13.1f, VacuumWaveAt, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
@@ -56,7 +56,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         ["StackAtBosses"] = "Stack in front of the bosses ({where})",
         ["BaitOut"] = "Run out to bait Umbra Smash ({where})",
-        ["LimitBreakForTheCyclones"] = "Cyclones: tank LB3 ({action}) now, so it covers the stack",
+        ["LimitBreakForTheCyclones"] = "Face the way the arrow shows, then use tank LB3 ({action}): it locks your facing and covers the stack for the Cyclones",
         ["BaitBack"] = "Come back into the stack ({where})",
         ["StackForCyclones"] = "Stack away from Exdeath for the Cyclones ({where})",
         ["ChargeSpots"] = "Stand on the edge at your number's safe spot ({where})",
@@ -280,6 +280,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     }
 
     private const float VacuumWaveAt = 16.13f;
+    private const float TanksTurnAt = 9.5f;
+    private const float LimitBreakFrom = 12.5f;
 
     private void LimitBreakForTheCyclones()
     {
