@@ -861,14 +861,15 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         return AiMove.Create(coords).NaturalOrder().ApplyPositions(state.KefkaPosition[4].Apply);
     }
 
-    private IAiMove RunFromTheLastStack() => FreezeRun(0f);
-    private IAiMove KeepRunningThroughBlizzard() => FreezeRun(9f);
+    private IAiMove RunFromTheLastStack() => FreezeRun(-6f, 4f, -8f, 6f);
+    private IAiMove KeepRunningThroughBlizzard() => FreezeRun(5f, 13f, 3f, 15f);
 
-    // Supports run north of Kefka's east-west axis and DPS south of it, clear of both towers.
-    private IAiMove FreezeRun(float along) =>
+    // Supports run north of Kefka's east-west axis and DPS south of it. Each pair starts on the side
+    // of its own tower: sent across, it would turn back halfway and be there, standing, at the hit.
+    private IAiMove FreezeRun(float westA, float eastA, float westB, float eastB) =>
         AiMove.Create(
-                  new(-6f + along, -9f), new(4f + along, -9f), new(-8f + along, -9.5f), new(6f + along, -9.5f),
-                  new(6f - along, 9f), new(-4f - along, 9f), new(8f - along, 9.5f), new(-6f - along, 9.5f))
+                  new(westA, -9f), new(eastA, -9f), new(westB, -9.5f), new(eastB, -9.5f),
+                  new(westA, 9f), new(eastA, 9f), new(westB, 9.5f), new(eastB, 9.5f))
               .NaturalOrder()
               .ApplyPositions(state.KefkaPosition[4].Apply);
 
