@@ -34,7 +34,9 @@ public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
         ai.Move(32.4f, MysteryMagicApproach, arrivalTime: 34.7f, deadline: 34.8f);
         ai.Move(35.5f, MysteryMagicSpots, sprint: true, deadline: 36.9f, previewAt: 32.6f);
         ai.Move(38.6f, WaveCannonLine, arrivalTime: 42.0f, deadline: 42.15f);
-        ai.Move(42.5f, TowerSoaks, arrivalTime: 45.4f, deadline: 45.5f);
+        ai.Move(42.5f, SoakYourTower, jitter: 0f, arrivalTime: 45.4f, deadline: 45.5f);
+        ai.Move(42.5f, SoakYourTowerBesideAnother, jitter: 0f, arrivalTime: 45.4f, deadline: 45.5f);
+        ai.Move(42.5f, ClearTheTowers, arrivalTime: 45.4f, deadline: 45.5f);
         ai.Move(46.2f, TrapStacks, arrivalTime: 49.2f, deadline: 49.4f);
         ai.Move(50.3f, MysteryMagic2Dodge, sprint: true, deadline: 53.1f, reaction: BotReaction.Prepared);
     }
@@ -47,7 +49,9 @@ public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
         ["MysteryMagicApproach"] = "Set up for the Pulse Wave knockback: {where}",
         ["MysteryMagicSpots"] = "Dodge Blizzard and Fire: {where}",
         ["WaveCannonLine"] = "Line up for Wave Cannon: {where}",
-        ["TowerSoaks"] = "Soak or clear the towers: {where}",
+        ["SoakYourTower"] = "Soak your tower, anywhere inside it: {where}",
+        ["SoakYourTowerBesideAnother"] = "Soak your tower, clear of the one beside it: {where}",
+        ["ClearTheTowers"] = "You were hit by Wave Cannon, stay out of the towers: {where}",
         ["TrapStacks"] = "Stack for Double-trouble Trap: {where}",
         ["MysteryMagic2Dodge"] = "Dodge the second Mystery Magic: {where}",
     };
@@ -55,7 +59,8 @@ public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
     public float ReachFor(string label) => label switch
     {
         "MysteryMagic2Dodge" => 1.25f,
-        "MysteryMagicSpots" or "WaveCannonLine" or "TowerSoaks" => 0.6f,
+        "MysteryMagicSpots" or "WaveCannonLine" or "ClearTheTowers" or "SoakYourTowerBesideAnother" => 0.6f,
+        "SoakYourTower" => 3f,
         _ => PlayerGuidance.DefaultReachTolerance,
     };
 
@@ -109,19 +114,31 @@ public class DmuGravenImage1Ai : IScenarioAi<DmuGravenImage1State>, ILearnTexts
     ];
 
     private static IAiMove WaveCannonLine() => AiMove.ByRole(Line.Select(l => (l.Role, new Vector2(l.X, 0f))).ToArray());
-    private IAiMove TowerSoaks()
+    private const float LoneTowerGap = 7f;
+
+    private IAiMove SoakYourTower() => TowerSoak(beside: false);
+    private IAiMove SoakYourTowerBesideAnother() => TowerSoak(beside: true);
+
+    private IAiMove TowerSoak(bool beside)
     {
-        var spots = new List<(PartyRole, Vector2)>();
+        var soaks = Soakers().ToList();
+        return AiMove.ByRole(soaks.Where(s => soaks.Any(o => o.X != s.X && MathF.Abs(o.X - s.X) < LoneTowerGap) == beside)
+            .Select(s => (s.Role, new Vector2(s.X, 0f))).ToArray());
+    }
+
+    private IAiMove ClearTheTowers() => AiMove.ByRole(Line.Where(l => state.WaveCannonTargets.Contains(l.Role)).Select(l => (l.Role, new Vector2(l.X, 6f))).ToArray());
+
+    private IEnumerable<(PartyRole Role, float X)> Soakers()
+    {
         foreach (var dps in new[] { false, true })
         {
-            var side = Line.Where(l => l.Role.IsDps() == dps).ToList();
-            var beamed = side.Where(l => state.WaveCannonTargets.Contains(l.Role)).OrderBy(l => l.X).ToList();
-            var free = side.Where(l => !state.WaveCannonTargets.Contains(l.Role)).OrderBy(l => l.X).ToList();
-            for (var i = 0; i < free.Count && i < beamed.Count; i++) spots.Add((free[i].Role, new(beamed[i].X, 0f)));
-            foreach (var b in beamed) spots.Add((b.Role, new(b.X, 6f)));
+            var side = Line.Where(l => l.Role.IsDps() == dps).OrderBy(l => l.X).ToList();
+            var free = side.Where(l => !state.WaveCannonTargets.Contains(l.Role));
+            var towers = side.Where(l => state.WaveCannonTargets.Contains(l.Role));
+            foreach (var (soaker, tower) in free.Zip(towers)) yield return (soaker.Role, tower.X);
         }
-        return AiMove.ByRole(spots.ToArray());
     }
+
     private IAiMove TrapStacks() => AiMove.ByRole(PerRole.All.Select(role =>
     {
         var east = role.IsDps() ? 1f : -1f;

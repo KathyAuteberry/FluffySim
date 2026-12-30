@@ -8,7 +8,7 @@
 | --- | --- |
 | ✅ 検証済み | タイミング、位置、担当の割り当てを実際のコンテンツの記録と照合済み。 |
 | 🟢 プレイ可能 | 完成しテストプレイ済みだが、実際のコンテンツの記録はまだない。 |
-| 🧪 アルファ | 最初から最後までプレイ可能だが、実際の攻略の記録が少ないか上流由来のもの。タイミング、ボットの位置、ストラテジーの細部は今後変わる可能性がある。 |
+| 🧪 アルファ | 最初から最後までプレイ可能だが、実際の攻略の記録が少ないか上流由来のもの。タイミング、ボットの位置、攻略法の細部は今後変わる可能性がある。 |
 | ⬜ 未実装 | FluffySim にはまだない。リンクからその[戦闘データ](../../../CONTRIBUTING.ja.md#戦闘データの提供)の Issue を作成できる。 |
 
 ## 概要
@@ -33,21 +33,21 @@
 
 | フェーズ | ギミック | エレメンタル | マナ | メニュー項目 |
 | --- | --- | --- | --- | --- |
-| **P1** | 神々の像 1 (Graven Image 1) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
-|  | 神々の像 2 (Graven Image 2) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
-|  | 神々の像 3 (Graven Image 3) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
+| **P1** | 神々の像（1回目）(Graven Image 1) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 1 (Normal Practice, Learn Mode) |
+|  | 神々の像（2回目）(Graven Image 2) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 2 (Normal Practice, Learn Mode) |
+|  | 神々の像（3回目）(Graven Image 3) | 🧪 アルファ | ✅ 検証済み | P1 › Graven Image 3 (Normal Practice, Learn Mode) |
 | **P2** | ミッシング (Forsaken) | [⬜ 未実装][dmu-p2-forsaken-e] | ✅ 検証済み | P2 › Forsaken (Normal Practice, Learn Mode) |
 |  | トライン (Trine) | ✅ 検証済み | ✅ 検証済み | P2 › Trine (Normal Practice, Learn Mode) |
-| **P3** | Elements | [⬜ 未実装][dmu-p3-elements-e] | 🟢 プレイ可能 | P3 › Elements (Normal Practice, Learn Mode) |
-|  | Limit Cut | [⬜ 未実装][dmu-p3-limit-cut-e] | 🟢 プレイ可能 | P3 › Limit Cut (Normal Practice, Learn Mode) |
-|  | Black Hole | [⬜ 未実装][dmu-p3-black-hole-e] | 🟢 プレイ可能 | P3 › Black Hole (Normal Practice, Learn Mode) |
-| **P4** | Kefka Says | [⬜ 未実装][dmu-p4-kefka-says-e] | 🧪 アルファ | P4 › Kefka Says (Normal Practice, Learn Mode) |
-| **P5** | Ultima Repeater | [⬜ 未実装][dmu-p5-ultima-repeater-e] | 🧪 アルファ | P5 › Ultima Repeater, P5 › Full Phase |
-|  | Flood | [⬜ 未実装][dmu-p5-flood-e] | 🧪 アルファ | P5 › Flood, P5 › Full Phase |
-|  | Maddening Orchestra | [⬜ 未実装][dmu-p5-maddening-orchestra-e] | 🧪 アルファ | P5 › Maddening Orchestra, P5 › Full Phase |
-|  | Celestriad | [⬜ 未実装][dmu-p5-celestriad-e] | 🧪 アルファ | P5 › Celestriad, P5 › Full Phase |
-|  | Exaflares | [⬜ 未実装][dmu-p5-exaflares-e] | 🧪 アルファ | P5 › Exaflares, P5 › Full Phase |
-|  | Forsaken and Forsaken Null | [⬜ 未実装][dmu-p5-forsaken-null-e] | 🧪 アルファ | P5 › Forsaken Null, P5 › Full Phase |
+| **P3** | バウル・オブ・アゴニー (Elements) | [⬜ 未実装][dmu-p3-elements-e] | 🟢 プレイ可能 | P3 › Elements (Normal Practice, Learn Mode) |
+|  | アルテマブラスター（サイコロ）(Limit Cut) | [⬜ 未実装][dmu-p3-limit-cut-e] | 🟢 プレイ可能 | P3 › Limit Cut (Normal Practice, Learn Mode) |
+|  | ブラックホール (Black Hole) | [⬜ 未実装][dmu-p3-black-hole-e] | 🟢 プレイ可能 | P3 › Black Hole (Normal Practice, Learn Mode) |
+| **P4** | グランドクロス〜マジックアウト (Kefka Says) | [⬜ 未実装][dmu-p4-kefka-says-e] | 🧪 アルファ | P4 › Kefka Says (Normal Practice, Learn Mode) |
+| **P5** | 連続アルテマ (Ultima Repeater) | [⬜ 未実装][dmu-p5-ultima-repeater-e] | 🧪 アルファ | P5 › Ultima Repeater, P5 › Full Phase |
+|  | フラッド (Flood) | [⬜ 未実装][dmu-p5-flood-e] | 🧪 アルファ | P5 › Flood, P5 › Full Phase |
+|  | 狂気のオーケストラ (Maddening Orchestra) | [⬜ 未実装][dmu-p5-maddening-orchestra-e] | 🧪 アルファ | P5 › Maddening Orchestra, P5 › Full Phase |
+|  | スリースターズ (Celestriad) | [⬜ 未実装][dmu-p5-celestriad-e] | 🧪 アルファ | P5 › Celestriad, P5 › Full Phase |
+|  | 混沌の終末（エクサフレア）(Exaflares) | [⬜ 未実装][dmu-p5-exaflares-e] | 🧪 アルファ | P5 › Exaflares, P5 › Full Phase |
+|  | ミッシングとミッシング・ゼロ (Forsaken and Forsaken Null) | [⬜ 未実装][dmu-p5-forsaken-null-e] | 🧪 アルファ | P5 › Forsaken Null, P5 › Full Phase |
 
 [dmu-p2-forsaken-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P2%20Forsaken%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P2%20Forsaken&strategy=Elemental%3A%20
 [dmu-p3-elements-e]: https://github.com/KathyAuteberry/FluffySim/issues/new?template=fight-data.yml&title=%5BFight%20data%5D%20DMU%20P3%20Elements%20%28Elemental%29&duty=Dancing%20Mad%20%28Ultimate%29&phases=P3%20Elements&strategy=Elemental%3A%20
@@ -77,12 +77,12 @@
 |  | 光の暴走 (Light Rampant) | ✅ 検証済み | ✅ 検証済み | P2 › Light Rampant |
 | **P3 闇の巫女** | 時間圧縮・絶 (Ultimate Relativity) | 🧪 アルファ | ✅ 検証済み | P3 › Ultimate Relativity (Normal Practice, Learn Mode) |
 |  | アポカリプス (Apocalypse) | 🧪 アルファ | ✅ 検証済み | P3 › Apocalypse (Normal Practice, Learn Mode) |
-| **P4 Gaia and Shiva** | 光と闇の竜詩 (Darklit Dragonsong、Edge of Oblivion まで) | 🧪 アルファ | ✅ 検証済み | P4 › Darklit Dragonsong |
+| **P4 シヴァ・ミトロン＆闇の巫女** | 光と闇の竜詩 (Darklit Dragonsong、Edge of Oblivion まで) | 🧪 アルファ | ✅ 検証済み | P4 › Darklit Dragonsong |
 |  | 時間結晶 (Crystallize Time) | 🧪 アルファ | ✅ 検証済み | P4 › Crystallize Time (Normal Practice, Learn Mode) |
 | **P5 パンドラ・ミトロン** | 光塵の剣 (Fulgent Blade) | 🧪 アルファ | ✅ 検証済み | P5 › Fulgent Blade (Normal Practice, Learn Mode), P5 › Full Phase |
-|  | Paradise Regained | 🧪 アルファ | ✅ 検証済み | P5 › Paradise Regained, P5 › Full Phase |
+|  | パラダイスリゲインド (Paradise Regained) | 🧪 アルファ | ✅ 検証済み | P5 › Paradise Regained, P5 › Full Phase |
 |  | 星霊の剣 (Polarizing Strikes) | 🧪 アルファ | ✅ 検証済み | P5 › Polarizing Strikes, P5 › Full Phase |
-|  | Pandora's Box (enrage) | 🧪 アルファ | ✅ 検証済み | P5 › Pandora's Box, P5 › Full Phase |
+|  | パンドラの櫃（時間切れ）(Pandora's Box) | 🧪 アルファ | ✅ 検証済み | P5 › Pandora's Box, P5 › Full Phase |
 
 <a id="the-omega-protocol-ultimate"></a>
 
@@ -303,7 +303,7 @@
 
 ## 上流（AnoMech）由来の練習
 
-| 絶コンテンツ | フェーズ | 項目 | ストラテジー |
+| 絶コンテンツ | フェーズ | 項目 | 攻略法 |
 | --- | --- | --- | --- |
 | 絶妖星乱舞 | P1 | Tele-trouncing | Standard |
 |  | P2 | Forsaken | Kroxy-Rinon 341, South Flex 341, LPDU Buddies, Yan, 旧版2種 |

@@ -1,4 +1,5 @@
 using System.Numerics;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Core.UserActions;
@@ -52,17 +53,18 @@ public class FruDiamondDustTests
         from supports in new[] { false, true }
         from axis in Enumerable.Range(0, 4)
         from sector in Enumerable.Range(0, 8)
-        select new TestCaseData(axe, supports, axis, sector);
+        from difficulty in new[] { BotDifficulty.Easy, BotDifficulty.Hard }
+        select new TestCaseData(axe, supports, axis, sector, difficulty);
 
     [TestCaseSource(nameof(Variants))]
     [Category("Extended")]
-    public void ManaClearsRecordedOpening(bool axe, bool supports, int axis, int sector)
+    public void ManaClearsRecordedOpening(bool axe, bool supports, int axis, int sector, BotDifficulty difficulty)
     {
         var checks = 0;
-        var beforeKnockback = new Dictionary<PartyRole, Vector3>();
+        var stood = new Dictionary<PartyRole, Vector3>();
         var run = ScenarioRun.Execute(typeof(FruDiamondDustScenario), 0, axis * 8 + sector, new ScenarioRunOptions
         {
-            ScenarioFactory = () => new FruDiamondDustScenario(),
+            ScenarioFactory = () => new FruDiamondDustScenario(), BotDifficulty = difficulty,
             Overrides = o =>
             {
                 var settings = (FruDiamondDustStateOverrides)o;
@@ -79,19 +81,21 @@ public class FruDiamondDustTests
                     Assert.That(p.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == FruConstants.BNpcBaseId.OraclesReflection).SpawnConfig.IsVisible, Is.True);
                     checks++;
                 }
-                if (p.Crossed(28.5f))
-                {
-                    var state = ((FruDiamondDustScenario)p.Game.ActiveScenario!).LastState!;
-                    foreach (var role in Enum.GetValues<PartyRole>())
-                        Assert.That(Vector3.Distance(p.Member(role)!.Position, FruDiamondDustAi.KnockbackPosition(state, role)), Is.LessThan(role == p.World.Party.PlayerRole ? ScenarioRun.FrameSeconds * 6f + .001f : .05f));
-                    foreach (var role in Enum.GetValues<PartyRole>()) beforeKnockback[role] = p.Member(role)!.Position;
-                    checks++;
-                }
+                // The hit at 28.63 s slides the player's seat at once here and the other bots 0.78 s later.
+                if (p.Crossed(28.6f)) AboutToSlide(p, [p.World.Party.PlayerRole]);
+                if (p.Crossed(29.35f)) AboutToSlide(p, Enum.GetValues<PartyRole>().Where(r => r != p.World.Party.PlayerRole));
                 if (p.Crossed(30.05f))
                 {
                     var state = ((FruDiamondDustScenario)p.Game.ActiveScenario!).LastState!;
+                    var distance = AnoMech.Core.Native.Interfaces.Natives.Data.Knockback(156)!.Distance;
                     foreach (var role in Enum.GetValues<PartyRole>())
-                        Assert.That(Vector3.Distance(p.Member(role)!.Position, beforeKnockback[role] + Vector3.Normalize(beforeKnockback[role]) * AnoMech.Core.Native.Interfaces.Natives.Data.Knockback(156)!.Distance), Is.LessThan(.05f));
+                    {
+                        var landed = p.Member(role)!.Position;
+                        Assert.That(landed.Length(), Is.InRange(distance, PlatformRadius), $"{role} lands on the platform");
+                        Assert.That(DegreesBetween(landed, FruDiamondDustAi.KnockbackPosition(state, role)), Is.LessThan(HalfASector), $"{role} lands on its group's line");
+                        if (stood.TryGetValue(role, out var from))
+                            Assert.That(Vector3.Distance(landed, from + Vector3.Normalize(from) * distance), Is.LessThan(.05f), $"{role}'s knockback");
+                    }
                     checks++;
                 }
                 if (p.Crossed(64.1f))
@@ -103,8 +107,30 @@ public class FruDiamondDustTests
             }
         });
         Assert.That(run.Passed, run.ToString);
-        Assert.That(checks, Is.EqualTo(4));
+        Assert.That(checks, Is.EqualTo(5));
+
+        // After Axe Kick someone may have to cross the whole arena: a bot slow to react on Hard,
+        // or the player's seat, can be caught on its last steps. Then only where it lands counts.
+        void AboutToSlide(ScenarioProbe p, IEnumerable<PartyRole> roles)
+        {
+            var state = ((FruDiamondDustScenario)p.Game.ActiveScenario!).LastState!;
+            foreach (var role in roles)
+            {
+                var at = p.Member(role)!.Position;
+                var isPlayer = role == p.World.Party.PlayerRole;
+                var tolerance = isPlayer ? ScenarioRun.FrameSeconds * 6f + .001f : .05f;
+                if (Vector3.Distance(at, FruDiamondDustAi.KnockbackPosition(state, role)) < tolerance) stood[role] = at;
+                else Assert.That(axe && (difficulty == BotDifficulty.Hard || isPlayer), Is.True, $"{role} is still on the way at {at}");
+            }
+            checks++;
+        }
     }
+
+    private static float DegreesBetween(Vector3 a, Vector3 b)
+        => MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(a), Vector3.Normalize(b)), -1f, 1f)) * 180f / MathF.PI;
+
+    private const float HalfASector = 22.5f;
+    private const float PlatformRadius = 20f;
 
     [TestCase(0)] [TestCase(1)]
     public void KnockbackSlidesBotsWhenTheClientSlidesThePlayerAndSparesTheImmune(int strat)

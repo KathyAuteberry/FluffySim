@@ -29,10 +29,10 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Move(0.3f, StackAtBosses, deadline: 4.4f, reaction: BotReaction.Quick);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f, previewAt: 1.5f);
         ai.Move(8.4f, BaitBack, arrivalTime: 12.6f, previewAt: 5.5f);
-        ai.Order(11.0f, 14.94f, LimitBreakForTheCyclones);
+        ai.Order(LimitBreakFrom, 14.94f, LimitBreakForTheCyclones);
         world.Events.Add(14.94f, MainTankLimitBreakIfBothTanksAreBots);
         world.Events.Add(13.1f, FaceForVacuumWave);
-        ai.Gaze(13.1f, VacuumWaveAt, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
+        ai.Gaze(world.Party.PlayerRole.IsTank() ? TanksTurnAt : 13.1f, VacuumWaveAt, ExdeathPosition, lookAway: state.Winds[world.Party.PlayerRole] == Wind.Headwind);
         ai.Move(17.5f, StackForCyclones, arrivalTime: 19.6f);
         ai.Move(20.6f, ChargeSpots, arrivalTime: 30.2f);
         ai.Move(32.7f, ClearForThunder, arrivalTime: 37.5f);
@@ -41,9 +41,10 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ai.Order(37.9f, FirstThunderAt - 0.2f, () => InvulnIfThePlanSaysSo(state.ThunderPlan));
         MitigateFirstSharedSet();
         ai.Move(38.9f, () => SwapThunderTanks(state.ThunderPlan), arrivalTime: 41.2f, deadline: 41.8f);
-        ScheduleThunderClearance(state.ThunderPlan, 36.5f, 38.9f, 42.2f, FirstThunderAt, SecondThunderAt);
-        ai.Move(47.0f, TakeExdeathEastForTheNextThunder, arrivalTime: 50.3f);
-        ai.Move(51.0f, NextThunderBystanderToTheMiddle, arrivalTime: 54.0f);
+        ScheduleThunderClearance(state.ThunderPlan, 36.5f, 38.9f, 41.7f, FirstThunderAt, SecondThunderAt);
+        ai.Move(41.9f, ReturnToExdeathAtTheEdge, sprint: true, deadline: 45.3f, reaction: BotReaction.None);
+        ai.Move(47.0f, WaitClearOfExdeath, arrivalTime: 50.3f);
+        ai.Move(51.0f, NextThunderBystanderWaitsForTheSwap, arrivalTime: 54.0f);
         ai.Order(51.0f, 54.7f, () => FirstTankOntoExdeath(state.NextThunderPlan));
         ai.Order(NextFirstThunderAt - 5f, NextFirstThunderAt - 0.2f, () => ExpectInvulnIfThePlanSaysSo(state.NextThunderPlan));
         ai.Order(55.08f, NextFirstThunderAt - 0.2f, () => InvulnIfThePlanSaysSo(state.NextThunderPlan));
@@ -56,7 +57,7 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     {
         ["StackAtBosses"] = "Stack in front of the bosses ({where})",
         ["BaitOut"] = "Run out to bait Umbra Smash ({where})",
-        ["LimitBreakForTheCyclones"] = "Cyclones: tank LB3 ({action}) now, so it covers the stack",
+        ["LimitBreakForTheCyclones"] = "Face the way the arrow shows, then use tank LB3 ({action}): it locks your facing and covers the stack for the Cyclones",
         ["BaitBack"] = "Come back into the stack ({where})",
         ["StackForCyclones"] = "Stack away from Exdeath for the Cyclones ({where})",
         ["ChargeSpots"] = "Stand on the edge at your number's safe spot ({where})",
@@ -72,38 +73,42 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
         ["ShortMitigationForSharedThunder"] = "Thunder III: {action} just before your hit",
         ["BigMitigationForTheNextThunder"] = "Thunder III: {action} for your hit; Rampart is still up",
         ["ShortMitigationAgainForTheNextThunder"] = "Thunder III: {action} just before your hit",
-        ["TakeExdeathEastForTheNextThunder"] = "Next Thunder III: Exdeath goes east, everyone else west of the middle ({where})",
-        ["NextThunderBystanderToTheMiddle"] = "Next Thunder III: wait in the middle for the swap ({where})",
+        ["ReturnToExdeathAtTheEdge"] = "Go back to Exdeath at the edge and wait there for the next Thunder III ({where})",
+        ["WaitClearOfExdeath"] = "Next Thunder III: Exdeath stays where he is, wait well clear of him ({where})",
+        ["NextThunderBystanderWaitsForTheSwap"] = "Next Thunder III: wait 11 y from Exdeath for the swap ({where})",
     };
+
+    public float ReachFor(string label) => label == "ReturnToExdeathAtTheEdge" ? 4f : PlayerGuidance.DefaultReachTolerance;
 
     private IReadOnlyList<Vector3> ExdeathPosition() => state.Objects.Exdeath is { } exdeath ? [exdeath.Position] : [];
 
     private static (PartyRole First, PartyRole? Second) ThunderRoles(ThunderIIIAssignment plan) => ThunderIIIPlanning.Roles(plan);
     private static PartyRole ThunderBystanderTank(ThunderIIIAssignment plan) => ThunderRoles(plan).First == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank;
 
-    private IAiMove ClearForThunder()
+    private IAiMove ClearForThunder() => ClearOfExdeath(ThunderBystanderTank(state.ThunderPlan));
+    private IAiMove WaitClearOfExdeath() => ClearOfExdeath(state.ChaosTank);
+
+    private IAiMove ClearOfExdeath(PartyRole waitingTank)
     {
         var coords = new Vector2?[8];
-        coords[(int)ThunderBystanderTank(state.ThunderPlan)] = Flat(OnCircle(Hold, 10.6f));
+        coords[(int)waitingTank] = FromExdeathAcrossTheMiddle(11f);
         for (var slot = 2; slot < 8; slot++)
-            coords[slot] = Flat(OnCircle(Hold + MathF.PI, 4f) + OnCircle(Hold + MathF.PI / 2f, (slot % 3 - 1) * 1.5f) + OnCircle(Hold + MathF.PI, slot / 3 * 1.5f));
+            coords[slot] = FromExdeathAcrossTheMiddle(14f + slot / 3 * 1.2f, (slot % 3 - 1) * 1.5f);
         return AiMove.Create(coords).NaturalOrder();
     }
 
-    private static readonly Vector2 ExdeathEastSpot = new(11.5f, 0f);
-
-    private IAiMove TakeExdeathEastForTheNextThunder()
+    private Vector2 FromExdeathAcrossTheMiddle(float distance, float sideways = 0f)
     {
-        var coords = new Vector2?[8];
-        coords[(int)state.ExdeathTank] = ExdeathEastSpot;
-        coords[(int)state.ChaosTank] = new Vector2(0.5f, 0f);
-        for (var slot = 2; slot < 8; slot++)
-            coords[slot] = new Vector2(-2.5f - slot / 3 * 1.2f, (slot % 3 - 1) * 1.5f);
-        return AiMove.Create(coords).NaturalOrder();
+        var exdeath = state.Objects.Exdeath is { } boss ? Flat(boss.Position) : Vector2.Zero;
+        var inward = exdeath.LengthSquared() > 1f ? -Vector2.Normalize(exdeath) : Flat(OnCircle(Hold + MathF.PI, 1f));
+        return exdeath + inward * distance + new Vector2(-inward.Y, inward.X) * sideways;
     }
 
-    private IAiMove NextThunderBystanderToTheMiddle()
-        => AiMove.Single(ThunderBystanderTank(state.NextThunderPlan), new Vector2(0.5f, 0f));
+    private IAiMove ReturnToExdeathAtTheEdge()
+        => AiMove.Single(state.ExdeathTank, FromExdeathAcrossTheMiddle(-3.8f));
+
+    private IAiMove NextThunderBystanderWaitsForTheSwap()
+        => AiMove.Single(ThunderBystanderTank(state.NextThunderPlan), FromExdeathAcrossTheMiddle(11f));
 
     private void FirstTankOntoExdeath(ThunderIIIAssignment plan)
     {
@@ -280,6 +285,8 @@ public sealed class DmuLimitCutAi : IScenarioAi<DmuLimitCutState>, ILearnTexts
     }
 
     private const float VacuumWaveAt = 16.13f;
+    private const float TanksTurnAt = 9.5f;
+    private const float LimitBreakFrom = 12.5f;
 
     private void LimitBreakForTheCyclones()
     {

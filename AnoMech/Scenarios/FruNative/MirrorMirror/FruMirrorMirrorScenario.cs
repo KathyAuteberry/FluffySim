@@ -101,7 +101,7 @@ public sealed class FruMirrorMirrorScenario : IScenario
         var actors = helpers.Concat(red).Append(blue).Append(boss).ToArray();
         if (!NativeActorReadiness.Check(actors, "FRU Mirror Mirror / opening cast"))
         {
-            Plugin.Game.RecordMechanicMistake(40179, "Native mirror setup incomplete; leave and retry.");
+            Plugin.Game.RecordMechanicMistake(40179, "Native mirror setup incomplete; restart the scenario.");
             world.Events.Clear();
             foreach (var actor in actors) actor?.Despawn();
             return;

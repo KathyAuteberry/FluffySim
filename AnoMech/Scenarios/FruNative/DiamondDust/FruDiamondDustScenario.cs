@@ -108,7 +108,7 @@ public sealed class FruDiamondDustScenario : IScenario
         if (!NativeActorReadiness.Check(helpers.Append(boss).Append(oracle), "FRU Diamond Dust / Mirror Image"))
         {
             DiagnosticLog.Warn("[FRU Diamond Dust] Native actors were not ready before Mirror Image; cancelling the prefix.");
-            Plugin.Game.RecordMechanicMistake(ActionId.MirrorImage, "Native actor setup incomplete; leave and retry.");
+            Plugin.Game.RecordMechanicMistake(ActionId.MirrorImage, "Native actor setup incomplete; restart the scenario.");
             world.Events.Clear();
             CleanupActors();
             return;

@@ -43,6 +43,22 @@ public class DmuLimitCutLearnTests
         Assert.That(guidance.Steps.Where(s => s.Deadline is null), Is.Empty, Describe(guidance));
     }
 
+    [TestCaseSource(nameof(AllSeats))]
+    public void EverySeatStartsInsideItsFirstCircle(PartyRole seat)
+    {
+        for (var seed = 0; seed < 8; seed++)
+        {
+            PlayerGuidance? guidance = null;
+            ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+            {
+                Learn = true, PlayerRole = seat, StopAt = 4.6f, Takeovers = [new Takeover(0f, null)], WriteArtifactsOnFailure = false,
+                Probe = p => guidance ??= p.World.Guidance,
+            });
+            var first = guidance!.Steps[0];
+            Assert.That((first.Label, first.Grade), Is.EqualTo(("StackAtBosses", StepGrade.OnTime)), Describe(guidance));
+        }
+    }
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {
@@ -103,6 +119,34 @@ public class DmuLimitCutLearnTests
         Assert.That(steps.Select(s => s.Grade), Is.All.EqualTo(StepGrade.OnTime), Describe(guidance));
     }
 
+    [TestCase(PartyRole.MainTank)]
+    [TestCase(PartyRole.OffTank)]
+    public void ATankSeesTheFacingWellBeforeLimitBreakIsAskedFor(PartyRole seat)
+    {
+        var (_, guidance) = Learn(0, 9, seat);
+        var gaze = guidance!.Cues.Single(c => c.IsGaze);
+        var limitBreak = guidance.Steps.Single(s => s.Label == "LimitBreakForTheCyclones");
+        Assert.That(limitBreak.IssuedAt - gaze.ShownAt, Is.GreaterThan(2.5f), Describe(guidance));
+        Assert.That(gaze.ResolvesAt, Is.EqualTo(16.13f).Within(0.05f));
+    }
+
+    [Test]
+    public void TheTankLimitBreakCoversTheCyclonesFromTheMomentItIsAskedFor()
+    {
+        var pressed = false;
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, 9, new()
+        {
+            Learn = true, PlayerRole = PartyRole.MainTank, StopAt = 21.5f, WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (pressed || p.World.Guidance is not { } guidance || guidance.OpenActions.All(a => a.Label != "LimitBreakForTheCyclones")) return;
+                pressed = p.World.Party.UseLimitBreak(PartyRole.MainTank);
+            },
+        });
+        Assert.That(pressed);
+        Assert.That(run.Passed, run.ToString);
+    }
+
     [Test]
     public void TheWindFacingIsShownThreeSecondsBeforeVacuumWaveAndGoesWithIt()
     {
@@ -110,6 +154,58 @@ public class DmuLimitCutLearnTests
         var gaze = guidance!.Cues.Single(c => c.IsGaze);
         Assert.That(gaze.ResolvesAt - gaze.ShownAt, Is.EqualTo(3f).Within(0.1f));
         Assert.That(gaze.ResolvesAt, Is.EqualTo(16.13f).Within(0.05f));
+    }
+
+    [Test, Combinatorial]
+    public void ExdeathStaysAtTheEdgeForAllFourThunders([Values(false, true)] bool mainTankOnChaos, [Values(1, 2, 3, 4, 5, 6)] int seed)
+    {
+        System.Numerics.Vector3? first = null;
+        var strayed = 0f;
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            Overrides = o => ((DmuLimitCutStateOverrides)o).MainTankOnChaos = mainTankOnChaos,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (!new[] { 38.57f, 41.6f, 55.75f, 58.78f }.Any(p.Crossed)) return;
+                var exdeath = ((DmuLimitCutScenario)p.Game.ActiveScenario!).LastState!.Objects.Exdeath!.Position;
+                first ??= exdeath;
+                strayed = System.MathF.Max(strayed, System.Numerics.Vector3.Distance(first.Value, exdeath));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(first!.Value.Length(), Is.GreaterThan(12f));
+        Assert.That(strayed, Is.LessThan(3f));
+    }
+
+    [Test, Combinatorial]
+    public void AMainTankMayStillWalkExdeathElsewhereBetweenTheThunders([Values(-12f, 0f, 12f)] float x, [Values(-12f, 0f, 12f)] float z, [Values(1, 2, 3)] int seed)
+    {
+        PlayerGuidance? guidance = null;
+        var walked = 0f;
+        var target = new System.Numerics.Vector3(x, 0f, z);
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            Learn = true, PlayerRole = PartyRole.MainTank, WriteArtifactsOnFailure = false,
+            Takeovers = [new Takeover(46.7f, null)],
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                if (p.Time is > 46.8f and < 50.6f)
+                {
+                    var player = p.World.Party.Player!;
+                    var left = target - player.Position with { Y = 0f };
+                    var step = System.MathF.Min(6f * ScenarioRun.FrameSeconds, left.Length());
+                    if (step < 0.01f) return;
+                    player.SetPosition(player.Position + System.Numerics.Vector3.Normalize(left) * step);
+                    walked += step;
+                }
+                if (p.Crossed(55.9f)) AnoMech.Core.SimObjects.DebugBotControl.Enabled = true;
+            },
+        });
+        Assert.That(walked, Is.GreaterThan(2f));
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Steps.Where(s => s.IsMove && s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
     }
 
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();

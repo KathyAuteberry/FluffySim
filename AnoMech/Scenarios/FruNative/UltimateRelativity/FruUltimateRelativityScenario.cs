@@ -126,7 +126,7 @@ public sealed class FruUltimateRelativityScenario : IScenario
     {
         if (helpers.Concat(lasers).Append(stackHelper).Append(iceHelper).Append(boss).Any(a => a.PacketSpawnFailed || a.Proxy is not { Exists: true }))
         {
-            Plugin.Game.RecordMechanicMistake(40266, "Native actor setup incomplete; leave and retry.");
+            Plugin.Game.RecordMechanicMistake(40266, "Native actor setup incomplete; restart the scenario.");
             world.Events.Clear();
             Cleanup();
             Completed = false;

@@ -2,6 +2,7 @@
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.FruNative.FallOfFaith;
@@ -413,5 +414,100 @@ public class FruFallOfFaithTests
             } }, WriteArtifactsOnFailure = false,
         });
         Assert.That(seen, Is.True);
+    }
+
+    [TestCase(PartyRole.MainTank)] [TestCase(PartyRole.CasterDps)]
+    public void EachTetheredPlayerIsLiftedFromTheFettersToTheCharge(PartyRole seat)
+    {
+        var scenario = new FruFallOfFaithScenario();
+        var held = 0;
+        var run = ScenarioRun.Execute(typeof(FruFallOfFaithScenario), 0, 3, new()
+        {
+            ScenarioFactory = () => scenario, PlayerRole = seat, WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                byte Lift(int order) => p.Member(scenario.LastState!.Targets[order])!.Proxy!.ModelState;
+                for (var i = 0; i < 4; i++)
+                {
+                    if (p.Crossed(FruFallOfFaithTiming.Fetters[i] - .1f)) Assert.That(Lift(i), Is.Zero);
+                    if (p.Crossed(FruFallOfFaithTiming.Charge[i] - .1f)) { Assert.That(Lift(i), Is.EqualTo(28)); held++; }
+                    if (p.Crossed(FruFallOfFaithTiming.Charge[i] + .1f)) Assert.That(Lift(i), Is.Zero);
+                }
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(held, Is.EqualTo(4));
+    }
+
+    private const float FirstIsHeld = 13.5f;
+
+    private static byte ModelState(ScenarioProbe p, PartyRole role) => p.Member(role)!.Proxy!.ModelState;
+
+    // The first tether on the player's own seat.
+    private static ScenarioRun HoldThePlayer(FruFallOfFaithScenario scenario, float? stopAt, Action<ScenarioProbe> probe)
+    {
+        for (var seed = 0; seed < 100; seed++)
+        {
+            var held = false;
+            var run = ScenarioRun.Execute(typeof(FruFallOfFaithScenario), 0, seed, new()
+            {
+                ScenarioFactory = () => scenario, PlayerRole = PartyRole.MainTank, StopAt = stopAt, WriteArtifactsOnFailure = false,
+                Probe = p =>
+                {
+                    if (p.Crossed(FirstIsHeld)) held = scenario.LastState!.Targets[0] == PartyRole.MainTank;
+                    if (held) probe(p);
+                },
+            });
+            if (held) return run;
+        }
+        throw new InvalidOperationException("no seed tethers the player first");
+    }
+
+    [Test]
+    public void StoppingWhileThePlayerIsHeldBringsThemDown()
+    {
+        IBattleCharaProxy? player = null;
+        var lifted = false;
+        HoldThePlayer(new(), FirstIsHeld + .2f, p => { player = p.World.Party.Player!.Proxy; lifted = player.ModelState == 28; });
+        Assert.That(lifted, Is.True);
+        Assert.That(player!.ModelState, Is.Zero);
+    }
+
+    [Test]
+    public void ResettingTheRunBringsWhoeverIsHeldDown()
+    {
+        byte after = 255;
+        HoldThePlayer(new(), FirstIsHeld + .2f, p =>
+        {
+            if (!p.Crossed(FirstIsHeld)) return;
+            Assert.That(ModelState(p, PartyRole.MainTank), Is.EqualTo(28));
+            p.Member(PartyRole.MainTank)!.ClearRunState();
+            after = ModelState(p, PartyRole.MainTank);
+        });
+        Assert.That(after, Is.Zero);
+    }
+
+    [Test]
+    public void DyingWhileHeldBringsThePlayerDown()
+    {
+        byte after = 255;
+        HoldThePlayer(new(), FirstIsHeld + .5f, p =>
+        {
+            if (p.Crossed(FirstIsHeld)) p.Member(PartyRole.MainTank)!.Die(40142u, "test");
+            if (p.Crossed(FirstIsHeld + .3f)) after = ModelState(p, PartyRole.MainTank);
+        });
+        Assert.That(after, Is.Zero);
+    }
+
+    [Test]
+    public void ARunThatLiftsNobodySendsNoModelStateToThePlayer()
+    {
+        FakeGame? native = null;
+        ScenarioRun.Execute(typeof(FruFallOfFaithScenario), 0, 1, new()
+        {
+            StopAt = 5f, WriteArtifactsOnFailure = false, ConfigureNative = n => native = n,
+        });
+        Assert.That(native!.BattleCharas.Timeline.Rows.Any(r => r["kind"] == "ac_self"), Is.True);
+        Assert.That(native.BattleCharas.Timeline.Rows.Any(r => r["kind"] == "ac_self" && r["id"] == "0x3F"), Is.False);
     }
 }

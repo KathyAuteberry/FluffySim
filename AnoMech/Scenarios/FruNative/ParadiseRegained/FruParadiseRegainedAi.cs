@@ -35,47 +35,94 @@ public class FruParadiseRegainedAi : IScenarioAi<FruParadiseRegainedState>
                     BotActions.UseInvulnerability(world, PartyRole.MainTank);
                     BotActions.UseInvulnerability(world, PartyRole.OffTank);
                 });
-            ai.Move(2f, () => ByRole(StackUnderFirstTower), jitter: 0f, arrivalTime: 8.3f);
-            ai.Move(10f, () => ByRole(role => state.Rotate(FirstWingSpot(role))), jitter: 0f, arrivalTime: TowerHitAt(0));
-            ai.Move(16.5f, () => ByRole(role => state.Rotate(SecondWingSpot(role))), jitter: 0f, arrivalTime: TowerHitAt(1));
+            ai.Move(0f, () => WaitAroundPandora(), deadline: TowerShowAt(0));
+            ai.Move(TowerShowAt(0), () => HealersTakeTheFirstTower(), deadline: TowerHitAt(0));
+            ai.Move(TowerShowAt(0), () => OthersTakeTheirSideOfTheFirstTower(), deadline: 13f);
+            ai.Move(WingOrderShownAt, () => DodgeTheFirstCleave(), deadline: TowerHitAt(0));
+            ai.Move(16f, () => HealersSprintToTheFarSide(), sprint: true, deadline: TowerHitAt(1));
+            ai.Move(16f, () => CrossToTheSecondCleaveSpots(), deadline: TowerHitAt(1));
+            ai.Move(20.8f, () => MainTankComesBackFromTheBuster(), deadline: TowerHitAt(2));
+            ai.Move(22.8f, () => MainTankTurnsPandoraNorth(), deadline: 25f, reaction: BotReaction.Quick);
         }
         var offset = (polarizingOnly ? -29.35f : 0f) + polarizingOffset;
-        ai.Move(polarizingOnly ? 0f : MathF.Max(23.4f, 25.5f + offset), () => ByRole(PolarizingPreposition), jitter: 0f, arrivalTime: 30f + offset);
-        ai.Move(30f + offset, () => ByRole(role => LineSpot(role, 0, dodged: false)), jitter: 0f, arrivalTime: LinesAimedAt(0) + offset);
+        ai.Move(polarizingOnly ? 0f : 22.8f, () => LineUpForPolarizing(), deadline: 30f + offset);
+        if (!polarizingOnly) ai.Move(30.6f + offset, () => MainTankJoinsTheFirstLine(), deadline: LinesAimedAt(0) + offset);
         for (var round = 0; round < 4; round++)
         {
             var r = round;
             if (r > 0) ai.Move(LinesAt(r) - 1.4f + offset, () => ByRole(role => LineSpot(role, r, dodged: false)), jitter: 0f, arrivalTime: LinesAimedAt(r) + offset);
             ai.Move(LinesAt(r) + 0.1f + offset, () => ByRole(role => LineSpot(role, r, dodged: true)), jitter: 0f, arrivalTime: EchoAt(r) + offset);
         }
+        ai.Move(53.4f + offset, () => MainTankTurnsPandoraNorth());
     }
 
     private static float LinesAimedAt(int round) => LinesAt(round) - 0.1f;
 
-    private Vector3? StackUnderFirstTower(PartyRole role) => state.Rotate(new Vector3(((int)role - 3.5f) * 0.35f, 0f, 7f));
+    private const float WingOrderShownAt = 8.5f;
+
+    private static readonly Vector3 NorthOfPandora = new(0f, 0f, -6f);
+
+    private IAiMove WaitAroundPandora() => ByRole(WaitingSpot);
+    private IAiMove HealersTakeTheFirstTower() => ByRole(role => role.IsHealer() ? state.Rotate(FirstTowerSoak(role)) : null);
+    private IAiMove OthersTakeTheirSideOfTheFirstTower() => ByRole(role => role.IsHealer() ? null : state.Rotate(FirstTowerSpot(role)));
+    private IAiMove DodgeTheFirstCleave() => ByRole(role => state.Rotate(FirstWingSpot(role)));
+    private IAiMove HealersSprintToTheFarSide() => ByRole(role => role.IsHealer() ? state.Rotate(SecondWingSpot(role)) : null);
+    private IAiMove CrossToTheSecondCleaveSpots() => ByRole(role => role.IsHealer() ? null : state.Rotate(SecondWingSpot(role)));
+    private IAiMove MainTankComesBackFromTheBuster() => MainTankTo(state.DarkFirst ? state.Rotate(new Vector3(0f, 0f, -4.5f)) : NorthOfPandora);
+    private static IAiMove MainTankTurnsPandoraNorth() => MainTankTo(NorthOfPandora);
+    private IAiMove LineUpForPolarizing() => ByRole(role => role == PartyRole.MainTank && !polarizingOnly ? null : LineSpot(role, 0, dodged: false));
+    private static IAiMove MainTankJoinsTheFirstLine() => MainTankTo(LineSpot(PartyRole.MainTank, 0, dodged: false));
+
+    private static IAiMove MainTankTo(Vector3 spot) => ByRole(role => role == PartyRole.MainTank ? spot : null);
+
+    private static Vector3? WaitingSpot(PartyRole role) => role switch
+    {
+        PartyRole.MainTank => NorthOfPandora,
+        PartyRole.OffTank => new(-3f, 0f, 2.5f),
+        PartyRole.RegenHealer => new(-1.2f, 0f, 4.5f),
+        PartyRole.ShieldHealer => new(1.2f, 0f, 4.5f),
+        PartyRole.MeleeDpsA => new(-4.5f, 0f, 1f),
+        PartyRole.MeleeDpsB => new(4.5f, 0f, 1f),
+        PartyRole.PhysRangedDps => new(-3.5f, 0f, 5f),
+        _ => new(3.5f, 0f, 5f),
+    };
+
+    protected float SafeSide => state.DarkFirst ? -1f : 1f;
+
+    protected virtual Vector3 FirstTowerSoak(PartyRole role) => new(role == PartyRole.RegenHealer ? -0.9f : 0.9f, 0f, 7.3f);
+
+    protected virtual Vector3 FirstTowerSpot(PartyRole role) => role switch
+    {
+        PartyRole.MainTank => new(0f, 0f, -7f),
+        PartyRole.OffTank => new(-3.5f, 0f, 2f),
+        PartyRole.MeleeDpsA => new(-4.6f, 0f, 3.3f),
+        PartyRole.MeleeDpsB => new(3.2f, 0f, 2f),
+        PartyRole.PhysRangedDps => new(0.8f, 0f, 1.3f),
+        _ => new(-1.5f, 0f, 2.2f),
+    };
 
     protected virtual Vector3 FirstWingSpot(PartyRole role) => role switch
     {
         PartyRole.MainTank => new(0f, 0f, -7f),
-        PartyRole.OffTank => state.DarkFirst ? new(-1f, 0f, 1f) : new(10f, 0f, 10f),
-        PartyRole.RegenHealer => new(state.DarkFirst ? -1f : 1f, 0f, 7f),
-        PartyRole.ShieldHealer => new(state.DarkFirst ? -2f : 2f, 0f, 7f),
-        PartyRole.MeleeDpsA => new(state.DarkFirst ? -8f : 8f, 0f, 0f),
-        PartyRole.PhysRangedDps => new(state.DarkFirst ? -8.5f : 8.5f, 0f, 0f),
-        PartyRole.MeleeDpsB => new(state.DarkFirst ? -8f : 8f, 0f, -0.5f),
-        _ => new(state.DarkFirst ? -8.5f : 8.5f, 0f, -0.5f),
+        PartyRole.OffTank => state.DarkFirst ? new(-1.8f, 0f, 1.1f) : new(14.2f, 0f, 8.2f),
+        PartyRole.RegenHealer => new(SafeSide * 0.8f, 0f, 7.5f),
+        PartyRole.ShieldHealer => new(SafeSide * 1.8f, 0f, 7.5f),
+        PartyRole.MeleeDpsA => new(SafeSide * 7.2f, 0f, -1.4f),
+        PartyRole.MeleeDpsB => new(SafeSide * 7.9f, 0f, -1.7f),
+        PartyRole.PhysRangedDps => new(SafeSide * 7f, 0f, -2.4f),
+        _ => new(SafeSide * 7.8f, 0f, -2.6f),
     };
 
     protected virtual Vector3 SecondWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -14f : -1f),
-        PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
-        PartyRole.RegenHealer => new(-0.65f, 0f, -7.5f),
-        PartyRole.ShieldHealer => new(0.65f, 0f, -7.5f),
-        PartyRole.MeleeDpsA => new(state.DarkFirst ? 5f : -5f, 0f, -4.5f),
-        PartyRole.MeleeDpsB => new(state.DarkFirst ? 5.2f : -5.2f, 0f, -4.7f),
-        PartyRole.PhysRangedDps => new(state.DarkFirst ? -5f : 5f, 0f, -4.5f),
-        _ => new(state.DarkFirst ? -5.2f : 5.2f, 0f, -4.7f),
+        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -15f : -2f),
+        PartyRole.OffTank => state.DarkFirst ? new(-1.8f, 0f, 1.1f) : new(8.6f, 0f, 5.5f),
+        PartyRole.RegenHealer => new(SafeSide * (state.DarkFirst ? 1.3f : 2.2f), 0f, state.DarkFirst ? -7.6f : -8.8f),
+        PartyRole.ShieldHealer => new(SafeSide * (state.DarkFirst ? 2.9f : 3.2f), 0f, state.DarkFirst ? -7.6f : -9.4f),
+        PartyRole.MeleeDpsA => new(SafeSide * -6.4f, 0f, -5.7f),
+        PartyRole.MeleeDpsB => new(SafeSide * -5f, 0f, -5.4f),
+        PartyRole.PhysRangedDps => new(SafeSide * 6.2f, 0f, -5.2f),
+        _ => new(SafeSide * 7.4f, 0f, -4.6f),
     };
 
     public static int? AssignedTower(FruParadiseRegainedState state, PartyRole role) => role switch
@@ -97,10 +144,7 @@ public class FruParadiseRegainedAi : IScenarioAi<FruParadiseRegainedState>
     private static bool StartsWest(PartyRole role)
         => role is PartyRole.MainTank or PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.PhysRangedDps;
 
-    private static Vector3? PolarizingPreposition(PartyRole role)
-        => BaitOrder(role) == 0 ? new Vector3(0f, 0f, -3.5f) : LineSpot(role, 0, dodged: false);
-
-    private static Vector3? LineSpot(PartyRole role, int round, bool dodged)
+    private static Vector3 LineSpot(PartyRole role, int round, bool dodged)
     {
         var order = BaitOrder(role);
         var crossed = dodged ? order <= round : order < round;
@@ -132,22 +176,41 @@ public sealed class FruParadiseRegainedElementalAi(bool polarizingOnly = false, 
         _ => null,
     };
 
+    protected override Vector3 FirstTowerSpot(PartyRole role) => role switch
+    {
+        PartyRole.MainTank => new(-1.2f, 0f, 2.4f),
+        PartyRole.OffTank => new(1.2f, 0f, 2.4f),
+        _ => SpreadSouth(role),
+    };
+
     protected override Vector3 FirstWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, -3.5f),
-        PartyRole.MeleeDpsA => new(4.5f, 0f, 5.5f),
-        PartyRole.MeleeDpsB => new(4.8f, 0f, 5.7f),
-        PartyRole.PhysRangedDps => new(-4.5f, 0f, 5.5f),
-        PartyRole.CasterDps => new(-4.8f, 0f, 5.7f),
-        _ => base.FirstWingSpot(role),
+        PartyRole.MainTank => new(SafeSide * 6.0622f, 0f, -3.5f),
+        PartyRole.OffTank => state.DarkFirst ? new(0f, 0f, 1.7f) : new(7f, 0f, 7f),
+        PartyRole.RegenHealer or PartyRole.ShieldHealer => FirstTowerSoak(role),
+        _ => state.DarkFirst ? SpreadSouth(role) : TuckedUnderPandora(role),
     };
 
     protected override Vector3 SecondWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MeleeDpsA => new(5f, 0f, -4.5f),
-        PartyRole.MeleeDpsB => new(5.2f, 0f, -4.7f),
-        PartyRole.PhysRangedDps => new(-5f, 0f, -4.5f),
-        PartyRole.CasterDps => new(-5.2f, 0f, -4.7f),
-        _ => base.SecondWingSpot(role),
+        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1.6f),
+        PartyRole.OffTank => state.DarkFirst ? new(-6f, 0f, 3.5f) : new(8.7f, 0f, 5f),
+        PartyRole.RegenHealer => new(-1f, 0f, state.DarkFirst ? -3.2f : -7.7f),
+        PartyRole.ShieldHealer => new(1f, 0f, state.DarkFirst ? -3.2f : -7.7f),
+        PartyRole.MeleeDpsA => new(5f, 0f, -5.2f),
+        PartyRole.MeleeDpsB => new(6.4f, 0f, -5.4f),
+        PartyRole.PhysRangedDps => new(-5f, 0f, -5.2f),
+        _ => new(-6.4f, 0f, -5.4f),
     };
+
+    private static Vector3 SpreadSouth(PartyRole role) => role switch
+    {
+        PartyRole.MeleeDpsA => new(4.5f, 0f, 5.5f),
+        PartyRole.MeleeDpsB => new(4.8f, 0f, 5.7f),
+        PartyRole.PhysRangedDps => new(-4.5f, 0f, 5.5f),
+        _ => new(-4.8f, 0f, 5.7f),
+    };
+
+    private static Vector3 TuckedUnderPandora(PartyRole role)
+        => new(role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB ? 1.2f : -1.2f, 0f, role is PartyRole.MeleeDpsA or PartyRole.PhysRangedDps ? 2.4f : 2.8f);
 }

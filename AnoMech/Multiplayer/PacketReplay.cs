@@ -26,6 +26,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     private const uint NoTarget = 0xE0000000;
     private const uint SetTetherCategory = 0x23;
     private const uint ClearTetherCategory = 0x2F;
+    private const uint ModelStateCategory = 0x3F;
     private const uint MarkingCategory = 0x1F6;
     private const int StatusSlots = 60;
     // As many as a spawn packet carries.
@@ -67,7 +68,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     // An effect waiting for its caster holds back the results that name it.
     private readonly Dictionary<uint, uint> waitingEffects = new();
     private readonly Dictionary<uint, uint> spawnSources = new();
-    private readonly Dictionary<uint, (Queue<GamePacket> Packets, int Frames)> waiting = new();
+    private readonly Dictionary<uint, (Queue<(GamePacket Packet, long Arrival)> Packets, int Frames)> waiting = new();
+    private long arrivals;
     // Map effects, director updates and boss lines, in the host's order, each retried until the
     // zone takes it.
     private readonly Queue<(GamePacket Packet, int QueuedAt)> arena = new();
@@ -118,6 +120,10 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
                 return;
             case SpawnNpcPacket p: SpawnNpc(p); return;
             case SpawnObjPacket p: SpawnObject(p); return;
+            // With the speaker's own packets, not in the arena's queue: the map effects behind it go on.
+            case BattleTalkPacket line when Readiness(line.Speaker) == false:
+                Wait(line.Speaker, line);
+                return;
             case MapEffectPacket or MapEffectSnapshotPacket or DirectorUpdatePacket or BattleTalkPacket:
                 QueueArena(packet);
                 return;
@@ -143,14 +149,16 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     public void Tick()
     {
         frame++;
-        foreach (var actor in waiting.Keys.ToList())
+        // In the order they came: a seat's status list is newer than the effect result before it, which
+        // waits with its caster, and played first it would leave that result's status up after it ended.
+        foreach (var actor in waiting.Keys.OrderBy(a => waiting[a].Packets.Peek().Arrival).ToList())
         {
             var (packets, frames) = waiting[actor];
-            while (packets.TryPeek(out var head) && (Arrived(head) || frames >= MaxWaitFrames))
+            while (packets.TryPeek(out var next) && next.Packet is var head && (Arrived(head) || frames >= (head is BattleTalkPacket ? MapController.BattleTalkMaxFrames : MaxWaitFrames)))
             {
                 packets.Dequeue();
                 if (head is EffectPacket effect) waitingEffects.Remove(effect.Sequence);
-                if (Readiness(ActorOf(head)) == false)
+                if (head is not BattleTalkPacket && Readiness(ActorOf(head)) == false)
                     DiagnosticLog.Warn($"[Multiplayer] Peer: dropping the host's {head.GetType().Name} for actor 0x{ActorOf(head):X} -- it never arrived here.");
                 Play(head);
                 frames = 0;
@@ -161,12 +169,14 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     }
 
     // Past MaxWaitFrames a named actor still missing is no target, and a packet whose own actor
-    // is missing is dropped. One bad packet must not take down the tick.
+    // is missing is dropped; a boss line, past its own shorter wait, shows without its speaker. One
+    // bad packet must not take down the tick.
     private void Play(GamePacket packet)
     {
         try
         {
             if (packet is HatersPacket haters) Haters(haters);
+            else if (packet is BattleTalkPacket) QueueArena(packet);
             else if (Readiness(ActorOf(packet)) == true) ApplyTo(packet);
         }
         catch (Exception e)
@@ -191,6 +201,10 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         effectSequences.Clear();
         effectOrder.Clear();
         spawnSources.Clear();
+        // Our own sim's reset of the party doesn't reach the client while the peer natives are in.
+        foreach (var role in Enum.GetValues<PartyRole>())
+            if (Character(PacketActor.Seat(role)) is { Exists: true, ModelState: not 0 } held)
+                held.ActorControl(ModelStateCategory, 0);
     }
 
     // ── Actors ───────────────────────────────────────────────────────────────
@@ -209,6 +223,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         ControlTargetPacket p => p.Actor,
         StatusListPacket p => p.Actor,
         AfflictionsPacket p => p.Actor,
+        BattleTalkPacket p => p.Speaker,
         SpawnStaticVfxPacket p => p.Actor,
         RemoveStaticVfxPacket p => p.Actor,
         _ => PacketActor.None,
@@ -247,9 +262,9 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
 
     private void Wait(uint actor, GamePacket packet)
     {
-        if (!waiting.TryGetValue(actor, out var queue)) waiting[actor] = queue = (new Queue<GamePacket>(), 0);
+        if (!waiting.TryGetValue(actor, out var queue)) waiting[actor] = queue = (new(), 0);
         if (queue.Packets.Count >= NetGuard.MaxQueuedMessages) return;
-        queue.Packets.Enqueue(packet);
+        queue.Packets.Enqueue((packet, arrivals++));
         if (packet is EffectPacket effect) waitingEffects[effect.Sequence] = actor;
     }
 

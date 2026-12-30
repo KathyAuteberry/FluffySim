@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AnoMech.Core.Game.Party;
+using AnoMech.Multiplayer;
 
 namespace AnoMech.Tests;
 
@@ -13,7 +14,7 @@ internal sealed record ParityGap(string Kind, string What, double At, int Count)
 // What the host's game client was told against what a peer's was, row for row of their timelines
 // (SimTimeline), in each of the host's runs: every row one client got has to reach the other
 // within Slack, naming the same actors and carrying the same values. Left out is only what each client makes for itself: its
-// party's doppels and their ZoneIn, its own player's forced moves and falls, and the players'
+// party's doppels and their ZoneIn, its own player's forced moves, falls and limit break, and the players'
 // movement, which goes out as their poses.
 internal static partial class ClientParity
 {
@@ -24,6 +25,10 @@ internal static partial class ClientParity
     private static readonly HashSet<uint> MotionControls = [0xDC, 0xDF, 0xE1, 0xF1, 0x602, 0x603];
     private const uint ZoneIn = 0xC8;
     private const uint Marking = 0x1F6;
+    // A client shows its own player's limit break itself (LimitBreakHandler); the host only learns
+    // of the press and empties the party's gauge. Its second argument is 0 for whoever used it.
+    private const uint LimitBreakResolve = 0x48;
+    private static bool UsedItThemselves(string args) => args.Split(',') is [_, "0x0", ..];
     private const string OwnPlayer = "own player";
 
     // How far apart the two clients may show one thing: the run's worst delivery, a resent
@@ -40,6 +45,7 @@ internal static partial class ClientParity
         var host = Rows(run.Host, players, peer.Seat);
         var other = Rows(peer, players, peer.Seat);
         var matched = new bool[other.Count];
+        var tooLate = RemovalsTooLate(run, peer);
         var gaps = new List<(string Kind, string What, double At)>();
         bool Within(double at, double from) => run.Fights.Any(f => at >= f.StartedAt + from && at <= f.EndedAt - slack);
         foreach (var (at, key) in host)
@@ -47,6 +53,7 @@ internal static partial class ClientParity
             if (!Within(at, 0)) continue;
             var index = Match(at, key, other, matched, slack);
             if (index >= 0) matched[index] = true;
+            else if (tooLate.Any(t => key.StartsWith($"remove_vfx {t.Seat} ") && Math.Abs(at - t.At) < 0.1)) continue;
             else gaps.Add(("host only", key, at));
         }
         for (var i = 0; i < other.Count; i++)
@@ -59,6 +66,33 @@ internal static partial class ClientParity
         return gaps.GroupBy(g => (g.Kind, Pattern: Numbers().Replace(g.What, "#")))
             .Select(g => new ParityGap(g.Key.Kind, g.First().What, IntoItsFight(g.Min(x => x.At)), g.Count()))
             .OrderBy(g => g.At).ToList();
+    }
+
+    // The host's removals of a seat's attached effect that the peer took when its own copy could have
+    // played out and freed itself: it leaves those alone, as removing one then crashes the client
+    // (PacketReplay.VfxLifetimeSlack).
+    private const double RemovalSlack = 0.5;
+
+    private static List<(PartyRole Seat, double At)> RemovalsTooLate(MultiplayerRun run, TestClient peer)
+    {
+        var takenAt = peer.StreamTaken.Where(t => t.From == run.Host.PeerId).GroupBy(t => t.Message.Seq).ToDictionary(g => g.Key, g => g.First().At);
+        var attachedAt = new Dictionary<uint, double>();
+        var late = new List<(PartyRole, double)>();
+        foreach (var (at, message, _) in run.Host.StreamSent)
+        {
+            if (message is not GamePacketsMessage { Packets: var packets } || !takenAt.TryGetValue(message.Seq, out var taken)) continue;
+            foreach (var packet in packets)
+                switch (packet)
+                {
+                    case ControlPacket { Vfx: not 0 } p: attachedAt[p.Vfx] = taken; break;
+                    case SpawnStaticVfxPacket p: attachedAt[p.Id] = taken; break;
+                    case RemoveStaticVfxPacket p when PacketActor.IsSeat(p.Actor, out var seat) && attachedAt.TryGetValue(p.Id, out var since)
+                        && taken - since > p.Lifetime + RemovalSlack:
+                        late.Add((seat, at));
+                        break;
+                }
+        }
+        return late;
     }
 
     private static int Match(double at, string key, List<(double At, string Key)> other, bool[] matched, double slack)
@@ -105,6 +139,7 @@ internal static partial class ClientParity
             case "ac" or "ac_self":
             {
                 var category = Convert.ToUInt32(Value("id"), 16);
+                if (category == LimitBreakResolve && actor == peerSeat && UsedItThemselves(Value("p"))) return null;
                 if (category == ZoneIn && seat) return null;
                 if (MotionControls.Contains(category) && player) return null;
                 if (OwnSelf.Contains(category) && player && actor != peerSeat) return null;

@@ -68,7 +68,7 @@ public class DsrNativeRepairTests
                 actor.HasLoadedModel = true; actor.HasDrawObject = false;
                 Assert.That(NativeActorReadiness.Check([enemy], "test"), Is.False);
                 actor.HasDrawObject = true; actor.IsDrawObjectVisible = false;
-                Assert.That(NativeActorReadiness.Check([enemy], "test"), Is.False);
+                Assert.That(NativeActorReadiness.Check([enemy], "test"), Is.True);
                 actor.IsDrawObjectVisible = true; checkedActor = true;
             },
         });

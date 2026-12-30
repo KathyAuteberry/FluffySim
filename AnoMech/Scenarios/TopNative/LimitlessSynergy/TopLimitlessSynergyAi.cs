@@ -20,6 +20,7 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
     private const float TetherLead = 56f;
     private const float TetherGrabShare = 0.3f;
     private const float TetherGrabbedBy = TethersAt + 1.7f;
+    private const float TwiceComeRuinShowsAfterJump = 0.7f;
 
     private TopLimitlessSynergyState state = null!;
     private SimWorld world = null!;
@@ -36,7 +37,7 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         TanksTakeStolenTethersBack();
         ai.Move(SagittariusCast + 1.0f, () => StepClearOfTheArrow(), jitter: 0.2f, deadline: BladedanceHit - 0.2f);
         ai.Move(BladedanceHit + 0.6f, () => TanksBaitTheJumpAroundTheMiddle(), jitter: 0.2f, deadline: BeyondDefenseJump - 0.3f);
-        world.Events.Add(BeyondDefenseJump + 0.15f, JumpedTankLeavesOtherTankStacks);
+        world.Events.Add(BeyondDefenseJump + TwiceComeRuinShowsAfterJump, JumpedTankLeavesOtherTankStacks);
     }
 
     public IReadOnlyDictionary<string, string> LearnTexts { get; } = new Dictionary<string, string>
@@ -171,7 +172,7 @@ public sealed class TopLimitlessSynergyAi : IScenarioAi<TopLimitlessSynergyState
         foreach (var tank in new[] { PartyRole.MainTank, PartyRole.OffTank })
         {
             if (world.Party.Get(tank) is not { } member || !member.IsAlive()) continue;
-            var hit = member.HasStatus(TopNativeConstants.StatusId.TwiceComeRuin);
+            var hit = member.ShowsStatus(TopNativeConstants.StatusId.TwiceComeRuin);
             var side = tank == PartyRole.MainTank ? -1f : 1f;
             var to = hit ? Polar(state.BeyondDefenseBearing + side * 100f, 10f) : Vector2.Zero;
             ai.Move(0.05f, () => JumpedTankLeavesTheStack(tank, to), jitter: 0f, deadline: PilePitchAt - 0.3f, reaction: BotReaction.Quick);

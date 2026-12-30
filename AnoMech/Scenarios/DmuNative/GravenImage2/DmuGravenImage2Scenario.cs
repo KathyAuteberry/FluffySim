@@ -175,9 +175,6 @@ public sealed class DmuGravenImage2Scenario : IMultiplayerReplayable
                 spots.Add(target.Position);
             }
         if (spots.Count == 0) return;
-        var centre = spots.Aggregate(Vector3.Zero, (a, b) => a + b) / spots.Count;
-        if (south) state.Objects.SouthPuddles = new(centre.X, centre.Z);
-        else state.Objects.NorthPuddles = new(centre.X, centre.Z);
         world.Events.Add(south ? 0.8f : 1.1f, () =>
         {
             foreach (var spot in spots) arena.DropPuddle(spot);

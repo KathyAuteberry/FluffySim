@@ -20,6 +20,8 @@ public static class FruFallOfFaithActions
 {
     public const ushort Prey = 1051;
     public const ushort Fetters = 2304;
+    // Held in the air inside the bubble, from the Fetters to the charge.
+    public const byte LiftedModelState = 28;
     public const ushort MagicVulnerability = 2941;
     public const ushort MarkOfMortality = 4372;
     public static readonly EnemyLeap SolemnCharge = new(LandsAfter: 1.08f, LandsShortOf: 5.5f);

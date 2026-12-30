@@ -1,6 +1,8 @@
 using static AnoMech.Tests.NegativeRun;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -45,6 +47,43 @@ public class DmuBlackHoleTests
                 Sign.Bind1 or Sign.Bind2 or Sign.Bind3 => UmadConstants.StatusId.SecondInLine,
                 _ => UmadConstants.StatusId.ThirdInLine,
             }), $"{role} has {sign}");
+    }
+
+    [TestCase(1, BotDifficulty.Easy)]
+    [TestCase(2, BotDifficulty.Hard)]
+    [TestCase(3, BotDifficulty.Easy)]
+    [TestCase(4, BotDifficulty.Hard)]
+    public void EveryoneRunsWhileTheLastBlizzardGoesThrough(int seed, BotDifficulty difficulty)
+    {
+        var spots = new List<Dictionary<PartyRole, Vector3>>();
+        var run = ScenarioRun.Execute(typeof(DmuBlackHoleScenario), 0, seed, new()
+        {
+            BotDifficulty = difficulty,
+            Probe = p =>
+            {
+                if (p.Crossed(160.5f) || p.Crossed(160.7f) || p.Crossed(160.9f)) spots.Add(PerRole.All.ToDictionary(r => r, r => p.Member(r)!.Position));
+            },
+        });
+
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(spots, Has.Count.EqualTo(3));
+        foreach (var role in PerRole.All)
+            for (var i = 1; i < spots.Count; i++)
+                Assert.That(Vector3.Distance(spots[i - 1][role], spots[i][role]), Is.GreaterThan(0.8f), $"{role}");
+    }
+
+    [Test]
+    public void StandingStillForTheLastBlizzardFreezes()
+    {
+        var frozen = false;
+        var run = ScenarioRun.Execute(typeof(DmuBlackHoleScenario), 0, 2, new()
+        {
+            PlayerRole = MeleeDpsA, Takeovers = [new Takeover(158.4f, null)], WriteArtifactsOnFailure = false,
+            Probe = p => frozen |= p.World.Party.Player!.HasStatus(UmadConstants.StatusId.DeepFreeze),
+        });
+        Assert.That(run.Failure, Is.EqualTo("mechanic mistake"), run.ToString);
+        Assert.That(run.Deaths, Is.Empty);
+        Assert.That(frozen, Is.True);
     }
 
     [Test]

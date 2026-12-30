@@ -19,6 +19,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
     private const float ChaosHold = 12.5f;
     private const float FrontSafe = 32f;
     private const float SideSafe = 58f;
+    private const float ImplosionStackRadius = 6.5f;
 
     private DmuElementsState state = null!;
     private SimWorld world = null!;
@@ -35,12 +36,12 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ai.Move(34.2f, ExdeathTankPullsExdeathToTheEmptyCorner, deadline: 40.5f);
         ai.Move(34.2f, PartyToTlb3Spots, arrivalTime: 43f);
         ai.Move(40.0f, ChaosTankBackToTheStack, arrivalTime: 42.5f, previewAt: 36.5f);
-        ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f, previewAt: 41f);
-        ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f, reaction: BotReaction.Prepared);
+        ai.Move(41.8f, ExdeathTankStepsBetweenExdeathAndTheCentre, arrivalTime: 43.8f);
+        ai.Move(44.3f, ExdeathTankBackToTheStack, arrivalTime: 48f, previewAt: 43.8f);
+        ai.Move(52.4f, ExdeathTankTakesTheBusterBetweenExdeathAndTheCentre, deadline: 55.3f, reaction: BotReaction.Prepared);
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
         ai.UseAction(59.1f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
-        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f, previewAt: 60.5f);
-        ai.Move(67.0f, ExdeathTankBackToTheStack, arrivalTime: 68.6f);
+        ai.Move(63.6f, ExdeathTankRunsThroughChaosToTheMeleeSpot, sprint: true, deadline: 68.2f, previewAt: 60.5f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
         ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f, previewAt: 71.5f);
         ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f, previewAt: 74.2f);
@@ -52,12 +53,13 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ["HeroSidesBesideTheirBoss"] = "Go to your boss's side: Chaos west, Exdeath east ({where})",
         ["TanksHoldBothBossesMid"] = "Tanks pick up both bosses, everyone else stacks south ({where})",
         ["ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal"] = "Drag Chaos to the edge behind the wind crystal ({where})",
-        ["ExdeathTankPullsExdeathToTheEmptyCorner"] = "Drag Exdeath towards the empty corner ({where})",
+        ["ExdeathTankPullsExdeathToTheEmptyCorner"] = "Drag Exdeath to the edge at the empty corner and stay there ({where})",
+        ["ExdeathTankStepsBetweenExdeathAndTheCentre"] = "Go round Exdeath to his inner side and wait for Thunder III ({where})",
         ["PartyToTlb3Spots"] = "Go to your TLB3 spot for your element ({where})",
         ["ChaosTankBackToTheStack"] = "Come back to the stack ({where})",
-        ["ExdeathTankBackToTheStack"] = "Come back to the stack ({where})",
-        ["ExdeathTankTakesTheBusterBeyondExdeath"] = "Take the Thunder III buster out past Exdeath and invuln ({where})",
-        ["ExdeathTankBringsExdeathToChaos"] = "Bring Exdeath over beside Chaos ({where})",
+        ["ExdeathTankBackToTheStack"] = "Thunder III: get out to the stack at Chaos ({where})",
+        ["ExdeathTankTakesTheBusterBetweenExdeathAndTheCentre"] = "Go back to Exdeath and invuln the Thunder III busters ({where})",
+        ["ExdeathTankRunsThroughChaosToTheMeleeSpot"] = "Run through Chaos all the way to the melee spot, so Exdeath ends up on top of Chaos ({where})",
         ["ImplosionSpots"] = "Dodge Chaos's Implosion halves ({where})",
         ["AllToTlb3Spots"] = "Back to your TLB3 spot for the second elements ({where})",
     };
@@ -74,6 +76,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
     private Vector2 Water => DmuElementsCorners.Direction(state.WaterCorner);
 
     private Vector2 Spot(float towardWind, float towardWater) => Wind * towardWind + Water * towardWater;
+    private Vector2 InnerSideOfExdeath => Spot(-8.2f, 0f);
     private Vector2 Tlb3Spot(PartyRole role) => Tlb3Spot(role, Wind, Water);
 
     private static IAiMove SouthOfKefka() => AiMove.ByRole(PerRole.All.Select(r => (r, new Vector2(0f, 4f))).ToArray());
@@ -92,7 +95,9 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     private IAiMove ChaosTankPullsChaosToTheEdgeBehindTheWindCrystal() => AiMove.ByRole((ChaosTank, Spot(19.5f, 0f)));
 
-    private IAiMove ExdeathTankPullsExdeathToTheEmptyCorner() => AiMove.ByRole((ExdeathTank, Spot(-15.5f, 0f)));
+    private IAiMove ExdeathTankPullsExdeathToTheEmptyCorner() => AiMove.ByRole((ExdeathTank, Spot(-18.5f, 0f)));
+
+    private IAiMove ExdeathTankStepsBetweenExdeathAndTheCentre() => AiMove.ByRole((ExdeathTank, InnerSideOfExdeath));
 
     internal static Vector2 Tlb3Spot(PartyRole role, Vector2 wind, Vector2 water)
     {
@@ -119,34 +124,39 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     private IAiMove ExdeathTankBackToTheStack() => AiMove.ByRole((ExdeathTank, Tlb3Spot(ExdeathTank)));
 
-    private IAiMove ExdeathTankTakesTheBusterBeyondExdeath() => AiMove.ByRole((ExdeathTank, Spot(-12f, 0f)));
+    private IAiMove ExdeathTankTakesTheBusterBetweenExdeathAndTheCentre() => AiMove.ByRole((ExdeathTank, InnerSideOfExdeath));
 
     private void ExdeathTankBotInvulnsTheBuster()
     {
         if (world.Party.Get(ExdeathTank) is not SimPlayer) BotActions.UseInvulnerability(world, ExdeathTank);
     }
 
-    private IAiMove ExdeathTankBringsExdeathToChaos() => AiMove.ByRole((ExdeathTank, Spot(11f, -5f)));
+    private IAiMove ExdeathTankRunsThroughChaosToTheMeleeSpot() => AiMove.ByRole((ExdeathTank, Spot(18f, 0f)));
 
     private IAiMove ImplosionSpots(bool firstWave)
+        => AiMove.ByRole(PerRole.All.Select(role => (role, ImplosionSpot(role, firstWave))).ToArray());
+
+    private Vector2 ImplosionSpot(PartyRole role, bool firstWave)
     {
         var (origin, front) = ChaosPlacement();
-        var side = new Vector2(-front.Y, front.X);
-        if (Vector2.Dot(side, Water) < 0f) side = -side;
+        var clockwiseFromBehind = new Vector2(front.Y, -front.X);
+        var towardWater = Vector2.Dot(clockwiseFromBehind, Water) < 0f ? -clockwiseFromBehind : clockwiseFromBehind;
         var frontAndBackFirst = !state.Latitudinal;
         var dodgeIntoSides = firstWave == frontAndBackFirst;
-        Vector2 Around(float radius, float degrees)
+        Vector2 Around(Vector2 side, float radius, float degrees)
         {
             var rad = degrees * MathF.PI / 180f;
             return origin + (front * MathF.Cos(rad) + side * MathF.Sin(rad)) * radius;
         }
-        return AiMove.ByRole(PerRole.All.Select(role => (role, role switch
+        if (role == ExdeathTank && !dodgeIntoSides && firstWave) return Around(clockwiseFromBehind, 5.5f, 165f);
+        return role switch
         {
-            MeleeDpsA or MeleeDpsB => Around(5.5f, dodgeIntoSides ? 180f - SideSafe : 180f) + side * (role == MeleeDpsA ? 0.5f : -0.5f),
-            PhysRangedDps => Around(20f, dodgeIntoSides ? SideSafe : FrontSafe - 6f),
-            CasterDps => Around(15f, dodgeIntoSides ? SideSafe + 6f : FrontSafe),
-            _ => Around(6.5f, dodgeIntoSides ? SideSafe : 0f) + side * StackOffset(role),
-        })).ToArray());
+            MeleeDpsA or MeleeDpsB => Around(clockwiseFromBehind, 5.5f, dodgeIntoSides ? 180f - SideSafe : 180f)
+                                      + clockwiseFromBehind * (role == MeleeDpsA ? 0.5f : -0.5f),
+            PhysRangedDps => Around(towardWater, 20f, dodgeIntoSides ? SideSafe : FrontSafe - 6f),
+            CasterDps => Around(towardWater, 15f, dodgeIntoSides ? SideSafe + 6f : FrontSafe),
+            _ => Around(clockwiseFromBehind, ImplosionStackRadius, dodgeIntoSides ? SideSafe : 0f) + towardWater * StackOffset(role),
+        };
     }
 
     private static float StackOffset(PartyRole role) => role switch

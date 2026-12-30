@@ -1,5 +1,8 @@
+using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios;
 using AnoMech.Scenarios.FruNative.DiamondDust;
 using AnoMech.Scenarios.FruNative.MirrorMirror;
 
@@ -44,6 +47,54 @@ public class FruP2RuntimeTests
         });
         Assert.That(run.Passed, Is.False);
         Assert.That(run.Failure, Is.EqualTo("mechanic mistake"));
+    }
+
+    [TestCase(typeof(FruDiamondDustScenario))]
+    [TestCase(typeof(FruMirrorMirrorScenario))]
+    public void ABossTheClientHidesByItselfDoesNotAbortStartup(Type type)
+    {
+        FakeGame? fake = null;
+        var hidden = 0;
+        var run = ScenarioRun.Execute(type, 0, 0, new()
+        {
+            ConfigureNative = f => fake = f,
+            Probe = p =>
+            {
+                if (p.Time > 5f) return;
+                foreach (var enemy in p.World.Children.OfType<SimEnemy>().Where(e => e.Proxy is not null))
+                    if (fake!.BattleCharas.ActorAt(enemy.Proxy!.Slot) is { IsDrawObjectVisible: true } actor)
+                    {
+                        actor.IsDrawObjectVisible = false;
+                        hidden++;
+                    }
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(hidden, Is.Positive);
+    }
+
+    [TestCase(typeof(FruDiamondDustScenario))]
+    [TestCase(typeof(FruMirrorMirrorScenario))]
+    public void ARestartAfterAnAbortedStartupPlays(Type type)
+    {
+        var native = FakeGame.Install();
+        DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        using var game = new Game();
+        DalamudServices.Install(nameof(Plugin.Game), game);
+        native.BattleCharas.VisibleActorsHaveDrawObjects = false;
+        game.RunScenario(new LegacyRunScenarioParams((IScenario)Activator.CreateInstance(type)!, PartyRole.MainTank, 0, 0, 0));
+        void Play(float seconds)
+        {
+            for (var t = 0f; t < seconds; t += ScenarioRun.FrameSeconds) native.Frame(ScenarioRun.FrameSeconds, game.Tick);
+        }
+        Play(5f);
+        Assert.That(game.Status, Is.EqualTo(SessionStatus.CompletedWithMistake));
+
+        native.BattleCharas.VisibleActorsHaveDrawObjects = true;
+        game.Restart();
+        Play(5f);
+        Assert.That(game.Status, Is.EqualTo(SessionStatus.Running));
+        Assert.That(game.World.Events.IsEmpty, Is.False);
     }
 
     [Test]

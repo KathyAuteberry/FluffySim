@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core;
+using AnoMech.Core.Game;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Umad.P3BlackHole;
@@ -59,6 +60,14 @@ public sealed class DmuLimitCutState
     public static string SpotName(int spot) => SpotNames[Mod8(spot)];
     public static Vector3 OnCircle(float heading, float radius) => new(MathF.Sin(heading) * radius, 0f, MathF.Cos(heading) * radius);
     private static readonly string[] SpotNames = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+
+    // On the opening stack, with both tanks near enough to Exdeath that he stays where he spawned.
+    public Placement OpeningPlacement(PartyRole role)
+    {
+        var hold = SpotHeading(BossSpot);
+        var slot = (int)role;
+        return new Placement(OnCircle(hold, 6.6f - slot / 4 * 0.6f) + OnCircle(hold + MathF.PI / 2f, 0.6f - slot % 4 * 0.4f), hold);
+    }
 
     public int NumberOf(PartyRole role)
     {

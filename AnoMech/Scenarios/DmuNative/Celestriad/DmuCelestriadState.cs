@@ -102,13 +102,15 @@ public sealed class DmuCelestriadState
             foreach (var element in Elements)
             {
                 var isDouble = element == DoubleElement[set];
-                // Which sub-towers light up is random; sorted ascending so a doubled element's
-                // pair always lists in a stable, deterministic clockwise order for whoever reads
-                // "first" vs "second" out of it (the AI, when deciding who goes where).
+                var elementStart = Array.IndexOf(Elements, element) * 3;
+                // Random among the sub-towers the set before left dark: no tower lights twice in a row.
+                // Sorted ascending so a doubled element's pair always lists in a stable, deterministic
+                // clockwise order for whoever reads "first" vs "second" out of it (the AI, when
+                // deciding who goes where).
                 int[] subs = overrides.FixedLitTowers
                     ? isDouble ? [0, 2] : [1]
-                    : rng.Shuffle(0, 1, 2).Take(isDouble ? 2 : 1).OrderBy(s => s).ToArray();
-                var elementStart = Array.IndexOf(Elements, element) * 3;
+                    : rng.Shuffle(0, 1, 2).Where(s => set == 0 || !setActive[set - 1].Contains(elementStart + s))
+                        .Take(isDouble ? 2 : 1).OrderBy(s => s).ToArray();
                 active.AddRange(subs.Select(s => elementStart + s));
             }
             setActive.Add(active);

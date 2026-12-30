@@ -119,12 +119,18 @@ public sealed class FruFallOfFaithScenario : IScenario
         var target = world.Party.Get(state.Targets[order])!;
         target.StopMoving();
         target.AddStatus(FruFallOfFaithActions.Fetters, FruFallOfFaithTiming.FettersDuration, statusParam: 0xC8);
+        if (target.IsAlive()) target.ActorControl.SetModelState(FruFallOfFaithActions.LiftedModelState);
         sources[order]!.Cast(40171, target);
         tethers[order]?.Despawn();
+    }
+    public void OnStatusLost(StatusLost lost)
+    {
+        if (lost is { StatusId: FruFallOfFaithActions.Fetters, Reason: StatusLossReason.Died }) lost.Holder.ActorControl.SetModelState(0);
     }
     private void Charge(int order)
     {
         var target = world.Party.Get(state.Targets[order])!;
+        target.ActorControl.SetModelState(0);
         var charge = new EnemyAction(state.Fire(order) ? 40138u : 40141u) { Cast = new() { AnimationLock = 0 } };
         sources[order]!.LeapAt(world, charge, target, FruFallOfFaithActions.SolemnCharge);
     }

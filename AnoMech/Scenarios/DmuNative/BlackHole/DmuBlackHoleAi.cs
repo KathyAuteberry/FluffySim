@@ -50,6 +50,8 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ["StompStackAndTowers"] = "Knock Down stack or tower, {where}",
         ["StompSwapWest"] = "Swap stack and towers, {where}",
         ["StompSwapEast"] = "Swap stack and towers, {where}",
+        ["RunFromTheLastStack"] = "Blizzard III freezes whoever stands still: start running, {where}",
+        ["KeepRunningThroughBlizzard"] = "Keep running until Blizzard III is through, {where}",
     };
 
     public float ReachFor(string label) => label switch
@@ -182,6 +184,9 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         ai.Move(149.8f, StompStackAndTowers, deadline: 152.13f, previewAt: 147f);
         ai.Move(152.4f, StompSwapWest, deadline: 154.79f, previewAt: 149.8f);
         ai.Move(153.7f, StompSwapEast, deadline: 156.13f, previewAt: 149.8f);
+        ai.Stance(157f, BlizzardFreezeAt, keepMoving: true);
+        ai.Move(158.3f, RunFromTheLastStack, deadline: BlizzardFreezeAt - 0.3f);
+        ai.Move(159.7f, KeepRunningThroughBlizzard, jitter: 0f, deadline: 162.5f, reaction: BotReaction.Quick);
     }
 
     private static IAiMove StackCentreTanksHoldBossesCentred() =>
@@ -800,6 +805,7 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
     // preposition through the corner spread to the towers.
     private static readonly int[] SupportGroup = [0, 1, 2, 3];
     private static readonly int[] DpsGroup = [4, 5, 6, 7];
+    private const float BlizzardFreezeAt = DmuBlackHoleScenario.BlizzardFreezeAt;
     private const float StompTowerX = 10f;        // tower offset along Kefka's east-west axis
     private const float StompTowerPairGap = 1.5f; // the two soakers straddle the tower centre
 
@@ -854,6 +860,18 @@ public sealed class DmuBlackHoleAi : IScenarioAi<DmuBlackHoleState>, ILearnTexts
         coords[newStack[pairB]] = Vector2.Zero;
         return AiMove.Create(coords).NaturalOrder().ApplyPositions(state.KefkaPosition[4].Apply);
     }
+
+    private IAiMove RunFromTheLastStack() => FreezeRun(-6f, 4f, -8f, 6f);
+    private IAiMove KeepRunningThroughBlizzard() => FreezeRun(5f, 13f, 3f, 15f);
+
+    // Supports run north of Kefka's east-west axis and DPS south of it. Each pair starts on the side
+    // of its own tower: sent across, it would turn back halfway and be there, standing, at the hit.
+    private IAiMove FreezeRun(float westA, float eastA, float westB, float eastB) =>
+        AiMove.Create(
+                  new(westA, -9f), new(eastA, -9f), new(westB, -9.5f), new(eastB, -9.5f),
+                  new(westA, 9f), new(eastA, 9f), new(westB, 9.5f), new(eastB, 9.5f))
+              .NaturalOrder()
+              .ApplyPositions(state.KefkaPosition[4].Apply);
 
     private static void PlaceOnTowers(Vector2?[] coords, int[] group)
     {

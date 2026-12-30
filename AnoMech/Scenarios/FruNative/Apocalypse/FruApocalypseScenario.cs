@@ -136,9 +136,10 @@ public sealed class FruApocalypseScenario : IScenario
         world.Events.Add(38.65f, () => boss.Cast(FruApocalypseActions.DanceCast));
         world.Events.Add(41.86f, () => ResolveWater(2));
         world.Events.Add(44.1f, ResolveDance);
-        world.Events.Add(45.18f, () => danceLanding = null);
         world.Events.Add(45.23f, () => world.Map.AddEffect(0x00080001, 0x29));
         world.Events.Add(45.43f, RemoveLights);
+        // She lands 1.07 s after the frame that started the jump, which a slow client can run late.
+        world.Events.Add(45.7f, () => danceLanding = null);
         world.Events.Add(45.78f, () => ShowStack(3));
         world.Events.Add(46.9f, () => { resolutions.Add((world.Events.Elapsed, 40183)); boss.Cast(FruApocalypseActions.Knockback); });
         world.Events.Add(50.86f, () => ResolveWater(3));
