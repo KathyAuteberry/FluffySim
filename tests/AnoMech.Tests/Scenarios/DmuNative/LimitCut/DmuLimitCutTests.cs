@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
@@ -77,6 +79,42 @@ public class DmuLimitCutTests
             },
         });
         Assert.That(walked, Is.LessThan(0.1f));
+    }
+
+    [Test, Combinatorial]
+    public void VacuumWaveSendsEveryoneAcrossTheMiddle([Values(MainTank, OffTank)] PartyRole seat, [Values(1, 3, 5, 7)] int bossSpot, [Values(1, 2, 3)] int seed)
+    {
+        var exdeath = System.Numerics.Vector3.Zero;
+        var before = new System.Collections.Generic.Dictionary<PartyRole, System.Numerics.Vector3>();
+        var after = new System.Collections.Generic.Dictionary<PartyRole, System.Numerics.Vector3>();
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            PlayerRole = seat, StopAt = 18.5f, Takeovers = [new Takeover(0f, null)], WriteArtifactsOnFailure = false,
+            Overrides = o =>
+            {
+                ((DmuLimitCutStateOverrides)o).BossSpot = bossSpot;
+                ((DmuLimitCutStateOverrides)o).MainTankOnChaos = seat == OffTank;
+            },
+            Probe = p =>
+            {
+                if (p.Crossed(8.3f)) DebugBotControl.Enabled = true;
+                if (p.Crossed(16.1f))
+                {
+                    exdeath = ((DmuLimitCutScenario)p.Game.ActiveScenario!).LastState!.Objects.Exdeath!.Position;
+                    foreach (var role in PerRole.All) before[role] = p.Member(role)!.Position;
+                }
+                if (!p.Crossed(17.45f)) return;
+                foreach (var role in PerRole.All) after[role] = p.Member(role)!.Position;
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(exdeath.Length(), Is.GreaterThan(10f));
+        var inward = -System.Numerics.Vector3.Normalize(exdeath);
+        foreach (var role in PerRole.All)
+        {
+            Assert.That(System.Numerics.Vector3.Dot(before[role], inward), Is.LessThan(0f), $"{role} waits on Exdeath's side");
+            Assert.That(System.Numerics.Vector3.Dot(System.Numerics.Vector3.Normalize(after[role] - before[role]), inward), Is.GreaterThan(0.9f), $"{role}");
+        }
     }
 
     private const ushort Rampart = 1191;
