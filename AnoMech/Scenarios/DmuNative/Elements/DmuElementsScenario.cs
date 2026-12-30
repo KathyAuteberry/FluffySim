@@ -105,12 +105,12 @@ public sealed class DmuElementsScenario : IScenario
 
         world.Events.Add(43.9f, () => world.Map.AddEffect(packetFlags: 0x00020001U, index: 0x22));
         world.Events.Add(44.2f, ThunderIIICircle);
-        world.Events.Add(51.4f, () => exdeath?.Follow(party.Get(state.ExdeathTank), 6f, BossReach));
         Elements(FirstExpiry, state.First);
         world.Events.Add(55.2f, () => world.Map.AddEffect(packetFlags: 0x00080004U, index: 0x22));
         world.Events.Add(55.3f, () => exdeath?.Cast(DmuElementsActions.ThunderIIIBusterCast));
         world.Events.Add(60.3f, ThunderIIIBuster);
         world.Events.Add(63.3f, ThunderIIIBuster);
+        world.Events.Add(63.9f, () => exdeath?.Follow(party.Get(state.ExdeathTank), 9f, BossReach));
 
         world.Events.Add(68.2f, Implosion);
         Elements(SecondExpiry, state.Second);

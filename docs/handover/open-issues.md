@@ -440,6 +440,12 @@ presentation detail added since October still awaits an in-game check. The highe
     - Bot spots read off Yan's TLB3 figures (fire start, water NW, wind NE): tanks and healers stack 6 y toward the
       wind crystal, D1/D2 18 y out past it, D3/D4 flank the water crystal; Exdeath sits in the empty corner for Thunder
       III, Chaos at the wind crystal. Needs the owner's in-game look against the figures.
+    - Exdeath's tank and the Implosion side (2026-12-30): from 41 pulls in the owner's RaidTraces of 2026-12-04 to
+      2026-12-29, on the line from the empty corner to the wind crystal: tank at the edge (-18.5 y) from 40.5 s, inside
+      Exdeath (-8.2 y) from about 43.6 s, at the stack by 47.5 s, back at -8.2 y by 54 s for both busters, behind Chaos by
+      68 s. Exdeath stands at -12.4 y from 41 s until after the second buster, then follows at about 9 y/s. In nearly
+      every pull the tanks and healers dodge to the side that is clockwise from behind Chaos, wherever the water crystal
+      is. The scenario sent them towards water before, with no source noted; Yan's figures were not checked for the side.
     - Not included: Umbra Smash, Ultima Blaster, Vacuum Wave with tank LB3, the final Cyclones.
   - P3 Limit Cut (copied from upstream): retimed 2026-11-28 to the same pull, which wiped at Limit Cut 37 s. Limit Cut 0
     is 80.45 s into Elements (Umbra Smash and Vacuum Wave both cast at 8.0 s). Clones fire every 2.012 s from 8.895 s,
