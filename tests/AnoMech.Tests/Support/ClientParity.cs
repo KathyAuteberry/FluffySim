@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using AnoMech.Core.Game.Party;
+using AnoMech.Multiplayer;
 
 namespace AnoMech.Tests;
 
@@ -40,6 +41,7 @@ internal static partial class ClientParity
         var host = Rows(run.Host, players, peer.Seat);
         var other = Rows(peer, players, peer.Seat);
         var matched = new bool[other.Count];
+        var tooLate = RemovalsTooLate(run, peer);
         var gaps = new List<(string Kind, string What, double At)>();
         bool Within(double at, double from) => run.Fights.Any(f => at >= f.StartedAt + from && at <= f.EndedAt - slack);
         foreach (var (at, key) in host)
@@ -47,6 +49,7 @@ internal static partial class ClientParity
             if (!Within(at, 0)) continue;
             var index = Match(at, key, other, matched, slack);
             if (index >= 0) matched[index] = true;
+            else if (tooLate.Any(t => key.StartsWith($"remove_vfx {t.Seat} ") && Math.Abs(at - t.At) < 0.1)) continue;
             else gaps.Add(("host only", key, at));
         }
         for (var i = 0; i < other.Count; i++)
@@ -59,6 +62,33 @@ internal static partial class ClientParity
         return gaps.GroupBy(g => (g.Kind, Pattern: Numbers().Replace(g.What, "#")))
             .Select(g => new ParityGap(g.Key.Kind, g.First().What, IntoItsFight(g.Min(x => x.At)), g.Count()))
             .OrderBy(g => g.At).ToList();
+    }
+
+    // The host's removals of a seat's attached effect that the peer took when its own copy could have
+    // played out and freed itself: it leaves those alone, as removing one then crashes the client
+    // (PacketReplay.VfxLifetimeSlack).
+    private const double RemovalSlack = 0.5;
+
+    private static List<(PartyRole Seat, double At)> RemovalsTooLate(MultiplayerRun run, TestClient peer)
+    {
+        var takenAt = peer.StreamTaken.Where(t => t.From == run.Host.PeerId).GroupBy(t => t.Message.Seq).ToDictionary(g => g.Key, g => g.First().At);
+        var attachedAt = new Dictionary<uint, double>();
+        var late = new List<(PartyRole, double)>();
+        foreach (var (at, message, _) in run.Host.StreamSent)
+        {
+            if (message is not GamePacketsMessage { Packets: var packets } || !takenAt.TryGetValue(message.Seq, out var taken)) continue;
+            foreach (var packet in packets)
+                switch (packet)
+                {
+                    case ControlPacket { Vfx: not 0 } p: attachedAt[p.Vfx] = taken; break;
+                    case SpawnStaticVfxPacket p: attachedAt[p.Id] = taken; break;
+                    case RemoveStaticVfxPacket p when PacketActor.IsSeat(p.Actor, out var seat) && attachedAt.TryGetValue(p.Id, out var since)
+                        && taken - since > p.Lifetime + RemovalSlack:
+                        late.Add((seat, at));
+                        break;
+                }
+        }
+        return late;
     }
 
     private static int Match(double at, string key, List<(double At, string Key)> other, bool[] matched, double slack)
