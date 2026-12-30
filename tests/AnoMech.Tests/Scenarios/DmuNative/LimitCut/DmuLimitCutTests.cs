@@ -56,6 +56,29 @@ public class DmuLimitCutTests
             .At(14.0f, p => p.World.Party.LimitBreak.Set(0f))
             .ShouldKill(UmadConstants.ActionId.Cyclone, PerRole.All);
 
+    [Test, Combinatorial]
+    public void ATankWhoNeverMovesFromTheOpeningKeepsExdeathInPlace([Values(MainTank, OffTank)] PartyRole seat, [Values(1, 3, 5, 7)] int bossSpot)
+    {
+        System.Numerics.Vector3? spawned = null;
+        var walked = float.NaN;
+        ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, 1, new()
+        {
+            PlayerRole = seat, StopAt = 7.5f, Takeovers = [new Takeover(0f, null)], WriteArtifactsOnFailure = false,
+            Overrides = o =>
+            {
+                ((DmuLimitCutStateOverrides)o).BossSpot = bossSpot;
+                ((DmuLimitCutStateOverrides)o).MainTankOnChaos = seat == OffTank;
+            },
+            Probe = p =>
+            {
+                var exdeath = ((DmuLimitCutScenario)p.Game.ActiveScenario!).LastState!.Objects.Exdeath!.Position;
+                spawned ??= exdeath;
+                walked = System.Numerics.Vector3.Distance(spawned.Value, exdeath);
+            },
+        });
+        Assert.That(walked, Is.LessThan(0.1f));
+    }
+
     private const ushort Rampart = 1191;
     private const ushort DarkMind = 746;
     private const ushort Oblation = 2682;

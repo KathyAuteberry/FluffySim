@@ -35,6 +35,8 @@ public sealed class DmuLimitCutScenario : IScenario
     public bool HasPerPlayerSettings => true;
     public void DrawPerPlayerSettings() => settingsWindow.DrawPerPlayer();
     public object SettingsOverrides => settingsWindow.Overrides;
+    // Null on a multiplayer peer, who has no run of their own to read the bosses' spot from.
+    public Placement? StartPlacement(PartyRole role) => state?.Objects.Exdeath is { IsActive: true } ? state.OpeningPlacement(role) : null;
     public IReadOnlyList<string> SettingsConflicts => settingsWindow.Overrides.Validate().Problems;
     public void DrawMultiplayerSettings() => settingsWindow.DrawThunderIIIPlan();
 

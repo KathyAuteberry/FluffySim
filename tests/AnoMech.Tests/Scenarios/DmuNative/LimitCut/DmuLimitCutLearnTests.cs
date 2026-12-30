@@ -43,6 +43,22 @@ public class DmuLimitCutLearnTests
         Assert.That(guidance.Steps.Where(s => s.Deadline is null), Is.Empty, Describe(guidance));
     }
 
+    [TestCaseSource(nameof(AllSeats))]
+    public void EverySeatStartsInsideItsFirstCircle(PartyRole seat)
+    {
+        for (var seed = 0; seed < 8; seed++)
+        {
+            PlayerGuidance? guidance = null;
+            ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+            {
+                Learn = true, PlayerRole = seat, StopAt = 4.6f, Takeovers = [new Takeover(0f, null)], WriteArtifactsOnFailure = false,
+                Probe = p => guidance ??= p.World.Guidance,
+            });
+            var first = guidance!.Steps[0];
+            Assert.That((first.Label, first.Grade), Is.EqualTo(("StackAtBosses", StepGrade.OnTime)), Describe(guidance));
+        }
+    }
+
     [Test]
     public void AStudentWhoNeverMovesIsGradedAndDoesNotClear()
     {
