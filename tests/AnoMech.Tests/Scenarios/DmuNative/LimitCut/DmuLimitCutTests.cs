@@ -103,7 +103,10 @@ public class DmuLimitCutTests
         Give(p, statuses);
     }
 
-    private static ScenarioRun RunThunder(PartyRole role, float freezeAt, Action<ScenarioProbe> setUp)
+    // The first tank has to be out again before the second hit.
+    private const float WhenTheTanksSwap = 38.88f;
+
+    private static ScenarioRun RunThunder(PartyRole role, float freezeAt, Action<ScenarioProbe> setUp, float resumeAt = AfterTheFirstSet)
         => ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, 1, new()
         {
             PlayerRole = role,
@@ -112,7 +115,7 @@ public class DmuLimitCutTests
             Probe = p =>
             {
                 if (p.Crossed(freezeAt)) setUp(p);
-                if (p.Crossed(AfterTheFirstSet)) DebugBotControl.Enabled = true;
+                if (p.Crossed(resumeAt)) DebugBotControl.Enabled = true;
             },
             WriteArtifactsOnFailure = false,
         });
@@ -120,7 +123,7 @@ public class DmuLimitCutTests
     [Test]
     public void TheFirstThunderTakesRampartAndTwoShortMitigations()
     {
-        var run = RunThunder(MainTank, BeforeFirstThunder, p => Give(p, Rampart, DarkMind, Oblation));
+        var run = RunThunder(MainTank, BeforeFirstThunder, p => Give(p, Rampart, DarkMind, Oblation), WhenTheTanksSwap);
         Assert.That(run.Passed, run.ToString);
     }
 

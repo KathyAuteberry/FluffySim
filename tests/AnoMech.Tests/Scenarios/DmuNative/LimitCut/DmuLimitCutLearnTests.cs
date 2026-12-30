@@ -156,6 +156,58 @@ public class DmuLimitCutLearnTests
         Assert.That(gaze.ResolvesAt, Is.EqualTo(16.13f).Within(0.05f));
     }
 
+    [Test, Combinatorial]
+    public void ExdeathStaysAtTheEdgeForAllFourThunders([Values(false, true)] bool mainTankOnChaos, [Values(1, 2, 3, 4, 5, 6)] int seed)
+    {
+        System.Numerics.Vector3? first = null;
+        var strayed = 0f;
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            Overrides = o => ((DmuLimitCutStateOverrides)o).MainTankOnChaos = mainTankOnChaos,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (!new[] { 38.57f, 41.6f, 55.75f, 58.78f }.Any(p.Crossed)) return;
+                var exdeath = ((DmuLimitCutScenario)p.Game.ActiveScenario!).LastState!.Objects.Exdeath!.Position;
+                first ??= exdeath;
+                strayed = System.MathF.Max(strayed, System.Numerics.Vector3.Distance(first.Value, exdeath));
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(first!.Value.Length(), Is.GreaterThan(12f));
+        Assert.That(strayed, Is.LessThan(3f));
+    }
+
+    [Test, Combinatorial]
+    public void AMainTankMayStillWalkExdeathElsewhereBetweenTheThunders([Values(-12f, 0f, 12f)] float x, [Values(-12f, 0f, 12f)] float z, [Values(1, 2, 3)] int seed)
+    {
+        PlayerGuidance? guidance = null;
+        var walked = 0f;
+        var target = new System.Numerics.Vector3(x, 0f, z);
+        var run = ScenarioRun.Execute(typeof(DmuLimitCutScenario), 0, seed, new()
+        {
+            Learn = true, PlayerRole = PartyRole.MainTank, WriteArtifactsOnFailure = false,
+            Takeovers = [new Takeover(46.7f, null)],
+            Probe = p =>
+            {
+                guidance ??= p.World.Guidance;
+                if (p.Time is > 46.8f and < 50.6f)
+                {
+                    var player = p.World.Party.Player!;
+                    var left = target - player.Position with { Y = 0f };
+                    var step = System.MathF.Min(6f * ScenarioRun.FrameSeconds, left.Length());
+                    if (step < 0.01f) return;
+                    player.SetPosition(player.Position + System.Numerics.Vector3.Normalize(left) * step);
+                    walked += step;
+                }
+                if (p.Crossed(55.9f)) AnoMech.Core.SimObjects.DebugBotControl.Enabled = true;
+            },
+        });
+        Assert.That(walked, Is.GreaterThan(2f));
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(guidance!.Steps.Where(s => s.IsMove && s.Grade is not (StepGrade.OnTime or StepGrade.Skipped)), Is.Empty, Describe(guidance));
+    }
+
     private static PartyRole[] AllSeats => System.Enum.GetValues<PartyRole>();
 
     private static System.Collections.Generic.IEnumerable<object[]> StratsSeatsAndSeeds

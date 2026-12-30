@@ -167,8 +167,9 @@ Built on it (2026-12-07):
   two pulls). The second set gets each tank's 40% cooldown, plus the short mitigation where it is
   back after 17 s (Holy Sheltron, The Blackest Night; not Bloodwhetting or Heart of Corundum).
 - Limit Cut now runs through the second set: hits at 55.75 s and 58.78 s (retail, relative to the
-  first set). Retail parties park Exdeath about 9 y east of the middle with everyone else in the
-  middle; the bots do the same, the Chaos tank waiting in the middle for the swap. A plan with an
+  first set). Exdeath stays at the edge where the first set hit (owner's decision, 2026-12-30; see
+  C21 in `open-issues.md`), and everyone else waits across the middle from him, the Chaos tank 11 y
+  away for the swap. A human tank may move him; no step grades where he is. A plan with an
   invuln on the first set gives the second set to the other tank's invuln (`NextThunderPlan`).
 - Music pauses and resumes with every pause (`IBgm.Pause`/`Resume`); a track on the game's own
   output resumes on ours from the estimated position.
