@@ -67,7 +67,8 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     // An effect waiting for its caster holds back the results that name it.
     private readonly Dictionary<uint, uint> waitingEffects = new();
     private readonly Dictionary<uint, uint> spawnSources = new();
-    private readonly Dictionary<uint, (Queue<GamePacket> Packets, int Frames)> waiting = new();
+    private readonly Dictionary<uint, (Queue<(GamePacket Packet, long Arrival)> Packets, int Frames)> waiting = new();
+    private long arrivals;
     // Map effects, director updates and boss lines, in the host's order, each retried until the
     // zone takes it.
     private readonly Queue<(GamePacket Packet, int QueuedAt)> arena = new();
@@ -147,10 +148,12 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     public void Tick()
     {
         frame++;
-        foreach (var actor in waiting.Keys.ToList())
+        // In the order they came: a seat's status list is newer than the effect result before it, which
+        // waits with its caster, and played first it would leave that result's status up after it ended.
+        foreach (var actor in waiting.Keys.OrderBy(a => waiting[a].Packets.Peek().Arrival).ToList())
         {
             var (packets, frames) = waiting[actor];
-            while (packets.TryPeek(out var head) && (Arrived(head) || frames >= (head is BattleTalkPacket ? MapController.BattleTalkMaxFrames : MaxWaitFrames)))
+            while (packets.TryPeek(out var next) && next.Packet is var head && (Arrived(head) || frames >= (head is BattleTalkPacket ? MapController.BattleTalkMaxFrames : MaxWaitFrames)))
             {
                 packets.Dequeue();
                 if (head is EffectPacket effect) waitingEffects.Remove(effect.Sequence);
@@ -254,9 +257,9 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
 
     private void Wait(uint actor, GamePacket packet)
     {
-        if (!waiting.TryGetValue(actor, out var queue)) waiting[actor] = queue = (new Queue<GamePacket>(), 0);
+        if (!waiting.TryGetValue(actor, out var queue)) waiting[actor] = queue = (new(), 0);
         if (queue.Packets.Count >= NetGuard.MaxQueuedMessages) return;
-        queue.Packets.Enqueue(packet);
+        queue.Packets.Enqueue((packet, arrivals++));
         if (packet is EffectPacket effect) waitingEffects[effect.Sequence] = actor;
     }
 

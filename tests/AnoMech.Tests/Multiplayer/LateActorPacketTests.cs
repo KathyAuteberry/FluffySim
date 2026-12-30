@@ -1,5 +1,6 @@
 using AnoMech.Core.Game.Party;
 using AnoMech.Multiplayer;
+using AnoMech.Scenarios.DsrNative.Sanctity2;
 using AnoMech.Scenarios.Tea.I1LimitCut;
 
 namespace AnoMech.Tests;
@@ -16,6 +17,20 @@ public class LateActorPacketTests
 
         Assert.That(run.Relay.Outages, Is.Not.Empty);
         AssertShownAlike(run, "battle_talk");
+    }
+
+    [Test]
+    public void AStatusThatRanOutDuringTheBreakIsNotShownAgain()
+    {
+        var run = Play(typeof(DsrSanctity2Scenario), relay =>
+        {
+            relay.Schedule(1, 10.80, new LinkDrops(4.514812366065947));
+            relay.Schedule(0, 10.98, new LinkDrops(1.1564199995977897));
+        });
+
+        Assert.That(run.Relay.Outages, Has.Count.EqualTo(2));
+        AssertShownAlike(run, "status_gain");
+        AssertShownAlike(run, "status_lose");
     }
 
     private static MultiplayerRun Play(Type scenario, Action<TestRelay> interrupt)
