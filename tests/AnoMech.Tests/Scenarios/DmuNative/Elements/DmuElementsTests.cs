@@ -167,4 +167,47 @@ public class DmuElementsTests
         Assert.That(apart, Has.Count.EqualTo(4).And.All.LessThan(2.5f));
         Assert.That(toStack, Is.LessThan(2f));
     }
+
+    [Test, Combinatorial]
+    public void ExdeathTankRejoinsTheStackClockwiseAroundChaos([Values(0, 1, 2, 3)] int fireCorner, [Values] bool windClockwiseOfFire,
+        [Values] bool latitudinal, [Values] bool mainTankOnChaos)
+    {
+        var path = new List<(float Time, float Angle, float FromStack)>();
+        var bossesApart = 0f;
+        var run = ScenarioRun.Execute(typeof(DmuElementsScenario), 0, 1, new()
+        {
+            Overrides = o =>
+            {
+                var overrides = (DmuElementsStateOverrides)o;
+                overrides.FireCorner = fireCorner;
+                overrides.WindClockwiseOfFire = windClockwiseOfFire;
+                overrides.Latitudinal = latitudinal;
+                overrides.MainTankOnChaos = mainTankOnChaos;
+            },
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                if (p.Time is < 69f or > 73.9f) return;
+                SimEnemy Boss(uint id) => p.World.Children.OfType<SimEnemy>().First(e => e.BNpcBaseId == id);
+                var state = ((DmuElementsScenario)p.Game.ActiveScenario!).LastState!;
+                var chaos = Boss(DmuConstants.BNpcBaseId.ChaosP3).Position;
+                var tank = p.Member(state.ExdeathTank)!.Position;
+                path.Add((p.Time, float.Atan2(tank.Z - chaos.Z, tank.X - chaos.X) * 180f / float.Pi,
+                    Vector3.Distance(tank, p.Member(RegenHealer)!.Position)));
+                bossesApart = float.Max(bossesApart, Vector3.Distance(chaos, Boss(DmuConstants.BNpcBaseId.Exdeath).Position));
+            },
+        });
+
+        var turns = path.Zip(path.Skip(1), (a, b) => float.Ieee754Remainder(b.Angle - a.Angle, 360f)).ToList();
+        var onTheStack = path.Last(s => s.FromStack > 2f).Time;
+        TestContext.Out.WriteLine($"turned {turns.Sum():F0} degrees, on the stack at {onTheStack:F2}, bosses at most {bossesApart:F2} apart");
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Passed, run.ToString);
+            Assert.That(turns.Min(), Is.GreaterThan(-0.5f), "never counter-clockwise");
+            Assert.That(turns.Sum(), Is.InRange(100f, 260f));
+            Assert.That(onTheStack, Is.LessThan(73.5f));
+            Assert.That(bossesApart, Is.LessThan(2.5f));
+        });
+    }
 }

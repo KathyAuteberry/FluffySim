@@ -19,6 +19,8 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
     private const float ChaosHold = 12.5f;
     private const float FrontSafe = 32f;
     private const float SideSafe = 58f;
+    private const float ImplosionStackRadius = 6.5f;
+    private const float AlreadyThereDegrees = 15f;
 
     private DmuElementsState state = null!;
     private SimWorld world = null!;
@@ -40,8 +42,11 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
         ai.UseAction(59.1f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
         ai.Move(63.6f, ExdeathTankPullsExdeathUnderChaos, sprint: true, deadline: 68.2f, previewAt: 60.5f);
-        ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
-        ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f, previewAt: 71.5f);
+        ai.Move(69.0f, () => ImplosionSpots(firstWave: true, role => role != ExdeathTank), arrivalTime: 73.4f);
+        ai.Move(69.0f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 1), deadline: 70.5f, previewAt: 68.3f);
+        ai.Move(70.5f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 2), deadline: 72.0f, previewAt: 68.3f);
+        ai.Move(72.0f, () => ImplosionSpots(firstWave: true, role => role == ExdeathTank), arrivalTime: 73.4f, previewAt: 68.3f);
+        ai.Move(74.1f, () => ImplosionSpots(firstWave: false, _ => true), arrivalTime: 75.8f, previewAt: 71.5f);
         ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f, previewAt: 74.2f);
     }
 
@@ -57,6 +62,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ["ExdeathTankBackToTheStack"] = "Come back to the stack ({where})",
         ["ExdeathTankTakesTheBusterBeyondExdeath"] = "Take the Thunder III buster out past Exdeath and invuln ({where})",
         ["ExdeathTankPullsExdeathUnderChaos"] = "Run through Chaos to D1 and D2's place, so Exdeath ends up on top of Chaos ({where})",
+        ["ExdeathTankGoesRoundChaosClockwise"] = "Go back to the stack clockwise around Chaos ({where})",
         ["ImplosionSpots"] = "Dodge Chaos's Implosion halves ({where})",
         ["AllToTlb3Spots"] = "Back to your TLB3 spot for the second elements ({where})",
     };
@@ -127,7 +133,29 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
 
     private IAiMove ExdeathTankPullsExdeathUnderChaos() => AiMove.ByRole((ExdeathTank, Spot(18f, 0f)));
 
-    private IAiMove ImplosionSpots(bool firstWave)
+    private IAiMove ExdeathTankGoesRoundChaosClockwise(int quarters)
+    {
+        var (origin, _) = ChaosPlacement();
+        var stack = ImplosionSpot(ExdeathTank, firstWave: true);
+        var spot = DegreesClockwise(Wind, stack - origin) > quarters * 90f + AlreadyThereDegrees
+            ? origin + QuarterTurnsClockwise(Wind, quarters) * ImplosionStackRadius
+            : stack;
+        return AiMove.ByRole((ExdeathTank, spot));
+    }
+
+    private static Vector2 QuarterTurnsClockwise(Vector2 direction, int quarters)
+        => quarters == 0 ? direction : QuarterTurnsClockwise(new Vector2(-direction.Y, direction.X), quarters - 1);
+
+    private static float DegreesClockwise(Vector2 from, Vector2 to)
+    {
+        var degrees = (MathF.Atan2(to.Y, to.X) - MathF.Atan2(from.Y, from.X)) * 180f / MathF.PI;
+        return degrees < 0f ? degrees + 360f : degrees;
+    }
+
+    private IAiMove ImplosionSpots(bool firstWave, Func<PartyRole, bool> includes)
+        => AiMove.ByRole(PerRole.All.Where(includes).Select(role => (role, ImplosionSpot(role, firstWave))).ToArray());
+
+    private Vector2 ImplosionSpot(PartyRole role, bool firstWave)
     {
         var (origin, front) = ChaosPlacement();
         var side = new Vector2(-front.Y, front.X);
@@ -139,13 +167,13 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
             var rad = degrees * MathF.PI / 180f;
             return origin + (front * MathF.Cos(rad) + side * MathF.Sin(rad)) * radius;
         }
-        return AiMove.ByRole(PerRole.All.Select(role => (role, role switch
+        return role switch
         {
             MeleeDpsA or MeleeDpsB => Around(5.5f, dodgeIntoSides ? 180f - SideSafe : 180f) + side * (role == MeleeDpsA ? 0.5f : -0.5f),
             PhysRangedDps => Around(20f, dodgeIntoSides ? SideSafe : FrontSafe - 6f),
             CasterDps => Around(15f, dodgeIntoSides ? SideSafe + 6f : FrontSafe),
-            _ => Around(6.5f, dodgeIntoSides ? SideSafe : 0f) + side * StackOffset(role),
-        })).ToArray());
+            _ => Around(ImplosionStackRadius, dodgeIntoSides ? SideSafe : 0f) + side * StackOffset(role),
+        };
     }
 
     private static float StackOffset(PartyRole role) => role switch
