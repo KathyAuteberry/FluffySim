@@ -1,3 +1,42 @@
+# FluffySim 4.2.1.0 — release prepared
+
+## Added
+
+- **Play with friends who use the browser.** [FluffySim Web](https://play.fluffysim.net) plays Futures Rewritten and Dancing Mad without the plugin, and its players can join your multiplayer sessions. Fights the browser version doesn't have are greyed out in the host's list.
+- **Chat in multiplayer.** Everyone in a session can write to each other in the **FluffySim Chat** window, in the inn and during a run. Nothing you write there goes into the game's own chat. You can mute someone for yourself.
+
+## Changed
+
+- **Everyone in a session needs the same version.** If someone has an older one, FluffySim now says who has to update.
+- **FRU P5 Paradise Regained.** Bots wait around Pandora and move one mechanic at a time, the way each strategy describes it, instead of stacking in the first tower early.
+- **FRU P5 Full Phase.** Pandora speaks and hits the tank between mechanics, and faces her main tank as in the real fight.
+- **FRU Darklit Dragonsong and Crystallize Time** go on through Edge of Oblivion.
+- **DMU Limit Cut.** You start on the opening stack. Exdeath stays at the edge for all four Thunder IIIs, and Learn Mode shows tanks which way to face before it asks for tank LB3.
+- **DMU Elements.** Exdeath's tank now moves the way raiders do: Exdeath goes all the way to the edge, the tank waits on his inner side until Thunder III is cast, takes the busters between Exdeath and the middle, then runs through Chaos to the melee spot and joins H1, H2 and ST clockwise during the Implosion. Exdeath no longer walks off before his busters are done.
+- **Player names** in multiplayer can be as long as the game's own, and no longer.
+
+## Fixed
+
+- **A frozen game after entering a fight.** For some players the game's clock stopped, so nothing moved and leaving closed the game. FluffySim now keeps it running.
+- **FRU Mirror, Mirror and Diamond Dust** no longer stop with "Native mirror setup incomplete" while the game is still hiding the boss.
+- **FRU Mirror, Mirror.** With Elemental, everyone lines up left to right at every mirror. Pair stacks can fall on DPS too.
+- **FRU Fall of Faith.** The tethered player is held in the air inside the bubble until the image charges.
+- **FRU Apocalypse at 30 fps or lower.** Bots no longer run out of the arena after Darkest Dance.
+- **FRU details.** Fall of Faith's images appear before their tethers, Light Rampant's puddles fade, Thin Ice has no countdown, the Apocalypse boss teleports back to the middle, and Ultimate Relativity leaves its debuffs.
+- **DMU P1.** Kefka turns the way he does in the real fight, and a passed Double-Trouble Trap shows a moment after the burst. In Graven Image 1, Learn Mode's tower circles are as big as the space you can stand in.
+- **DMU Black Hole.** The last Blizzard III freezes whoever stands still, so bots keep running and Learn Mode tells you to. Each spent crust is followed by an Earthquake.
+- **DMU Forsaken Null.** Black holes kill on touch.
+- **DMU Celestriad.** The same tower no longer lights up twice in a row.
+- **DMU timings.** Kefka Says' true-or-lie marks and Beyond Death, Forsaken's facing after All Things Ending, and when Chaos and Exdeath become targetable. Maddening Orchestra tells each tank which last hit is theirs.
+- **UCoB.** Heavensfall, Grand Octet, P4 Adds and P5 match newly recorded pulls.
+- **Multiplayer guests** see the markers on characters, and can follow the host from one duty straight into another.
+- **Dropped connections in multiplayer.** After a short break, a debuff that has run out no longer comes back, and a boss line shows who says it.
+
+## Known issues
+
+- Pause, Learn Mode and JESUS TAKE THE WHEEL don't work in multiplayer.
+- Playing with friends in the browser is new. If something looks different on the two sides, please report it with both players' view.
+
 # FluffySim 4.2.0.0 — release prepared
 
 **There is a secret feature in FluffySim, and Kath is looking for testers.** If you'd like to help, please reach out to Kath directly.
