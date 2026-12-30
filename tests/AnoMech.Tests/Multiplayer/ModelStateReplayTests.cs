@@ -19,7 +19,7 @@ public class ModelStateReplayTests
         {
             var own = natives.LocalPlayer.Inner;
             var replay = new PacketReplay(natives, world, PartyRole.CasterDps);
-            replay.Apply(new ControlPacket(PacketActor.Seat(PartyRole.CasterDps), ModelStateCategory, [28]));
+            replay.Apply(new ControlPacket(PacketActor.Seat(PartyRole.CasterDps), ModelStateCategory, [28, 0, 0, 0, 0, 0, 0, 0]));
             Assert.That(own.ModelState, Is.EqualTo(28));
             replay.Clear();
             Assert.That(own.ModelState, Is.Zero);
