@@ -43,9 +43,9 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ai.UseAction(59.1f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
         ai.Move(63.6f, ExdeathTankPullsExdeathUnderChaos, sprint: true, deadline: 68.2f, previewAt: 60.5f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true, role => role != ExdeathTank), arrivalTime: 73.4f);
-        ai.Move(69.0f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 1), deadline: 70.5f, previewAt: 68.3f);
-        ai.Move(70.5f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 2), deadline: 72.0f, previewAt: 68.3f);
-        ai.Move(72.0f, () => ImplosionSpots(firstWave: true, role => role == ExdeathTank), arrivalTime: 73.4f, previewAt: 68.3f);
+        ai.Move(69.0f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 1), jitter: 0f, deadline: 70.5f, previewAt: 68.3f);
+        ai.Move(70.5f, () => ExdeathTankGoesRoundChaosClockwise(quarters: 2), jitter: 0f, deadline: 72.0f, previewAt: 68.3f);
+        ai.Move(72.0f, () => ImplosionSpots(firstWave: true, role => role == ExdeathTank), jitter: 0f, arrivalTime: 73.4f, previewAt: 68.3f);
         ai.Move(74.1f, () => ImplosionSpots(firstWave: false, _ => true), arrivalTime: 75.8f, previewAt: 71.5f);
         ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f, previewAt: 74.2f);
     }
