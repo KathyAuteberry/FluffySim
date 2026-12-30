@@ -118,6 +118,10 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
                 return;
             case SpawnNpcPacket p: SpawnNpc(p); return;
             case SpawnObjPacket p: SpawnObject(p); return;
+            // With the speaker's own packets, not in the arena's queue: the map effects behind it go on.
+            case BattleTalkPacket line when Readiness(line.Speaker) == false:
+                Wait(line.Speaker, line);
+                return;
             case MapEffectPacket or MapEffectSnapshotPacket or DirectorUpdatePacket or BattleTalkPacket:
                 QueueArena(packet);
                 return;
@@ -146,11 +150,11 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         foreach (var actor in waiting.Keys.ToList())
         {
             var (packets, frames) = waiting[actor];
-            while (packets.TryPeek(out var head) && (Arrived(head) || frames >= MaxWaitFrames))
+            while (packets.TryPeek(out var head) && (Arrived(head) || frames >= (head is BattleTalkPacket ? MapController.BattleTalkMaxFrames : MaxWaitFrames)))
             {
                 packets.Dequeue();
                 if (head is EffectPacket effect) waitingEffects.Remove(effect.Sequence);
-                if (Readiness(ActorOf(head)) == false)
+                if (head is not BattleTalkPacket && Readiness(ActorOf(head)) == false)
                     DiagnosticLog.Warn($"[Multiplayer] Peer: dropping the host's {head.GetType().Name} for actor 0x{ActorOf(head):X} -- it never arrived here.");
                 Play(head);
                 frames = 0;
@@ -161,12 +165,14 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
     }
 
     // Past MaxWaitFrames a named actor still missing is no target, and a packet whose own actor
-    // is missing is dropped. One bad packet must not take down the tick.
+    // is missing is dropped; a boss line, past its own shorter wait, shows without its speaker. One
+    // bad packet must not take down the tick.
     private void Play(GamePacket packet)
     {
         try
         {
             if (packet is HatersPacket haters) Haters(haters);
+            else if (packet is BattleTalkPacket) QueueArena(packet);
             else if (Readiness(ActorOf(packet)) == true) ApplyTo(packet);
         }
         catch (Exception e)
@@ -209,6 +215,7 @@ internal sealed class PacketReplay(PeerNatives natives, SimWorld world, PartyRol
         ControlTargetPacket p => p.Actor,
         StatusListPacket p => p.Actor,
         AfflictionsPacket p => p.Actor,
+        BattleTalkPacket p => p.Speaker,
         SpawnStaticVfxPacket p => p.Actor,
         RemoveStaticVfxPacket p => p.Actor,
         _ => PacketActor.None,
