@@ -39,8 +39,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ai.Move(52.4f, ExdeathTankTakesTheBusterBeyondExdeath, deadline: 59.5f, reaction: BotReaction.Prepared);
         world.Events.Add(59.6f, ExdeathTankBotInvulnsTheBuster);
         ai.UseAction(59.1f, ExdeathTank, job => PracticeDefensiveActions.TankAction(job), () => world.Party.Get(ExdeathTank) as SimPlayer);
-        ai.Move(63.6f, ExdeathTankBringsExdeathToChaos, sprint: true, deadline: 66.9f, previewAt: 60.5f);
-        ai.Move(67.0f, ExdeathTankBackToTheStack, arrivalTime: 68.6f);
+        ai.Move(63.6f, ExdeathTankPullsExdeathUnderChaos, sprint: true, deadline: 68.2f, previewAt: 60.5f);
         ai.Move(69.0f, () => ImplosionSpots(firstWave: true), arrivalTime: 73.4f);
         ai.Move(74.1f, () => ImplosionSpots(firstWave: false), arrivalTime: 75.8f, previewAt: 71.5f);
         ai.Move(76.1f, AllToTlb3Spots, arrivalTime: 77.8f, previewAt: 74.2f);
@@ -57,7 +56,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         ["ChaosTankBackToTheStack"] = "Come back to the stack ({where})",
         ["ExdeathTankBackToTheStack"] = "Come back to the stack ({where})",
         ["ExdeathTankTakesTheBusterBeyondExdeath"] = "Take the Thunder III buster out past Exdeath and invuln ({where})",
-        ["ExdeathTankBringsExdeathToChaos"] = "Bring Exdeath over beside Chaos ({where})",
+        ["ExdeathTankPullsExdeathUnderChaos"] = "Run through Chaos to D1 and D2's place, so Exdeath ends up on top of Chaos ({where})",
         ["ImplosionSpots"] = "Dodge Chaos's Implosion halves ({where})",
         ["AllToTlb3Spots"] = "Back to your TLB3 spot for the second elements ({where})",
     };
@@ -126,7 +125,7 @@ public sealed class DmuElementsAi : IScenarioAi<DmuElementsState>, ILearnTexts
         if (world.Party.Get(ExdeathTank) is not SimPlayer) BotActions.UseInvulnerability(world, ExdeathTank);
     }
 
-    private IAiMove ExdeathTankBringsExdeathToChaos() => AiMove.ByRole((ExdeathTank, Spot(11f, -5f)));
+    private IAiMove ExdeathTankPullsExdeathUnderChaos() => AiMove.ByRole((ExdeathTank, Spot(18f, 0f)));
 
     private IAiMove ImplosionSpots(bool firstWave)
     {

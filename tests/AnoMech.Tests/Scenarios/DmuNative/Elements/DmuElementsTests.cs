@@ -3,6 +3,7 @@ using static AnoMech.Tests.NegativeRun;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.DmuNative;
 using AnoMech.Scenarios.DmuNative.Elements;
@@ -143,5 +144,27 @@ public class DmuElementsTests
             Assert.That(mid, Has.Count.EqualTo(2).And.All.LessThan(3f));
             Assert.That(dragged, Has.Count.EqualTo(2).And.All.GreaterThan(7f));
         });
+    }
+
+    [Test, Combinatorial]
+    public void ExdeathIsPulledUnderChaosForTheImplosion([Values(1, 2, 3, 4, 5, 6)] int seed, [Values] bool mainTankOnChaos)
+    {
+        var apart = new List<float>();
+        var toStack = float.NaN;
+        var run = ScenarioRun.Execute(typeof(DmuElementsScenario), 0, seed, new()
+        {
+            Overrides = o => ((DmuElementsStateOverrides)o).MainTankOnChaos = mainTankOnChaos,
+            WriteArtifactsOnFailure = false,
+            Probe = p =>
+            {
+                SimEnemy Boss(uint id) => p.World.Children.OfType<SimEnemy>().First(e => e.BNpcBaseId == id);
+                if (p.Crossed(69f) || p.Crossed(73.9f) || p.Crossed(76f) || p.Crossed(80f))
+                    apart.Add(Vector3.Distance(Boss(DmuConstants.BNpcBaseId.ChaosP3).Position, Boss(DmuConstants.BNpcBaseId.Exdeath).Position));
+                if (p.Crossed(73.4f)) toStack = Vector3.Distance(p.Member(MainTank)!.Position, p.Member(OffTank)!.Position);
+            },
+        });
+        Assert.That(run.Passed, run.ToString);
+        Assert.That(apart, Has.Count.EqualTo(4).And.All.LessThan(2.5f));
+        Assert.That(toStack, Is.LessThan(2f));
     }
 }

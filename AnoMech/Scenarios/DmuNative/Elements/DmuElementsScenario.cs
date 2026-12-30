@@ -28,6 +28,8 @@ public sealed class DmuElementsScenario : IScenario
     private const float CycloneDelay = 1.7f;
     private const float WindClearedBy = 0.8f;
     private const float AutoAttackInterval = 3.03f;
+    // Beyond both hitboxes, so Exdeath stays under Chaos while his tank stands with the stack.
+    private const float BossReach = 2.1f;
     private const int HelperCount = 16;
     private const int CycloneHelperCount = 8;
 
@@ -103,7 +105,7 @@ public sealed class DmuElementsScenario : IScenario
 
         world.Events.Add(43.9f, () => world.Map.AddEffect(packetFlags: 0x00020001U, index: 0x22));
         world.Events.Add(44.2f, ThunderIIICircle);
-        world.Events.Add(51.4f, () => exdeath?.Follow(party.Get(state.ExdeathTank), 6f, 0f));
+        world.Events.Add(51.4f, () => exdeath?.Follow(party.Get(state.ExdeathTank), 6f, BossReach));
         Elements(FirstExpiry, state.First);
         world.Events.Add(55.2f, () => world.Map.AddEffect(packetFlags: 0x00080004U, index: 0x22));
         world.Events.Add(55.3f, () => exdeath?.Cast(DmuElementsActions.ThunderIIIBusterCast));
